@@ -1,0 +1,434 @@
+import * as THREE from 'three';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js';
+import * as Art from './art.js';
+import { buildWorld } from './world.js';
+import { createDesignStory, DUR } from './story.js';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL } from './config.js';
+
+const $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
+
+// ---------------- renderer ----------------
+const canvas = $('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('err').classList.remove('hidden'); $('err').textContent = 'WebGL não disponível / WebGL not available.'; throw e; }
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+let quality = qs.get('quality') || localStorage.getItem('ds-quality') || 'smooth';
+const pixelRatio = () => Math.min(window.devicePixelRatio || 1, quality === 'fast' ? 1 : 1.5);
+renderer.setPixelRatio(pixelRatio());
+
+const W = buildWorld(renderer);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 500);
+let walkFov = 65;
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(pixelRatio()); renderer.setSize(w, h, false);
+  camera.aspect = w / h; walkFov = w / h < 1 ? 80 : 65;
+  if (S.ui === 'free') camera.fov = S.mode === 'orbit' ? 50 : walkFov; camera.updateProjectionMatrix();
+  document.body.classList.toggle('portrait', w / h < 1);
+  if (S.ui === 'zoom' && S.item) { const p = zoomPose(S.item, S.view); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
+}
+
+// ---------------- state ----------------
+const S = { lang: qs.get('lang') || localStorage.getItem('ds-lang') || 'pt', mode: 'orbit', ui: 'free', item: null, view: 0, saved: null, panel: null, preset: 'exterior', room: null, zone: null };
+if (!['pt', 'en'].includes(S.lang)) S.lang = 'pt';
+const orbit = { az: 0.35, el: 0.3, r: 78, tx: 12, ty: 2, tz: -14, vaz: 0, vel: 0, vr: 0 };
+const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0 };
+const PRESETS = {
+  exterior: null,
+  reception: { x: -1.5, z: 0.2, yaw: 0.35 },
+  design: { x: -11.6, z: -6.5, yaw: Math.PI / 2 },
+  animation: { x: -12.2, z: -13.5, yaw: Math.PI / 2 },
+  planning: { x: -12.2, z: -20.5, yaw: Math.PI / 2 },
+  websites: { x: -12.2, z: -27.5, yaw: Math.PI / 2 },
+  rental: { x: -12.2, z: -34.5, yaw: Math.PI / 2 },
+  abundia: { x: 0, z: -13, yaw: 0 },
+  days: { x: 12.5, z: -6.5, yaw: -Math.PI / 2 },
+  workshop: { x: 12.5, z: -19, yaw: -Math.PI / 2 },
+  work: { x: 20, z: -32, yaw: -Math.PI / 2 },
+};
+const ARRIVE = { x: 0, z: 13.5, yaw: 0 };
+const EYE = 1.7, RADIUS = 0.3;
+
+// ---------------- helpers ----------------
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const t = (o) => o[S.lang];
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]/g, '<span class="tbc">[$1]</span>');
+function orbitPose(o = orbit) {
+  const ce = Math.cos(o.el);
+  const pos = new THREE.Vector3(o.tx + o.r * ce * Math.sin(o.az), o.ty + o.r * Math.sin(o.el), o.tz + o.r * ce * Math.cos(o.az));
+  const m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(o.tx, o.ty, o.tz), new THREE.Vector3(0, 1, 0));
+  return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(m), fov: 50 };
+}
+const walkQuat = (yaw, pitch) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+const lookQuat = (pos, look) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, look, new THREE.Vector3(0, 1, 0)));
+const zoneAt = (x, z) => W.zones.find((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1);
+
+// ---------------- camera flight ----------------
+let F = null;
+function fly(pos, quat, fov, dur, cb) {
+  F = { p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: camera.fov, p1: pos.clone(), q1: quat.clone(), f1: fov, t: 0, dur, cb };
+  S.ui = 'flying';
+}
+function stepFlight(dt) {
+  if (!F) return;
+  F.t = Math.min(1, F.t + dt / F.dur); const e = ease(F.t);
+  camera.position.lerpVectors(F.p0, F.p1, e); camera.quaternion.slerpQuaternions(F.q0, F.q1, e);
+  const nf = F.f0 + (F.f1 - F.f0) * e; if (Math.abs(nf - camera.fov) > 0.01) { camera.fov = nf; camera.updateProjectionMatrix(); }
+  if (F.t >= 1) { const cb = F.cb; F = null; cb && cb(); }
+}
+
+// ---------------- presets / modes ----------------
+function setUI(u) { S.ui = u; document.body.classList.toggle('zoom', u === 'zoom'); document.body.classList.toggle('panel', u === 'panel'); document.body.classList.toggle('story', u === 'story'); updateChrome(); }
+function closeCard() { $('card').classList.add('hidden'); S.item = null; S.room = null; S.saved = null; document.body.classList.remove('zoom'); selectRoom(null); }
+function goPreset(key, arrive) {
+  if (S.ui === 'panel' || S.ui === 'story') return;
+  if (S.ui === 'guide') stopGuide();
+  if (S.ui === 'zoom') closeCard();
+  S.preset = key; markPreset();
+  if (key === 'exterior') {
+    const p = orbitPose(); fly(p.pos, p.quat, p.fov, 1.6, () => { S.mode = 'orbit'; setUI('free'); camera.fov = p.fov; camera.updateProjectionMatrix(); });
+  } else {
+    const P = arrive ? ARRIVE : PRESETS[key]; const q = walkQuat(P.yaw, 0);
+    fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.5, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); S.mode = 'walk'; setUI('free'); });
+  }
+  setUI('flying');
+}
+function markPreset() { document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.preset)); }
+
+// ---------------- zoom ("magnifying glass") ----------------
+function zoomPose(id, vi) {
+  const it = W.items[id], v = it.views[Math.min(vi, it.views.length - 1)];
+  const portrait = camera.aspect < 1;
+  const size = portrait ? v.sizeP : v.size; const center = portrait && v.centerP ? v.centerP : v.center;
+  const fov = portrait ? 72 : 40, vf = THREE.MathUtils.degToRad(fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+  let d = Math.max((size.w * (portrait ? 1.12 : 1.32)) / (2 * Math.tan(hf / 2)), (size.h * (portrait ? 1.7 : 1.4)) / (2 * Math.tan(vf / 2)));
+  d = Math.max(d, v.minD ?? 1.4);
+  let pos, look;
+  if (Math.abs(v.normal.y) > 0.05) { // pitched view (information point model, map table)
+    pos = new THREE.Vector3(center.x + v.normal.x * d, center.y + v.normal.y * d, center.z + v.normal.z * d);
+    look = center.clone(); if (portrait) look.y -= size.h * 0.25;
+  } else { // level camera: verticals stay vertical; the item sits above the text card
+    const py = Math.max(0.85, center.y - size.h * (portrait ? 0.3 : 0.1));
+    pos = new THREE.Vector3(center.x + v.normal.x * d, py, center.z + v.normal.z * d); look = new THREE.Vector3(center.x, py, center.z);
+  }
+  return { pos, quat: lookQuat(pos, look), fov };
+}
+function cardFill() {
+  const u = UI[S.lang], it = ITEMS[S.item]; if (!it) return;
+  const sel = S.item === 'info' && S.room;
+  $('cardTitle').textContent = sel ? t(ROOMS[S.room]) : t(it.title);
+  $('cardText').textContent = sel ? '' : (S.item === 'info' ? t(it.short) + ' ' + u.tapRoom : t(it.short));
+  $('cardOpen').textContent = u.open + '  ›'; $('cardGuide').textContent = u.guide + '  →'; $('cardGuide').classList.toggle('hidden', !sel);
+  $('cardOpen').classList.toggle('hidden', !!sel);
+  const st = STORY_ITEMS.includes(S.item);
+  $('cardStart').classList.toggle('hidden', !st); if (st) { const ok = !!STORIES[S.item]; $('cardStart').textContent = ok ? '▶  ' + u.start : u.soon; $('cardStart').classList.toggle('disabled', !ok); }
+}
+function zoomTo(id, vi) {
+  if (!S.saved) S.saved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
+  S.item = id; S.view = vi; if (id !== 'info') selectRoom(null);
+  cardFill(); $('card').classList.remove('hidden');
+  const p = zoomPose(id, vi); document.body.classList.add('zoom'); hideHelp();
+  if (id === 'reception') W.rec.nod = 1.2; if (id === 'workshop') W.shop.hit = 2.4;
+  fly(p.pos, p.quat, p.fov, 0.9, () => setUI('zoom'));
+  updateChrome();
+}
+function exitZoom() {
+  if (!S.saved) { setUI('free'); return; }
+  const s = S.saved; closeCard();
+  fly(s.pos, s.quat, s.fov, 0.8, () => setUI('free'));
+}
+// information point: select a room box on the model
+function selectRoom(key) {
+  S.room = key; const rooms = W.info.rooms;
+  for (const k in rooms) { const m = rooms[k].material; m.emissiveIntensity = key ? (k === key ? 1.3 : 0.18) : 0.55; m.opacity = key && k !== key ? 0.55 : 0.92; }
+  const sp = W.info.sprite; if (!sp) return;
+  if (!key) { sp.visible = false; return; }
+  const c = W.info.lab, x = c.getContext('2d'); x.clearRect(0, 0, 512, 96); x.fillStyle = 'rgba(30,32,36,.92)'; x.beginPath(); x.roundRect(4, 8, 504, 80, 24); x.fill(); x.fillStyle = '#ffd9a8'; x.font = '700 38px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t(ROOMS[key]), 256, 50, 470);
+  sp.material.map.needsUpdate = true; sp.visible = true; sp.position.set(rooms[key].position.x, 0.42, rooms[key].position.z); if (S.item === 'info') cardFill();
+}
+
+// ---------------- panels ----------------
+const imgCache = {};
+const visSrc = (k) => (imgCache[k] ??= Art[k]().toDataURL('image/jpeg', 0.82));
+function blocksHTML(blocks) {
+  return blocks.map((b) => {
+    if (typeof b === 'string') return `<p>${md(b)}</p>`;
+    if (b.ul) return `<ul>${b.ul.map((x) => `<li>${md(x)}</li>`).join('')}</ul>`;
+    if (b.ol) return `<ol>${b.ol.map((x) => `<li>${md(x)}</li>`).join('')}</ol>`;
+    if (b.h) return `<h3>${md(b.h)}</h3>`;
+    if (b.table) { const h = b.table.head; return `<div class="tblw"><table><thead><tr>${h.map((c) => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+    return '';
+  }).join('');
+}
+function visualsHTML(keys) {
+  if (!keys || !keys.length) return '';
+  const imgs = keys.filter((k) => k !== 'flow' && k !== 'hourMeter').map((k) => `<img src="${visSrc(k)}" alt="">`).join('');
+  const flow = keys.includes('flow') ? `<div class="flow">${UI[S.lang].flow.map((x) => `<span class="b">${x}</span>`).join('<i>→</i>')}</div>` : '';
+  const hm = keys.includes('hourMeter') ? `<img src="${visSrc('hourMeter')}" alt="" style="max-width:420px"><div class="cap">${UI[S.lang].hourmeter}</div>` : '';
+  return `<div class="vis">${imgs}</div>${flow}${hm}`;
+}
+function renderPanel() {
+  const body = $('panelBody'), L = S.lang, it = ITEMS[S.panel]; if (!it) return;
+  body.innerHTML = `<h2>${t(it.title)}</h2>${visualsHTML(it.visuals)}` + it.sections.map((s) => `<h3>${t(s.h)}</h3>${blocksHTML(s.b[L])}`).join('');
+  $('panelClose').textContent = '✕  ' + UI[L].close; $('panel').scrollTop = 0;
+}
+function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classList.remove('hidden'); setUI('panel'); hideHelp(); }
+function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(S.item ? 'zoom' : 'free'); }
+
+// ---------------- language ----------------
+function applyLang() {
+  const L = S.lang, u = UI[L]; document.documentElement.lang = L; localStorage.setItem('ds-lang', L);
+  document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === L));
+  $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · ' + OWNER + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');
+  document.title = BUILDING_NAME + ' — ' + u.brand;
+  $('presets').innerHTML = Object.keys(PRESETS).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
+  $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a>`;
+  W.langApply(L); story.setLang(L);
+  $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause;
+  updateChrome();
+  if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
+  if (S.ui === 'story') showCaption(); startBtn();
+  if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
+}
+function updateChrome() {
+  const u = UI[S.lang];
+  $('btnMode').textContent = S.mode === 'walk' ? u.orbit : u.walk;
+  $('btnQuality').textContent = u.quality + ': ' + (quality === 'fast' ? u.fast : u.smooth);
+  $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
+}
+let helpTimer = 0;
+function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) return; $('help').textContent = isTouch ? UI[S.lang].helpTouch : UI[S.lang].help; $('help').classList.remove('hidden'); helpTimer = setTimeout(hideHelp, 9000); }
+function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer); try { localStorage.setItem('ds-help', '1'); } catch (e) { /* ignore */ } }
+
+// ---------------- process stories ("Start the process") ----------------
+const STORY_ITEMS = ['design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
+const story = createDesignStory(W, (m) => W.pick(m, 'design', 0));
+const STORIES = { design: story };                  // other rooms: "coming soon" (not built yet)
+const SP = { T: 0, paused: false, saved: null, cur: null };
+const capNow = () => { let c = null; for (const b of DESIGN_STORY) if (SP.T >= b.t) c = b; return c; };
+function showCaption() { const c = capNow(); $('caption').textContent = c ? c[S.lang] : ''; $('caption').classList.toggle('hidden', !c); $('sPause').textContent = SP.paused ? UI[S.lang].resume : UI[S.lang].pause; }
+function startBtn() {
+  const b = $('btnStart'), u = UI[S.lang]; const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
+  const id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
+  b.classList.toggle('hidden', !id); if (!id) return; const ok = !!STORIES[id];
+  b.textContent = ok ? '▶  ' + u.start : u.soon; b.classList.toggle('disabled', !ok); b.dataset.id = id;
+}
+function startStory(id) {
+  if (!STORIES[id] || (S.ui !== 'free' && S.ui !== 'zoom')) return;
+  const was = S.ui === 'zoom' && S.saved ? S.saved : { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
+  SP.saved = { pos: was.pos.clone(), quat: was.quat.clone(), fov: was.fov }; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
+  if (S.ui === 'zoom') closeCard();
+  F = null; SP.T = 0; SP.paused = false; SP.cur = id; hideHelp(); setUI('story'); showCaption(); story.apply(0);
+  for (const k in W.items) (W.items[k].markers || []).forEach((s) => { s.visible = false; });
+}
+function endStory(skip) {
+  SP.cur = null; $('caption').classList.add('hidden'); story.apply(DUR);
+  const s = SP.saved; fly(s.pos, s.quat, s.fov, skip ? 0.9 : 0.5, () => { setUI('free'); camera.fov = s.fov; camera.updateProjectionMatrix(); });
+}
+function stepStory(dt) {
+  if (!SP.paused) SP.T += dt;
+  if (SP.T >= DUR) { endStory(false); return; }
+  const T = SP.T; story.apply(T);
+  const P = story.path(T), q = lookQuat(P.pos, P.look);
+  const bIn = sm(T / 1.6), bOut = sm((T - (DUR - 2.0)) / 2.0);
+  let pos = P.pos.clone(), qq = q.clone(), fov = camera.aspect < 1 ? Math.min(100, P.fov * 1.8) : P.fov;
+  const fr = SP.from; pos.lerpVectors(fr.pos, pos, bIn); qq.slerpQuaternions(fr.quat, q, bIn); fov = fr.fov + (fov - fr.fov) * bIn;
+  if (bOut > 0) { const sv = SP.saved; pos.lerp(sv.pos, bOut); qq.slerp(sv.quat, bOut); fov += (sv.fov - fov) * bOut; }
+  camera.position.copy(pos); camera.quaternion.copy(qq); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  const c = capNow(); if (c && c[S.lang] !== $('caption').textContent) showCaption();
+}
+
+// ---------------- "Guide me": automatic walk to a room along a path-found route ----------------
+let G = null, trail = null; const GRID = { c: 0.3, x0: -26, z0: -46, nx: 0, nz: 0, blocked: null };
+function buildGrid() {
+  if (GRID.blocked) return; GRID.nx = Math.ceil((52 - GRID.x0) / GRID.c) + 1; GRID.nz = Math.ceil((18 - GRID.z0) / GRID.c) + 1; GRID.blocked = new Uint8Array(GRID.nx * GRID.nz);
+  const R2 = (RADIUS + 0.04) * (RADIUS + 0.04);
+  for (const c of W.colliders) { const i0 = Math.max(0, Math.floor((c.x0 - RADIUS - GRID.x0) / GRID.c)), i1 = Math.min(GRID.nx - 1, Math.ceil((c.x1 + RADIUS - GRID.x0) / GRID.c)), j0 = Math.max(0, Math.floor((c.z0 - RADIUS - GRID.z0) / GRID.c)), j1 = Math.min(GRID.nz - 1, Math.ceil((c.z1 + RADIUS - GRID.z0) / GRID.c));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = GRID.x0 + i * GRID.c, z = GRID.z0 + j * GRID.c, dx = x - Math.max(c.x0, Math.min(x, c.x1)), dz = z - Math.max(c.z0, Math.min(z, c.z1)); if (dx * dx + dz * dz < R2) GRID.blocked[j * GRID.nx + i] = 1; } }
+}
+function findPath(ax, az, bx, bz) {
+  buildGrid(); const { c, x0, z0, nx, nz, blocked } = GRID; const idx = (x, z) => Math.round((z - z0) / c) * nx + Math.round((x - x0) / c);
+  const nearestFree = (x, z) => { let i = idx(x, z); if (!blocked[i]) return i; for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const k = i + dj * nx + di; if (k >= 0 && k < blocked.length && !blocked[k]) return k; } return i; };
+  const s = nearestFree(ax, az), e = nearestFree(bx, bz); const prev = new Int32Array(blocked.length).fill(-1), dist = new Float32Array(blocked.length).fill(1e9);
+  const hq = [[0, s]]; dist[s] = 0; const h = (k) => Math.hypot((k % nx) - (e % nx), Math.floor(k / nx) - Math.floor(e / nx));
+  // A* with a simple binary-less open list (grid is small enough)
+  const open = new Map([[s, h(s)]]);
+  while (open.size) { let bk = -1, bf = 1e18; for (const [k, f] of open) if (f < bf) { bf = f; bk = k; } open.delete(bk); if (bk === e) break;
+    const bi = bk % nx, bj = Math.floor(bk / nx);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ni = bi + di, nj = bj + dj; if (ni < 0 || nj < 0 || ni >= nx || nj >= nz) continue; const nk = nj * nx + ni; if (blocked[nk]) continue; if (di && dj && (blocked[bj * nx + ni] || blocked[nj * nx + bi])) continue; const nd = dist[bk] + (di && dj ? 1.414 : 1); if (nd < dist[nk]) { dist[nk] = nd; prev[nk] = bk; open.set(nk, nd + h(nk)); } } }
+  if (prev[e] < 0 && s !== e) return null; const pts = []; for (let k = e; k !== -1; k = prev[k]) pts.push(new THREE.Vector3(x0 + (k % nx) * c, 0, z0 + Math.floor(k / nx) * c)); pts.reverse();
+  // string-pull: drop points while the straight line stays free
+  const free = (a, b) => { const n = Math.ceil(a.distanceTo(b) / (c * 0.5)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (blocked[idx(p.x, p.z)]) return false; } return true; };
+  const out = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !free(pts[i], pts[j])) j--; out.push(pts[j]); i = j; } return out;
+}
+function startGuide(room) {
+  const P = PRESETS[room]; if (!P) return; const from = S.saved ? S.saved.pos : camera.position;
+  const route = findPath(from.x, from.z, P.x, P.z); if (!route) return;
+  S.preset = room; markPreset(); closeCard(); route[0].set(from.x, 0, from.z); route.push(new THREE.Vector3(P.x, 0, P.z));
+  const len = []; let tot = 0; for (let i = 1; i < route.length; i++) { tot += route[i].distanceTo(route[i - 1]); len.push(tot); }
+  // trail on the floor
+  const n = Math.max(2, Math.floor(tot / 0.55)); if (trail) { W.scene.remove(trail); trail.geometry.dispose(); }
+  const g = new THREE.CircleGeometry(0.07, 14); g.rotateX(-Math.PI / 2); trail = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffb25e, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }), n); trail.frustumCulled = false;
+  const m4 = new THREE.Matrix4(); for (let k = 0; k < n; k++) { const d = ((k + 1) / (n + 0.5)) * tot; let s = 0; while (s < len.length - 1 && len[s] < d) s++; const a = route[s], b = route[s + 1], l0 = s ? len[s - 1] : 0, p = a.clone().lerp(b, (d - l0) / Math.max(1e-6, len[s] - l0)); m4.setPosition(p.x, 0.035, p.z); trail.setMatrixAt(k, m4); }
+  W.scene.add(trail);
+  G = { route, len, tot, d: 0, yaw: camera.rotation.y, from: camera.position.clone(), yaw0: walk.yaw, P, fade: 0 };
+  walk.yaw = G.yaw0; S.mode = 'walk'; setUI('guide'); document.body.classList.add('guiding');
+}
+function stopGuide() { G = null; document.body.classList.remove('guiding'); if (trail) { W.scene.remove(trail); trail = null; } }
+function stepGuide(dt) {
+  if (!G) return; G.d = Math.min(G.tot, G.d + dt * 2.7); let s = 0; while (s < G.len.length - 1 && G.len[s] < G.d) s++;
+  const l0 = s ? G.len[s - 1] : 0, a = G.route[s], b = G.route[s + 1], u = (G.d - l0) / Math.max(1e-6, G.len[s] - l0), p = a.clone().lerp(b, u);
+  // look ahead
+  const la = Math.min(G.tot, G.d + 1.4); let s2 = 0; while (s2 < G.len.length - 1 && G.len[s2] < la) s2++; const q0 = s2 ? G.len[s2 - 1] : 0, A = G.route[s2], B = G.route[s2 + 1], pp = A.clone().lerp(B, (la - q0) / Math.max(1e-6, G.len[s2] - q0));
+  const fin = G.d >= G.tot; let ty = fin ? G.P.yaw : Math.atan2(-(pp.x - p.x), -(pp.z - p.z));
+  let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-5 * dt));
+  const bob = Math.sin(G.d * 5.5) * 0.015; camera.position.set(p.x, EYE + bob, p.z); camera.quaternion.copy(walkQuat(G.yaw, 0)); if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
+  if (trail) trail.material.opacity = 0.9 * (1 - Math.min(1, Math.max(0, (G.d - G.tot + 6) / 6)) * 0.0);
+  if (fin) { Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); G = null; document.body.classList.remove('guiding'); setUI('free'); const tr = trail; setTimeout(() => { if (tr && tr.parent) { W.scene.remove(tr); } }, 4000); }
+}
+
+// ---------------- picking ----------------
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+function pickAt(cx, cy) {
+  ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(W.pickables, false).filter((h) => h.object.visible);
+  if (!hits.length) return null;
+  const h = hits[0]; const occ = ray.intersectObjects(W.occluders, false);
+  if (occ.length && occ[0].distance < h.distance - 0.02) return null;
+  return { item: h.object.userData.item, view: h.object.userData.view, room: h.object.userData.room };
+}
+let hoverItem = null;
+function setHover(id) {
+  if (id === hoverItem) return; if (hoverItem && W.items[hoverItem]) W.items[hoverItem].frameMats.forEach((m) => m.emissive.setHex(0));
+  hoverItem = id; if (id && W.items[id]) W.items[id].frameMats.forEach((m) => { m.emissive.setHex(0x6a3414); });
+  canvas.style.cursor = id ? 'pointer' : 'default';
+}
+function onTap(x, y) {
+  if (S.ui === 'story' || S.ui === 'flying' || S.ui === 'panel') return;
+  if (S.ui === 'guide') { const c = camera.position; Object.assign(walk, { x: c.x, z: c.z, yaw: G.yaw, yawT: G.yaw, vx: 0, vz: 0 }); stopGuide(); setUI('free'); return; }
+  const hit = pickAt(x, y);
+  if (S.ui === 'free') { if (hit) zoomTo(hit.item, hit.view); return; }
+  if (S.ui === 'zoom') {
+    if (hit && hit.item === 'info' && S.item === 'info' && hit.room) { selectRoom(hit.room); cardFill(); }
+    else if (hit && hit.item === S.item) openPanel(S.item);
+    else if (hit) zoomTo(hit.item, hit.view);
+    else exitZoom();
+  }
+}
+
+// ---------------- input ----------------
+const ptrs = new Map(); const keys = {};
+let joy = null;
+const LOOK_MOUSE = 0.00115, LOOK_TOUCH = 0.0014;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), type: e.pointerType }); hideHelp(); });
+canvas.addEventListener('pointermove', (e) => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) { if (e.pointerType === 'mouse' && (S.ui === 'free' || S.ui === 'zoom')) { const h = pickAt(e.clientX, e.clientY); setHover(h ? h.item : null); } return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
+  if (S.ui !== 'free') return;
+  const k = p.type === 'mouse' ? LOOK_MOUSE : LOOK_TOUCH;
+  if (S.mode === 'walk') { walk.yawT += dx * k; walk.pitchT = THREE.MathUtils.clamp(walk.pitchT + dy * k, -1.396, 1.396); }
+  else if (ptrs.size === 1) { orbit.vaz -= dx * 0.0042; orbit.vel += dy * 0.0036; }
+  else if (ptrs.size === 2) { const o = [...ptrs.values()].find((q) => q !== p); const d0 = Math.hypot(p.x - dx - o.x, p.y - dy - o.y), d1 = Math.hypot(p.x - o.x, p.y - o.y); orbit.r = THREE.MathUtils.clamp(orbit.r * (d0 / Math.max(d1, 1)), 22, 190); }
+});
+const endPtr = (e, cancel) => { const p = ptrs.get(e.pointerId); if (!p) return; const only = ptrs.size === 1; ptrs.delete(e.pointerId); if (!cancel && only && p.moved < 9 && performance.now() - p.t < 600) onTap(e.clientX, e.clientY); };
+canvas.addEventListener('pointerup', (e) => endPtr(e, false)); canvas.addEventListener('pointercancel', (e) => endPtr(e, true));
+canvas.addEventListener('wheel', (e) => { if (S.ui === 'free' && S.mode === 'orbit') { orbit.r = THREE.MathUtils.clamp(orbit.r * (1 + Math.sign(e.deltaY) * 0.08), 22, 190); e.preventDefault(); } }, { passive: false });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
+  keys[e.code] = true;
+});
+addEventListener('keyup', (e) => { keys[e.code] = false; });
+const joyEl = $('joy'), stick = $('stick');
+joyEl.addEventListener('pointerdown', (e) => { joyEl.setPointerCapture(e.pointerId); joy = { id: e.pointerId, x: 0, y: 0 }; moveJoy(e); hideHelp(); });
+joyEl.addEventListener('pointermove', (e) => { if (joy && joy.id === e.pointerId) moveJoy(e); });
+const endJoy = (e) => { if (joy && joy.id === e.pointerId) { joy = null; stick.style.transform = ''; } };
+joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
+function moveJoy(e) { const r = joyEl.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; stick.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; }
+
+// ---------------- walking + collision ----------------
+function collide(nx, nz) {
+  for (let it = 0; it < 3; it++) for (const c of W.colliders) {
+    const cx = Math.max(c.x0, Math.min(nx, c.x1)), cz = Math.max(c.z0, Math.min(nz, c.z1));
+    const dx = nx - cx, dz = nz - cz, d2 = dx * dx + dz * dz;
+    if (d2 < RADIUS * RADIUS) {
+      if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (RADIUS - d) / d; nx += dx * k; nz += dz * k; }
+      else { const l = nx - c.x0, r = c.x1 - nx, tp = nz - c.z0, b = c.z1 - nz, m = Math.min(l, r, tp, b); if (m === l) nx = c.x0 - RADIUS; else if (m === r) nx = c.x1 + RADIUS; else if (m === tp) nz = c.z0 - RADIUS; else nz = c.z1 + RADIUS; }
+    }
+  }
+  nx = Math.max(-26, Math.min(52, nx)); nz = Math.max(-46, Math.min(24, nz));
+  return [nx, nz];
+}
+function updateWalk(dt) {
+  let fx = 0, fz = 0;
+  if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
+  if (keys.ArrowLeft) walk.yawT += 1.4 * dt; if (keys.ArrowRight) walk.yawT -= 1.4 * dt;
+  if (joy) { fx += joy.x; fz += joy.y; }
+  const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
+  const speed = (keys.ShiftLeft || keys.ShiftRight ? 4.0 : 2.2);
+  const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+  const tx = (fx * cy + fz * sy) * speed, tz = (-fx * sy + fz * cy) * speed;
+  const k = 1 - Math.exp(-9 * dt); walk.vx += (tx - walk.vx) * k; walk.vz += (tz - walk.vz) * k;
+  const [nx, nz] = collide(walk.x + walk.vx * dt, walk.z + walk.vz * dt); walk.x = nx; walk.z = nz;
+  const lk = 1 - Math.exp(-16 * dt); walk.yaw += (walk.yawT - walk.yaw) * lk; walk.pitch += (walk.pitchT - walk.pitch) * lk;
+  camera.position.set(walk.x, EYE, walk.z); camera.quaternion.copy(walkQuat(walk.yaw, walk.pitch));
+  if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
+}
+function updateOrbit(dt) {
+  if (!ptrs.size) { orbit.vaz *= 0.9; orbit.vel *= 0.9; }
+  orbit.az += orbit.vaz; orbit.el = THREE.MathUtils.clamp(orbit.el + orbit.vel, 0.05, 1.35); orbit.vaz *= 0.82; orbit.vel *= 0.82;
+  if (keys.ArrowLeft || keys.KeyA) orbit.az -= dt; if (keys.ArrowRight || keys.KeyD) orbit.az += dt; if (keys.ArrowUp || keys.KeyW) orbit.r = Math.max(22, orbit.r - 25 * dt); if (keys.ArrowDown || keys.KeyS) orbit.r = Math.min(190, orbit.r + 25 * dt);
+  const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); if (Math.abs(camera.fov - p.fov) > 0.01) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+}
+
+// ---------------- UI wiring ----------------
+document.querySelectorAll('#lang button').forEach((b) => b.addEventListener('click', () => { S.lang = b.dataset.l; applyLang(); }));
+$('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goPreset(b.dataset.k); });
+$('btnMode').addEventListener('click', () => { if (S.ui !== 'free') return; goPreset(S.mode === 'walk' ? 'exterior' : 'reception', S.mode !== 'walk'); });
+$('btnQuality').addEventListener('click', () => { quality = quality === 'fast' ? 'smooth' : 'fast'; localStorage.setItem('ds-quality', quality); resize(); updateChrome(); });
+$('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item) openPanel(S.item); });
+$('cardBack').addEventListener('click', () => { if (S.ui === 'zoom') exitZoom(); });
+$('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.room) startGuide(S.room); });
+$('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[S.item]) startStory(S.item); });
+$('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
+$('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
+$('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
+$('sReplay').addEventListener('click', () => { if (S.ui === 'story') { SP.T = 0; SP.paused = false; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov }; showCaption(); } });
+$('sPause').addEventListener('click', () => { SP.paused = !SP.paused; showCaption(); });
+$('panelClose').addEventListener('click', closePanel);
+$('panelWrap').addEventListener('click', (e) => { if (e.target === $('panelWrap')) closePanel(); });
+addEventListener('resize', resize);
+
+// version badge + cache-busting
+$('badge').textContent = 'v' + APP_VERSION + ' · ' + (S.lang === 'pt' ? 'rascunho' : 'draft');
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((v) => {
+  $('badge').textContent = 'v' + v.version + ' · draft';
+  if (v.version !== APP_VERSION && !sessionStorage.getItem('ds-reloaded')) { sessionStorage.setItem('ds-reloaded', '1'); location.reload(); }
+}).catch(() => {});
+
+// ---------------- loop ----------------
+const clock = new THREE.Clock(); let t0 = 0, zt = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05); t0 += dt; zt += dt;
+  if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
+  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
+  W.tick(dt, t0);
+  const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
+  const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
+  for (const id in W.items) (W.items[id].markers || []).forEach((s) => { s.visible = show; const d = camera.position.distanceTo(s.position); const sc = s.userData.base * pulse * Math.max(1, d / 9); s.scale.set(sc, sc, 1); });
+  renderer.render(W.scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// init
+applyLang(); resize(); story.apply(DUR);
+if (camera.aspect < 1) Object.assign(orbit, { r: 105, tx: 4, tz: -9, az: 0.25, el: 0.22 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
+{ const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
+markPreset(); updateChrome(); setTimeout(showHelp, 800);
+window.__showroom = { S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
+requestAnimationFrame(frame);
