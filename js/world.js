@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.4.1';
-import * as Look from './look.js?v=0.4.4.1';
-import { buildNursery } from './nursery.js?v=0.4.4.1';
-import { buildMiniPlaza } from './mini.js?v=0.4.4.1';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.4.1';
+import * as Art from './art.js?v=0.4.5';
+import * as Look from './look.js?v=0.4.5';
+import { buildNursery } from './nursery.js?v=0.4.5';
+import { buildMiniPlaza } from './mini.js?v=0.4.5';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.5';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -13,15 +13,29 @@ const AMBER = 0xffb36b;
 function buildPoolGarden(scene, Look, Art, tex, tickers) {
   const yW = -0.06;
   const FNT = [
-    { x: 0.58, z: -16.7, col: 0xffc27a },
-    { x: -0.62, z: -20.5, col: 0x7ad0c8 },
-    { x: 0.22, z: -24.0, col: 0xff8fb8 },
-    { x: -0.52, z: -27.6, col: 0xa78bff },
-    { x: 0.48, z: -31.3, col: 0x8ecfff },
+    { x: 0.58, z: -16.7 },
+    { x: -0.62, z: -20.5 },
+    { x: 0.22, z: -24.0 },
+    { x: -0.52, z: -27.6 },
+    { x: 0.48, z: -31.3 },
   ];
+  // red, green, blue, yellow, purple — one per bubbler, then the colours flow north
+  const FLOW_PAL = [0xff5a5a, 0x54e07a, 0x5aa8ff, 0xffe566, 0xc070ff].map((c) => new THREE.Color(c));
+  const FLOW_PERIOD = 6, FLOW_BLEND = 1.35;
+  const flowTmp = new THREE.Color();
+  const flowCol = (time, index, out) => {
+    const n = FLOW_PAL.length;
+    const u = Math.max(0, time) / FLOW_PERIOD, step = Math.floor(u), frac = u - step;
+    const start = 1 - FLOW_BLEND / FLOW_PERIOD;
+    const k = frac <= start ? 0 : (frac - start) / (1 - start);
+    const s = k * k * (3 - 2 * k);
+    const from = FLOW_PAL[(((index - step) % n) + n) % n];
+    const to = FLOW_PAL[(((index - step - 1) % n) + n) % n];
+    out.copy(from).lerp(to, s);
+  };
   const lights = [], discs = [];
   FNT.forEach((f, i) => {
-    const col = new THREE.Color(f.col);
+    const col = FLOW_PAL[i].clone();
     const disc = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.42, toneMapped: false }));
     disc.rotation.x = -Math.PI / 2; disc.position.set(f.x, yW + 0.04, f.z); disc.renderOrder = 2; scene.add(disc); discs.push(disc);
     const l = new THREE.PointLight(col, 1.7, 2.3, 1.8); l.position.set(f.x, yW - 0.04, f.z); scene.add(l); lights.push(l);
@@ -167,6 +181,13 @@ function buildPoolGarden(scene, Look, Art, tex, tickers) {
   };
   const tick = (dt, t) => {
     bubMat.uniforms.uT.value = t;
+    const cols = bubMat.uniforms.uCols.value;
+    for (let i = 0; i < FNT.length; i++) {
+      flowCol(t, i, flowTmp);
+      cols[i].copy(flowTmp);
+      discs[i].material.color.copy(flowTmp);
+      lights[i].color.copy(flowTmp);
+    }
     placePads(t);
     flowers.forEach((f) => { f.m.position.y = f.y + Math.sin(t * 0.8 + f.ph) * 0.01; });
   };
@@ -317,18 +338,18 @@ export function buildWorld(renderer) {
       disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.04, 9.4); disc.renderOrder = 2; scene.add(disc); frontDiscs.push(disc);
     });
     const pal = [0xffe566, 0x54e07a, 0xff5a5a, 0x5aa8ff, 0xc070ff].map((c) => new THREE.Color(c));
-    const cA = new THREE.Color(), cB = new THREE.Color();
-    const cycleCol = (time, off, out) => {
-      const span = 3.4, u = ((time + off) / span) % pal.length, i = Math.floor(u), k = u - i, s = k * k * (3 - 2 * k);
+    const cA = new THREE.Color();
+    const cycleCol = (time, out) => {
+      const span = 3.4, u = (time / span) % pal.length, i = Math.floor(u), k = u - i, s = k * k * (3 - 2 * k);
       out.copy(pal[i]).lerp(pal[(i + 1) % pal.length], s);
     };
     const poolFX = buildPoolGarden(scene, Look, Art, tex, tickers);
     const setFxQuality = (q) => { const fast = q === 'fast'; fountainMat.uniforms.uFast.value = fast ? 1 : 0; poolFX.setFast(fast); };
     tickers.push((dt, t) => {
       waterMat.uniforms.uT.value = t; skyMat.uniforms.uT.value = t; fountainMat.uniforms.uT.value = t;
-      cycleCol(t, 0, cA); cycleCol(t, 2.15, cB);
-      fountainMat.uniforms.uCol0.value.copy(cA); fountainMat.uniforms.uCol1.value.copy(cB);
-      frontDiscs[0].material.color.copy(cA); frontDiscs[1].material.color.copy(cB);
+      cycleCol(t, cA);
+      fountainMat.uniforms.uCol0.value.copy(cA); fountainMat.uniforms.uCol1.value.copy(cA);
+      frontDiscs[0].material.color.copy(cA); frontDiscs[1].material.color.copy(cA);
       poolFX.tick(dt, t);
     });
     // stash on a local we close over for the world API

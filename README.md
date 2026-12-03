@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.4.1)
+# Aperto Plaza — services showroom (draft v0.4.5)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -50,3 +50,7 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 ## v0.4.4.1
 - Courtyard pool: clusters of water lilies (pads and white/pink flowers) and five small, modest bubblers, each lit from below in a different soft colour.
 - The two entrance fountains: underwater lights colour only the spray (yellow → green → red → blue → purple, smooth blends, the two basins slightly offset). Particle count drops in Quality: Fast.
+
+## v0.4.5
+- Entrance fountains: both basins always share the same colour as they cycle yellow → green → red → blue → purple.
+- Courtyard bubblers: red, green, blue, yellow, purple; every 6 seconds each colour moves one bubbler further down the pool, with a smooth ~1.35 s blend.

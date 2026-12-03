@@ -175,7 +175,7 @@ export function bubblerMaterial() {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
     uniforms: {
       uT: { value: 0 }, uMap: { value: dropTex() }, uFast: { value: 0 },
-      uCols: { value: [new THREE.Color(0xffc27a), new THREE.Color(0x7ad0c8), new THREE.Color(0xff8fb8), new THREE.Color(0xa78bff), new THREE.Color(0x8ecfff)] },
+      uCols: { value: [new THREE.Color(0xff5a5a), new THREE.Color(0x54e07a), new THREE.Color(0x5aa8ff), new THREE.Color(0xffe566), new THREE.Color(0xc070ff)] },
     },
     vertexShader: `
       uniform float uT, uFast; uniform vec3 uCols[5];
