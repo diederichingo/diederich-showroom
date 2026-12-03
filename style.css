@@ -130,9 +130,12 @@ body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,bo
 .im-acts button:active{transform:translateY(1px)}
 @media (max-width:899px){
   #infoMenu{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:min(40vh,360px)}
-  body.infoOpen #card{display:none}
 }
 @media (min-width:900px){
   #infoMenu{top:86px;left:16px;width:min(380px,34vw);bottom:auto;max-height:calc(100vh - 110px);border-radius:18px;border-top:4px solid var(--cu)}
-  body.infoOpen #card{display:none}
 }
+
+/* v0.4.6: room choice lives on the model, not a bottom sheet */
+#infoMenu{display:none!important}
+#card.infoRoom{max-width:420px}
+#card.infoRoom .cbtns .primary{min-height:44px;font-size:16px}

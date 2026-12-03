@@ -66,18 +66,18 @@ export function buildMiniPlaza(A) {
   const waterMat = new THREE.MeshStandardMaterial({ color: 0x3a6e88, roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.82, envMapIntensity: 0.8 });
   const jetMat = new THREE.MeshBasicMaterial({ color: 0xffe6c8, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
 
-  const px = 3.05, pz = -3.15;
-  const SCALE = 0.046;
+  const px = 4.0, pz = -5.55;
+  const SCALE = 0.0355;
   // world-space bounds of the real building used for centering
   const cx = 12.75, cz = -15.1;
 
   const ped = new THREE.Group(); ped.position.set(px, 0, pz);
   // rectangular plinth, copper top, amber LED lip
-  bbox2(-1.62, 0, -1.28, 1.62, 0.10, 1.28, M.stone, ped);
-  bbox2(-1.52, 0.10, -1.18, 1.52, 0.86, 1.18, M.white, ped);
-  bbox2(-1.58, 0.86, -1.24, 1.58, 0.93, 1.24, M.copper, ped);
+  bbox2(-1.30, 0, -1.02, 1.30, 0.10, 1.02, M.stone, ped);
+  bbox2(-1.22, 0.10, -0.94, 1.22, 0.86, 0.94, M.white, ped);
+  bbox2(-1.26, 0.86, -0.99, 1.26, 0.93, 0.99, M.copper, ped);
   const lipM = new THREE.MeshBasicMaterial({ color: 0xe8a056 });
-  [[-1.56, 1.56, -1.22, -1.16], [-1.56, 1.56, 1.16, 1.22], [-1.56, -1.50, -1.22, 1.22], [1.50, 1.56, -1.22, 1.22]].forEach(([x0, x1, z0, z1]) => bbox2(x0, 0.90, z0, x1, 0.96, z1, lipM, ped));
+  [[-1.24, 1.24, -0.97, -0.92], [-1.24, 1.24, 0.92, 0.97], [-1.24, -1.19, -0.97, 0.97], [1.19, 1.24, -0.97, 0.97]].forEach(([x0, x1, z0, z1]) => bbox2(x0, 0.90, z0, x1, 0.96, z1, lipM, ped));
   const glow = new THREE.Mesh(new THREE.CircleGeometry(0.62, 32), new THREE.MeshBasicMaterial({ color: 0xffc08a, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.94; ped.add(glow);
   const lamp = new THREE.PointLight(0xffd2a8, 1.05, 4.8, 2); lamp.position.set(0, 2.05, 0.45); ped.add(lamp);
@@ -257,12 +257,15 @@ export function buildMiniPlaza(A) {
   const rooms = {};
   const labels = {};
   const labelCanvases = {};
+  const roomPick = {};
+  const roomBase = {};
   ROOM_KEYS.forEach((key) => {
     const [x0, x1, z0, z1] = ROOM_BOX[key];
     const h = key === 'work' || key === 'nursery' || key === 'abundia' ? 2.2 : 3.15;
     const mat = new THREE.MeshStandardMaterial({ color: ROOM_COL[key], emissive: ROOM_COL[key], emissiveIntensity: 0.35, roughness: 0.45, transparent: true, opacity: 0.18, depthWrite: false });
     const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 - 0.2, h, z1 - z0 - 0.2), mat);
-    b.position.set((x0 + x1) / 2, h / 2 + 0.04, (z0 + z1) / 2);
+    const bx = (x0 + x1) / 2, bz = (z0 + z1) / 2, by = h / 2 + 0.04;
+    b.position.set(bx, by, bz);
     b.userData.room = key;
     pick(b, 'info', 0);
     const parent = (key === 'design' || key === 'animation' || key === 'planning' || key === 'websites' || key === 'rental') ? wingL
@@ -272,13 +275,22 @@ export function buildMiniPlaza(A) {
             : court;
     parent.add(b);
     rooms[key] = b;
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128; labelCanvases[key] = c;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), transparent: true, depthTest: false, depthWrite: false }));
-    sp.scale.set(10.5, 2.6, 1); sp.position.set((x0 + x1) / 2, h + 1.6, (z0 + z1) / 2); sp.renderOrder = 8; sp.visible = false;
-    parent.add(sp); labels[key] = sp;
+    roomBase[key] = { x: bx, y: by, z: bz, sx: 1, sy: 1, sz: 1 };
+    // generous invisible pick target (model units) so phone taps register
+    const pw = Math.max(x1 - x0, 8), ph = Math.max(h + 2, 7), pd = Math.max(z1 - z0, 8);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), new THREE.MeshBasicMaterial({ visible: false }));
+    hb.position.set(bx, by + 0.4, bz);
+    hb.userData.room = key;
+    parent.add(hb); pick(hb, 'info', 0); roomPick[key] = hb;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256; labelCanvases[key] = c;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+    // ~0.71 m wide after SCALE 0.0355; raise labels of rooms further back so they don't stack
+    const labY = h + 3.8 + Math.max(0, -4 - bz) * 0.16;
+    sp.scale.set(20, 5.1, 1); sp.position.set(bx, labY, bz); sp.renderOrder = 8; sp.visible = false;
+    sp.userData.room = key; sp.userData.labY = labY; parent.add(sp); labels[key] = sp; pick(sp, 'info', 0);
   });
 
-  // large hit target so a tap on the miniature always counts as 'info'
+  // large hit target so a tap on the miniature (when closed) counts as 'info'
   const hit = new THREE.Mesh(new THREE.BoxGeometry(70, 16, 56), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
   hit.position.set(0, 6, 0); model.add(hit); pick(hit, 'info', 0);
 
@@ -296,8 +308,8 @@ export function buildMiniPlaza(A) {
 
   const info = {
     root: ped, model, rooms, labels, open: false, openAmt: 0, sel: null, lab: null, sprite: null,
-    viewClosed: { center: V(px, 1.36, pz), normal: V(0.05, 0.30, 0.953), size: { w: 2.15, h: 1.55 }, sizeP: { w: 1.95, h: 1.85 }, minD: 2.15 },
-    viewOpen: { center: V(px, 1.18, pz), normal: V(0.04, 0.74, 0.67), size: { w: 2.9, h: 1.95 }, sizeP: { w: 2.4, h: 2.4 }, minD: 2.5 },
+    viewClosed: { center: V(px, 1.15, pz), normal: V(0.12, 0.28, 0.95), size: { w: 2.0, h: 1.4 }, sizeP: { w: 1.85, h: 1.7 }, minD: 2.1 },
+    viewOpen: { center: V(px, 1.05, pz), normal: V(0.1, 0.4, 0.91), size: { w: 2.35, h: 1.65 }, sizeP: { w: 2.1, h: 2.05 }, minD: 2.45 },
     applyOpen(a) {
       const e = a * a * (3 - 2 * a);
       roofs.position.y = e * 16;
@@ -306,33 +318,78 @@ export function buildMiniPlaza(A) {
       wingL.position.x = -e * 3.4;
       wingR.position.x = e * 3.4;
       yard.position.x = e * 4.2;
+      hit.visible = a < 0.25;
+      hit.raycast = a > 0.2 ? () => {} : THREE.Mesh.prototype.raycast;
       for (const k of ROOM_KEYS) {
         const m = rooms[k].material;
         m.opacity = 0.16 + e * 0.62;
         m.emissiveIntensity = (info.sel === k ? 1.15 : 0.32) + e * 0.25;
-        labels[k].visible = e > 0.42;
-        labels[k].material.opacity = Math.min(1, (e - 0.42) / 0.3);
+        const showLab = e > 0.28 && (!info.sel || info.sel === k);
+        labels[k].visible = showLab;
+        labels[k].material.opacity = showLab ? Math.min(1, (e - 0.28) / 0.25) : 0;
       }
     },
     highlight(key) {
       info.sel = key;
       for (const k of ROOM_KEYS) {
         const on = key && k === key;
-        rooms[k].material.emissiveIntensity = on ? 1.25 : (0.32 + info.openAmt * 0.25);
-        rooms[k].material.opacity = key && !on ? 0.28 + info.openAmt * 0.25 : 0.16 + info.openAmt * 0.62;
+        rooms[k].material.emissiveIntensity = on ? 1.35 : (0.32 + info.openAmt * 0.25);
+        rooms[k].material.opacity = key && !on ? 0.22 + info.openAmt * 0.2 : 0.16 + info.openAmt * 0.62;
         if (labels[k].userData.paint) labels[k].userData.paint(on);
+        labels[k].visible = (info.openAmt > 0.28) && (!key || on);
+        labels[k].material.opacity = labels[k].visible ? 1 : 0;
+      }
+    },
+    tickFocus(camera) {
+      if (!camera) return;
+      const cam = new THREE.Vector3(); camera.getWorldPosition(cam);
+      const tmp = new THREE.Vector3(), dir = new THREE.Vector3();
+      for (const k of ROOM_KEYS) {
+        const b = rooms[k], base = roomBase[k], on = info.sel === k && info.openAmt > 0.3;
+        const tgtS = on ? 1.45 : 1;
+        b.scale.setScalar(b.scale.x + (tgtS - b.scale.x) * 0.18);
+        b.getWorldPosition(tmp);
+        dir.copy(cam).sub(tmp);
+        const dist = dir.length() || 1; dir.multiplyScalar(1 / dist);
+        // pop toward the camera and slightly up, in parent space
+        const parent = b.parent;
+        const lift = on ? 0.55 : 0; // world metres — convert via parent later
+        const toward = on ? 0.42 : 0;
+        tmp.copy(base);
+        if (on && parent) {
+          const worldBase = parent.localToWorld(new THREE.Vector3(base.x, base.y, base.z));
+          worldBase.addScaledVector(dir, toward);
+          worldBase.y += lift;
+          parent.worldToLocal(worldBase);
+          tmp.copy(worldBase);
+        }
+        b.position.lerp(tmp, 0.2);
+        labels[k].position.x = b.position.x;
+        labels[k].position.z = b.position.z;
+        const baseLab = labels[k].userData.labY || ((ROOM_BOX[k] && (k === 'work' || k === 'nursery' || k === 'abundia') ? 2.2 : 3.15) + 3.8);
+        labels[k].position.y = on ? baseLab + 4.2 : baseLab;
+        const tgtLabS = on ? 1.25 : 1;
+        const ls = labels[k].userData.s ?? 1;
+        const ns = ls + (tgtLabS - ls) * 0.2;
+        labels[k].userData.s = ns;
+        labels[k].scale.set(20 * ns, 5.1 * ns, 1);
+        if (roomPick[k]) roomPick[k].position.set(b.position.x, b.position.y + 0.4, b.position.z);
       }
     },
     setLabels(lang, names) {
       for (const k of ROOM_KEYS) {
         const c = labelCanvases[k], x = c.getContext('2d');
         const paint = (on) => {
-          x.clearRect(0, 0, 512, 128);
-          x.fillStyle = on ? 'rgba(90,48,16,0.94)' : 'rgba(30,32,36,0.9)';
-          x.beginPath(); x.roundRect(8, 16, 496, 96, 28); x.fill();
-          x.fillStyle = on ? '#fff4d8' : '#ffd9a8';
-          x.font = '700 44px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.fillText(names[k] || k, 256, 66, 460);
+          x.clearRect(0, 0, 1024, 256);
+          x.fillStyle = on ? 'rgba(90,40,10,0.96)' : 'rgba(12,14,18,0.92)';
+          x.beginPath();
+          if (x.roundRect) x.roundRect(16, 28, 992, 200, 40); else x.rect(16, 28, 992, 200);
+          x.fill();
+          x.strokeStyle = on ? '#ffe2a0' : '#ffffff';
+          x.lineWidth = 8; x.stroke();
+          x.fillStyle = on ? '#fff6d8' : '#ffffff';
+          x.font = '800 88px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+          x.fillText(names[k] || k, 512, 130, 920);
           labels[k].material.map.needsUpdate = true;
         };
         labels[k].userData.paint = paint;

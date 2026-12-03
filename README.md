@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.5)
+# Aperto Plaza — services showroom (draft v0.4.6)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -54,3 +54,9 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 ## v0.4.5
 - Entrance fountains: both basins always share the same colour as they cycle yellow → green → red → blue → purple.
 - Courtyard bubblers: red, green, blue, yellow, purple; every 6 seconds each colour moves one bubbler further down the pool, with a smooth ~1.35 s blend.
+
+## v0.4.6
+- Automatic doors at every doorway (glass sliding doors with frames; larger roller doors at the workshop/yard). Closed by default; they open smoothly when you come within about 3 m and close again when you leave. Closed doors block walking; open doorways let you through. Glass walls still block. Presets may teleport through; a door near a destination opens.
+- After the language screen: one smooth 5 s eased forward glide from the landing camera to the start pose, with no zoom-out first and no snap when walking begins.
+- Information point: scaled down about 23% and moved further back into the lobby so there is a clear path from the entrance and room to stand in front of it. Zoom cameras stay at standing eye height (~1.75 m) for people, counters and the model (only a small table, like the Abundia map, leans in a little).
+- In model mode, the bottom “Choose a room” list is gone. Room labels on the miniature are large, high-contrast and billboarded. Tapping a room lifts that block toward you and shows a compact card (name, a short line, “Go there now” / “Walk there”). Tap another room to switch; tap empty space or ✕ to return.

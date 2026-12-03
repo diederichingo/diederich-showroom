@@ -1,7 +1,7 @@
 // v0.4 process stories: 365 Days (seasonal time-lapse), Workshop (mechanical unfolding), Digger work (ground morph).
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.5';
-import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.4.5';
+import * as Art from './art.js?v=0.4.6';
+import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.4.6';
 
 // =============== 365 DAYS: a year in half a minute ===============
 export const DAYS_CAPS = [

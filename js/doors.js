@@ -1,0 +1,192 @@
+// Automatic glass sliding / roller doors. Closed by default; open when the visitor is within ~3 m.
+import * as THREE from 'three';
+
+const SENSE = 3.0;
+const OPEN_K = 5.2;
+
+function distToOpening(px, pz, d) {
+  if (d.axis === 'x') {
+    const x = Math.min(d.a1, Math.max(d.a0, px));
+    return Math.hypot(px - x, pz - d.fixed);
+  }
+  const z = Math.min(d.a1, Math.max(d.a0, pz));
+  return Math.hypot(px - d.fixed, pz - z);
+}
+
+function setCol(c, x0, x1, z0, z1) {
+  c.x0 = Math.min(x0, x1); c.x1 = Math.max(x0, x1);
+  c.z0 = Math.min(z0, z1); c.z1 = Math.max(z0, z1);
+}
+
+export function installDoors({ scene, ext, M, box, bbox, addCol }) {
+  const glassM = new THREE.MeshPhysicalMaterial({
+    color: 0x9fb4c8, transparent: true, opacity: 0.44, roughness: 0.06, metalness: 0.55,
+    envMapIntensity: 0.95, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const frameM = M.char;
+  const doors = [];
+
+  function addSidelight(axis, fixed, a0, a1, h, parent) {
+    const mid = (a0 + a1) / 2, w = Math.abs(a1 - a0);
+    const f = 0.07;
+    if (axis === 'x') {
+      box(mid, h / 2, fixed, w - 0.04, h - 0.08, 0.03, glassM, parent);
+      box(mid, f / 2, fixed, w, f, 0.09, frameM, parent);
+      box(mid, h - f / 2, fixed, w, f, 0.09, frameM, parent);
+      box(a0 + f / 2, h / 2, fixed, f, h, 0.09, frameM, parent);
+      box(a1 - f / 2, h / 2, fixed, f, h, 0.09, frameM, parent);
+      addCol(a0, a1, fixed - 0.06, fixed + 0.06);
+    } else {
+      box(fixed, h / 2, mid, 0.03, h - 0.08, w - 0.04, glassM, parent);
+      box(fixed, f / 2, mid, 0.09, f, w, frameM, parent);
+      box(fixed, h - f / 2, mid, 0.09, f, w, frameM, parent);
+      box(fixed, h / 2, a0 + f / 2, 0.09, h, f, frameM, parent);
+      box(fixed, h / 2, a1 - f / 2, 0.09, h, f, frameM, parent);
+      addCol(fixed - 0.06, fixed + 0.06, a0, a1);
+    }
+  }
+
+  function frameOpening(axis, fixed, a0, a1, h, parent) {
+    const mid = (a0 + a1) / 2, span = a1 - a0;
+    if (axis === 'x') {
+      box(mid, h + 0.06, fixed, span + 0.18, 0.12, 0.16, frameM, parent);
+      box(a0 - 0.05, h / 2, fixed, 0.1, h + 0.12, 0.14, frameM, parent);
+      box(a1 + 0.05, h / 2, fixed, 0.1, h + 0.12, 0.14, frameM, parent);
+      box(mid, 0.02, fixed, span + 0.1, 0.04, 0.14, frameM, parent);
+    } else {
+      box(fixed, h + 0.06, mid, 0.16, 0.12, span + 0.18, frameM, parent);
+      box(fixed, h / 2, a0 - 0.05, 0.14, h + 0.12, 0.1, frameM, parent);
+      box(fixed, h / 2, a1 + 0.05, 0.14, h + 0.12, 0.1, frameM, parent);
+      box(fixed, 0.02, mid, 0.14, 0.04, span + 0.1, frameM, parent);
+    }
+  }
+
+  function makeLeaf(axis, h, leafW, side, parent) {
+    const leaf = new THREE.Group(); parent.add(leaf);
+    const paneW = leafW - 0.04, f = 0.07;
+    if (axis === 'x') {
+      box(0, h / 2, 0, paneW - 0.08, h - 0.14, 0.03, glassM, leaf);
+      box(0, f / 2 + 0.02, 0, paneW, f, 0.08, frameM, leaf);
+      box(0, h - f / 2 - 0.02, 0, paneW, f, 0.08, frameM, leaf);
+      box(-paneW / 2 + f / 2, h / 2, 0, f, h - 0.04, 0.08, frameM, leaf);
+      box(paneW / 2 - f / 2, h / 2, 0, f, h - 0.04, 0.08, frameM, leaf);
+      box(0, h * 0.42, 0, paneW - 0.02, 0.045, 0.08, frameM, leaf);
+      box(side * paneW * 0.22, 1.05, 0, 0.03, 0.36, 0.05, M.copper, leaf);
+    } else {
+      box(0, h / 2, 0, 0.03, h - 0.14, paneW - 0.08, glassM, leaf);
+      box(0, f / 2 + 0.02, 0, 0.08, f, paneW, frameM, leaf);
+      box(0, h - f / 2 - 0.02, 0, 0.08, f, paneW, frameM, leaf);
+      box(0, h / 2, -paneW / 2 + f / 2, 0.08, h - 0.04, f, frameM, leaf);
+      box(0, h / 2, paneW / 2 - f / 2, 0.08, h - 0.04, f, frameM, leaf);
+      box(0, h * 0.42, 0, 0.08, 0.045, paneW - 0.02, frameM, leaf);
+      box(0, 1.05, side * paneW * 0.22, 0.05, 0.36, 0.03, M.copper, leaf);
+    }
+    return leaf;
+  }
+
+  function addSlide(spec) {
+    const { axis, fixed, a0, a1, h } = spec;
+    const parent = spec.parent || scene;
+    const mid = (a0 + a1) / 2, span = a1 - a0, leafW = span / 2;
+    const group = new THREE.Group(); parent.add(group);
+    frameOpening(axis, fixed, a0, a1, h, group);
+    const full = addCol(0, 0, 0, 0, { door: true });
+    const leaves = [-1, 1].map((side) => {
+      const leaf = makeLeaf(axis, h, leafW, side, group);
+      const u0 = mid + side * leafW / 2;
+      const col = addCol(0, 0, 0, 0, { door: true });
+      return { leaf, side, u0, col };
+    });
+    const apply = (amt) => {
+      const slide = amt * (leafW - 0.07);
+      const half = leafW / 2 + 0.05; // overlap at the meeting stile when closed
+      const open = amt > 0.9;
+      if (amt < 0.18) {
+        if (axis === 'x') setCol(full, a0, a1, fixed - 0.08, fixed + 0.08);
+        else setCol(full, fixed - 0.08, fixed + 0.08, a0, a1);
+      } else {
+        setCol(full, 0, 0, 0, 0);
+      }
+      leaves.forEach(({ leaf, side, u0, col }) => {
+        const u = u0 + side * slide;
+        if (axis === 'x') {
+          leaf.position.set(u, 0, fixed);
+          if (open) setCol(col, 0, 0, 0, 0);
+          else setCol(col, u - half, u + half, fixed - 0.08, fixed + 0.08);
+        } else {
+          leaf.position.set(fixed, 0, u);
+          if (open) setCol(col, 0, 0, 0, 0);
+          else setCol(col, fixed - 0.08, fixed + 0.08, u - half, u + half);
+        }
+      });
+    };
+    apply(0);
+    doors.push({ ...spec, amt: 0, apply });
+  }
+
+  function addRoller(spec) {
+    const { axis, fixed, a0, a1, h } = spec;
+    const parent = spec.parent || scene;
+    const mid = (a0 + a1) / 2, span = a1 - a0;
+    const group = new THREE.Group(); parent.add(group);
+    frameOpening(axis, fixed, a0, a1, h, group);
+    // housing box above the opening
+    if (axis === 'x') box(mid, h + 0.22, fixed, span + 0.22, 0.28, 0.28, frameM, group);
+    else box(fixed, h + 0.22, mid, 0.28, 0.28, span + 0.22, frameM, group);
+    const curtain = new THREE.Group(); group.add(curtain);
+    const slats = 11;
+    for (let i = 0; i < slats; i++) {
+      const y = (i + 0.5) / slats * h;
+      const slatH = h / slats - 0.012;
+      if (axis === 'x') box(mid, y, fixed, span - 0.08, slatH, 0.05, i % 4 === 2 ? glassM : frameM, curtain);
+      else box(fixed, y, mid, 0.05, slatH, span - 0.08, i % 4 === 2 ? glassM : frameM, curtain);
+    }
+    const col = addCol(0, 0, 0, 0, { door: true });
+    const apply = (amt) => {
+      curtain.position.y = amt * (h + 0.15);
+      curtain.visible = amt < 0.98;
+      if (amt > 0.88) setCol(col, 0, 0, 0, 0);
+      else if (axis === 'x') setCol(col, a0, a1, fixed - 0.1, fixed + 0.1);
+      else setCol(col, fixed - 0.1, fixed + 0.1, a0, a1);
+    };
+    apply(0);
+    doors.push({ ...spec, amt: 0, apply });
+  }
+
+  // ---- all building passages ----
+  // Main entrance under the arch: sliding pair + fixed sidelights
+  const zg = 4.35;
+  addSidelight('x', zg, -4.6, -2.2, 3.4, ext);
+  addSidelight('x', zg, 2.2, 4.6, 3.4, ext);
+  addSlide({ id: 'entrance', axis: 'x', fixed: zg, a0: -2.2, a1: 2.2, h: 3.4, parent: ext });
+
+  addSlide({ id: 'lobbyFront', axis: 'x', fixed: 3, a0: -2, a1: 2, h: 3.4 });
+  addSlide({ id: 'courtyard', axis: 'x', fixed: -10, a0: -2, a1: 2, h: 3.4 });
+  addSlide({ id: 'officeWing', axis: 'z', fixed: -9, a0: -7.2, a1: -4.8, h: 3.2 });
+  addSlide({ id: 'daysWing', axis: 'z', fixed: 9, a0: -7.2, a1: -4.8, h: 3.2 });
+  [-10, -17, -24, -31].forEach((z, i) => addSlide({ id: 'office' + i, axis: 'x', fixed: z, a0: -13, a1: -11, h: 3.2 }));
+  addSlide({ id: 'rentalCourt', axis: 'z', fixed: -9, a0: -34.5, a1: -32.5, h: 3.2 });
+  addSlide({ id: 'daysShop', axis: 'x', fixed: -10, a0: 13, a1: 16, h: 3.4 });
+  addSlide({ id: 'shopCourt', axis: 'z', fixed: 9, a0: -19.5, a1: -17.5, h: 3.0 });
+  addSlide({ id: 'yardCourt', axis: 'z', fixed: 9, a0: -34, a1: -32, h: 3.0 });
+  addRoller({ id: 'shopYard', axis: 'x', fixed: -28, a0: 12, a1: 18, h: 3.6 });
+  addRoller({ id: 'yardEast', axis: 'z', fixed: 21, a0: -35, a1: -29.5, h: 3.8, parent: ext });
+
+  function updateDoors(dt, visitor, dests = []) {
+    const px = visitor.x, pz = visitor.z;
+    for (const d of doors) {
+      let want = distToOpening(px, pz, d) < SENSE;
+      if (!want) {
+        for (const p of dests) {
+          if (p && distToOpening(p.x ?? p.X, p.z ?? p.Z, d) < SENSE) { want = true; break; }
+        }
+      }
+      const tgt = want ? 1 : 0;
+      d.amt += (tgt - d.amt) * (1 - Math.exp(-OPEN_K * dt));
+      if (Math.abs(d.amt - tgt) < 0.003) d.amt = tgt;
+      d.apply(d.amt);
+    }
+  }
+
+  return { doors, updateDoors };
+}

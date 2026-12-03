@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.5';
-import * as Look from './look.js?v=0.4.5';
-import { buildNursery } from './nursery.js?v=0.4.5';
-import { buildMiniPlaza } from './mini.js?v=0.4.5';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.5';
+import * as Art from './art.js?v=0.4.6';
+import * as Look from './look.js?v=0.4.6';
+import { buildNursery } from './nursery.js?v=0.4.6';
+import { buildMiniPlaza } from './mini.js?v=0.4.6';
+import { installDoors } from './doors.js?v=0.4.6';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.6';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -234,7 +235,7 @@ export function buildWorld(renderer) {
   const box = (x, y, z, w, h, d, mat, parent = scene) => { const m = new THREE.Mesh(boxGeo(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; };
   const bbox = (x0, y0, z0, x1, y1, z1, mat, parent) => box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, mat, parent);
   const cyl = (x, y, z, r0, r1, h, mat, parent = scene, seg = 16) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), mat); m.position.set(x, y, z); parent.add(m); return m; };
-  const addCol = (x0, x1, z0, z1) => colliders.push({ x0, x1, z0, z1 });
+  const addCol = (x0, x1, z0, z1, extra) => { const c = { x0, x1, z0, z1, ...(extra || {}) }; colliders.push(c); return c; };
   const colBox = (cx, cz, w, d) => addCol(cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2);
 
   // walls. axis 'x': runs along x at z=fixed; 'z': runs along z at x=fixed. gaps: {a,b,y0,y1,glass}
@@ -483,6 +484,8 @@ export function buildWorld(renderer) {
   wall('z', 47, -42, -25, { h: 1.2, inMat: M.leafDark }); wall('x', -42, 21, 47, { h: 1.2, inMat: M.leafDark }); wall('x', -25, 21, 47, { h: 1.2, inMat: M.leafDark });
   // courtyard north edge: low planter wall with glass balustrade-ish hedge
   wall('x', -38, -9, 9, { h: 0.9, inMat: M.stone, e0: 0, e1: 0 });
+  const doorFX = installDoors({ scene, ext, M, box, bbox, addCol });
+
   glow(0, -24, 14, 20); glow(30, -33, 18, 12);
 
   // ---------- vegetation ----------
@@ -645,9 +648,9 @@ export function buildWorld(renderer) {
   // ---------- INFORMATION POINT: a true miniature of Aperto Plaza on a pedestal ----------
   info = buildMiniPlaza({ M, Art, tex, box, bbox, cyl, rrPath, makeDigger, BUILDING_NAME, SLOGAN, pick, langDraw });
   scene.add(info.root);
-  colBox(3.05, -3.15, 3.4, 2.7);
+  colBox(4.0, -5.55, 2.75, 2.2);
   view('info', info.viewClosed.center, info.viewClosed.normal, info.viewClosed.size, { sizeP: info.viewClosed.sizeP, minD: info.viewClosed.minD });
-  marker('info', 0, V(3.05, 1.95, -3.15));
+  marker('info', 0, V(4.0, 1.85, -5.55));
 
   // ---------- RENTAL desk (R5) ----------
   {
@@ -807,5 +810,5 @@ export function buildWorld(renderer) {
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
     });
   }
-  return { nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }
