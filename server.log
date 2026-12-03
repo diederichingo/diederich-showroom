@@ -426,3 +426,16 @@
 127.0.0.1 - - [03/Dec/2026 13:10:35] "GET /js/plants.js HTTP/1.1" 200 -
 127.0.0.1 - - [03/Dec/2026 13:10:35] "GET /js/nursery.js HTTP/1.1" 200 -
 127.0.0.1 - - [03/Dec/2026 13:10:36] "GET /version.json?t=1796303436935 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /index.html?help=1&lang=pt HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /style.css?v=0.3.0 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/main.js?v=0.3.0 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/content.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/world.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/art.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/look.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/stories2.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/config.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/story.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/plants.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:32] "GET /js/nursery.js HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 13:15:33] "GET /version.json?t=1796303733992 HTTP/1.1" 200 -
