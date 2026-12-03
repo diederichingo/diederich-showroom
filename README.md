@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (first draft v0.2.0)
+# Aperto Plaza — services showroom (draft v0.3.0)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -10,3 +10,11 @@ When you change `js/config.js` APP_VERSION also change `version.json` (the page 
 
 Controls: orbit outside (drag / pinch / wheel); "Walk" = first person (WASD + mouse drag, or touch stick + drag). Tap once = zoom + short text, tap again = full detail panel.
 Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs` (Playwright + headless Chromium).
+
+## v0.3.0 additions
+- `js/look.js`: dusk sky shader, wet-stone/lawn ground shader, water shader, environment map, bloom (EffectComposer, Smooth quality only).
+- Front shell, facade sign (name + slogan, `SLOGAN` in config.js), car park + totem: `js/world.js`.
+- Landing / language choice on the car park (skipped with `?lang=pt` or `?lang=en`). Languages: `LANGS` in config.js; missing texts fall back to EN.
+- Garden nursery: plants + texts `js/plants.js`, 3D display `js/nursery.js`; basket + order request (no payment, no prices) in `js/main.js`.
+- Process stories: design `js/story.js`; animation + planning `js/stories2.js`.
+- Tests: `node tools/presets.mjs desktop|phone` (every preset + zoom + nursery/basket, OUT=dir), `LANDING=1 node tools/dev.mjs phone landing=` for the welcome screen. Run them one at a time (headless swiftshader + bloom is slow). Gap list: GAPS.md.

@@ -21,7 +21,7 @@ for (const st of process.argv.slice(3)) {
   await page.waitForTimeout(300);
   await page.waitForFunction(() => ['free', 'zoom', 'panel', 'story', 'landing'].includes(__showroom.S.ui), null, { timeout: 90000 }).catch(() => logs.push('timeout ' + name));
   await page.waitForTimeout(name.startsWith('z') ? 1200 : 500);
-  if (!name.startsWith('_')) await page.screenshot({ path: `${outd}${vpn}_${name}.png` });
+  if (!name.startsWith('_')) await page.screenshot({ path: `${outd}${vpn}_${name}.png`, timeout: 180000 });
 }
 console.log(logs.length ? logs.slice(0, 12).join('\n') : 'no console errors');
 await browser.close();

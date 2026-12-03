@@ -4,6 +4,7 @@ import * as Art from './art.js';
 import { buildWorld } from './world.js';
 import { makeComposer } from './look.js';
 import { createDesignStory, DUR } from './story.js';
+import { createAnimationStory, createPlanningStory } from './stories2.js';
 import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -255,7 +256,7 @@ function applyLang() {
   document.title = BUILDING_NAME + ' — ' + u.brand;
   $('presets').innerHTML = Object.keys(PRESETS).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
   $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a>`;
-  W.langApply(L); story.setLang(L);
+  W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
   $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause;
   updateChrome();
   if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
@@ -275,9 +276,11 @@ function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer)
 // ---------------- process stories ("Start the process") ----------------
 const STORY_ITEMS = ['design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
 const story = createDesignStory(W, (m) => W.pick(m, 'design', 0));
-const STORIES = { design: story };                  // other rooms: "coming soon" (not built yet)
+story.caps = DESIGN_STORY;
+const STORIES = { design: story, animation: createAnimationStory(W), planning: createPlanningStory(W) };   // other rooms: "coming soon" (not built yet)
+const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
-const capNow = () => { let c = null; for (const b of DESIGN_STORY) if (SP.T >= b.t) c = b; return c; };
+const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };
 function showCaption() { const c = capNow(); $('caption').textContent = c ? c[S.lang] : ''; $('caption').classList.toggle('hidden', !c); $('sPause').textContent = SP.paused ? U().resume : U().pause; }
 function startBtn() {
   const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
@@ -290,19 +293,20 @@ function startStory(id) {
   const was = S.ui === 'zoom' && S.saved ? S.saved : { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   SP.saved = { pos: was.pos.clone(), quat: was.quat.clone(), fov: was.fov }; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   if (S.ui === 'zoom') closeCard();
-  F = null; SP.T = 0; SP.paused = false; SP.cur = id; hideHelp(); setUI('story'); showCaption(); story.apply(0);
+  F = null; SP.T = 0; SP.paused = false; SP.cur = id; hideHelp(); setUI('story'); showCaption(); curS().apply(0.001);
   for (const k in W.items) (W.items[k].markers || []).forEach((s) => { s.visible = false; });
 }
 function endStory(skip) {
-  SP.cur = null; $('caption').classList.add('hidden'); story.apply(DUR);
+  const cs = curS(); cs.apply(cs.dur); cs.end && cs.end(); SP.cur = null; $('caption').classList.add('hidden');
   const s = SP.saved; fly(s.pos, s.quat, s.fov, skip ? 0.9 : 0.5, () => { setUI('free'); camera.fov = s.fov; camera.updateProjectionMatrix(); });
 }
 function stepStory(dt) {
   if (!SP.paused) SP.T += dt;
-  if (SP.T >= DUR) { endStory(false); return; }
-  const T = SP.T; story.apply(T);
-  const P = story.path(T), q = lookQuat(P.pos, P.look);
-  const bIn = sm(T / 1.6), bOut = sm((T - (DUR - 2.0)) / 2.0);
+  const cs = curS(), D = cs.dur;
+  if (SP.T >= D) { endStory(false); return; }
+  const T = SP.T; cs.apply(T);
+  const P = cs.path(T), q = lookQuat(P.pos, P.look);
+  const bIn = sm(T / 1.6), bOut = sm((T - (D - 2.0)) / 2.0);
   let pos = P.pos.clone(), qq = q.clone(), fov = camera.aspect < 1 ? Math.min(100, P.fov * 1.8) : P.fov;
   const fr = SP.from; pos.lerpVectors(fr.pos, pos, bIn); qq.slerpQuaternions(fr.quat, q, bIn); fov = fr.fov + (fov - fr.fov) * bIn;
   if (bOut > 0) { const sv = SP.saved; pos.lerp(sv.pos, bOut); qq.slerp(sv.quat, bOut); fov += (sv.fov - fov) * bOut; }
