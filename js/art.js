@@ -356,3 +356,23 @@ export function drawAnimFrame(c, t) {
   x.fillStyle = `rgb(${mix(225, 90, d)},${mix(218, 85, d)},${mix(200, 90, d)})`; x.fillRect(-150, 0, 300, 100); x.fillStyle = `rgb(${mix(95, 40, d)},${mix(72, 34, d)},${mix(55, 30, d)})`; x.beginPath(); x.moveTo(-170, 0); x.lineTo(0, -70); x.lineTo(170, 0); x.fill();
   x.fillStyle = d > 0.35 ? '#ffd27a' : '#9fb4c4'; [-110, -20, 70].forEach((wx) => x.fillRect(wx, 28, 44, 44)); x.restore();
 }
+// v0.3 facade sign: name (never translated) and slogan, light lettering for the dusk glass
+export function drawFacadeSign(c, name, slogan) {
+  const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.shadowColor = 'rgba(255,190,120,0.55)'; x.shadowBlur = 18;
+  x.fillStyle = '#fff6ea'; x.font = '300 210px "Helvetica Neue", "Segoe UI", Arial, sans-serif'; try { x.letterSpacing = '16px'; } catch (e) { /* older canvas */ }
+  x.fillText(name, W / 2, 205);
+  x.shadowBlur = 0; x.fillStyle = '#ffb36b'; x.fillRect(W / 2 - 330, 250, 660, 6);
+  x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 10; x.fillStyle = '#ffe6c8'; x.font = 'italic 600 150px Georgia, "Times New Roman", serif'; try { x.letterSpacing = '2px'; } catch (e) { /* */ }
+  x.fillText(slogan, W / 2, 430, W - 60);
+}
+// v0.3 totem at the car park: dark stone, name + slogan + small trades line
+export function drawTotem(c, name, slogan, sub) {
+  const x = c.getContext('2d'), W = c.width, H = c.height; x.fillStyle = '#1c1f24'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#b4693a'; x.lineWidth = 6; x.strokeRect(14, 14, W - 28, H - 28);
+  x.textAlign = 'center'; x.fillStyle = '#f4efe6'; x.font = '300 120px "Helvetica Neue", Arial, sans-serif'; x.fillText(name.split(' ')[0], W / 2, 230); x.fillText(name.split(' ').slice(1).join(' '), W / 2, 360);
+  x.fillStyle = '#ffb36b'; x.fillRect(W / 2 - 120, 410, 240, 5);
+  x.fillStyle = '#ffd9b0'; x.font = 'italic 54px Georgia, serif'; wrap(x, slogan, W / 2, 500, W - 90, 64, 3);
+  x.fillStyle = '#9aa0a8'; x.font = '36px "Helvetica Neue", Arial, sans-serif'; wrap(x, sub, W / 2, H - 110, W - 90, 44, 2);
+}

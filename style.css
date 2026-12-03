@@ -68,3 +68,34 @@ body.portrait #foot,body.zoom #foot,body.panel #foot,body.story #foot{display:no
 body.story #storybar{display:flex}
 body.story #top,body.story #corner,body.story #joy,body.story #btnStart{display:none!important}
 body.guiding #presets{opacity:.5}
+/* ---- v0.3: basket, nursery, landing ---- */
+.basket{pointer-events:auto;margin-left:auto;display:flex;align-items:center;gap:6px;border:0;background:rgba(247,244,237,.94);color:var(--ch);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);position:relative}
+.basket b{background:#3f7a3a;color:#fff;border-radius:999px;min-width:20px;height:20px;line-height:20px;font-size:12px;text-align:center;padding:0 5px}
+.basket.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.18)}}
+@media (max-width:600px){#basketL{display:none}}
+.primary.green{background:#3f7a3a}.primary.green:active{background:#2c5a28}
+.latin{font-style:italic;color:#5a6a4a;margin:-6px 0 10px}
+.basketAdd{background:#3f7a3a;width:auto}
+.blist{list-style:none;padding:0!important;margin:10px 0 16px!important}
+.blist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e6dfd0}
+.blist li>div{flex:1;display:flex;flex-direction:column}.blist li i{color:#6b6b6b;font-size:13px}
+.blist.small li{padding:6px 0;font-size:15px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:34px;height:34px;border-radius:50%;border:1px solid #cfc6b4;background:#fff;font-size:18px}
+.rm{border:0;background:transparent;color:#a0522d;font-weight:600;text-decoration:underline}
+.linkbtn{border:0;background:transparent;color:var(--cu2);font-weight:700;padding:8px 0;font-size:15px}
+.bform{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.bform label{display:flex;flex-direction:column;font-weight:600;font-size:14px;gap:4px}
+.bform input,.bform textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid #cfc6b4;border-radius:10px;background:#fff}
+.bform fieldset{border:1px solid #e0d8c7;border-radius:10px;padding:8px 12px}.bform legend{font-weight:600;font-size:14px}
+.bform label.r{flex-direction:row;align-items:center;gap:8px;font-weight:400;padding:4px 0}
+.err{color:#a3261c;font-weight:600}
+pre.summary{white-space:pre-wrap;background:#f1ece0;border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,Menlo,monospace}
+#landing{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:0 16px calc(40px + var(--safe-b));background:linear-gradient(to bottom,rgba(8,12,24,0) 35%,rgba(8,12,24,.72))}
+#landing.hidden{display:none}
+.lbox{max-width:560px;width:100%;text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.lname{font:300 44px/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.06em}
+.lslog{margin:8px 0 18px;font:italic 20px/1.4 Georgia,serif;color:#ffd9b0;display:flex;flex-direction:column}
+.lq{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:12px}
+.lbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.lbtns .primary{width:auto;min-width:150px;padding:14px 22px;font-size:17px}
+.lsub{margin-top:16px;font-size:13px;opacity:.7}
+body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,body.landing #joy,body.landing #help,body.landing #btnStart{display:none!important}

@@ -7,7 +7,7 @@
 <title>Aperto Plaza — Showroom de Serviços</title>
 <link rel="stylesheet" href="style.css?v=0.2.0">
 <script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
 </script>
 </head>
 <body>
@@ -17,7 +17,8 @@
 <header id="top">
   <div class="row">
     <div id="brand"><b id="brandName"></b><span id="brandSub"></span></div>
-    <div id="lang" role="group" aria-label="Language"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+    <div id="lang" role="group" aria-label="Language"></div>
+    <button id="basketBtn" class="basket"><span aria-hidden="true">🧺</span><span id="basketL"></span><b id="basketN" class="hidden">0</b></button>
   </div>
   <nav id="presets"></nav>
 </header>
@@ -39,7 +40,7 @@
   <button id="cardBack" class="x" aria-label="Back">✕</button>
   <h2 id="cardTitle"></h2>
   <p id="cardText"></p>
-  <div class="cbtns"><button id="cardOpen" class="primary"></button><button id="cardGuide" class="primary hidden"></button><button id="cardStart" class="primary alt hidden"></button></div>
+  <div class="cbtns"><button id="cardOpen" class="primary"></button><button id="cardGuide" class="primary hidden"></button><button id="cardBasket" class="primary green hidden"></button><button id="cardStart" class="primary alt hidden"></button></div>
 </section>
 
 <div id="panelWrap" class="hidden" role="dialog" aria-modal="true">
@@ -49,6 +50,7 @@
   </article>
 </div>
 
+<div id="landing" class="hidden"></div>
 <div id="err" class="hidden"></div>
 <script type="module" src="js/main.js?v=0.2.0"></script>
 </body>

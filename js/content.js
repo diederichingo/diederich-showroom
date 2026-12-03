@@ -55,8 +55,8 @@ export const ITEMS = {
     short: L(`This is a small model of the building. Tap a room and I will take you there. Offices on the left. Courtyard in the middle. Workshop, homestead and yard on the right.`,
       `Este é um pequeno modelo do edifício. Toquem numa sala e eu levo-vos lá. Escritórios à esquerda. Pátio ao meio. Oficina, horta e pátio de trabalho à direita.`),
     sections: [{ k: 'dir', h: L('Directory', 'Diretório'), b: UL(
-      [`**Offices:** house design and 3D walkthroughs · animation · project planning · websites and Aperto · digger rental (machine only).`, `**Courtyard:** Abundia, a community map for sharing what the land gives.`, `**Workshop wing:** 365 Days, a journey toward self-sufficiency · metal workshop (welding, blacksmithing, copper, mechanics) · digger work and the yard (earthworks with an operator).`],
-      [`**Escritórios:** desenho de casas e visitas virtuais 3D · animação · planeamento de projeto · sítios web e Aperto · aluguer da escavadora (só a máquina).`, `**Pátio:** Abundia, um mapa da comunidade para partilhar o que a terra dá.`, `**Ala da oficina:** 365 Days, um caminho para a autosuficiência · oficina de metal (soldadura, forja, cobre, mecânica) · trabalho com a escavadora e o pátio (movimentação de terras com operador).`]) }], visuals: [],
+      [`**Offices:** house design and 3D walkthroughs · animation · project planning · websites and Aperto · digger rental (machine only).`, `**Courtyard:** the garden nursery, with plants for gardens around Monsanto, and the Abundia corner, a community map for sharing what the land gives.`, `**Workshop wing:** 365 Days, a journey toward self-sufficiency · metal workshop (welding, blacksmithing, copper, mechanics) · digger work and the yard (earthworks with an operator).`],
+      [`**Escritórios:** desenho de casas e visitas virtuais 3D · animação · planeamento de projeto · sítios web e Aperto · aluguer da escavadora (só a máquina).`, `**Pátio:** o viveiro, com plantas para jardins à volta de Monsanto, e o canto Abundia, um mapa da comunidade para partilhar o que a terra dá.`, `**Ala da oficina:** 365 Days, um caminho para a autosuficiência · oficina de metal (soldadura, forja, cobre, mecânica) · trabalho com a escavadora e o pátio (movimentação de terras com operador).`]) }], visuals: [],
   },
   design: {
     title: L('House and project design & 3D walkthroughs', 'Desenho de casas e projetos e visitas virtuais 3D'),
@@ -177,3 +177,27 @@ export const DESIGN_STORY = [
   { t: 32.0, en: 'Windows, services and rooms fall into place.', pt: 'Janelas, instalações e divisões encaixam-se.' },
   { t: 37.0, en: 'And here is the house, ready to walk.', pt: 'E aqui está a casa, pronta a percorrer.' },
 ];
+
+// ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
+import { PLANTS, NURSERY } from './plants.js';
+PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
+ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
+ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };
+Object.assign(UI.pt, {
+  addBasket: 'Adicionar ao cesto', inBasket: 'No cesto', basket: 'Cesto', basketEmpty: 'O cesto está vazio. Toque numa planta do viveiro e adicione-a.',
+  remove: 'Remover', order: 'Encomendar', orderTitle: 'Pedido de encomenda', backBasket: '‹ Voltar ao cesto',
+  fName: 'Nome', fContact: 'Telefone ou e-mail', fPlace: 'Localidade', fWay: 'Como prefere receber', fPick: 'Levantar no viveiro', fDeliver: 'Entrega (a combinar)', fNote: 'Nota (opcional)',
+  prepare: 'Preparar pedido', summary: 'Resumo do pedido', reqNote: 'Isto é um pedido, não uma compra. Não há pagamento aqui. Confirmamos a disponibilidade por telefone ou e-mail.',
+  sendMail: 'Enviar este pedido por e-mail', newOrder: 'Novo pedido', qty: 'Quantidade', need: 'Preencha o nome e um contacto, por favor.',
+  welcomeQ: 'Escolha a língua', enter: 'Entrar', landingSub: 'Uma visita ao edifício: escritórios, viveiro, oficina e pátio.',
+});
+Object.assign(UI.en, {
+  addBasket: 'Add to basket', inBasket: 'In basket', basket: 'Basket', basketEmpty: 'Your basket is empty. Tap a plant in the nursery and add it.',
+  remove: 'Remove', order: 'Order', orderTitle: 'Order request', backBasket: '‹ Back to basket',
+  fName: 'Name', fContact: 'Phone or e-mail', fPlace: 'Town or village', fWay: 'How would you like it', fPick: 'Collect at the nursery', fDeliver: 'Delivery (to agree)', fNote: 'Note (optional)',
+  prepare: 'Prepare request', summary: 'Request summary', reqNote: 'This is a request, not a purchase. No payment is taken here. We will confirm availability by phone or e-mail.',
+  sendMail: 'Send this request by e-mail', newOrder: 'New request', qty: 'Quantity', need: 'Please fill in your name and a contact.',
+  welcomeQ: 'Choose your language', enter: 'Enter', landingSub: 'A walk through the building: offices, garden nursery, workshop and yard.',
+});
+UI.pt.presets = { exterior: 'Exterior', reception: 'Receção', design: 'Desenho e 3D', animation: 'Animação', planning: 'Planeamento', websites: 'Sítios web', rental: 'Aluguer', nursery: 'Viveiro', abundia: 'Abundia', days: '365 Days', workshop: 'Oficina', work: 'Escavadora / Pátio' };
+UI.en.presets = { exterior: 'Exterior', reception: 'Reception', design: 'Design & 3D', animation: 'Animation', planning: 'Planning', websites: 'Websites', rental: 'Digger rental', nursery: 'Nursery', abundia: 'Abundia', days: '365 Days', workshop: 'Workshop', work: 'Digger work / Yard' };

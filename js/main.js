@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js';
 import * as Art from './art.js';
 import { buildWorld } from './world.js';
+import { makeComposer } from './look.js';
 import { createDesignStory, DUR } from './story.js';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL } from './config.js';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -22,8 +23,9 @@ renderer.setPixelRatio(pixelRatio());
 const W = buildWorld(renderer);
 const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 500);
 let walkFov = 65;
+let comp = null;
 function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(pixelRatio()); renderer.setSize(w, h, false);
+  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(pixelRatio()); renderer.setSize(w, h, false); if (comp) { comp.setPixelRatio(pixelRatio()); comp.setSize(w, h); }
   camera.aspect = w / h; walkFov = w / h < 1 ? 80 : 65;
   if (S.ui === 'free') camera.fov = S.mode === 'orbit' ? 50 : walkFov; camera.updateProjectionMatrix();
   document.body.classList.toggle('portrait', w / h < 1);
@@ -32,7 +34,8 @@ function resize() {
 
 // ---------------- state ----------------
 const S = { lang: qs.get('lang') || localStorage.getItem('ds-lang') || 'pt', mode: 'orbit', ui: 'free', item: null, view: 0, saved: null, panel: null, preset: 'exterior', room: null, zone: null };
-if (!['pt', 'en'].includes(S.lang)) S.lang = 'pt';
+if (!LANGS.some((l) => l.code === S.lang)) S.lang = 'pt';
+const U = () => UI[S.lang] ?? UI.en;
 const orbit = { az: 0.35, el: 0.3, r: 78, tx: 12, ty: 2, tz: -14, vaz: 0, vel: 0, vr: 0 };
 const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0 };
 const PRESETS = {
@@ -43,7 +46,8 @@ const PRESETS = {
   planning: { x: -12.2, z: -20.5, yaw: Math.PI / 2 },
   websites: { x: -12.2, z: -27.5, yaw: Math.PI / 2 },
   rental: { x: -12.2, z: -34.5, yaw: Math.PI / 2 },
-  abundia: { x: 0, z: -13, yaw: 0 },
+  nursery: { x: -2.4, z: -10.9, yaw: 0.3 },
+  abundia: { x: 3.4, z: -24.5, yaw: -Math.PI / 2 },
   days: { x: 12.5, z: -6.5, yaw: -Math.PI / 2 },
   workshop: { x: 12.5, z: -19, yaw: -Math.PI / 2 },
   work: { x: 20, z: -32, yaw: -Math.PI / 2 },
@@ -54,7 +58,7 @@ const EYE = 1.7, RADIUS = 0.3;
 // ---------------- helpers ----------------
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-const t = (o) => o[S.lang];
+const t = (o) => o[S.lang] ?? o.en;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]/g, '<span class="tbc">[$1]</span>');
 function orbitPose(o = orbit) {
@@ -118,12 +122,13 @@ function zoomPose(id, vi) {
   return { pos, quat: lookQuat(pos, look), fov };
 }
 function cardFill() {
-  const u = UI[S.lang], it = ITEMS[S.item]; if (!it) return;
+  const u = U(), it = ITEMS[S.item]; if (!it) return;
   const sel = S.item === 'info' && S.room;
   $('cardTitle').textContent = sel ? t(ROOMS[S.room]) : t(it.title);
   $('cardText').textContent = sel ? '' : (S.item === 'info' ? t(it.short) + ' ' + u.tapRoom : t(it.short));
   $('cardOpen').textContent = u.open + '  ›'; $('cardGuide').textContent = u.guide + '  →'; $('cardGuide').classList.toggle('hidden', !sel);
   $('cardOpen').classList.toggle('hidden', !!sel);
+  const pl = isPlant(S.item); $('cardBasket').classList.toggle('hidden', !pl); if (pl) $('cardBasket').textContent = basketLabel(S.item);
   const st = STORY_ITEMS.includes(S.item);
   $('cardStart').classList.toggle('hidden', !st); if (st) { const ok = !!STORIES[S.item]; $('cardStart').textContent = ok ? '▶  ' + u.start : u.soon; $('cardStart').classList.toggle('disabled', !ok); }
 }
@@ -167,22 +172,85 @@ function blocksHTML(blocks) {
 function visualsHTML(keys) {
   if (!keys || !keys.length) return '';
   const imgs = keys.filter((k) => k !== 'flow' && k !== 'hourMeter').map((k) => `<img src="${visSrc(k)}" alt="">`).join('');
-  const flow = keys.includes('flow') ? `<div class="flow">${UI[S.lang].flow.map((x) => `<span class="b">${x}</span>`).join('<i>→</i>')}</div>` : '';
-  const hm = keys.includes('hourMeter') ? `<img src="${visSrc('hourMeter')}" alt="" style="max-width:420px"><div class="cap">${UI[S.lang].hourmeter}</div>` : '';
+  const flow = keys.includes('flow') ? `<div class="flow">${U().flow.map((x) => `<span class="b">${x}</span>`).join('<i>→</i>')}</div>` : '';
+  const hm = keys.includes('hourMeter') ? `<img src="${visSrc('hourMeter')}" alt="" style="max-width:420px"><div class="cap">${U().hourmeter}</div>` : '';
   return `<div class="vis">${imgs}</div>${flow}${hm}`;
 }
 function renderPanel() {
-  const body = $('panelBody'), L = S.lang, it = ITEMS[S.panel]; if (!it) return;
-  body.innerHTML = `<h2>${t(it.title)}</h2>${visualsHTML(it.visuals)}` + it.sections.map((s) => `<h3>${t(s.h)}</h3>${blocksHTML(s.b[L])}`).join('');
-  $('panelClose').textContent = '✕  ' + UI[L].close; $('panel').scrollTop = 0;
+  const body = $('panelBody'), L = S.lang;
+  if (S.panel === 'basket') { renderBasket(); $('panelClose').textContent = '✕  ' + U().close; return; }
+  const it = ITEMS[S.panel]; if (!it) return;
+  const bb = isPlant(S.panel) ? `<p class="latin">${esc(it.plant.latin)}</p><button class="primary basketAdd" data-id="${S.panel}">${basketLabel(S.panel)}</button>` : '';
+  body.innerHTML = `<h2>${t(it.title)}</h2>${bb}${visualsHTML(it.visuals)}` + it.sections.map((s) => `<h3>${t(s.h)}</h3>${blocksHTML(s.b[L] ?? s.b.en)}`).join('') + (bb ? `<div style="margin-top:18px">${bb.replace(/<p.*?<\/p>/, '')}</div>` : '');
+  $('panelClose').textContent = '✕  ' + (UI[L] ?? UI.en).close; $('panel').scrollTop = 0;
 }
 function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classList.remove('hidden'); setUI('panel'); hideHelp(); }
 function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(S.item ? 'zoom' : 'free'); }
 
+// ---------------- v0.3 basket (nursery plants; a request, not a purchase; no prices) ----------------
+const isPlant = (id) => !!id && id.startsWith('plant_');
+let basket = {}; try { basket = JSON.parse(localStorage.getItem('ds-basket') || '{}') || {}; } catch (e) { basket = {}; }
+const bCount = () => Object.values(basket).reduce((a, b) => a + b, 0);
+const basketLabel = (id) => (basket[id] ? '✓ ' + U().inBasket + ' (' + basket[id] + ')  ＋' : '＋  ' + U().addBasket);
+let bView = 'list', orderData = { name: '', contact: '', place: '', way: 'pick', note: '' };
+function saveBasket() { try { localStorage.setItem('ds-basket', JSON.stringify(basket)); } catch (e) { /* ignore */ } updateBasketBtn(); }
+function updateBasketBtn() { const n = bCount(); $('basketN').textContent = n; $('basketN').classList.toggle('hidden', !n); $('basketBtn').setAttribute('aria-label', U().basket + ' (' + n + ')'); $('basketL').textContent = U().basket; }
+function addToBasket(id) { basket[id] = (basket[id] || 0) + 1; saveBasket(); if (S.item === id) cardFill(); if (S.panel === id) renderPanel(); const b = $('basketBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+function setQty(id, q) { if (q <= 0) delete basket[id]; else basket[id] = q; saveBasket(); renderPanel(); }
+function openBasket() { if (S.ui === 'story' || S.ui === 'flying') return; bView = 'list'; S.panelFrom = S.panel; openPanel('basket'); }
+function basketLines() { return Object.keys(basket).filter((id) => ITEMS[id]).map((id) => ({ id, name: t(ITEMS[id].title), latin: ITEMS[id].plant.latin, q: basket[id] })); }
+function renderBasket() {
+  const u = U(), body = $('panelBody'), lines = basketLines();
+  if (bView === 'list') {
+    body.innerHTML = `<h2>🧺 ${u.basket}</h2>` + (lines.length ? `<ul class="blist">${lines.map((l) => `<li><div><b>${esc(l.name)}</b><i>${esc(l.latin)}</i></div><span class="qty"><button data-q="${l.id}" data-d="-1" aria-label="-">−</button><b>${l.q}</b><button data-q="${l.id}" data-d="1" aria-label="+">＋</button></span><button class="rm" data-rm="${l.id}">${u.remove}</button></li>`).join('')}</ul><button class="primary" id="bOrder">${u.order} / ${S.lang === 'pt' ? 'Order' : 'Encomendar'}</button>` : `<p>${u.basketEmpty}</p>`);
+  } else if (bView === 'form') {
+    const o = orderData;
+    body.innerHTML = `<h2>${u.orderTitle}</h2><button class="linkbtn" id="bBack">${u.backBasket}</button><ul class="blist small">${lines.map((l) => `<li><div><b>${esc(l.name)}</b></div><span>× ${l.q}</span></li>`).join('')}</ul>
+      <form id="bForm" class="bform"><label>${u.fName}<input name="name" autocomplete="name" value="${esc(o.name)}"></label><label>${u.fContact}<input name="contact" autocomplete="tel" value="${esc(o.contact)}"></label><label>${u.fPlace}<input name="place" value="${esc(o.place)}"></label>
+      <fieldset><legend>${u.fWay}</legend><label class="r"><input type="radio" name="way" value="pick" ${o.way === 'pick' ? 'checked' : ''}> ${u.fPick}</label><label class="r"><input type="radio" name="way" value="deliver" ${o.way === 'deliver' ? 'checked' : ''}> ${u.fDeliver}</label></fieldset>
+      <label>${u.fNote}<textarea name="note" rows="3">${esc(o.note)}</textarea></label><p class="err hidden" id="bErr">${u.need}</p><button class="primary" type="submit">${u.prepare}</button></form><p class="cap">${u.reqNote}</p>`;
+  } else {
+    const o = orderData, way = o.way === 'pick' ? u.fPick : u.fDeliver;
+    const txt = `${u.orderTitle} — ${BUILDING_NAME}\n\n${lines.map((l) => `- ${l.name} (${l.latin}) × ${l.q}`).join('\n')}\n\n${u.fName}: ${o.name}\n${u.fContact}: ${o.contact}\n${u.fPlace}: ${o.place}\n${u.fWay}: ${way}\n${o.note ? u.fNote + ': ' + o.note + '\n' : ''}`;
+    body.innerHTML = `<h2>✓ ${u.summary}</h2><pre class="summary">${esc(txt)}</pre><p>${u.reqNote}</p><p class="cap">${esc(contactLine(S.lang))}</p>
+      <a class="primary" style="display:inline-block;text-decoration:none;text-align:center" href="mailto:${EMAIL}?subject=${encodeURIComponent(u.orderTitle + ' — ' + BUILDING_NAME)}&body=${encodeURIComponent(txt)}">${u.sendMail}</a> <button class="linkbtn" id="bBack">${u.backBasket}</button>`;
+  }
+}
+$('panelBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('basketAdd')) { addToBasket(b.dataset.id); return; }
+  if (b.dataset.q) { setQty(b.dataset.q, (basket[b.dataset.q] || 0) + +b.dataset.d); return; }
+  if (b.dataset.rm) { setQty(b.dataset.rm, 0); return; }
+  if (b.id === 'bOrder') { bView = 'form'; renderPanel(); $('panel').scrollTop = 0; return; }
+  if (b.id === 'bBack') { bView = 'list'; renderPanel(); }
+});
+$('panelBody').addEventListener('submit', (e) => {
+  e.preventDefault(); const f = new FormData(e.target); orderData = { name: (f.get('name') || '').trim(), contact: (f.get('contact') || '').trim(), place: (f.get('place') || '').trim(), way: f.get('way') || 'pick', note: (f.get('note') || '').trim() };
+  if (!orderData.name || !orderData.contact) { $('bErr').classList.remove('hidden'); return; } bView = 'done'; renderPanel(); $('panel').scrollTop = 0;
+});
+
+// ---------------- v0.3 landing: choose the language on the car park before the entrance ----------------
+const landing = { on: !qs.has('lang') && !qs.has('nolanding'), t: 0 };
+function landingPose(tt) { const L = W.park.landing; const pos = L.pos.clone(); pos.x += Math.sin(tt * 0.12) * 1.2; return { pos, quat: lookQuat(pos, L.look), fov: camera.aspect < 1 ? 70 : 52 }; }
+function showLanding() {
+  const el = $('landing'); el.innerHTML = `<div class="lbox"><div class="lname">${esc(BUILDING_NAME)}</div><div class="lslog">${LANGS.map((l) => `<span lang="${l.code}">${esc(SLOGAN[l.code] ?? SLOGAN.en)}</span>`).join('')}</div>
+    <div class="lq">${LANGS.map((l) => esc((UI[l.code] ?? UI.en).welcomeQ)).join(' · ')}</div><div class="lbtns">${LANGS.map((l) => `<button data-l="${l.code}" class="primary">${esc(l.label)}</button>`).join('')}</div>
+    <div class="lsub">${esc(OWNER)}</div></div>`;
+  el.classList.remove('hidden'); document.body.classList.add('landing'); S.ui = 'landing';
+  const p = landingPose(0); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix();
+}
+function chooseLang(code) {
+  S.lang = code; applyLang(); $('landing').classList.add('hidden'); document.body.classList.remove('landing'); landing.on = false; S.ui = 'free'; S.mode = 'walk';
+  Object.assign(walk, { x: camera.position.x, z: camera.position.z, yaw: 0, yawT: 0, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); goPreset('reception', true); setTimeout(showHelp, 1800);
+}
+$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) chooseLang(b.dataset.l); });
+
 // ---------------- language ----------------
 function applyLang() {
-  const L = S.lang, u = UI[L]; document.documentElement.lang = L; localStorage.setItem('ds-lang', L);
+  const L = S.lang, u = (UI[L] ?? UI.en); document.documentElement.lang = L; localStorage.setItem('ds-lang', L);
+  if (!$('lang').children.length) $('lang').innerHTML = LANGS.map((l) => `<button data-l="${l.code}">${l.code.toUpperCase()}</button>`).join('');
   document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === L));
+  updateBasketBtn();
   $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · ' + OWNER + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');
   document.title = BUILDING_NAME + ' — ' + u.brand;
   $('presets').innerHTML = Object.keys(PRESETS).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
@@ -195,13 +263,13 @@ function applyLang() {
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
 }
 function updateChrome() {
-  const u = UI[S.lang];
+  const u = U();
   $('btnMode').textContent = S.mode === 'walk' ? u.orbit : u.walk;
   $('btnQuality').textContent = u.quality + ': ' + (quality === 'fast' ? u.fast : u.smooth);
   $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
 }
 let helpTimer = 0;
-function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) return; $('help').textContent = isTouch ? UI[S.lang].helpTouch : UI[S.lang].help; $('help').classList.remove('hidden'); helpTimer = setTimeout(hideHelp, 9000); }
+function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) return; $('help').textContent = isTouch ? U().helpTouch : U().help; $('help').classList.remove('hidden'); helpTimer = setTimeout(hideHelp, 9000); }
 function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer); try { localStorage.setItem('ds-help', '1'); } catch (e) { /* ignore */ } }
 
 // ---------------- process stories ("Start the process") ----------------
@@ -210,9 +278,9 @@ const story = createDesignStory(W, (m) => W.pick(m, 'design', 0));
 const STORIES = { design: story };                  // other rooms: "coming soon" (not built yet)
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of DESIGN_STORY) if (SP.T >= b.t) c = b; return c; };
-function showCaption() { const c = capNow(); $('caption').textContent = c ? c[S.lang] : ''; $('caption').classList.toggle('hidden', !c); $('sPause').textContent = SP.paused ? UI[S.lang].resume : UI[S.lang].pause; }
+function showCaption() { const c = capNow(); $('caption').textContent = c ? c[S.lang] : ''; $('caption').classList.toggle('hidden', !c); $('sPause').textContent = SP.paused ? U().resume : U().pause; }
 function startBtn() {
-  const b = $('btnStart'), u = UI[S.lang]; const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
+  const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
   const id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
   b.classList.toggle('hidden', !id); if (!id) return; const ok = !!STORIES[id];
   b.textContent = ok ? '▶  ' + u.start : u.soon; b.classList.toggle('disabled', !ok); b.dataset.id = id;
@@ -387,7 +455,9 @@ function updateOrbit(dt) {
 }
 
 // ---------------- UI wiring ----------------
-document.querySelectorAll('#lang button').forEach((b) => b.addEventListener('click', () => { S.lang = b.dataset.l; applyLang(); }));
+$('lang').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { S.lang = b.dataset.l; applyLang(); } });
+$('basketBtn').addEventListener('click', openBasket);
+$('cardBasket').addEventListener('click', () => { if (S.item && isPlant(S.item)) addToBasket(S.item); });
 $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goPreset(b.dataset.k); });
 $('btnMode').addEventListener('click', () => { if (S.ui !== 'free') return; goPreset(S.mode === 'walk' ? 'exterior' : 'reception', S.mode !== 'walk'); });
 $('btnQuality').addEventListener('click', () => { quality = quality === 'fast' ? 'smooth' : 'fast'; localStorage.setItem('ds-quality', quality); resize(); updateChrome(); });
@@ -415,13 +485,14 @@ fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json(
 const clock = new THREE.Clock(); let t0 = 0, zt = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05); t0 += dt; zt += dt;
-  if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
+  if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
+  else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
   W.tick(dt, t0);
   const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
   for (const id in W.items) (W.items[id].markers || []).forEach((s) => { s.visible = show; const d = camera.position.distanceTo(s.position); const sc = s.userData.base * pulse * Math.max(1, d / 9); s.scale.set(sc, sc, 1); });
-  renderer.render(W.scene, camera);
+  if (comp && quality !== 'fast') comp.render(); else renderer.render(W.scene, camera);
   requestAnimationFrame(frame);
 }
 
@@ -429,6 +500,7 @@ function frame() {
 applyLang(); resize(); story.apply(DUR);
 if (camera.aspect < 1) Object.assign(orbit, { r: 105, tx: 4, tz: -9, az: 0.25, el: 0.22 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
 { const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
-markPreset(); updateChrome(); setTimeout(showHelp, 800);
-window.__showroom = { S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
+markPreset(); updateChrome(); if (landing.on) showLanding(); else setTimeout(showHelp, 800);
+window.__showroom = { chooseLang, addToBasket, openBasket, basket: () => basket, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
+makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);
