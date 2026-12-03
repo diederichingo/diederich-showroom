@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.6)
+# Aperto Plaza — services showroom (draft v0.4.7)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -60,3 +60,7 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - After the language screen: one smooth 5 s eased forward glide from the landing camera to the start pose, with no zoom-out first and no snap when walking begins.
 - Information point: scaled down about 23% and moved further back into the lobby so there is a clear path from the entrance and room to stand in front of it. Zoom cameras stay at standing eye height (~1.75 m) for people, counters and the model (only a small table, like the Abundia map, leans in a little).
 - In model mode, the bottom “Choose a room” list is gone. Room labels on the miniature are large, high-contrast and billboarded. Tapping a room lifts that block toward you and shows a compact card (name, a short line, “Go there now” / “Walk there”). Tap another room to switch; tap empty space or ✕ to return.
+
+## v0.4.7
+- Phone model mode: the camera auto-fits the whole miniature plus label margins so every room name stays on screen. Short tags, labels around the plan with leader lines (no stacking). One-finger drag orbits the model, pinch (or wheel) zooms; a small movement threshold keeps tap-to-select.
+- Main entrance: the glass ribbon no longer runs across the doorway. The full arch is a four-leaf sliding door with a lit threshold (no fixed sidelights in the opening); the inner lobby door is the same width. Walking straight from the car park goes through the open doors, not into glass.

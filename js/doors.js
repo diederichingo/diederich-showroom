@@ -84,22 +84,46 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
     return leaf;
   }
 
+  function addPortal(axis, fixed, a0, a1, h, parent) {
+    const mid = (a0 + a1) / 2, span = a1 - a0;
+    frameOpening(axis, fixed, a0, a1, h, parent);
+    if (axis === 'x') {
+      box(mid, 0.03, fixed, span + 0.22, 0.06, 0.5, M.stone, parent);
+      box(mid, 0.075, fixed + 0.02, span - 0.12, 0.02, 0.1, M.led, parent);
+      box(mid, h + 0.015, fixed, span + 0.16, 0.035, 0.07, M.led, parent);
+      box(a0 - 0.035, h / 2, fixed, 0.035, h, 0.07, M.led, parent);
+      box(a1 + 0.035, h / 2, fixed, 0.035, h, 0.07, M.led, parent);
+    } else {
+      box(fixed, 0.03, mid, 0.5, 0.06, span + 0.22, M.stone, parent);
+      box(fixed + 0.02, 0.075, mid, 0.1, 0.02, span - 0.12, M.led, parent);
+      box(fixed, h + 0.015, mid, 0.07, 0.035, span + 0.16, M.led, parent);
+      box(fixed, h / 2, a0 - 0.035, 0.07, h, 0.035, M.led, parent);
+      box(fixed, h / 2, a1 + 0.035, 0.07, h, 0.035, M.led, parent);
+    }
+  }
+
   function addSlide(spec) {
     const { axis, fixed, a0, a1, h } = spec;
+    const n = spec.leaves || 2;
+    const pocket = !!spec.pocket;
     const parent = spec.parent || scene;
-    const mid = (a0 + a1) / 2, span = a1 - a0, leafW = span / 2;
+    const mid = (a0 + a1) / 2, span = a1 - a0, leafW = span / n;
     const group = new THREE.Group(); parent.add(group);
-    frameOpening(axis, fixed, a0, a1, h, group);
+    if (spec.portal) addPortal(axis, fixed, a0, a1, h, group);
+    else frameOpening(axis, fixed, a0, a1, h, group);
     const full = addCol(0, 0, 0, 0, { door: true });
-    const leaves = [-1, 1].map((side) => {
+    const leaves = [];
+    for (let i = 0; i < n; i++) {
+      const side = i < n / 2 ? -1 : 1;
       const leaf = makeLeaf(axis, h, leafW, side, group);
-      const u0 = mid + side * leafW / 2;
+      const u0 = a0 + (i + 0.5) * leafW;
       const col = addCol(0, 0, 0, 0, { door: true });
-      return { leaf, side, u0, col };
-    });
+      leaves.push({ leaf, side, u0, col });
+    }
+    const travel = pocket ? leafW * (n / 2) : Math.max(0.2, leafW - 0.07);
     const apply = (amt) => {
-      const slide = amt * (leafW - 0.07);
-      const half = leafW / 2 + 0.05; // overlap at the meeting stile when closed
+      const slide = amt * travel;
+      const half = leafW / 2 + (n === 2 && !pocket ? 0.05 : 0.02);
       const open = amt > 0.9;
       if (amt < 0.18) {
         if (axis === 'x') setCol(full, a0, a1, fixed - 0.08, fixed + 0.08);
@@ -154,13 +178,13 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   }
 
   // ---- all building passages ----
-  // Main entrance under the arch: sliding pair + fixed sidelights
-  const zg = 4.35;
-  addSidelight('x', zg, -4.6, -2.2, 3.4, ext);
-  addSidelight('x', zg, 2.2, 4.6, 3.4, ext);
-  addSlide({ id: 'entrance', axis: 'x', fixed: zg, a0: -2.2, a1: 2.2, h: 3.4, parent: ext });
+  // Main entrance under the full arch: four leaves that slide into the facade pockets,
+  // plus a lit threshold so the doorway is obvious. No fixed sidelights in the opening.
+  const zg = 4.42;
+  addSlide({ id: 'entrance', axis: 'x', fixed: zg, a0: -4.15, a1: 4.15, h: 3.6, parent: ext, leaves: 4, pocket: true, portal: true });
 
-  addSlide({ id: 'lobbyFront', axis: 'x', fixed: 3, a0: -2, a1: 2, h: 3.4 });
+  // Inner vestibule door, same width, slightly in front of the lobby wall so leaves can pocket
+  addSlide({ id: 'lobbyFront', axis: 'x', fixed: 3.16, a0: -4.15, a1: 4.15, h: 3.4, leaves: 4, pocket: true, portal: true });
   addSlide({ id: 'courtyard', axis: 'x', fixed: -10, a0: -2, a1: 2, h: 3.4 });
   addSlide({ id: 'officeWing', axis: 'z', fixed: -9, a0: -7.2, a1: -4.8, h: 3.2 });
   addSlide({ id: 'daysWing', axis: 'z', fixed: 9, a0: -7.2, a1: -4.8, h: 3.2 });

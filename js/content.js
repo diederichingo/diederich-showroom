@@ -1,6 +1,6 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.4.6';
+import { contactLine } from './config.js?v=0.4.7';
 const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
@@ -31,6 +31,14 @@ export const ROOMS = {
   design: L('House design & 3D', 'Desenho de casas e 3D'), animation: L('Animation', 'Animação'), planning: L('Project planning', 'Planeamento de projeto'),
   websites: L('Websites & Aperto', 'Sítios web e Aperto'), rental: L('Digger rental desk', 'Balcão de aluguer da escavadora'), abundia: L('Abundia (courtyard)', 'Abundia (pátio)'),
   days: L('365 Days', '365 Days'), workshop: L('Metal workshop', 'Oficina de metal'), work: L('Digger work & yard', 'Escavadora e pátio de trabalho'), reception: L('Reception', 'Receção'),
+};
+
+// Short tags for the miniature labels (the card still uses ROOMS)
+export const ROOM_TAG = {
+  reception: L('Reception', 'Receção'), design: L('Design & 3D', 'Desenho e 3D'), animation: L('Animation', 'Animação'),
+  planning: L('Planning', 'Planeamento'), websites: L('Websites', 'Sítios web'), rental: L('Rental', 'Aluguer'),
+  nursery: L('Nursery', 'Viveiro'), abundia: L('Abundia', 'Abundia'), days: L('365 Days', '365 Days'),
+  workshop: L('Workshop', 'Oficina'), work: L('Yard', 'Pátio'),
 };
 
 
@@ -195,7 +203,7 @@ export const DESIGN_STORY = [
 ];
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.4.6';
+import { PLANTS, NURSERY } from './plants.js?v=0.4.7';
 PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.4.6';
-import { INFO_ROOMS } from './mini.js?v=0.4.6';
-import * as Art from './art.js?v=0.4.6';
-import { buildWorld } from './world.js?v=0.4.6';
-import { makeComposer } from './look.js?v=0.4.6';
-import { createDesignStory, DUR } from './story.js?v=0.4.6';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.6';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.6';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.6';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.6';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.4.7';
+import { INFO_ROOMS } from './mini.js?v=0.4.7';
+import * as Art from './art.js?v=0.4.7';
+import { buildWorld } from './world.js?v=0.4.7';
+import { makeComposer } from './look.js?v=0.4.7';
+import { createDesignStory, DUR } from './story.js?v=0.4.7';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.7';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.7';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.7';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.7';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -175,6 +175,35 @@ function goPreset(key, arrive) {
 }
 function markPreset() { document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.preset)); }
 
+// ---------------- information-point camera (auto-fit + orbit / pinch) ----------------
+const infoCam = { az: 0.12, el: 0.78, r: 3.6, look: null, fov: 56, minR: 2.8, user: false, pinch0: 0, r0: 0, _k: '' };
+function resetInfoCam() { infoCam.user = false; infoCam.look = null; infoCam._k = ''; infoCam.pinch0 = 0; }
+function applyInfoCam() {
+  if (!W.info || !W.info.fitCamera) return;
+  const portrait = camera.aspect < 1;
+  if (!infoCam.fov) infoCam.fov = portrait ? 58 : 42;
+  const key = infoCam.az.toFixed(3) + ',' + infoCam.el.toFixed(3) + ',' + camera.aspect.toFixed(3) + ',' + infoCam.fov;
+  if (key !== infoCam._k || !infoCam.look) {
+    const fit = W.info.fitCamera(camera.aspect, { az: infoCam.az, el: infoCam.el, fov: infoCam.fov, asOpen: true });
+    infoCam.minR = fit.minR;
+    infoCam.look = fit.look.clone();
+    infoCam._k = key;
+    if (!infoCam.user) infoCam.r = fit.r;
+  }
+  const minR = infoCam.minR || 2.8;
+  infoCam.r = THREE.MathUtils.clamp(infoCam.r, minR * 0.85, minR * 2.4);
+  const { az, el, r, look } = infoCam;
+  const pos = new THREE.Vector3(
+    look.x + Math.sin(az) * Math.cos(el) * r,
+    look.y + Math.sin(el) * r,
+    look.z + Math.cos(az) * Math.cos(el) * r,
+  );
+  camera.position.copy(pos);
+  camera.lookAt(look);
+  if (Math.abs(camera.fov - infoCam.fov) > 0.05) { camera.fov = infoCam.fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld(true);
+}
+
 // ---------------- zoom ("magnifying glass") ----------------
 function zoomPose(id, vi = 0) {
   const it = W.items[id];
@@ -201,16 +230,12 @@ function zoomPose(id, vi = 0) {
   if (horiz.lengthSq() < 1e-6) horiz.set(0, 0, 1);
   horiz.normalize();
   let pos, look;
-  if (id === 'info') {
-    // 3/4 look-down from the south-east, model in the upper two-thirds (the room card sits below on a phone)
-    if (portrait) {
-      pos = new THREE.Vector3(center.x + 0.85, 2.5, center.z + 2.7);
-      look = new THREE.Vector3(center.x - 0.1, 0.68, center.z - 0.25);
-      return { pos, quat: lookQuat(pos, look), fov: 60 };
-    }
-    pos = new THREE.Vector3(center.x + 1.7, 2.2, center.z + 2.6);
-    look = new THREE.Vector3(center.x, 0.8, center.z - 0.25);
-    return { pos, quat: lookQuat(pos, look), fov: 42 };
+  if (id === 'info' && W.info && W.info.fitCamera) {
+    const fit = W.info.fitCamera(camera.aspect, { asOpen: true, az: 0.12, el: portrait ? 0.78 : 0.68, fov: portrait ? 56 : 42 });
+    resetInfoCam();
+    infoCam.az = fit.az; infoCam.el = fit.el; infoCam.r = fit.r; infoCam.minR = fit.minR;
+    infoCam.look = fit.look.clone(); infoCam.fov = fit.fov;
+    return { pos: fit.pos, quat: lookQuat(fit.pos, fit.look), fov: fit.fov };
   } else if (tableTop) {
     // modest lean over a table, not a crouch
     const py = Math.max(1.25, Math.min(ZOOM_EYE, center.y + Math.max(0.3, v.normal.y) * d * 0.45));
@@ -274,7 +299,7 @@ function selectRoom(key) {
 function refreshInfoLabels() {
   if (!W.info || !W.info.setLabels) return;
   const names = {};
-  for (const k of INFO_ROOMS) if (ROOMS[k]) names[k] = t(ROOMS[k]);
+  for (const k of INFO_ROOMS) names[k] = t((ROOM_TAG && ROOM_TAG[k]) || ROOMS[k] || k);
   W.info.setLabels(S.lang, names);
 }
 function fillInfoMenu() {
@@ -603,8 +628,12 @@ function pickAt(cx, cy) {
     const roomHit = hits.find((x) => x.object.userData.room);
     if (roomHit) h = roomHit;
   }
-  const occ = ray.intersectObjects(W.occluders, false);
-  if (occ.length && occ[0].distance < h.distance - 0.02) return null;
+  // In model mode the camera is close to the miniature; don't let lobby walls
+  // or glass eat room taps.
+  if (!(S.item === 'info' && W.info && (W.info.open || W.info.openAmt > 0.2))) {
+    const occ = ray.intersectObjects(W.occluders, false);
+    if (occ.length && occ[0].distance < h.distance - 0.02) return null;
+  }
   return { item: h.object.userData.item, view: h.object.userData.view, room: h.object.userData.room };
 }
 let hoverItem = null;
@@ -648,12 +677,34 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or stale pointer ids */ }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, t: performance.now(), type: e.pointerType });
+  if (S.ui === 'zoom' && S.item === 'info' && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    infoCam.pinch0 = Math.hypot(a.x - b.x, a.y - b.y);
+    infoCam.r0 = infoCam.r;
+  }
   hideHelp(); toggleSettings(false);
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId);
   if (!p) { if (e.pointerType === 'mouse' && (S.ui === 'free' || S.ui === 'zoom')) { const h = pickAt(e.clientX, e.clientY); setHover(h ? h.item : null); } return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
+  if (S.ui === 'zoom' && S.item === 'info') {
+    if (ptrs.size >= 2) {
+      const arr = [...ptrs.values()];
+      const d1 = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+      if (infoCam.pinch0 > 8) {
+        infoCam.r = infoCam.r0 * (infoCam.pinch0 / Math.max(d1, 1));
+        infoCam.user = true;
+        applyInfoCam();
+      }
+    } else if (p.moved > 14) {
+      infoCam.az = THREE.MathUtils.clamp(infoCam.az - dx * 0.0075, -0.9, 0.9);
+      infoCam.el = THREE.MathUtils.clamp(infoCam.el + dy * 0.004, 0.38, 1.05);
+      infoCam.user = true;
+      applyInfoCam();
+    }
+    return;
+  }
   if (S.ui !== 'free') return;
   if (S.mode === 'orbit' && ptrs.size === 2) {
     const o = [...ptrs.values()].find((q) => q !== p);
@@ -661,9 +712,14 @@ canvas.addEventListener('pointermove', (e) => {
     orbit.r = THREE.MathUtils.clamp(orbit.r * (d0 / Math.max(d1, 1)), 22, 190);
   }
 });
-const endPtr = (e, cancel) => { const p = ptrs.get(e.pointerId); if (!p) return; const only = ptrs.size === 1; ptrs.delete(e.pointerId); if (!cancel && only && p.moved < 9 && performance.now() - p.t < 600) onTap(e.clientX, e.clientY); };
+const endPtr = (e, cancel) => { const p = ptrs.get(e.pointerId); if (!p) return; const only = ptrs.size === 1; ptrs.delete(e.pointerId); if (!cancel && only && p.moved < 14 && performance.now() - p.t < 600) onTap(e.clientX, e.clientY); };
 canvas.addEventListener('pointerup', (e) => endPtr(e, false)); canvas.addEventListener('pointercancel', (e) => endPtr(e, true));
-canvas.addEventListener('wheel', (e) => { if (S.ui === 'free' && S.mode === 'orbit') { orbit.r = THREE.MathUtils.clamp(orbit.r * (1 + Math.sign(e.deltaY) * 0.08), 22, 190); e.preventDefault(); } }, { passive: false });
+canvas.addEventListener('wheel', (e) => {
+  if (S.ui === 'zoom' && S.item === 'info') {
+    infoCam.r *= (1 + Math.sign(e.deltaY) * 0.08); infoCam.user = true; applyInfoCam(); e.preventDefault(); return;
+  }
+  if (S.ui === 'free' && S.mode === 'orbit') { orbit.r = THREE.MathUtils.clamp(orbit.r * (1 + Math.sign(e.deltaY) * 0.08), 22, 190); e.preventDefault(); }
+}, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (!$('infoMenu').classList.contains('hidden')) { closeInfoUi(); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
@@ -801,6 +857,7 @@ function frame() {
     W.updateDoors(dt, camera.position, dests);
   }
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
+  if (S.ui === 'zoom' && S.item === 'info') applyInfoCam();
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
@@ -827,6 +884,6 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose };
+window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam };
 makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);

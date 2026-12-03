@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.6';
-import * as Look from './look.js?v=0.4.6';
-import { buildNursery } from './nursery.js?v=0.4.6';
-import { buildMiniPlaza } from './mini.js?v=0.4.6';
-import { installDoors } from './doors.js?v=0.4.6';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.6';
+import * as Art from './art.js?v=0.4.7';
+import * as Look from './look.js?v=0.4.7';
+import { buildNursery } from './nursery.js?v=0.4.7';
+import { buildMiniPlaza } from './mini.js?v=0.4.7';
+import { installDoors } from './doors.js?v=0.4.7';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.7';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -371,12 +371,28 @@ export function buildWorld(renderer) {
 
   // ---------- LOBBY (x -9..9, z -10..3, h 5.4) ----------
   const lobbyBack = [gl(-9, -2, 0, HL, 2.2), dr(-2, 2, 3.4), gl(2, 9, 0, HL, 2.2)];
-  wall('x', 3, -7, 7, { h: HL, gaps: [gl(-7, -2, 0, HL, 2.2), dr(-2, 2, 3.4), gl(2, 7, 0, HL, 2.2)] });
+  wall('x', 3, -7, 7, { h: HL, gaps: [gl(-7, -4.15, 0, HL, 2.2), dr(-4.15, 4.15, 3.6), gl(4.15, 7, 0, HL, 2.2)] });
   wall('x', -10, -9, 9, { h: HL, gaps: lobbyBack });
   wall('z', -9, -10, -3, { h: HL, gaps: [dr(-7.2, -4.8, 3.2)] });
   wall('z', 9, -10, -3, { h: HL, gaps: [dr(-7.2, -4.8, 3.2)] });
   wall('z', -9, -3, 1, { h: HL, gaps: [gl(-3, 1, 0, HL, 2.0)] }); wall('z', 9, -3, 1, { h: HL, gaps: [gl(-3, 1, 0, HL, 2.0)] });
-  { const lp = rrPath(-9, 9, -10, 3, [R, R, 0, 0]); ribbon(lp.filter((p) => p[1] > -3 || (p[0] > -8.9 && p[0] < 8.9 && p[1] > 0)), 0.02, HL, M.glass); plate(rrPath(-9.3, 9.3, -10.3, 3.3, [R + 0.3, R + 0.3, 0.3, 0.3]), HL);
+  { const lp = rrPath(-9, 9, -10, 3, [R, R, 0, 0]);
+    const doors = [{ x0: -4.2, x1: 4.2, z: 3, tol: 0.55 }, { x0: -2.1, x1: 2.1, z: -10, tol: 0.4 }];
+    const crosses = (p, q, d) => {
+      const z0 = Math.min(p[1], q[1]), z1 = Math.max(p[1], q[1]);
+      if (z1 < d.z - d.tol || z0 > d.z + d.tol) return false;
+      return Math.max(p[0], q[0]) > d.x0 && Math.min(p[0], q[0]) < d.x1;
+    };
+    const skip = (p, q) => doors.some((d) => crosses(p, q, d));
+    let run = [];
+    const flush = () => { if (run.length >= 2) ribbon(run, 0.02, HL, M.glass, { open: true }); run = []; };
+    for (let i = 0; i < lp.length; i++) {
+      const p = lp[i], q = lp[(i + 1) % lp.length];
+      if (skip(p, q)) { if (run.length) run.push(p); flush(); }
+      else { if (!run.length) run.push(p); run.push(q); }
+    }
+    flush();
+    plate(rrPath(-9.3, 9.3, -10.3, 3.3, [R + 0.3, R + 0.3, 0.3, 0.3]), HL);
     [[-9, 3, -1, 1], [9, 3, 1, 1]].forEach(([cx, cz, sx, sz]) => { addCol(cx - sx * 0.6 - 0.5, cx - sx * 0.6 + 0.5, cz - 0.9, cz); }); }
   // ceiling glow panels & lobby stuff
   [[-4, -2], [4, -2], [-4, -7], [4, -7], [0, 0.5]].forEach(([x, z]) => bbox(x - 0.9, HL - 0.04, z - 0.35, x + 0.9, HL - 0.02, z + 0.35, M.light));
