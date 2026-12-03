@@ -1,6 +1,6 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.4.9';
+import { contactLine } from './config.js?v=0.5.0';
 const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
@@ -155,15 +155,15 @@ export const ITEMS = {
   },
   days: {
     title: L('365 Days to Freedom and Abundance', '365 Days to Freedom and Abundance'),
-    short: L(`365 Days to Freedom and Abundance is my homestead journey: day by day, the dependence fades away. Food, plants, water, energy, skills and community — a year of learning to live from the land and with neighbours.`,
-      `365 Days to Freedom and Abundance é a minha jornada na quinta: dia após dia, a dependência desvanece-se. Comida, plantas, água, energia, saberes e comunidade — um ano a aprender a viver da terra e com os vizinhos.`),
+    short: L(`365 Days to Freedom and Abundance is my homestead journey, here as a walkable room with the same content as the website: the day counter, the Ladder of Freedom, the eight journeys, every tracked item, this week’s news, and the needs list. Day by day, the dependence fades away.`,
+      `365 Days to Freedom and Abundance é a minha jornada na quinta, aqui numa sala onde se anda, com o mesmo conteúdo do sítio: o contador dos dias, a Escada da Liberdade, as oito jornadas, todos os itens acompanhados, as notícias da semana e a lista de necessidades. Dia após dia, a dependência desvanece-se.`),
     sections: [
       { k: 'what', h: L('What it is', 'O que é'), b: P(`A real journey, started on 11 December 2026, toward more independence and healthier food, not as a story of sacrifice but as a way to regain choice. The motto is: “Day by day, the dependence fades away.” I grow and make food, learn from the land, and look for genuine alternatives — home-grown and home-produced food, local organic food, other homesteaders, seasonal resources, preservation, and cooperation. Every replacement should leave life richer, not poorer.`,
         `Uma jornada real, começada a 11 de dezembro de 2026, rumo a mais independência e a uma alimentação mais saudável, não como uma história de sacrifício, mas como uma forma de recuperar a escolha. O lema é: “Day by day, the dependence fades away.” (Dia após dia, a dependência desvanece-se.) Cultivo e faço comida, aprendo com a terra, e procuro alternativas genuínas — alimentos cultivados e feitos em casa, comida biológica local, outros quintas, recursos da estação, conservação e cooperação. Cada substituição deve deixar a vida mais rica, não mais pobre.`) },
       { k: 'land', h: L('On this land', 'Nesta terra'), b: P(`The homestead in the Monsanto area is about a hectare. Trees and plants already on the land include orange, grape, apple, pear, quince, pomegranate, blackberry, prickly pear, olive and Oldham’s bamboo, with herbs such as yarrow, mugwort, thyme and lemongrass. I have been studying biogas for cooking. A separate digester, fed with manure and kitchen scraps, looks more worthwhile than converting a small septic tank — that is a plan I am working with, not something I will show as already finished.`,
         `A quinta na zona de Monsanto tem cerca de um hectare. Árvores e plantas que já estão na terra incluem laranjeira, videira, macieira, pereira, marmeleiro, romãzeira, silva, figueira-da-índia, oliveira e bambu-de-Oldham, com ervas como milefólio, artemísia, tomilho e erva-príncipe. Tenho estudado o biogás para cozinhar. Um digestor à parte, alimentado com estrume e restos de cozinha, parece mais vantajoso do que converter uma fossa pequena — é um plano com o qual estou a trabalhar, não algo que eu vá mostrar como já concluído.`) },
-      { k: 'ladder', h: L('The ladder', 'A escada'), b: P(`The public Ladder of Freedom runs from what is wild or already nearby, to what is grown here, to what is shared in the local community, to what still comes from a shop. The aim is not to judge anyone. The aim is to see clearly, and to take the next honest step.`,
-        `A Escada da Liberdade pública vai do que é silvestre ou já está perto, ao que se cultiva aqui, ao que se partilha na comunidade local, até ao que ainda vem de uma loja. O objetivo não é julgar ninguém. É ver com clareza e dar o próximo passo honesto.`) },
+      { k: 'ladder', h: L('The ladder', 'A escada'), b: P(`The public Ladder of Freedom has six rungs, from Awareness at the bottom up through Self-reliance, Resilience, Skills and Options to Freedom. Beside it is the Transformation meter — 48% on the published public snapshot. The aim is not to judge anyone. The aim is to see clearly, and to take the next honest step.`,
+        `A Escada da Liberdade pública tem seis degraus, da Consciência no fundo, pela Autossuficiência, a Resiliência, as Competências e as Opções, até à Liberdade. Ao lado fica o medidor de Transformação — 48% no retrato público publicado. O objectivo não é julgar ninguém. É ver com clareza e dar o próximo passo honesto.`) },
     ], visuals: [],
   },
   workshop: {
@@ -203,7 +203,7 @@ export const DESIGN_STORY = [
 ];
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.4.9';
+import { PLANTS, NURSERY } from './plants.js?v=0.5.0';
 PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };

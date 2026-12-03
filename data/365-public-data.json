@@ -1,0 +1,1021 @@
+{
+  "journey": {
+    "day": 14,
+    "totalDays": 365,
+    "transformationPercent": 48,
+    "startDate": "2026-09-09"
+  },
+  "counts": {
+    "logged": 8,
+    "tracked": 99,
+    "dependent": 9,
+    "transforming": 25,
+    "established": 65
+  },
+  "currentDiscovery": "A single restocking made an important dependency visible: approximately 115 kg of dog, cat, sheep, rooster and laying-hen feed still comes through the agricultural supply chain. The next transformation is not simply buying a pellet machine, but learning what each species needs and building the land, harvest and processing system around that knowledge.",
+  "week": {
+    "label": "Making animal-feed dependence visible",
+    "summary": "Five feed purchases are now logged separately: 20 kg dog food, approximately 20 kg cat food, 25 kg organic sheep feed, 25 kg organic rooster feed and 25 kg organic laying-hen feed. All are presently dependent on the agricultural shop.",
+    "homestead": "An owned two-wheel motor cultivator with a seated trailer has proved too unstable for safe, regular loaded work on this uneven land. The next planned step is a more stable four-wheel tractor and proper trailer for maintaining the land, growing and harvesting animal feed, making hay and transporting firewood.",
+    "season": "After months of 35–40°C heat, Portugal’s summer is softening. Rain will soon bring a second spring: green growth, renewed life for animals and bees, and fresh herbs. Plums are ready, pomegranates close the summer fruits, and oranges already announce the next abundant cycle. Living with it brings coherence, health and abundance."
+  },
+  "journeys": [
+    {
+      "name": "Coffee",
+      "category": "Coffee",
+      "uses": 1,
+      "status": "Transforming",
+      "level": 5,
+      "currentReality": "Coffee is part of the morning routine and is still commercially dependent. A first home-grown alternative was already tested: tea made with thyme and rosemary from the land.",
+      "question": "Can the stimulating morning drink become healthier, tastier and grown on the land—without losing the energising, punchy effect?",
+      "possibilities": "The thyme-and-rosemary infusion showed that a local drink can be more flavourful, but it did not provide the desired stimulant effect. The next possibilities are true tea (Camellia sinensis), yerba maté (Ilex paraguariensis), and other locally suitable stimulant plants.",
+      "chosenPath": "The first experiment was thyme-and-rosemary tea. Because it tasted better but lacked the stimulant punch, the next step became one true tea plant and one yerba maté plant.",
+      "now": "The thyme-and-rosemary tea experiment is complete: tastier, but not stimulating enough. Both stimulant plants are ordered and on the way. This is implementation in progress—not yet an established harvest.",
+      "next": "Receive and assess both plants, acclimatise them, choose protected positions with reliable irrigation, and later compare their flavour and effects with coffee and the thyme-and-rosemary infusion.",
+      "aim": "Establish a resilient home-grown source for an enjoyable caffeinated drink while keeping locally grown herbal infusions as part of the journey.",
+      "summary": "A thyme-and-rosemary infusion improved the flavour but not the stimulant effect, leading to a practical experiment with home-grown true tea and yerba maté.",
+      "notes": "Experiment 1: thyme-and-rosemary tea was much tastier than expected but did not have the desired stimulant or punchy effect. Experiment 2 is underway: the Camellia sinensis and Ilex paraguariensis plants have been ordered but have not yet arrived, been planted, become established or produced a drink."
+    },
+    {
+      "name": "Food",
+      "category": "Food",
+      "uses": 20,
+      "status": "Established and expanding",
+      "level": 4,
+      "currentReality": "Food already comes from several layers of the living system: eggs and some chicken meat from the land, fruit and olives from established trees, grapes and wild brambles, useful greens and herbs, locally sourced meat and honey, and foods processed at home. The system is productive, but it does not yet supply the full diet. Animal feed is also a substantial present dependency: a recent restocking brought approximately 115 kg of commercial feed onto the land for the dog, cat, sheep, roosters and laying hens.",
+      "question": "How can food for both people and animals become increasingly rooted in the land and local landscape, while respecting the very different nutritional needs of sheep, poultry, dogs and cats?",
+      "possibilities": "Continue producing eggs and chicken meat, expand the orchard and useful garden crops, begin rabbit breeding, grow the sheep herd toward a future lamb supply, rebuild the bees, deepen local sourcing, and turn more purchased raw ingredients into foods made at home. Where a raw ingredient such as peanuts cannot realistically be produced nearby, explore a different locally growable alternative rather than pretending that home processing alone removes the dependency. For animal feed, grow and harvest suitable crops and useful vegetation, dry and store hay for the sheep, investigate balanced poultry ingredients, and develop the machinery chain gradually: cutting, turning and baling hay, shredding or milling dried material, mixing measured ingredients and only then pressing appropriate formulas into pellets. Dog and cat food require a separate path because their protein, fat, mineral and vitamin needs cannot be met by simply pelletising grass or garden material.",
+      "chosenPath": "Build outward from what is already real: protect the established egg, poultry, fruit and wild-food systems; strengthen local meat, dairy and honey relationships; add rabbits after summer; allow the sheep herd to grow before taking lambs for food; and treat every homemade food as two separate questions—the skill to make it and the source of its ingredients. Make the current feed dependency measurable, start with land and hay equipment that has several uses, and develop sheep and poultry feed first through species-specific research. Keep dog and cat food externally sourced until genuinely complete and safe formulations are possible.",
+      "now": "The chickens provide eggs, and chicken meat is already stored in the freezer. Seven more chickens are ready to be processed soon. Beef, fish, chicken, wild boar and lamb are still partly sourced outside the land, including through a local butcher. The sheep are presently being kept to grow the herd, with home-produced lamb likely still about two years away. Pear, apple, loquat, fig, orange, plum, pomegranate and olive trees are established, alongside grapes and abundant wild brambles. Carob, elderberry and other trees have been planted for the future. Courgettes, pumpkins and other garden crops mainly feed the chickens; sorrel, parsley and occasional tomatoes are used personally. Peanut butter has already been made at home, but not yet in enough quantity to maintain the supply, and the peanuts remain externally sourced. Organic cacao nibs are processed at home into ceremonial cacao or chocolate paste. Cheese, yogurt and milk can sometimes be sourced locally but still often depend on wider supply chains. Honey currently comes from a local source. A new purchase has made the animal-feed dependency precise: 20 kg dog food, approximately 20 kg cat food, 25 kg organic sheep feed, 25 kg organic rooster feed and 25 kg organic laying-hen feed. These five supplies—approximately 115 kg in total—currently come from the agricultural shop.",
+      "next": "Process and freeze the seven ready chickens, continue the rabbit and sheep plans, and begin mapping the animal-feed system. Define what the sheep and poultry need through winter, identify crops and local vegetation that can safely supply part of those needs, and estimate realistic annual quantities. Dog and cat nutrition remain separate research paths. In parallel, define the four-wheel tractor size, budget and compatible implements needed for land care, feed production and firewood transport.",
+      "aim": "A diverse food system in which nourishment comes first from the land, then from trusted local relationships, with outside purchases used consciously and increasingly replaced by practical skills, resilient animals, perennial plants and honest alternatives. Animal feed should gradually move from anonymous bags toward known ingredients grown, harvested or sourced nearby, with every ration remaining nutritionally appropriate for the species.",
+      "summary": "Food independence now includes the feed behind the animals. Approximately 115 kg of recently purchased feed is honestly logged as dependent. The next transformation is a planned tractor-and-tools pathway for land care, haymaking, feed crops and later small-scale milling, mixing and pellet production—guided first by species-specific nutrition.",
+      "notes": "The food story distinguishes between producing an ingredient, sourcing it locally and processing it at home. Homemade cacao and peanut butter demonstrate valuable skills, but the cacao nibs and peanuts remain externally sourced. Pesticide concerns around the previous bees are intentionally not included in the public journey. The five feed purchases are logged separately. Organic shop feed is still supply-chain dependent. Machinery is planned, not owned. Home-produced sheep and poultry feed are the first practical research areas; dog and cat food require separate complete formulations."
+    },
+    {
+      "name": "Herbs",
+      "category": "Herbs",
+      "uses": 31,
+      "status": "Established and expanding",
+      "level": 3,
+      "currentReality": "A diverse herb system is already established across the land. Some plants were deliberately planted; others return naturally each year. They are used for cooking, cheesemaking, tinctures and occasional smoking blends. Comfrey is established and is used to make a traditional topical cream for joints and muscles.",
+      "question": "How can the plants already growing here be understood and used more fully, while purchased teas, spices and remedies are gradually grown, replaced or sourced closer?",
+      "possibilities": "Deepen the use of established plants, preserve useful harvests, document their seasons and preparation, grow turmeric and paprika peppers, establish true tea and yerba maté, and test Alexanders as an aromatic alternative to black pepper. The local purple-flowering cardoon or artichoke relative can continue to provide plant rennet for cheesemaking, while naturally returning cleavers can be documented for tincture making.",
+      "chosenPath": "Keep the established herb system active and diverse while giving each plant a clear place: everyday culinary use, traditional food processing, tincture making or occasional smoking use. Turn every purchased herb or spice into a future growing, making, local-sourcing or replacement experiment.",
+      "now": "Twenty-six useful plants are now recorded. Lemon verbena is used in occasional smoking blends; thyme and rosemary are used for cooking; Hypericum and naturally returning cleavers are made into tinctures; and a local purple-flowering cardoon or artichoke relative is used occasionally as plant rennet in cheesemaking. Comfrey is planted on the land and used to make a traditional topical cream for joints and muscles. Turmeric is planted but has not yet produced a harvest. Alexanders seeds are available, while black pepper, cardamom and turmeric are still partly purchased. True tea and yerba maté plants are on the way.",
+      "next": "Identify the exact local cardoon or artichoke variety, record the harvest seasons and preparation methods of the plants already used, continue documenting the comfrey cream, observe the turmeric, sow the Alexanders seeds, grow peppers for paprika powder, and receive and establish the tea plants.",
+      "aim": "Create an evolving plant system that supplies flavour, teas, traditional food processing and carefully documented home preparations, while replacing purchased herbs and spices wherever realistically possible.",
+      "summary": "The herb system is already productive and diverse. The next transformation is to document its uses and seasons, broaden the plants established on the land and replace the remaining purchased herbs and spices.",
+      "notes": "Lemon verbena is used for occasional smoking. The local purple-flowering cardoon or artichoke relative is used as plant rennet in cheesemaking. Hypericum and cleavers are used for tincture making."
+    },
+    {
+      "name": "Water",
+      "category": "Water",
+      "uses": 5,
+      "status": "Established and strengthening",
+      "level": 1,
+      "currentReality": "A spring-fed well—approximately 6 metres deep and 3.5 metres in diameter—continually refills and supplies nearly all water used on the homestead. Its level falls during the hot summer, but the spring keeps feeding it.",
+      "question": "How can water from an already abundant natural source become safe to drink again and easier to manage, while freeing more time for the plants, animals and land?",
+      "possibilities": "Renew the drinking-water filters and UV purification component, add the planned copper spiral as part of the living-water approach, and later automate irrigation zones with Hunter Node BT. Continue maintaining the gravity-fed storage, drip irrigation and animal water lines that already work.",
+      "chosenPath": "Protect and maintain the spring well as the foundation. Restore the drinking-water treatment first, then add automation gradually where it genuinely saves time rather than replacing a working manual system.",
+      "now": "The well supplies the washing machine, shower, cooking, garden, trees and land irrigation through two 220-volt pumps powered by the solar system. A 32 mm main splits into 16 mm drip lines; twelve garden beds can be switched individually, with about four currently used. A high 1,000 L barrel gravity-feeds the outside kitchen, taps and chickens. A separate 1,000 L IBC tank provides summer cooling and automatically supplies the sheep. Drinking water currently comes in glass bottles from the village well while the home treatment system awaits renewal.",
+      "next": "Source replacement filters and the UV purification component, find suitable copper pipe for the planned spiral, keep tanks and lines clean, and map the irrigation zones for a future Hunter Node BT installation.",
+      "aim": "A safe, resilient and largely self-reliant water system whose thoughtful automation frees attention for life on the land.",
+      "summary": "The land already has a strong water foundation: a continually replenished spring well, solar-powered pumping, gravity storage and flexible irrigation. The present work is refinement—restoring home drinking-water treatment and planning useful automation.",
+      "notes": "The Hunter Node BT is a future project. The manual system already works. The copper spiral is recorded as the creator’s intended living-water practice, not as a scientific claim about purification."
+    },
+    {
+      "name": "Energy",
+      "category": "Energy",
+      "uses": 5,
+      "status": "Established and strengthening",
+      "level": 3,
+      "currentReality": "The homestead is already powered entirely by solar energy. The present system combines four 450 W panels—1.8 kW in total—with a 3 kW inverter and a 5 kWh battery. Power is distributed to the house, the well, the outside kitchen and the tool shed.",
+      "question": "How can an already capable off-grid energy system become resilient enough for shorter winter days, reduced solar exposure and several rainy days without requiring careful manual intervention?",
+      "possibilities": "Increase the solar array from four to around ten panels, expand battery storage from 5 to 10 kWh, and replace the 3 kW inverter with a 5 kW model. Continue running energy-hungry appliances mainly during sunny hours while keeping the existing power points across the land.",
+      "chosenPath": "Continue using the present system consciously while strengthening its three limiting points together: generation, storage and inverter capacity. The aim is dependable winter resilience, not careless consumption.",
+      "now": "The system powers three 220 V water pumps, a washing machine, a large chest freezer, a large fridge, house lights, kitchen appliances, a stick blender, a jug blender, a coffee grinder, a grain mill and tools. For most of the year, it provides plenty of energy. In winter, shorter days and reduced solar exposure mean less energy is generated and stored, so electricity use must be managed more carefully. The freezer is kept full so it holds the cold longer. During several rainy days, it may be unplugged overnight and reconnected during daylight.",
+      "next": "Confirm the final panel wattage and array design, expand usable battery storage toward 10 kWh, upgrade toward a 5 kW inverter, and plan the installation so the existing electricity points and essential water systems remain reliable.",
+      "aim": "An off-grid energy system that comfortably supports the homestead through winter while preserving conscious use and freeing attention from daily power calculations.",
+      "summary": "Energy independence is already real across the land. The next transformation is greater resilience during shorter winter days and low-sun periods through more solar generation, double the battery storage and a stronger inverter.",
+      "notes": "Current system: four 450 W panels, 3 kW inverter and 5 kWh battery. Future direction: approximately ten panels, 10 kWh storage and a 5 kW inverter. The exact future solar-array capacity will depend on the selected panels."
+    },
+    {
+      "name": "Nature",
+      "category": "Nature",
+      "uses": 7,
+      "status": "Naturally abundant and being brought closer",
+      "level": 2,
+      "currentReality": "The homestead stands alone within a broad natural landscape, with the nearest neighbours approximately 1.5–2 kilometres away. Native deciduous oaks, cork oaks, pines, rockrose, lavender and broom shape the land, with some eucalyptus plantations in the wider surroundings. The area is traditionally called “The Fountain,” reflecting its relationship with water. During the 1950s and 1960s, much of the surrounding land supported vineyards and wine production. Old and partly wild grapevines still remain, while the continually replenished spring well confirms that water remains present beneath the land.",
+      "question": "How can the abundance already growing in the wider landscape be brought closer and made more useful, while the homestead remains integrated within the existing ecosystem?",
+      "possibilities": "Observe which wild and regional plants provide food, medicine, materials, shade or animal support; propagate or transplant suitable species closer to the daily living areas; establish useful trees throughout the land; and create a layered landscape in which what is needed can increasingly be harvested nearby. Holm oak—azinheira—offers a clear example because its acorns can be processed for food and flour.",
+      "chosenPath": "Work with what the landscape already proves can thrive. Rather than imposing an unrelated garden upon it, identify beneficial regional plants and trees, bring them closer gradually, and establish them around the homestead where they can serve daily life without breaking the wider ecological pattern.",
+      "now": "Deciduous oaks, cork oaks, pines, rockrose, lavender, broom and Hypericum already form a self-maintaining landscape. Grapevines remain throughout this historic wine-growing area. Blackbirds, nightingales, swallows, robins, magpies, crows and seasonal storks share it with vultures, eagles and other birds of prey. Wild boar, deer, rabbits, salamanders and occasional non-venomous snakes also move through the ecosystem. Spring brings successive waves of broom, rockrose, lavender, Hypericum and wildflowers; summer and autumn bring fruit and grapes; the mild winter continues with oranges and lemons. Present care is intentionally light: pruning and watering where useful.",
+      "next": "Map the most beneficial plants and trees already thriving nearby, choose which should be propagated or brought closer, identify suitable positions around the homestead, and begin with a small number of useful species such as holm oak. Record survival, usefulness and the effect of each introduction before expanding it across the land.",
+      "aim": "A living landscape that remains recognisably part of its natural region while bringing food, medicine, materials, shade, animal support and beauty closer to everyday life.",
+      "summary": "Nature is already abundant and largely self-maintaining. The transformation is not to control it, but to understand how it can serve life and to bring its most beneficial species closer in a coherent, low-intervention way.",
+      "notes": "The likely edible-acorn tree discussed here is the Iberian holm oak, commonly called azinheira in Portugal. Acorns require species-appropriate preparation and may need tannin removal before eating or milling into flour."
+    },
+    {
+      "name": "Skills & Creation",
+      "category": "Skills",
+      "uses": 17,
+      "status": "Established and expanding",
+      "level": 3,
+      "currentReality": "A broad practical foundation is already established through rural upbringing, family knowledge, formal training and decades of hands-on experience. It spans animal care, aquaculture foundations, carpentry, coppersmithing, welding, mechanics, masonry and local-stone construction, simple electrical systems, off-grid solar and lithium batteries, water and irrigation systems, practical design, food processing and cooking. The present feed limit is now measurable: approximately 115 kg for five animal groups was purchased through the agricultural shop. A two-wheel motor cultivator with an attached trailer and seat is already owned, but it has proved too unstable for safe routine transport on the uneven land.",
+      "question": "How can established practical knowledge keep growing into a more self-reliant life while also creating stronger communication, exchange and belonging within the local Portuguese community?",
+      "possibilities": "Continue applying and documenting the skills that already support daily life; strengthen Portuguese through structured learning and real local conversations; develop species-specific animal nutrition knowledge; and build a phased machinery system around a more stable four-wheel tractor and proper trailer. Possible implements include a mower or cutter, tedder or rake, small baler, trailer or forestry transport, shredder or hammer mill, measured mixer or hopper, and an appropriately sized pellet mill.",
+      "chosenPath": "Build from what is already working. Keep the practical foundation active, complete the Portuguese course, and make a suitable four-wheel tractor the next major equipment investigation because it can serve land maintenance, feed growing and harvesting, haymaking and firewood transport. Add processing equipment only after feed ingredients, formulations, drying and storage requirements are understood.",
+      "now": "Fifteen established abilities remain actively useful across the land. Portuguese learning is beginning. Animal-feed dependence is now quantified through five purchases totalling approximately 115 kg. A two-wheel motor cultivator with a seated trailer is already owned, but stones, ditches and loaded transport can make it turn suddenly; on two occasions this movement threw the driver from the machine. It is therefore not considered suitable as the primary tractor for safe daily work. A four-wheel tractor, proper trailer, haymaking chain and pellet-production line remain planned.",
+      "next": "Define the work a four-wheel tractor must perform, the land conditions, required power, budget, PTO and hydraulic needs, safe seating and braking, trailer compatibility and secure storage. Prioritise versatile essentials such as a mower or brush cutter and proper trailer; then assess hay turning, raking and baling equipment. In parallel, calculate winter feed needs by species and identify safe local ingredients. Only after that should a shredder or hammer mill, mixer or hopper and pellet machine be selected.",
+      "aim": "A safer, practical and repairable machinery and knowledge system centred on a stable four-wheel tractor and proper trailer—able to maintain the land, transport firewood, grow and preserve winter feed, and gradually replace purchased animal feed without compromising nutrition or animal health.",
+      "summary": "The next practical transformation is clearly defined: move beyond the unstable two-wheel motor cultivator and seated trailer toward a suitable four-wheel tractor with proper transport and compatible tools, then connect land care and haymaking to a carefully researched small-scale feed-processing system.",
+      "notes": "The existing two-wheel motor cultivator and seated trailer are owned, but are not suitable as the primary daily work tractor because of instability on uneven ground and under load. The four-wheel tractor and further implements are planned, not acquired. A pellet machine is a possible final processing tool, not a substitute for balanced formulation. Sheep, poultry, dogs and cats require different feed strategies."
+    },
+    {
+      "name": "Community",
+      "category": "Community",
+      "uses": 6,
+      "status": "Established and growing",
+      "level": 4,
+      "currentReality": "A warm and practical community already exists across the region, bringing together local Portuguese residents, producers, craftspeople and people living close to the land. Products such as soap, honey, dairy, eggs and meat can be sourced locally. Informal exchanges of food, labour, firewood, tools and machinery also take place according to what people have available and what is needed.",
+      "question": "How can an already welcoming and resourceful regional community become more connected and mutually supportive while preserving the freedom, trust and natural relationships through which it developed?",
+      "possibilities": "Strengthen local sourcing, exchange more food and practical skills, improve access to shared tools and machinery, create occasional workdays, connect complementary offers and needs, and use local markets and gatherings to exchange knowledge as well as products.",
+      "chosenPath": "Build from genuine local relationships rather than imposing a formal organization. Allow cooperation to grow through reliability, repeated exchange and mutual respect. Gradually make visible what can be sourced, offered or exchanged within the wider community.",
+      "now": "Food, household products, materials, machinery and practical assistance can already be sourced or exchanged locally. Work may be exchanged for resources such as firewood, while agricultural machinery and specialist equipment can often be accessed within the region. Local markets provide regular opportunities to meet, celebrate, exchange products and maintain connections. Portuguese residents and people establishing off-grid lives are increasingly contributing to the same living regional network.",
+      "next": "Map what is already available locally without publishing private names, addresses or personal details. Identify useful products, skills, tools, machinery and knowledge within the wider area. Explore a simple and respectful way for people to share offers, needs and ideas.",
+      "aim": "A resilient local web in which residents, producers, craftspeople and people rebuilding life on the land support one another—bringing renewed activity into the region while respecting and strengthening the community that was already here.",
+      "summary": "Community is already established through local sourcing, informal exchange, practical cooperation and regular gatherings. The next step is to make offers, needs and shared knowledge easier to connect while protecting privacy and preserving the trust through which these relationships grew.",
+      "notes": "Public descriptions intentionally avoid identifying individual producers, families, neighbours or equipment owners. Contributions should not include another person’s private name, address or contact details without permission."
+    }
+  ],
+  "items": [
+    {
+      "name": "Coffee",
+      "category": "Coffee",
+      "status": "Transforming",
+      "source": "Commercially dependent",
+      "next": "Receive and establish true tea and yerba maté plants, then compare their flavour and stimulant effect"
+    },
+    {
+      "name": "Cream",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Sometimes locally sourced; otherwise external supply",
+      "next": "Track local availability and find a more dependable nearby dairy source",
+      "freedomLevel": "Local community"
+    },
+    {
+      "name": "Eggs",
+      "category": "Food",
+      "status": "Established",
+      "source": "Produced on the land — own chickens",
+      "next": "Maintain the hens and observe whether supply meets use"
+    },
+    {
+      "name": "Hard cheese",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Sometimes locally sourced; otherwise external supply",
+      "next": "Strengthen a consistent local source and record fallback purchases",
+      "freedomLevel": "Local community"
+    },
+    {
+      "name": "Fresh cheese",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Sometimes locally sourced; otherwise external supply",
+      "next": "Strengthen a consistent local source and record fallback purchases",
+      "freedomLevel": "Local community"
+    },
+    {
+      "name": "Yogurt",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Sometimes sourced locally; otherwise external supply",
+      "next": "Track local availability and strengthen a dependable nearby source",
+      "freedomLevel": "Local community"
+    },
+    {
+      "name": "Banana",
+      "category": "Food",
+      "status": "Still dependent",
+      "source": "Supermarket; organic when available",
+      "next": "Continue buying consciously and investigate seasonal or locally grown alternatives"
+    },
+    {
+      "name": "Steak",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Local butcher",
+      "next": "Record the farm or production origin and strengthen direct local sourcing",
+      "freedomLevel": "Local community"
+    },
+    {
+      "name": "Peanut butter",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Already made at home in small batches from externally sourced peanuts",
+      "next": "Increase production while investigating local peanuts or a locally growable alternative",
+      "freedomLevel": "Transforming"
+    },
+    {
+      "name": "Cacao",
+      "category": "Food",
+      "status": "Transforming",
+      "source": "Organic cacao nibs ordered externally and processed at home",
+      "next": "Continue home processing and document the ingredient supply chain",
+      "freedomLevel": "Transforming"
+    },
+    {
+      "name": "White sage",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for tea and expand practical uses"
+    },
+    {
+      "name": "Baby sage",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for tea and expand practical uses"
+    },
+    {
+      "name": "Marjoram",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for cooking and tea and expand practical uses"
+    },
+    {
+      "name": "Fennel",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for cooking and tea and expand practical uses"
+    },
+    {
+      "name": "Thyme",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for cooking and tea and expand practical uses"
+    },
+    {
+      "name": "Lemon verbena",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for tea and occasional smoking blend and expand practical uses"
+    },
+    {
+      "name": "Rosemary",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for cooking and tea and expand practical uses"
+    },
+    {
+      "name": "Sorrel",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for edible green and expand practical uses"
+    },
+    {
+      "name": "Parsley",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for food and cooking and expand practical uses"
+    },
+    {
+      "name": "Mullein",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for occasional smoking blend and expand practical uses"
+    },
+    {
+      "name": "Mugwort",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Mint",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for tea and cooking and expand practical uses"
+    },
+    {
+      "name": "Fat hen",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for edible green and expand practical uses"
+    },
+    {
+      "name": "Jago",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Fringed rue",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Lemon balm",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and tea and expand practical uses"
+    },
+    {
+      "name": "Vetiver",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Lavender",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Rock rose",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Broom",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Yellow broom",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "White broom",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "St. John's wort (Hypericum)",
+      "category": "Herbs",
+      "status": "Established",
+      "source": "Growing on the land",
+      "next": "Continue using for homemade remedies and expand practical uses"
+    },
+    {
+      "name": "Turmeric",
+      "category": "Herbs",
+      "status": "Transforming",
+      "source": "Recently planted on the land; shop supply still used",
+      "next": "Observe growth, harvest mature rhizomes and retain part for replanting"
+    },
+    {
+      "name": "Black pepper",
+      "category": "Herbs",
+      "status": "Still dependent",
+      "source": "Shop",
+      "next": "Find and establish Alexanders as a locally grown aromatic alternative"
+    },
+    {
+      "name": "Cardamom",
+      "category": "Herbs",
+      "status": "Still dependent",
+      "source": "Shop",
+      "next": "Investigate a growable or locally available replacement"
+    },
+    {
+      "name": "Paprika peppers for powder",
+      "category": "Herbs",
+      "status": "Creating",
+      "source": "Not purchased — planned to grow on the land",
+      "next": "Grow suitable paprika peppers, dry them and grind them into powder"
+    },
+    {
+      "name": "Alexanders (Smyrnium olusatrum)",
+      "category": "Herbs",
+      "status": "Creating",
+      "source": "Seeds already acquired",
+      "next": "Sow the existing seeds, observe germination and test establishment on the land"
+    },
+    {
+      "name": "Spring-fed well",
+      "category": "Water",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Own continuously replenished spring well",
+      "next": "Monitor the seasonal level and maintain the pumping system"
+    },
+    {
+      "name": "Household and irrigation water system",
+      "category": "Water",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Own well through 32 mm main and 16 mm drip lines",
+      "next": "Maintain the pumps, pipes and individually controlled garden and tree zones"
+    },
+    {
+      "name": "Drinking-water treatment",
+      "category": "Water",
+      "status": "Transforming",
+      "freedomLevel": "Local community",
+      "source": "Currently collected in glass bottles from the village well",
+      "next": "Replace filters and UV purification component, then source copper pipe"
+    },
+    {
+      "name": "Gravity-fed water storage",
+      "category": "Water",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Two 1,000 L tanks filled from the well",
+      "next": "Maintain clean tanks, gravity lines and automatic animal drinkers"
+    },
+    {
+      "name": "Irrigation automation",
+      "category": "Water",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Planned Hunter Node BT; current zones are manual",
+      "next": "Map the zones and install automation when it becomes a priority"
+    },
+    {
+      "name": "Solar generation",
+      "category": "Energy",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Four 450 W solar panels — 1.8 kW total",
+      "next": "Plan expansion toward approximately ten panels and confirm the final array size"
+    },
+    {
+      "name": "Battery storage",
+      "category": "Energy",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Current 5 kWh battery",
+      "next": "Increase usable storage toward 10 kWh for shorter winter days and low-sun periods"
+    },
+    {
+      "name": "Inverter and land distribution",
+      "category": "Energy",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Current 3 kW inverter with distributed electricity points",
+      "next": "Upgrade toward a 5 kW inverter while preserving access across the land"
+    },
+    {
+      "name": "Household and homestead electrical loads",
+      "category": "Energy",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Self-generated solar electricity",
+      "next": "Continue scheduling heavier loads consciously and maintain efficient equipment"
+    },
+    {
+      "name": "Winter energy resilience",
+      "category": "Energy",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Conscious management during shorter winter days and periods of reduced solar exposure",
+      "next": "Expand generation, storage and inverter capacity to reduce winter intervention"
+    },
+    {
+      "name": "Chicken meat",
+      "category": "Food",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Raised on the land; meat already stored and seven chickens ready for processing",
+      "next": "Process and freeze the seven ready chickens and plan the next flock cycle"
+    },
+    {
+      "name": "Fish",
+      "category": "Food",
+      "status": "Still dependent",
+      "freedomLevel": "Still dependent",
+      "source": "External supply",
+      "next": "Record the present source and explore dependable local or direct options"
+    },
+    {
+      "name": "Sheep and future lamb meat",
+      "category": "Food",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Own herd is still being grown",
+      "next": "Continue building the herd; reassess home lamb production in approximately two years"
+    },
+    {
+      "name": "Rabbit meat and fur",
+      "category": "Food",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Rabbit enclosure and breeding system planned for after summer",
+      "next": "Build the enclosure, select healthy breeding animals and begin the first breeding cycle"
+    },
+    {
+      "name": "Orchard fruit and olives",
+      "category": "Food",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Pear, apple, loquat, fig, orange, plum, pomegranate and olive trees on the land",
+      "next": "Maintain the established trees, record harvests and support newly planted carob, elderberry and other trees"
+    },
+    {
+      "name": "Grapes",
+      "category": "Food",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Growing on the land",
+      "next": "Maintain the vines and record seasonal harvest and preservation possibilities"
+    },
+    {
+      "name": "Wild brambles",
+      "category": "Food",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Growing abundantly and naturally on the land",
+      "next": "Harvest seasonally and explore preservation of surplus berries"
+    },
+    {
+      "name": "Garden crops for animal feed",
+      "category": "Food",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Courgettes, pumpkins and other crops grown mainly for the chickens",
+      "next": "Continue growing useful feed crops and observe how much purchased feed they replace"
+    },
+    {
+      "name": "Milk",
+      "category": "Food",
+      "status": "Transforming",
+      "freedomLevel": "Local community",
+      "source": "Sometimes locally sourced; otherwise mainly supermarket",
+      "next": "Strengthen a dependable local source and track the remaining fallback supply"
+    },
+    {
+      "name": "Honey and future bees",
+      "category": "Food",
+      "status": "Transforming",
+      "freedomLevel": "Local community",
+      "source": "Honey currently comes from a local source; own bees need to be re-established",
+      "next": "Maintain the local supply and prepare to rebuild a healthy apiary"
+    },
+    {
+      "name": "Tahini and pistachio pastes",
+      "category": "Food",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Home-processing method planned using externally sourced sesame and pistachios",
+      "next": "Make the first batches and assess both taste, usefulness and ingredient dependency"
+    },
+    {
+      "name": "Native woodland and scrub mosaic",
+      "category": "Nature",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Deciduous oaks, cork oaks, pines, rockrose, lavender and broom growing across the landscape",
+      "next": "Protect the existing mosaic and observe which species are most useful through the seasons"
+    },
+    {
+      "name": "Seasonal wildflower succession",
+      "category": "Nature",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Naturally recurring broom, rockrose, lavender, Hypericum and other wildflowers",
+      "next": "Record flowering sequences and their uses for people, animals and pollinators"
+    },
+    {
+      "name": "Wildlife habitat",
+      "category": "Nature",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Existing landscape supporting diverse birds, mammals, reptiles and amphibians",
+      "next": "Continue low-intervention stewardship and observe seasonal wildlife patterns"
+    },
+    {
+      "name": "Historic vineyard landscape",
+      "category": "Nature",
+      "status": "Established",
+      "freedomLevel": "Growing naturally · brought closer",
+      "source": "Old and partly wild grapevines remaining throughout the former wine-growing area",
+      "next": "Map useful vines and identify which can be maintained, propagated or brought closer"
+    },
+    {
+      "name": "Useful regional plants brought closer",
+      "category": "Nature",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Beneficial plants already present in the wider landscape",
+      "next": "Map useful species, select suitable positions and begin small propagation or transplanting trials"
+    },
+    {
+      "name": "Holm oak food trees",
+      "category": "Nature",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Azinheira occurs in the Iberian landscape but is not yet established close enough for daily use",
+      "next": "Identify suitable local trees or seed, establish them closer and learn safe acorn processing"
+    },
+    {
+      "name": "Low-intervention land care",
+      "category": "Nature",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Land is largely self-maintaining; pruning and watering are used where helpful",
+      "next": "Continue intervening only where it supports useful trees, plants and the wider ecosystem"
+    },
+    {
+      "name": "Comfrey",
+      "category": "Herbs",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Planted on the land and used in a traditional topical cream for joints and muscles",
+      "next": "Continue observing its growth and document how the comfrey cream is prepared and used"
+    },
+    {
+      "name": "Cardoon / local artichoke rennet plant",
+      "category": "Herbs",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Growing on the land and used occasionally for plant rennet",
+      "next": "Identify the exact variety and document the purple-flower harvest and cheesemaking practice"
+    },
+    {
+      "name": "Cleavers",
+      "category": "Herbs",
+      "status": "Established",
+      "freedomLevel": "Naturally available",
+      "source": "Regrows naturally on and around the land",
+      "next": "Record its season, harvest window and careful tincture-making practice"
+    },
+    {
+      "name": "Animal husbandry",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Working knowledge from childhood farm life and present homestead",
+      "next": "Maintain and deepen practical animal care"
+    },
+    {
+      "name": "Aquaculture foundations",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Knowledge learned around a family trout farm",
+      "next": "Preserve the knowledge and assess its future relevance"
+    },
+    {
+      "name": "Carpentry and woodwork",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Family knowledge and practical experience",
+      "next": "Continue using it in homestead construction"
+    },
+    {
+      "name": "Coppersmithing",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Formal training",
+      "next": "Maintain and apply the skill where useful"
+    },
+    {
+      "name": "Welding and metal fabrication",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Formal training and practical experience",
+      "next": "Maintain the tools and continue practical use"
+    },
+    {
+      "name": "Older vehicle mechanics",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Independent hands-on ability",
+      "next": "Maintain and repair suitable older vehicles"
+    },
+    {
+      "name": "Tractor and motorcycle mechanics",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Independent hands-on ability",
+      "next": "Maintain practical equipment and access to specialist tools"
+    },
+    {
+      "name": "Masonry",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Knowledge learned through family and practice",
+      "next": "Deepen it through current building projects"
+    },
+    {
+      "name": "Local granite construction",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Practical building ability",
+      "next": "Apply it progressively to the homestead"
+    },
+    {
+      "name": "Simple electrical systems",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Independent practical knowledge",
+      "next": "Keep systems safe and documented"
+    },
+    {
+      "name": "Off-grid solar systems",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Independent practical knowledge",
+      "next": "Apply it to the planned energy expansion"
+    },
+    {
+      "name": "Lithium battery building",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Independent practical knowledge",
+      "next": "Use careful component selection and safety practices"
+    },
+    {
+      "name": "Water and irrigation systems",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Established across the homestead",
+      "next": "Maintain the system and automate it selectively"
+    },
+    {
+      "name": "Practical design and building visualisation",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "A strong ability to imagine completed systems",
+      "next": "Document designs before construction"
+    },
+    {
+      "name": "Food processing and cooking",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Established practical ability",
+      "next": "Continue documenting processes and ingredients"
+    },
+    {
+      "name": "Portuguese language and community communication",
+      "category": "Skills",
+      "status": "Transforming",
+      "freedomLevel": "Transforming",
+      "source": "Basic Portuguese; enrolled in a six-month course starting soon",
+      "next": "Attend the course consistently and practise with local Portuguese speakers"
+    },
+    {
+      "name": "Locally produced animal feed",
+      "category": "Skills",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "A planned learning and production path; current dog, cat, sheep, rooster and laying-hen feeds remain shop-sourced",
+      "next": "Calculate species-specific needs and annual quantities, identify safe local ingredients, then choose milling, mixing and pellet equipment"
+    },
+    {
+      "name": "Local producers and direct sourcing",
+      "category": "Community",
+      "status": "Established",
+      "freedomLevel": "Local community",
+      "source": "Products and food sourced through the wider regional community",
+      "next": "Strengthen direct relationships while protecting personal details"
+    },
+    {
+      "name": "Informal food and resource exchange",
+      "category": "Community",
+      "status": "Established",
+      "freedomLevel": "Local community",
+      "source": "Practical exchange according to what is available and needed",
+      "next": "Continue recording what can be exchanged locally"
+    },
+    {
+      "name": "Mutual work exchange",
+      "category": "Community",
+      "status": "Established",
+      "freedomLevel": "Local community",
+      "source": "Informal reciprocal help within the regional network",
+      "next": "Maintain reliable and respectful exchanges"
+    },
+    {
+      "name": "Local tools and machinery access",
+      "category": "Community",
+      "status": "Established",
+      "freedomLevel": "Local community",
+      "source": "Useful equipment can be accessed within the wider region",
+      "next": "Map types of equipment without publishing private owner details"
+    },
+    {
+      "name": "Regional markets and gatherings",
+      "category": "Community",
+      "status": "Established",
+      "freedomLevel": "Local community",
+      "source": "Regular local markets and informal gatherings",
+      "next": "Use gatherings to strengthen knowledge and resource exchange"
+    },
+    {
+      "name": "Community offers and needs map",
+      "category": "Community",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "A privacy-conscious connection layer is being developed",
+      "next": "Collect voluntary offers, needs and ideas without exposing third-party information"
+    },
+    {
+      "name": "Dog food",
+      "category": "Food",
+      "status": "Still dependent",
+      "freedomLevel": "Still dependent",
+      "source": "20 kg bag purchased through the agricultural supply chain",
+      "next": "Keep nutrition complete while investigating whether any ingredients or processing can responsibly move closer to the land"
+    },
+    {
+      "name": "Cat food",
+      "category": "Food",
+      "status": "Still dependent",
+      "freedomLevel": "Still dependent",
+      "source": "Approximately 20 kg purchased through the agricultural supply chain",
+      "next": "Keep nutrition complete while researching a separate species-appropriate path rather than using general plant-based pellets"
+    },
+    {
+      "name": "Sheep feed",
+      "category": "Food",
+      "status": "Still dependent",
+      "freedomLevel": "Still dependent",
+      "source": "25 kg organic feed purchased from the agricultural shop",
+      "next": "Calculate winter needs, expand suitable forage and hay, and identify safe locally growable supplementary ingredients"
+    },
+    {
+      "name": "Rooster feed",
+      "category": "Food",
+      "status": "Still dependent",
+      "freedomLevel": "Still dependent",
+      "source": "25 kg organic feed purchased from the agricultural shop",
+      "next": "Map the roosters’ nutritional needs and test how much can be replaced by balanced homegrown or nearby ingredients"
+    },
+    {
+      "name": "Laying-hen feed",
+      "category": "Food",
+      "status": "Still dependent",
+      "freedomLevel": "Still dependent",
+      "source": "25 kg organic laying feed purchased from the agricultural shop",
+      "next": "Protect laying-hen protein, energy, calcium and micronutrient needs while developing a balanced local ration"
+    },
+    {
+      "name": "Four-wheel tractor and feed-production equipment",
+      "category": "Skills",
+      "status": "Creating",
+      "freedomLevel": "Creating",
+      "source": "Planned acquisition; an existing two-wheel motor cultivator with seated trailer is too unstable for safe routine loaded work",
+      "next": "Define four-wheel tractor and trailer requirements, then phase the tools: land cutter first, haymaking equipment next, followed by milling, mixing and pellet equipment"
+    },
+    {
+      "name": "Two-wheel motor cultivator and seated trailer",
+      "category": "Skills",
+      "status": "Established",
+      "freedomLevel": "Established",
+      "source": "Owned and operational, but unstable on uneven ground and under load; it has thrown the driver off twice",
+      "next": "Limit it to work that can be done safely and replace it as the main daily transport machine with a stable four-wheel tractor and proper trailer"
+    }
+  ],
+  "needs": [
+    {
+      "name": "Suitable four-wheel tractor",
+      "group": "Machinery",
+      "status": "Looking for",
+      "priority": "Next practical step",
+      "description": "A stable, repairable tractor suited to uneven land, regular maintenance, feed production and moving firewood.",
+      "responsePrompt": "Do you know a suitable tractor, a trusted seller or an important model requirement?"
+    },
+    {
+      "name": "Proper tractor trailer",
+      "group": "Machinery",
+      "status": "Looking for",
+      "priority": "High priority",
+      "description": "A stable trailer compatible with the future tractor for safe transport of firewood, hay, materials and harvests.",
+      "responsePrompt": "Do you know a suitable trailer, local source or compatibility consideration?"
+    },
+    {
+      "name": "Mower or brush cutter",
+      "group": "Land tools",
+      "status": "Researching",
+      "priority": "First implement",
+      "description": "A tractor-compatible cutting tool for maintaining the land and beginning a practical forage and hay system.",
+      "responsePrompt": "Which type works well on uneven Portuguese land with stones and mixed vegetation?"
+    },
+    {
+      "name": "Hay tedder or rake",
+      "group": "Haymaking",
+      "status": "Planned",
+      "priority": "After tractor and cutter",
+      "description": "Equipment to turn or gather cut material so hay dries evenly before storage or baling.",
+      "responsePrompt": "Do you know a compact, repairable option or a nearby source?"
+    },
+    {
+      "name": "Small hay baler",
+      "group": "Haymaking",
+      "status": "Planned",
+      "priority": "After drying system",
+      "description": "A manageable baler for producing winter hay from the land without depending entirely on outside supply.",
+      "responsePrompt": "Which small-bale system would suit this scale of land and tractor?"
+    },
+    {
+      "name": "Shredder or hammer mill",
+      "group": "Feed processing",
+      "status": "Researching",
+      "priority": "Later processing step",
+      "description": "A machine for reducing properly dried crops and suitable plant material to a consistent size for measured feed mixing.",
+      "responsePrompt": "Do you have experience with a reliable small-scale mill or shredder?"
+    },
+    {
+      "name": "Feed mixer or hopper",
+      "group": "Feed processing",
+      "status": "Researching",
+      "priority": "Later processing step",
+      "description": "Equipment for combining measured ingredients evenly before loose feeding or pellet production.",
+      "responsePrompt": "What compact mixing system works reliably at homestead scale?"
+    },
+    {
+      "name": "Small pellet mill",
+      "group": "Feed processing",
+      "status": "Future",
+      "priority": "Only after formulas are proven",
+      "description": "A small pellet machine for suitable, balanced feed mixtures after species-specific nutrition, moisture and storage have been solved.",
+      "responsePrompt": "Do you know a durable small pellet mill or have practical pellet-making experience?"
+    },
+    {
+      "name": "Locally growable animal-feed seeds and crops",
+      "group": "Seeds and plants",
+      "status": "Ideas wanted",
+      "priority": "Research now",
+      "description": "Nutritious, storable ingredients that can be grown locally and used appropriately for sheep, poultry or future rabbits.",
+      "responsePrompt": "Which seeds or crops grow well locally, store well and suit a specific animal?"
+    },
+    {
+      "name": "Species-specific feed knowledge",
+      "group": "Knowledge",
+      "status": "Ideas wanted",
+      "priority": "Research now",
+      "description": "Practical knowledge about balanced rations for sheep, laying hens, roosters, future rabbits, dogs and cats—recognising that each species needs a different approach.",
+      "responsePrompt": "Can you share a tested formulation, trusted source or local experience for one species?"
+    },
+    {
+      "name": "Drinking-water filters and UV component",
+      "group": "Water system",
+      "status": "Planned",
+      "priority": "Needed before home-well drinking water",
+      "description": "Replacement filtration and UV purification components are needed before the spring-fed home well returns to drinking-water use.",
+      "responsePrompt": "Do you know a dependable system, compatible component or nearby supplier?"
+    },
+    {
+      "name": "Copper pipe for drinking-water line",
+      "group": "Water system",
+      "status": "Planned",
+      "priority": "Part of water restoration",
+      "description": "Suitable copper piping is required for the planned drinking-water treatment and household connection.",
+      "responsePrompt": "Do you know a good local source, surplus material or an important installation consideration?"
+    },
+    {
+      "name": "Rabbit enclosure materials",
+      "group": "Animal systems",
+      "status": "Future",
+      "priority": "After summer",
+      "description": "Durable materials for a safe rabbit enclosure and future breeding system for meat and fur.",
+      "responsePrompt": "Do you have suitable materials, design experience or a trusted local source?"
+    }
+  ]
+}

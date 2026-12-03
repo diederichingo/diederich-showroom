@@ -1,16 +1,16 @@
 // v0.4 process stories: 365 Days (seasonal time-lapse), Workshop (mechanical unfolding), Digger work (ground morph).
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.9';
-import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.4.9';
+import * as Art from './art.js?v=0.5.0';
+import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.5.0';
 
 // =============== 365 DAYS: a year in half a minute ===============
 export const DAYS_CAPS = [
-  { t: 0.6, en: 'A year, starting on 11 December 2026.', pt: 'Um ano, a começar a 11 de dezembro de 2026.' },
-  { t: 5.0, en: 'Day by day, the dependence fades away.', pt: 'Dia após dia, a dependência desvanece-se.' },
-  { t: 10.5, en: 'Food, plants, water, energy, skills, community.', pt: 'Comida, plantas, água, energia, saberes, comunidade.' },
-  { t: 17.0, en: 'What is near, what we grow, what we share.', pt: 'O que está perto, o que cultivamos, o que partilhamos.' },
-  { t: 23.0, en: 'Each step should leave life richer.', pt: 'Cada passo deve deixar a vida mais rica.' },
-  { t: 28.5, en: 'This is a journey, still being walked.', pt: 'Esta é uma jornada, ainda a ser feita.' },
+  { t: 0.6, en: 'Most of what we need still comes through shops.', pt: 'A maior parte do que precisamos ainda vem das lojas.' },
+  { t: 5.0, en: 'Day one begins on the eleventh of December.', pt: 'O dia um começa a onze de dezembro.' },
+  { t: 10.5, en: 'Day by day, the dependence fades away.', pt: 'Dia após dia, a dependência desvanece-se.' },
+  { t: 17.0, en: 'We grow food, keep animals, and tend this land.', pt: 'Cultivamos comida, criamos animais e cuidamos desta terra.' },
+  { t: 23.0, en: 'Known food and simple living bring better health.', pt: 'Comida conhecida e vida simples trazem melhor saúde.' },
+  { t: 28.5, en: 'Freedom is having choices. Abundance is creating possibilities.', pt: 'Liberdade é ter escolhas. Abundância é criar possibilidades.' },
 ];
 export function createDaysStory(W) {
   const DUR = 34, root = new THREE.Group(); W.scene.add(root); root.visible = false; let L = 'pt';

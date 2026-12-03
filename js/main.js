@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.4.9';
-import { INFO_ROOMS } from './mini.js?v=0.4.9';
-import * as Art from './art.js?v=0.4.9';
-import { buildWorld } from './world.js?v=0.4.9';
-import { makeComposer } from './look.js?v=0.4.9';
-import { createDesignStory, DUR } from './story.js?v=0.4.9';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.9';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.9';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.9';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.9';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.5.0';
+import { INFO_ROOMS } from './mini.js?v=0.5.0';
+import * as Art from './art.js?v=0.5.0';
+import { buildWorld } from './world.js?v=0.5.0';
+import { makeComposer } from './look.js?v=0.5.0';
+import { createDesignStory, DUR } from './story.js?v=0.5.0';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.5.0';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.5.0';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.5.0';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.5.0';
+import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.5.0';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -268,7 +269,21 @@ function zoomPose(id, vi = 0) {
   return { pos, quat: lookQuat(pos, look), fov };
 }
 function cardFill() {
-  const u = U(), it = ITEMS[S.item]; if (!it) return;
+  const u = U();
+  if (isDaysId(S.item) && S.item !== 'days') {
+    const c = daysCard(S.item, S.lang);
+    $('cardTitle').textContent = c.title;
+    $('cardText').textContent = c.short;
+    $('cardOpen').textContent = c.openLabel + '  ›';
+    $('cardOpen').classList.remove('hidden');
+    $('cardGuide').classList.add('hidden');
+    $('cardBasket').classList.add('hidden');
+    $('cardStart').classList.add('hidden');
+    $('card').classList.add('daysCard');
+    return;
+  }
+  $('card').classList.remove('daysCard');
+  const it = ITEMS[S.item]; if (!it) return;
   const sel = S.item === 'info' && S.room;
   $('cardTitle').textContent = sel ? t(ROOMS[S.room]) : t(it.title);
   const line = sel && ROOM_LINE && ROOM_LINE[S.room] ? t(ROOM_LINE[S.room]) : '';
@@ -405,6 +420,14 @@ function visualsHTML(keys) {
 function renderPanel() {
   const body = $('panelBody'), L = S.lang;
   if (S.panel === 'basket') { renderBasket(); $('panelClose').textContent = '✕  ' + U().close; return; }
+  if (isDaysId(S.panel)) {
+    $('panel').classList.add('daysPanel');
+    body.innerHTML = daysPanelHTML(S.panel, L);
+    $('panelClose').textContent = '✕  ' + (UI[L] ?? UI.en).close;
+    $('panel').scrollTop = 0;
+    return;
+  }
+  $('panel').classList.remove('daysPanel');
   const it = ITEMS[S.panel]; if (!it) return;
   const bb = isPlant(S.panel) ? `<p class="latin">${esc(it.plant.latin)}</p><button class="primary basketAdd" data-id="${S.panel}">${basketLabel(S.panel)}</button>` : '';
   body.innerHTML = `<h2>${t(it.title)}</h2>${bb}${visualsHTML(it.visuals)}` + it.sections.map((s) => `<h3>${t(s.h)}</h3>${blocksHTML(s.b[L] ?? s.b.en)}`).join('') + (bb ? `<div style="margin-top:18px">${bb.replace(/<p.*?<\/p>/, '')}</div>` : '');
@@ -849,7 +872,7 @@ $('setSens').addEventListener('input', (e) => setSens((+e.target.value) / 100));
 $('setWalk').addEventListener('input', (e) => setWalkMul((+e.target.value) / 100));
 $('settings').addEventListener('click', (e) => e.stopPropagation());
 addEventListener('pointerdown', (e) => { if (!$('settings').classList.contains('hidden') && !e.target.closest('#corner')) toggleSettings(false); });
-$('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'info' && S.room) { teleportTo(S.room); return; } if (S.ui === 'zoom' && S.item) openPanel(S.item); });
+$('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'info' && S.room) { teleportTo(S.room); return; } if (S.ui === 'zoom' && S.item === 'days_site') { window.open(LIVE_URL, '_blank', 'noopener'); return; } if (S.ui === 'zoom' && S.item) openPanel(S.item); });
 $('cardBack').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'info' && S.room) { selectRoom(null); $('card').classList.add('hidden'); return; } if (S.ui === 'zoom') exitZoom(); });
 $('infoMenuClose').addEventListener('click', () => closeInfoUi());
 $('infoMenuList').addEventListener('click', (e) => {
@@ -866,6 +889,13 @@ $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true
 $('sReplay').addEventListener('click', () => { if (S.ui === 'story') { SP.T = 0; SP.paused = false; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov }; showCaption(); } });
 $('sPause').addEventListener('click', () => { SP.paused = !SP.paused; showCaption(); });
 $('panelClose').addEventListener('click', closePanel);
+$('panelBody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-days-open]');
+  if (!b) return;
+  e.preventDefault();
+  openPanel(b.getAttribute('data-days-open'));
+});
+
 $('panelWrap').addEventListener('click', (e) => { if (e.target === $('panelWrap')) closePanel(); });
 addEventListener('resize', resize);
 
@@ -915,6 +945,6 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam };
+window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
 makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);

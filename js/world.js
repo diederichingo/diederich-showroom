@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.9';
-import * as Look from './look.js?v=0.4.9';
-import { buildNursery } from './nursery.js?v=0.4.9';
-import { buildMiniPlaza } from './mini.js?v=0.4.9';
-import { installDoors } from './doors.js?v=0.4.9';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.9';
+import * as Art from './art.js?v=0.5.0';
+import * as Look from './look.js?v=0.5.0';
+import { buildNursery } from './nursery.js?v=0.5.0';
+import { buildMiniPlaza } from './mini.js?v=0.5.0';
+import { installDoors } from './doors.js?v=0.5.0';
+import { buildDaysRoom } from './days-room.js?v=0.5.0';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.5.0';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -708,36 +709,9 @@ export function buildWorld(renderer) {
   zones.push({ id: 'nursery', x0: -9, x1: -2.6, z0: -38, z1: -10 });
   [-16, -27].forEach((z) => warmPt(-4.2, 3.2, z, 9, 11));
 
-  // ---------- 365 DAYS garden room (R6) ----------
-  const days = {};
-  {
-    // ladder of freedom on the east wall (physical, vertical, wooden) + label board
-    const lz = -6.0, lx = 21 - TZ / 2 - 0.1;
-    [-0.45, 0.45].forEach((dz) => bbox(lx - 0.05, 0.1, lz + dz - 0.04, lx + 0.05, 3.6, lz + dz + 0.04, M.timber));
-    const rungs = []; for (let i = 0; i < 5; i++) { const y = 0.6 + i * 0.62; const rg = cyl(lx, y, lz, 0.03, 0.03, 0.9, M.timberLight, scene, 8); rg.rotation.x = Math.PI / 2; rungs.push(rg); }
-    days.rungs = rungs;
-    const lc = document.createElement('canvas'); lc.width = 600; lc.height = 560; const lm = new THREE.MeshBasicMaterial({ map: tex(lc), toneMapped: false }); const lb = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.05), lm); lb.rotation.y = -Math.PI / 2; lb.position.set(20.86, 2.0, -3.9 - 0.0); scene.add(lb); pick(lb, 'days', 0);
-    const rl = { en: ['Wild', 'Nearby', 'Grown here', 'Shared in the community', 'Still from a shop'], pt: ['Silvestre', 'Perto', 'Cultivado aqui', 'Partilhado na comunidade', 'Ainda de uma loja'] };
-    langDraw.push((L) => { Art.drawLadder(lc, rl[L], 'Day by day, the dependence fades away.', 'Dia após dia, a dependência desvanece-se.', L === 'pt' ? 'Escada da Liberdade' : 'Ladder of Freedom'); lm.map.needsUpdate = true; });
-    const lad = new THREE.Group(); scene.add(lad); [...scene.children].slice(-8).forEach(() => {}); 
-    // raised beds, plants, shelves, jars, table
-    for (let i = 0; i < 3; i++) { bbox(11.2 + i * 3.4, 0, -9.3, 13.4 + i * 3.4, 0.55, -8.2, M.timber); bbox(11.3 + i * 3.4, 0.4, -9.2, 13.3 + i * 3.4, 0.56, -8.3, M.soil); colBox(12.3 + i * 3.4, -8.75, 2.2, 1.1); }
-    for (let i = 0; i < 3; i++) { bbox(11.2 + i * 3.4, 0, -3.8, 13.4 + i * 3.4, 0.55, -4.9, M.timber); bbox(11.3 + i * 3.4, 0.4, -3.9, 13.3 + i * 3.4, 0.56, -4.8, M.soil); colBox(12.3 + i * 3.4, -4.35, 2.2, 1.1); }
-    const plantsI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M.leaf, 60); const d = new THREE.Object3D(); let n = 0;
-    for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) { [-8.75, -4.35].forEach((z, zi) => { if (n < 60) { d.position.set(11.6 + i * 3.4 + k * 0.28, 0.75 + (k % 3) * 0.05, z + ((k * 7 + i) % 3 - 1) * 0.18); d.scale.setScalar(0.17 + (k % 3) * 0.04); d.updateMatrix(); plantsI.setMatrixAt(n++, d.matrix); } }); }
-    plantsI.count = n; scene.add(plantsI); days.plants = plantsI;
-    const tr = (x, z, h) => { cyl(x, h * 0.4, z, 0.07, 0.1, h * 0.8, M.bark); [0, 1, 2].forEach((i) => { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), i % 2 ? M.leafDark : M.leaf); c.position.set(x + (i - 1) * 0.3, h * 0.8 + i * 0.2, z + (i % 2) * 0.2); scene.add(c); }); colBox(x, z, 0.5, 0.5); };
-    tr(10.4, -3.8, 2.4); tr(10.4, -9.4, 2.2);
-    bbox(14, 0.78, -6.9, 17, 0.84, -5.8, M.timberLight); [[14.1, -6.8], [16.9, -6.8], [14.1, -5.9], [16.9, -5.9]].forEach(([x, z]) => bbox(x - 0.04, 0, z - 0.04, x + 0.04, 0.78, z + 0.04, M.timber)); colBox(15.5, -6.35, 3.2, 1.2);
-    for (let i = 0; i < 7; i++) { const j = cyl(14.4 + i * 0.4, 0.95, -6.35, 0.08, 0.08, 0.2, std([0xd08a3a, 0xa33a2a, 0x6a8a3a][i % 3], { transparent: true, opacity: 0.85 })); }
-    const can = cyl(16.6, 0.95, -6.1, 0.1, 0.12, 0.18, M.copper); bbox(9.2, 2.0, -9.9, 10.4, 2.05, -9.6, M.timber); // shelf
-    for (let i = 0; i < 4; i++) cyl(9.45 + i * 0.28, 2.15, -9.78, 0.08, 0.08, 0.22, std([0xd08a3a, 0xa33a2a, 0x6a8a3a, 0xcfae7c][i], { transparent: true, opacity: 0.85 }));
-    // "six quiet stations" labels as small copper tags are not built; sparse light points
-    const pts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 90 }, (_, i) => [9.8 + (i * 37 % 100) / 9, 0.6 + (i * 13 % 30) / 9, -9.6 + (i * 17 % 60) / 10][i % 3] ), 3)), new THREE.PointsMaterial({ color: 0xffe9a8, size: 0.04, transparent: true, opacity: 0.6 }));
-    pts.visible = false;
-    view('days', V(20.9, 1.9, -5.2), V(-1, 0, 0), { w: 4.6, h: 3.2 }, { minD: 3.5 }); marker('days', 0, V(20.7, 3.85, -5.2));
-    zones.push({ id: 'days', x0: 9, x1: 21, z0: -10, z1: -3 });
-  }
+  // ---------- 365 DAYS garden room (R6) — walkable site, v0.5.0 ----------
+  const days = buildDaysRoom({ scene, M, box, bbox, cyl, colBox, pick, view, marker, langDraw, tex, tickers, std, warm });
+  zones.push({ id: 'days', x0: 9, x1: 21, z0: -10, z1: -3 });
 
   // ---------- WORKSHOP hall (R7): forge, anvil, welding bay, copper bench, tool wall, mechanics ----------
   const shop = {};

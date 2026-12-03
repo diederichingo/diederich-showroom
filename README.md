@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.9)
+# Aperto Plaza — services showroom (draft v0.5.0)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -60,6 +60,9 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - After the language screen: one smooth 5 s eased forward glide from the landing camera to the start pose, with no zoom-out first and no snap when walking begins.
 - Information point: scaled down about 23% and moved further back into the lobby so there is a clear path from the entrance and room to stand in front of it. Zoom cameras stay at standing eye height (~1.75 m) for people, counters and the model (only a small table, like the Abundia map, leans in a little).
 - In model mode, the bottom “Choose a room” list is gone. Room labels on the miniature are large, high-contrast and billboarded. Tapping a room lifts that block toward you and shows a compact card (name, a short line, “Go there now” / “Walk there”). Tap another room to switch; tap empty space or ✕ to return.
+
+## v0.5.0
+- 365 Days room rebuilt as a walkable 3D of https://echoofcoherence.world/365-days (Option A): hero and live day counter (Day 1 = 11 December 2026; countdown until then), official six-rung Ladder of Freedom and 48% Transformation meter, news wall (This Week, discovery, homestead, season, journal), plan wall with all 13 needs, eight farm-like pillar stations, and a shelf of all 99 tracked items. Every object opens a scrollable panel with the same site text and figures (public snapshot 24 Nov 2026). EN + PT-DRAFT. No prices.
 
 ## v0.4.9
 - Nursery branding: the garden sign now reads “Plants for abundance” / “Plantas para a abundância”. Brand-facing nursery copy no longer ties the plants to Monsanto (homestead / Beira Baixa / abundance instead). The 365 Days land note that the homestead is in the Monsanto area is unchanged (a place fact, not nursery branding).
