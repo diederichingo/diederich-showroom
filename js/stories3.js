@@ -1,6 +1,6 @@
 // v0.4 process stories: Websites (paper cut-out), Digger rental (toy diorama / stop-motion), Abundia (whiteboard cartoon).
 import * as THREE from 'three';
-import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, heart, trace, circ } from './storykit.js';
+import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight, heart, trace, circ } from './storykit.js';
 
 // =============== WEBSITES + APERTO: paper cut-out and UI layers ===============
 export const WEB_CAPS = [
@@ -58,7 +58,7 @@ export function createWebsitesStory(W) {
     // 6 slip drops and pins
     const s6 = seg(T, 25.5, 27.2); slipG.visible = T > 25.5; slipG.position.set(0.16, (1 - sm(s6)) * 1.1, 0.4); slipG.rotation.z = (1 - s6) * 0.4 + 0.06; pin.visible = T > 27.2; pin.scale.setScalar(Math.max(0.001, back(seg(T, 27.2, 27.8))));
   }
-  const keys = [[0, [0, 1.5, 3.2], [0, 0.9, 0]], [2.5, [0, 1.5, 2.4], [-0.3, 0.85, 0]], [8, [0.3, 1.35, 1.8], [0.4, 0.85, 0.1]], [13, [0, 1.5, 2.4], [0, 0.85, 0.1]], [19, [0, 1.4, 2.0], [0, 0.9, 0]], [25, [0, 1.4, 1.9], [0, 0.9, 0.1]], [32, [0, 1.6, 3.3], [0, 0.9, 0]]];
+  const keys = [[0, [0, 2.1, 2.2], [0, 0.9, 0]], [2.5, [0, 2.0, 1.5], [-0.3, 0.85, 0]], [8, [0.3, 1.9, 1.3], [0.4, 0.85, 0.1]], [13, [0, 1.9, 1.3], [0, 0.85, 0.1]], [19, [0, 1.85, 1.2], [0, 0.85, 0]], [25, [0, 1.85, 1.2], [0, 0.85, 0.1]], [32, [0, 2.1, 2.4], [0, 0.9, 0]]];
   return { dur: DUR, caps: WEB_CAPS, apply, path: (T) => keyPath(keys, T, root), setLang, end() { root.visible = false; } };
 }
 
@@ -114,7 +114,7 @@ export function createRentalStory(W) {
     plR.visible = t > 28.6; plR.position.set(-0.2, 0.42, 0.62); plR.scale.setScalar(Math.max(0.001, back(seg(t, 28.6, 29.6))));
   }
   let this_v = -1;
-  const keys = [[0, [0.2, 1.45, 3.0], [-0.1, 0.4, 0]], [4.5, [-0.3, 1.1, 1.6], [-0.3, 0.2, 0.2]], [9, [0.3, 1.1, 2.2], [0.5, 0.3, 0]], [14, [0.5, 1.0, 1.9], [0.6, 0.3, 0.2]], [19, [0, 1.0, 2.2], [-0.1, 0.3, 0]], [24, [-0.2, 1.0, 1.9], [-0.2, 0.35, 0.4]], [31, [0, 1.4, 3.0], [0, 0.4, 0]]];
+  const keys = [[0, [0.2, 2.1, 2.6], [-0.1, 0.95, 0]], [4.5, [-0.3, 1.9, 1.5], [-0.3, 0.9, 0.1]], [9, [0.3, 1.9, 1.7], [0.5, 0.95, 0]], [14, [0.5, 1.8, 1.4], [0.6, 0.95, 0.1]], [19, [0, 1.8, 1.7], [-0.1, 0.95, 0]], [24, [-0.2, 1.8, 1.4], [-0.2, 1.0, 0.2]], [31, [0, 2.1, 2.8], [0, 1.0, 0]]];
   return { dur: DUR, caps: RENT_CAPS, apply: (T) => apply.call(null, T), path: (T) => keyPath(keys, T, root), setLang() {}, end() { root.visible = false; } };
 }
 

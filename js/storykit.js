@@ -10,14 +10,14 @@ export const back = (x) => { x = clamp(x); const c = 1.5; return 1 + (c + 1) * M
 export const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: 0xffb36b, emissiveIntensity: 0.06, ...o });
 export const bxm = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
 export function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, x: c.getContext('2d'), t, w, h }; }
-export function plane(cv, w, h, extra = {}) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false, transparent: true, side: THREE.DoubleSide, depthWrite: false, ...extra })); }
+export function plane(cv, w, h, extra = {}) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: cv.t, color: 0xa4a4a4, toneMapped: false, transparent: true, side: THREE.DoubleSide, depthWrite: false, ...extra })); }
 export const show = (o, v) => { o.visible = v > 0.01; o.scale.setScalar(Math.max(0.001, v)); };
 export function figure(W, color, h = 1) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.17 * h, 0.75 * h, 4, 10), mat(color)); b.position.y = 0.6 * h; g.add(b); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13 * h, 14, 10), W.M.skin); hd.position.y = 1.28 * h; g.add(hd); return g; }
 // a table / plinth to stage a story on. Contents go in S (local: x right, y up from table top, z toward the viewer).
 export function stage(W, { x, z, rot, top = 0.82, w = 2.4, d = 1.5, color = 0xdfd9cc }) {
   const root = new THREE.Group(); root.position.set(x, 0, z); root.rotation.y = rot; W.scene.add(root); root.visible = false;
-  const pl = bxm(w, top, d, mat(color, { roughness: 0.6 })); pl.position.y = top / 2; root.add(pl);
-  const lip = bxm(w + 0.04, 0.03, d + 0.04, W.M.copper); lip.position.y = top - 0.015; root.add(lip);
+  const pl = bxm(w, top - 0.03, d, mat(color, { roughness: 0.6 })); pl.position.y = (top - 0.03) / 2; root.add(pl);
+  const lip = bxm(w + 0.04, 0.03, d + 0.04, W.M.timberLight); lip.position.y = top - 0.015; root.add(lip);
   const S = new THREE.Group(); S.position.y = top; root.add(S); return { root, S, top };
 }
 // camera keys: [t, [x,y,z], [lookx,looky,lookz], fov?]; local to root if given, else world
@@ -37,3 +37,6 @@ export function trace(x, pts, k, color, w = 6) {
   x.stroke();
 }
 export const circ = (cx, cy, r, n = 28, a0 = 0, a1 = Math.PI * 2) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(a0 + (a1 - a0) * i / n) * r, cy + Math.sin(a0 + (a1 - a0) * i / n) * r]);
+
+// pull camera keys closer to their look point (factor<1) and lift slightly
+export const tight = (keys, f = 0.7, lift = 0.1) => keys.map(([t, p, l, fov]) => [t, [l[0] + (p[0] - l[0]) * f, l[1] + (p[1] - l[1]) * f + lift, l[2] + (p[2] - l[2]) * f], l, fov]);

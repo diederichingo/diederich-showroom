@@ -6,6 +6,7 @@ import { makeComposer } from './look.js';
 import { createDesignStory, DUR } from './story.js';
 import { createAnimationStory, createPlanningStory } from './stories2.js';
 import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js';
 import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -279,7 +280,7 @@ function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer)
 const STORY_ITEMS = ['design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
 const story = createDesignStory(W, (m) => W.pick(m, 'design', 0));
 story.caps = DESIGN_STORY;
-const STORIES = { design: story, animation: createAnimationStory(W), planning: createPlanningStory(W), websites: createWebsitesStory(W), rental: createRentalStory(W), abundia: createAbundiaStory(W) };   // other rooms: "coming soon" (not built yet)
+const STORIES = { design: story, animation: createAnimationStory(W), planning: createPlanningStory(W), websites: createWebsitesStory(W), rental: createRentalStory(W), abundia: createAbundiaStory(W), days: createDaysStory(W), workshop: createWorkshopStory(W), work: createWorkStory(W) };   // other rooms: "coming soon" (not built yet)
 const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };

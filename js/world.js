@@ -563,5 +563,21 @@ export function buildWorld(renderer) {
   // colour/emphasis for the sprites of lighting
   const langApply = (L) => langDraw.forEach((f) => f(L));
   const tick = (dt, t) => { tickers.forEach((f) => f(dt, t)); info.sheen && info.sheen(t); };
+  // ---------- v0.4: brighter workshop + yard, lived-in office details ----------
+  warmPt(13.5, 3.6, -24.5, 15, 14); warmPt(13.5, 3.6, -13.5, 15, 14); warmPt(12.5, 3.2, -4.5, 10, 12);
+  [[28, -31], [38, -38], [30, -38], [43, -30]].forEach(([x, z]) => { const l = warmPt(x, 4.2, z, 16, 17); l.color.set(0xffd9a0); });
+  [[28, -31], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); box(x, 4.05, z, 0.5, 0.08, 0.5, M.light); });
+  {
+    const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
+    // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant
+    [[-20.35, -12.6], [-20.35, -19.4], [-20.35, -26.2], [-20.35, -33.3]].forEach(([x, z], i) => {
+      const g = rolls(x, z); bbox(-0.4, 0.72, -0.7, 0.4, 0.76, 0.7, M.timberLight, g); [[-0.35, -0.65], [0.35, -0.65], [-0.35, 0.65], [0.35, 0.65]].forEach(([a, b]) => bbox(a - 0.025, 0, b - 0.025, a + 0.025, 0.72, b + 0.025, M.timberDark, g));
+      const sh = box(0.02, 0.765, -0.1, 0.5, 0.006, 0.7, M.paper, g); sh.rotation.y = 0.12 * (i - 1.5); const sh2 = box(0.1, 0.771, 0.25, 0.4, 0.004, 0.5, M.whiteInt, g); sh2.rotation.y = -0.2 + 0.1 * i;
+      const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 10), M.paper); roll.rotation.x = Math.PI / 2; roll.position.set(-0.22, 0.8, 0.0); g.add(roll);
+      bbox(0.15, 0.76, -0.62, 0.17, 1.0, -0.6, M.char, g); bbox(0.15, 1.0, -0.62, 0.17, 1.02, -0.4, M.char, g); const lamp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 12, 1, true), M.orange); lamp.position.set(0.16, 0.98, -0.34); lamp.rotation.x = Math.PI; g.add(lamp);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 10), M.copper); pot.position.set(-0.3, 0.81, 0.5); g.add(pot); const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), M.leaf); pl.position.set(-0.3, 0.93, 0.5); g.add(pl);
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
+    });
+  }
   return { nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }
