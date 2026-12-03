@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.1';
-import * as Art from './art.js?v=0.4.1';
-import { buildWorld } from './world.js?v=0.4.1';
-import { makeComposer } from './look.js?v=0.4.1';
-import { createDesignStory, DUR } from './story.js?v=0.4.1';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.1';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.1';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.1';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.1';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.2';
+import * as Art from './art.js?v=0.4.2';
+import { buildWorld } from './world.js?v=0.4.2';
+import { makeComposer } from './look.js?v=0.4.2';
+import { createDesignStory, DUR } from './story.js?v=0.4.2';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.2';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.2';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.2';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.2';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -20,15 +20,29 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 catch (e) { $('err').classList.remove('hidden'); $('err').textContent = 'WebGL não disponível / WebGL not available.'; throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 let quality = qs.get('quality') || localStorage.getItem('ds-quality') || 'smooth';
-const SENS_MIN = 0.4, SENS_MAX = 1.6, SENS_DEF = 0.75;
-const loadSens = () => { const v = parseFloat(localStorage.getItem('ds-sens')); return Number.isFinite(v) ? Math.min(SENS_MAX, Math.max(SENS_MIN, v)) : SENS_DEF; };
-let sens = loadSens();
+// v0.4.2: look sensitivity and walking speed are separate. Old ds-sens (0.75 default)
+// also scaled walk speed and made the joystick feel very slow — reset on prefs version change.
+const PREFS_VER = '2';
+try { if (localStorage.getItem('ds-prefs-ver') !== PREFS_VER) { localStorage.removeItem('ds-sens'); localStorage.removeItem('ds-walk'); localStorage.setItem('ds-prefs-ver', PREFS_VER); } } catch (e) { /* ignore */ }
+const SENS_MIN = 0.4, SENS_MAX = 2.0, SENS_DEF = 1.0;
+const WALK_MIN = 0.5, WALK_MAX = 4.0, WALK_DEF = 1.0, WALK_BASE = 2.8; // m/s at full stick, multiplier 1
+const clampNum = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const loadSens = () => clampNum(parseFloat(localStorage.getItem('ds-sens')), SENS_MIN, SENS_MAX, SENS_DEF);
+const loadWalk = () => clampNum(parseFloat(localStorage.getItem('ds-walk')), WALK_MIN, WALK_MAX, WALK_DEF);
+let sens = loadSens(), walkMul = loadWalk();
 function setSens(v) {
-  sens = Math.min(SENS_MAX, Math.max(SENS_MIN, +v || SENS_DEF));
+  sens = clampNum(v, SENS_MIN, SENS_MAX, SENS_DEF);
   try { localStorage.setItem('ds-sens', String(sens)); } catch (e) { /* ignore */ }
   const sl = $('setSens'), lab = $('setSensVal');
   if (sl) sl.value = String(Math.round(sens * 100));
   if (lab) lab.textContent = Math.round(sens * 100) + '%';
+}
+function setWalkMul(v) {
+  walkMul = clampNum(v, WALK_MIN, WALK_MAX, WALK_DEF);
+  try { localStorage.setItem('ds-walk', String(walkMul)); } catch (e) { /* ignore */ }
+  const sl = $('setWalk'), lab = $('setWalkVal');
+  if (sl) sl.value = String(Math.round(walkMul * 100));
+  if (lab) lab.textContent = walkMul.toFixed(1) + '×';
 }
 
 const pixelRatio = () => Math.min(window.devicePixelRatio || 1, quality === 'fast' ? 1 : 1.5);
@@ -66,7 +80,20 @@ const PRESETS = {
   workshop: { x: 12.5, z: -19, yaw: -Math.PI / 2 },
   work: { x: 20, z: -32, yaw: -Math.PI / 2 },
 };
-const ARRIVE = { x: 0, z: 13.5, yaw: 0 };
+// Hero arrival after language choice (and when switching from orbit to walk):
+// far enough back that the whole facade, "Aperto Plaza" and the tagline stay readable on a 390x844 phone and on desktop.
+function heroPose() {
+  const portrait = camera.aspect < 1;
+  // Use the walk fov so the framing does not jump when the loop starts. Sit the sign
+  // under the header chrome, with the whole horseshoe facade in frame.
+  const fov = walkFov;
+  const z = portrait ? 35.6 : 30.4;
+  const pos = new THREE.Vector3(0, EYE, z);
+  const look = new THREE.Vector3(0, portrait ? 8.05 : 7.6, 4.8);
+  const pitch = -Math.atan2(look.y - pos.y, pos.z - look.z);
+  return { pos, quat: lookQuat(pos, look), fov, x: pos.x, z: pos.z, yaw: 0, pitch };
+}
+const ARRIVE = { x: 0, z: 35.6, yaw: 0 };
 const EYE = 1.7, RADIUS = 0.3;
 
 // ---------------- helpers ----------------
@@ -111,8 +138,13 @@ function goPreset(key, arrive) {
   if (key === 'exterior') {
     const p = orbitPose(); fly(p.pos, p.quat, p.fov, 1.6, () => { S.mode = 'orbit'; setUI('free'); camera.fov = p.fov; camera.updateProjectionMatrix(); });
   } else {
-    const P = arrive ? ARRIVE : PRESETS[key]; const q = walkQuat(P.yaw, 0);
-    fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.5, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
+    if (arrive) {
+      const H = heroPose();
+      fly(H.pos, H.quat, H.fov, 2.1, () => { Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: H.pitch, pitchT: H.pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
+    } else {
+      const P = PRESETS[key]; const q = walkQuat(P.yaw, 0);
+      fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.5, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
+    }
   }
   setUI('flying');
 }
@@ -275,7 +307,7 @@ function showLanding() {
 }
 function chooseLang(code) {
   S.lang = code; applyLang(); $('landing').classList.add('hidden'); document.body.classList.remove('landing'); landing.on = false; S.ui = 'free'; S.mode = 'walk';
-  Object.assign(walk, { x: camera.position.x, z: camera.position.z, yaw: 0, yawT: 0, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); goPreset('reception', true); setTimeout(showHelp, 1800);
+  Object.assign(walk, { x: camera.position.x, z: camera.position.z, yaw: 0, yawT: 0, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); goPreset('reception', true); setTimeout(showHelp, 2200);
 }
 $('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) chooseLang(b.dataset.l); });
 
@@ -299,12 +331,15 @@ function applyLang() {
 function updateChrome() {
   const u = U();
   $('btnMode').textContent = S.mode === 'walk' ? u.orbit : u.walk;
-  $('btnQuality').textContent = u.settings;
+  $('btnQuality').textContent = '⚙  ' + u.settings;
+  $('btnQuality').setAttribute('aria-label', u.settings);
   $('btnQuality').setAttribute('aria-expanded', !$('settings').classList.contains('hidden'));
   $('setQualityL').textContent = u.quality;
   $('setQuality').textContent = quality === 'fast' ? u.fast : u.smooth;
   $('setSensL').textContent = u.sensitivity;
   setSens(sens);
+  $('setWalkL').textContent = u.walkSpeed;
+  setWalkMul(walkMul);
   $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
 }
 function setQuality(q) { quality = q === 'fast' ? 'fast' : 'smooth'; try { localStorage.setItem('ds-quality', quality); } catch (e) { /* ignore */ } resize(); updateChrome(); }
@@ -439,7 +474,7 @@ function onTap(x, y) {
 // ---------------- input ----------------
 const ptrs = new Map(); const keys = {};
 let joy = null;
-const JOY_DEAD = 0.18, LOOK_DEAD = 16, LOOK_MAX = 170;
+const JOY_DEAD = 0.18, LOOK_DEAD = 12, LOOK_MAX = 100;
 const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
 const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
 canvas.addEventListener('pointerdown', (e) => {
@@ -498,7 +533,7 @@ function collide(nx, nz) {
       else { const l = nx - c.x0, r = c.x1 - nx, tp = nz - c.z0, b = c.z1 - nz, m = Math.min(l, r, tp, b); if (m === l) nx = c.x0 - RADIUS; else if (m === r) nx = c.x1 + RADIUS; else if (m === tp) nz = c.z0 - RADIUS; else nz = c.z1 + RADIUS; }
     }
   }
-  nx = Math.max(-26, Math.min(52, nx)); nz = Math.max(-46, Math.min(24, nz));
+  nx = Math.max(-26, Math.min(52, nx)); nz = Math.max(-46, Math.min(44, nz));
   return [nx, nz];
 }
 function updateWalk(dt) {
@@ -514,14 +549,15 @@ function updateWalk(dt) {
   if (S.ui === 'free') {
     for (const p of ptrs.values()) {
       yawWant -= lookAxis(p.x - p.sx) * 1.15 * sens;
-      pitchWant += lookAxis(p.y - p.sy) * 0.7 * sens;
+      // Finger UP (clientY decreases) → look UP (positive Euler X: look dir Y = sin(pitch)).
+      pitchWant -= lookAxis(p.y - p.sy) * 1.45 * sens;
     }
   }
   const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
-  const speed = (keys.ShiftLeft || keys.ShiftRight ? 3.0 : 1.65) * sens;
+  const speed = WALK_BASE * walkMul * (keys.ShiftLeft || keys.ShiftRight ? 1.35 : 1);
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
   const tx = (fx * cy + fz * sy) * speed, tz = (-fx * sy + fz * cy) * speed;
-  const ak = 1 - Math.exp(-6 * dt); walk.vx += (tx - walk.vx) * ak; walk.vz += (tz - walk.vz) * ak;
+  const ak = 1 - Math.exp(-8 * dt); walk.vx += (tx - walk.vx) * ak; walk.vz += (tz - walk.vz) * ak;
   const rk = 1 - Math.exp(-8 * dt);
   walk.yawRate += (yawWant - walk.yawRate) * rk;
   walk.pitchRate += (pitchWant - walk.pitchRate) * rk;
@@ -556,6 +592,7 @@ $('btnMode').addEventListener('click', () => { if (S.ui !== 'free') return; goPr
 $('btnQuality').addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
 $('setQuality').addEventListener('click', (e) => { e.stopPropagation(); setQuality(quality === 'fast' ? 'smooth' : 'fast'); });
 $('setSens').addEventListener('input', (e) => setSens((+e.target.value) / 100));
+$('setWalk').addEventListener('input', (e) => setWalkMul((+e.target.value) / 100));
 $('settings').addEventListener('click', (e) => e.stopPropagation());
 addEventListener('pointerdown', (e) => { if (!$('settings').classList.contains('hidden') && !e.target.closest('#corner')) toggleSettings(false); });
 $('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item) openPanel(S.item); });
@@ -582,7 +619,7 @@ fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json(
 // ---------------- loop ----------------
 const clock = new THREE.Clock(); let t0 = 0, zt = 0;
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05); t0 += dt; zt += dt;
+  const dt = Math.min(clock.getDelta(), 0.08); t0 += dt; zt += dt;
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
@@ -599,6 +636,6 @@ applyLang(); resize(); story.apply(DUR);
 if (camera.aspect < 1) Object.assign(orbit, { r: 62, tx: 0, ty: 3, tz: 0, az: 0.28, el: 0.2 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
 { const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
 markPreset(); updateChrome(); if (landing.on) showLanding(); else setTimeout(showHelp, 800);
-window.__showroom = { chooseLang, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
+window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
 makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);

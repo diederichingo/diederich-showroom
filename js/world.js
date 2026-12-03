@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.1';
-import * as Look from './look.js?v=0.4.1';
-import { buildNursery } from './nursery.js?v=0.4.1';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.1';
+import * as Art from './art.js?v=0.4.2';
+import * as Look from './look.js?v=0.4.2';
+import { buildNursery } from './nursery.js?v=0.4.2';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.2';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -175,11 +175,13 @@ export function buildWorld(renderer) {
     const W1 = new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.22, metalness: 0.12, clearcoat: 0.5, clearcoatRoughness: 0.4, roughness: 0.4, side: THREE.DoubleSide });
     const add = (g, m) => { const me = new THREE.Mesh(g, m); ext.add(me); occluders.push(me); return me; };
     add(sweep(out, zf, zb, false), W1); add(sweep(inn, zf - 0.02, zb + 0.02, true), M.whiteInt); add(strip(out, inn, zf, false), W1); add(strip(out, inn, zb, true), W1);
-    // LED lines just inside the front and back edges
-    const ledU = (z) => { const pts = U(IX - 0.05, IY - 0.05, IR - 0.05).map(([x, y]) => new THREE.Vector3(x, y, z)); const c = new THREE.CatmullRomCurve3(pts); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 160, 0.045, 6, false), M.led)); };
+    // LED lines just inside the front and back edges, plus a thinner one where the white frame meets the glass
+    const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc07a).multiplyScalar(1.85) });
+    const ledU = (z, r = 0.045, mat = M.led) => { const pts = U(IX - 0.04, IY - 0.04, IR - 0.04).map(([x, y]) => new THREE.Vector3(x, y, z)); const c = new THREE.CatmullRomCurve3(pts); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 160, r, 6, false), mat)); };
     ledU(zf - 0.12); ledU(zb + 0.12);
     // curtain glass (inside the U, minus the arch) + vertical fins + floor bands
     const zg = zf - 0.45;
+    ledU(zg + 0.035, 0.028, ledMat);
     const sh = new THREE.Shape(); inn.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); arch.forEach(([x, y]) => sh.lineTo(x, y)); sh.closePath();
     const cg = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.glassFront); cg.position.z = zg; cg.renderOrder = 2; ext.add(cg);
     const yIn = (x) => { const ax = Math.abs(x); if (ax <= IX - IR) return IY; const dx = ax - (IX - IR); return IY - IR + Math.sqrt(Math.max(0, IR * IR - dx * dx)); };
@@ -201,10 +203,30 @@ export function buildWorld(renderer) {
     addCol(-AX - 0.1, -AX + 0.5, zf - 1.9, zf); addCol(AX - 0.5, AX + 0.1, zf - 1.9, zf);
     // facade sign above the arch: name (never translated) + slogan (language)
     const sc = document.createElement('canvas'); sc.width = 2048; sc.height = 512;
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 2.3), new THREE.MeshBasicMaterial({ map: tex(sc), transparent: true, toneMapped: false, depthWrite: false })); sg.position.set(0, 9.2, zg + 0.08); sg.renderOrder = 3; ext.add(sg);
-    const sb = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 2.5), new THREE.MeshBasicMaterial({ color: 0x0b1220, transparent: true, opacity: 0.78, depthWrite: false })); sb.position.set(0, 9.2, zg + 0.06); sb.renderOrder = 2; ext.add(sb);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 2.3), new THREE.MeshBasicMaterial({ map: tex(sc), transparent: true, toneMapped: false, depthWrite: false })); sg.position.set(0, 9.2, zg + 0.10); sg.renderOrder = 4; ext.add(sg);
+    // warm backlit panel (replaces the old dark plate) + a soft additive halo
+    const sb = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.55), new THREE.MeshBasicMaterial({ map: tex(Art.signBackglow()), transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false })); sb.position.set(0, 9.18, zg + 0.06); sb.renderOrder = 2; ext.add(sb);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 3.4), new THREE.MeshBasicMaterial({ map: tex(Art.signBackglow()), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.55 })); halo.position.set(0, 9.18, zg + 0.05); halo.renderOrder = 3; ext.add(halo);
     langDraw.push((L) => { Art.drawFacadeSign(sc, BUILDING_NAME, SLOGAN[L] ?? SLOGAN.en); sg.material.map.needsUpdate = true; });
-    Object.assign(shell, { zf, zb });
+
+    // in-ground uplights in front of the facade (fixtures + fake wash; two real spots)
+    const washT = tex(Art.uplightWash());
+    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 1 });
+    const ringM = M.char; const lensM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe1b0).multiplyScalar(1.4) });
+    const spots = [-8.2, -5.6, -3.2, 3.2, 5.6, 8.2];
+    spots.forEach((x) => {
+      const z = 8.15;
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.035, 20), ringM); ring.position.set(x, 0.022, z); ext.add(ring);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), lensM); lens.position.set(x, 0.04, z); ext.add(lens);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.028, z); disc.renderOrder = 3; ext.add(disc);
+      // wash plane sits just in front of the glass, slightly pitched so it reads as an uplight beam
+      const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 9.4), washM); wash.position.set(x * 0.92, 4.7, zf + 0.18); wash.rotation.x = -0.08; ext.add(wash);
+    });
+    // two real lights only, from the ground up the left and right of the shell (shiny clearcoat)
+    [[-5.6, 8.15, -4.2], [5.6, 8.15, 4.2]].forEach(([x, z, tx]) => {
+      const sl = new THREE.SpotLight(0xffc8a0, 22, 24, Math.PI / 5.2, 0.62, 1.25); sl.position.set(x, 0.2, z); sl.target.position.set(tx, 7.4, zf - 0.4); scene.add(sl, sl.target);
+    });
+    Object.assign(shell, { zf, zb, zg });
   }
   // a softer sail / lens crown over the back half of the lobby (ref C), with amber openings
   {

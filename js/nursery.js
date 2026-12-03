@@ -1,6 +1,6 @@
 // v0.3 courtyard garden nursery: ten display plants along the west side of the courtyard (procedural, low-poly).
 import * as THREE from 'three';
-import { PLANTS, NURSERY } from './plants.js?v=0.4.1';
+import { PLANTS, NURSERY } from './plants.js?v=0.4.2';
 
 export function buildNursery(A) {
   const { scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers } = A;

@@ -360,12 +360,37 @@ export function drawAnimFrame(c, t) {
 export function drawFacadeSign(c, name, slogan) {
   const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.shadowColor = 'rgba(255,190,120,0.55)'; x.shadowBlur = 18;
-  x.fillStyle = '#fff6ea'; x.font = '300 210px "Helvetica Neue", "Segoe UI", Arial, sans-serif'; try { x.letterSpacing = '16px'; } catch (e) { /* older canvas */ }
-  x.fillText(name, W / 2, 205);
-  x.shadowBlur = 0; x.fillStyle = '#ffb36b'; x.fillRect(W / 2 - 330, 250, 660, 6);
-  x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 10; x.fillStyle = '#ffe6c8'; x.font = 'italic 600 150px Georgia, "Times New Roman", serif'; try { x.letterSpacing = '2px'; } catch (e) { /* */ }
-  x.fillText(slogan, W / 2, 430, W - 60);
+  // name: wide warm halo, then a sharp bright fill (backlit / channel-letter look)
+  x.font = '300 210px "Helvetica Neue", "Segoe UI", Arial, sans-serif'; try { x.letterSpacing = '16px'; } catch (e) { /* older canvas */ }
+  x.shadowColor = 'rgba(255,200,120,1)'; x.shadowBlur = 72; x.fillStyle = 'rgba(255,228,180,0.7)'; x.fillText(name, W / 2, 205);
+  x.shadowBlur = 28; x.fillStyle = '#fff8ee'; x.fillText(name, W / 2, 205);
+  x.shadowBlur = 0; x.fillStyle = '#fffef8'; x.fillText(name, W / 2, 205);
+  // copper rule, faintly lit
+  x.shadowColor = 'rgba(255,170,80,0.85)'; x.shadowBlur = 14; x.fillStyle = '#ffc07a'; x.fillRect(W / 2 - 330, 250, 660, 5); x.shadowBlur = 0;
+  // slogan: clearly lit, but a step quieter than the name
+  x.font = 'italic 600 150px Georgia, "Times New Roman", serif'; try { x.letterSpacing = '2px'; } catch (e) { /* */ }
+  x.shadowColor = 'rgba(255,170,100,0.75)'; x.shadowBlur = 22; x.fillStyle = '#f0d0a4'; x.fillText(slogan, W / 2, 430, W - 60);
+  x.shadowBlur = 0; x.fillStyle = '#ffe4c0'; x.fillText(slogan, W / 2, 430, W - 60);
+}
+// soft rounded backlight for the facade sign (drawn once, not language-dependent)
+export function signBackglow() {
+  const [c, x] = mk(1024, 256);
+  const g = x.createRadialGradient(512, 128, 20, 512, 128, 520);
+  g.addColorStop(0, 'rgba(255,220,160,0.55)'); g.addColorStop(0.45, 'rgba(255,180,100,0.22)'); g.addColorStop(1, 'rgba(255,150,70,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 256); return c;
+}
+// vertical wash used by the in-ground facade uplights (bright at the base, fades up, soft sides)
+export function uplightWash() {
+  const [c, x] = mk(128, 512);
+  const img = x.getImageData(0, 0, 128, 512), d = img.data;
+  for (let y = 0; y < 512; y++) {
+    const t = (511 - y) / 511, up = Math.pow(1 - t, 1.35), a0 = (t < 0.06 ? t / 0.06 : 1) * up;
+    for (let px = 0; px < 128; px++) {
+      const k = a0 * Math.exp(-Math.pow((px - 64) / 36, 2)) * 0.7, i = (y * 128 + px) * 4;
+      d[i] = 255; d[i + 1] = 200 - t * 40; d[i + 2] = 120 + t * 10; d[i + 3] = k * 255;
+    }
+  }
+  x.putImageData(img, 0, 0); return c;
 }
 // v0.3 totem at the car park: dark stone, name + slogan + small trades line
 export function drawTotem(c, name, slogan, sub) {

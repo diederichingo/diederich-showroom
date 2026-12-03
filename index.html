@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Aperto Plaza — Showroom de Serviços</title>
-<link rel="stylesheet" href="style.css?v=0.4.1">
+<link rel="stylesheet" href="style.css?v=0.4.2">
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
 </script>
@@ -34,11 +34,15 @@
     </div>
     <label class="srow" for="setSens">
       <span><span id="setSensL"></span> <b id="setSensVal"></b></span>
-      <input id="setSens" type="range" min="40" max="160" step="5" value="75">
+      <input id="setSens" type="range" min="40" max="200" step="5" value="100">
+    </label>
+    <label class="srow" for="setWalk">
+      <span><span id="setWalkL"></span> <b id="setWalkVal"></b></span>
+      <input id="setWalk" type="range" min="50" max="400" step="10" value="100">
     </label>
   </div>
   <button id="btnMode" class="pill"></button>
-  <button id="btnQuality" class="pill small"></button>
+  <button id="btnQuality" class="pill" type="button" aria-haspopup="dialog"></button>
 </div>
 <div id="badge"></div>
 <div id="foot"></div>
@@ -62,6 +66,6 @@
 
 <div id="landing" class="hidden"></div>
 <div id="err" class="hidden"></div>
-<script type="module" src="js/main.js?v=0.4.1"></script>
+<script type="module" src="js/main.js?v=0.4.2"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.1)
+# Aperto Plaza — services showroom (draft v0.4.2)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -31,3 +31,10 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look-drag on the rest of the screen is also hold-to-keep-turning (and pitch), by how far the finger is from the touch start. Release eases to a stop.
 - Settings menu (the old quality button): quality plus a sensitivity slider, saved in localStorage. Calmer default (75%).
 - Basket keeps every plant and quantity; the badge is the total count; contents persist in localStorage.
+
+## v0.4.2
+- Facade: backlit "Aperto Plaza" sign (name brighter than the tagline), thin warm LED where the white frame meets the glass, and in-ground uplights with a cheap wash up the facade (two real spotlights).
+- After the language screen the camera stops at a hero view where the whole facade and the sign stay readable on a 390×844 phone and on desktop; the visitor walks in from there.
+- Faster default walk (~2.8 m/s at full joystick). Separate "Walking speed" slider (0.5×–4×) in Settings, saved in localStorage. Look sensitivity stays its own slider (defaults reset once on the 0.4.2 prefs migration).
+- Settings button is labelled with a gear and "Definições" / "Settings".
+- Look-drag: finger up looks up, finger down looks down; hold keeps tilting, with a stronger vertical response.
