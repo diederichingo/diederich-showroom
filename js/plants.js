@@ -1,8 +1,8 @@
 // v0.3 Courtyard garden nursery (viveiro). EN = source, PT = PT-DRAFT (native check). No prices anywhere.
-// Plants chosen for Monsanto / Idanha-a-Nova: granite hillside, hot dry summers, cold nights in winter.
+// Plants chosen for the Beira Baixa (granite hillside, hot dry summers, cold nights in winter).
 const L = (en, pt) => ({ en, pt });
 const S = (h, en, pt) => ({ h, b: { en: [en], pt: [pt] } });
-const H = { about: L('The plant', 'A planta'), here: L('In Monsanto', 'Em Monsanto'), care: L('Care', 'Cuidados') };
+const H = { about: L('The plant', 'A planta'), here: L('For your homestead', 'Para a sua quinta'), care: L('Care', 'Cuidados') };
 
 const plant = (id, kind, latin, title, short, about, here, care) => ({ id, kind, latin, title, short, sections: [S(H.about, ...about), S(H.here, ...here), S(H.care, ...care)], visuals: [] });
 
@@ -10,7 +10,7 @@ export const PLANTS = [
   plant('olive', 'olive', 'Olea europaea', L('Olive tree', 'Oliveira'),
     L('The tree of this landscape. Silver leaves, olives in autumn, and it lives for centuries.', 'A árvore desta paisagem. Folhas prateadas, azeitonas no outono, e vive séculos.'),
     ['An evergreen tree with silver-green leaves. It gives olives for the table and for oil, and it gives shade all year.', 'Uma árvore de folha persistente, verde-prateada. Dá azeitona para a mesa e para azeite, e dá sombra o ano inteiro.'],
-    ['It loves the granite slopes, the sun and the dry summers around Monsanto. Once rooted, it needs very little water.', 'Gosta das encostas de granito, do sol e dos verões secos à volta de Monsanto. Depois de enraizada, precisa de muito pouca água.'],
+    ['It loves the granite slopes, the sun and the dry summers of the Beira Baixa. Once rooted, it needs very little water.', 'Gosta das encostas de granito, do sol e dos verões secos da Beira Baixa. Depois de enraizada, precisa de muito pouca água.'],
     ['Full sun, soil that drains well. Water it in the first two summers. Prune lightly at the end of winter.', 'Sol pleno, solo que drene bem. Regar nos dois primeiros verões. Podar ligeiramente no fim do inverno.']),
   plant('lavender', 'lavender', 'Lavandula stoechas', L('Lavender (rosmaninho)', 'Rosmaninho (lavanda)'),
     L('Wild lavender of the Beira hills: purple flowers in spring, loved by bees.', 'A lavanda brava dos montes da Beira: flores roxas na primavera, adorada pelas abelhas.'),
@@ -20,7 +20,7 @@ export const PLANTS = [
   plant('fig', 'fig', 'Ficus carica', L('Fig tree', 'Figueira'),
     L('Big leaves, deep shade and sweet figs at the end of summer.', 'Folhas grandes, sombra fresca e figos doces no fim do verão.'),
     ['A generous, fast-growing tree. Many varieties give a small early crop and a main crop in late summer.', 'Uma árvore generosa e de crescimento rápido. Muitas variedades dão uma primeira colheita pequena e a principal no fim do verão.'],
-    ['Figs have grown by the houses of Monsanto for generations. It takes the summer heat well.', 'As figueiras crescem junto às casas de Monsanto há gerações. Aguenta bem o calor do verão.'],
+    ['Figs have grown by homestead houses here for generations. It takes the summer heat well.', 'As figueiras crescem junto às casas da quinta, aqui, há gerações. Aguenta bem o calor do verão.'],
     ['Sun and a little shelter. Deep watering in the first summers. Give it room: the roots travel.', 'Sol e algum abrigo. Rega profunda nos primeiros verões. Dar-lhe espaço: as raízes vão longe.']),
   plant('rosemary', 'rosemary', 'Salvia rosmarinus', L('Rosemary', 'Alecrim'),
     L('The kitchen herb that also makes a tough, evergreen hedge.', 'A erva da cozinha que também faz uma sebe resistente e sempre verde.'),
@@ -61,5 +61,6 @@ export const PLANTS = [
 
 export const NURSERY = {
   title: L('Garden nursery', 'Viveiro'),
-  short: L('Plants chosen and grown by a trained gardener for gardens around Monsanto. Tap a plant to see it closer.', 'Plantas escolhidas e criadas com formação em jardinagem, para jardins à volta de Monsanto. Toque numa planta para a ver de perto.'),
+  tagline: L('Plants for abundance', 'Plantas para a abundância'),
+  short: L('Plants chosen and grown by a trained gardener for your homestead. Tap a plant to see it closer.', 'Plantas escolhidas e criadas com formação em jardinagem, para a sua quinta. Toque numa planta para a ver de perto.'),
 };

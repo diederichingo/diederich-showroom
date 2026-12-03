@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.8)
+# Aperto Plaza — services showroom (draft v0.4.9)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -60,6 +60,10 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - After the language screen: one smooth 5 s eased forward glide from the landing camera to the start pose, with no zoom-out first and no snap when walking begins.
 - Information point: scaled down about 23% and moved further back into the lobby so there is a clear path from the entrance and room to stand in front of it. Zoom cameras stay at standing eye height (~1.75 m) for people, counters and the model (only a small table, like the Abundia map, leans in a little).
 - In model mode, the bottom “Choose a room” list is gone. Room labels on the miniature are large, high-contrast and billboarded. Tapping a room lifts that block toward you and shows a compact card (name, a short line, “Go there now” / “Walk there”). Tap another room to switch; tap empty space or ✕ to return.
+
+## v0.4.9
+- Nursery branding: the garden sign now reads “Plants for abundance” / “Plantas para a abundância”. Brand-facing nursery copy no longer ties the plants to Monsanto (homestead / Beira Baixa / abundance instead). The 365 Days land note that the homestead is in the Monsanto area is unchanged (a place fact, not nursery branding).
+- 365 Days: the year starts on 11 December 2026 (PT: 11 de dezembro). The story day counter counts from that date.
 
 ## v0.4.8
 - Info-point model: pinch (or wheel) can now zoom in to about 3.8× closer than the auto-fit, as well as out. While zoomed in, one-finger drag pans across the miniature so any room can be reached; at the fit view, drag still orbits. Labels grow a little when you zoom in but stay readable and do not become huge. Tap still opens the room card.

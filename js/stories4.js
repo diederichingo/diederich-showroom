@@ -1,11 +1,11 @@
 // v0.4 process stories: 365 Days (seasonal time-lapse), Workshop (mechanical unfolding), Digger work (ground morph).
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.8';
-import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.4.8';
+import * as Art from './art.js?v=0.4.9';
+import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.4.9';
 
 // =============== 365 DAYS: a year in half a minute ===============
 export const DAYS_CAPS = [
-  { t: 0.6, en: 'A year, starting the ninth of September.', pt: 'Um ano, a começar a nove de setembro.' },
+  { t: 0.6, en: 'A year, starting on 11 December 2026.', pt: 'Um ano, a começar a 11 de dezembro de 2026.' },
   { t: 5.0, en: 'Day by day, the dependence fades away.', pt: 'Dia após dia, a dependência desvanece-se.' },
   { t: 10.5, en: 'Food, plants, water, energy, skills, community.', pt: 'Comida, plantas, água, energia, saberes, comunidade.' },
   { t: 17.0, en: 'What is near, what we grow, what we share.', pt: 'O que está perto, o que cultivamos, o que partilhamos.' },
@@ -15,9 +15,17 @@ export const DAYS_CAPS = [
 export function createDaysStory(W) {
   const DUR = 34, root = new THREE.Group(); W.scene.add(root); root.visible = false; let L = 'pt';
   const cc = cvs(1024, 340), counter = plane(cc, 2.2, 0.73); counter.position.set(15.5, 3.3, -6.4); counter.rotation.y = -Math.PI / 2; root.add(counter);
+  const DAY1 = Date.UTC(2026, 11, 11); // 11 December 2026, Day 1
+  const MO_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MO_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const dateOf = (d) => {
+    const dt = new Date(DAY1 + (Math.max(1, d) - 1) * 86400000);
+    const n = dt.getUTCDate(), m = dt.getUTCMonth(), y = dt.getUTCFullYear();
+    return L === 'pt' ? (n + ' de ' + MO_PT[m] + ' de ' + y) : (n + ' ' + MO_EN[m] + ' ' + y);
+  };
   let lastDay = -1;
   const drawCounter = (d) => { const k = L + d; if (k === lastDay) return; lastDay = k; const x = cc.x; x.clearRect(0, 0, 1024, 340); x.fillStyle = 'rgba(16,22,30,.82)'; x.beginPath(); x.roundRect(8, 8, 1008, 324, 40); x.fill(); x.strokeStyle = '#d9a35a'; x.lineWidth = 6; x.stroke();
-    x.fillStyle = '#ffd38a'; x.font = '700 150px Georgia, serif'; x.textAlign = 'center'; x.fillText((L === 'pt' ? 'DIA ' : 'DAY ') + String(d).padStart(3, '0'), 512, 190); x.fillStyle = '#c9b79a'; x.font = '44px sans-serif'; x.fillText(L === 'pt' ? '9 de setembro' : '9 September', 512, 270); cc.t.needsUpdate = true; };
+    x.fillStyle = '#ffd38a'; x.font = '700 150px Georgia, serif'; x.textAlign = 'center'; x.fillText((L === 'pt' ? 'DIA ' : 'DAY ') + String(d).padStart(3, '0'), 512, 190); x.fillStyle = '#c9b79a'; x.font = '44px sans-serif'; x.fillText(dateOf(d), 512, 270); cc.t.needsUpdate = true; };
   // hanging weight (dependence)
   const wt = new THREE.Group(); root.add(wt); const wm = mat(0x2b2e31, { roughness: 0.5, metalness: 0.5 }); const wbody = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.28, 0.34, 6), wm); wt.add(wbody); const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1, 6), W.M.char); root.add(rope);
   // stations

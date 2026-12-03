@@ -1,6 +1,6 @@
 // v0.3 courtyard garden nursery: ten display plants along the west side of the courtyard (procedural, low-poly).
 import * as THREE from 'three';
-import { PLANTS, NURSERY } from './plants.js?v=0.4.8';
+import { PLANTS, NURSERY } from './plants.js?v=0.4.9';
 
 export function buildNursery(A) {
   const { scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers } = A;
@@ -33,7 +33,7 @@ export function buildNursery(A) {
   // nursery sign at the courtyard entrance (language-dependent)
   const sc = document.createElement('canvas'); sc.width = 900; sc.height = 300; const sm = new THREE.MeshBasicMaterial({ map: tex(sc), toneMapped: false });
   const sg = new THREE.Group(); sg.position.set(-4.0, 0, -11.2); sg.rotation.y = 0.6; scene.add(sg); box(0, 0.9, 0, 1.9, 0.68, 0.06, M.timber, sg); const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), sm); sp.position.set(0, 0.9, 0.035); sg.add(sp); [-0.8, 0.8].forEach((x) => box(x, 0.3, 0, 0.06, 0.6, 0.06, M.char, sg)); colBox(-4.0, -11.2, 1.6, 0.6);
-  langDraw.push((L) => { const x = sc.getContext('2d'); x.fillStyle = '#efe6d2'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#2f4a2a'; x.textAlign = 'center'; x.font = '700 120px Georgia, serif'; x.fillText(NURSERY.title[L] ?? NURSERY.title.en, 450, 150); x.font = '40px sans-serif'; x.fillStyle = '#6b5a3a'; x.fillText(L === 'pt' ? 'Plantas para Monsanto' : 'Plants for Monsanto', 450, 230); sm.map.needsUpdate = true; });
+  langDraw.push((L) => { const x = sc.getContext('2d'); x.fillStyle = '#efe6d2'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#2f4a2a'; x.textAlign = 'center'; x.font = '700 120px Georgia, serif'; x.fillText(NURSERY.title[L] ?? NURSERY.title.en, 450, 150); x.font = '40px sans-serif'; x.fillStyle = '#6b5a3a'; x.fillText((NURSERY.tagline[L] ?? NURSERY.tagline.en), 450, 230); sm.map.needsUpdate = true; });
 
   PLANTS.forEach((p, i) => {
     const id = 'plant_' + p.id, z = -13.4 - i * 2.35, small = !!SMALL[p.kind];

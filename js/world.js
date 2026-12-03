@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.8';
-import * as Look from './look.js?v=0.4.8';
-import { buildNursery } from './nursery.js?v=0.4.8';
-import { buildMiniPlaza } from './mini.js?v=0.4.8';
-import { installDoors } from './doors.js?v=0.4.8';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.8';
+import * as Art from './art.js?v=0.4.9';
+import * as Look from './look.js?v=0.4.9';
+import { buildNursery } from './nursery.js?v=0.4.9';
+import { buildMiniPlaza } from './mini.js?v=0.4.9';
+import { installDoors } from './doors.js?v=0.4.9';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.9';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
