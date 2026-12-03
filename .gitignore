@@ -1,1 +1,10 @@
+# local / generated, not for the live site
 scratch/
+screens/
+*.log
+server.log
+final.log
+.env
+.env.*
+*.pem
+.DS_Store

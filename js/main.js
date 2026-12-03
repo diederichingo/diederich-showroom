@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js';
-import * as Art from './art.js';
-import { buildWorld } from './world.js';
-import { makeComposer } from './look.js';
-import { createDesignStory, DUR } from './story.js';
-import { createAnimationStory, createPlanningStory } from './stories2.js';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.0';
+import * as Art from './art.js?v=0.4.0';
+import { buildWorld } from './world.js?v=0.4.0';
+import { makeComposer } from './look.js?v=0.4.0';
+import { createDesignStory, DUR } from './story.js?v=0.4.0';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.0';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.0';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.0';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -482,9 +482,10 @@ $('panelWrap').addEventListener('click', (e) => { if (e.target === $('panelWrap'
 addEventListener('resize', resize);
 
 // version badge + cache-busting
-$('badge').textContent = 'v' + APP_VERSION + ' · ' + (S.lang === 'pt' ? 'rascunho' : 'draft');
+const badgeText = (v) => 'v' + v + ' · ' + (S.lang === 'pt' ? 'rascunho' : 'draft');
+$('badge').textContent = badgeText(APP_VERSION);
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((v) => {
-  $('badge').textContent = 'v' + v.version + ' · draft';
+  $('badge').textContent = badgeText(v.version);
   if (v.version !== APP_VERSION && !sessionStorage.getItem('ds-reloaded')) { sessionStorage.setItem('ds-reloaded', '1'); location.reload(); }
 }).catch(() => {});
 
