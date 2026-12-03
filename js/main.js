@@ -443,7 +443,8 @@ const JOY_DEAD = 0.18, LOOK_DEAD = 16, LOOK_MAX = 170;
 const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
 const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
 canvas.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+  e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or stale pointer ids */ }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, t: performance.now(), type: e.pointerType });
   hideHelp(); toggleSettings(false);
 });
