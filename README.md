@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.0)
+# Aperto Plaza — services showroom (draft v0.4.1)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -25,3 +25,9 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - `js/stories3.js`: Websites, Digger rental, Abundia. `js/stories4.js`: 365 Days, Workshop, Digger work. All registered in `STORIES` in `js/main.js`.
 - Brighter workshop and yard (extra lights, yard lamp posts). Timber desks with drawings in the office wing (end of `js/world.js`).
 - `node tools/story.mjs desktop|phone <storyId> 2,8,14` shoots frames of one story at given times (OUT is screens/v040/). `python3 tools/contact.py <storyId>` builds a contact sheet in scratch/.
+
+## v0.4.1
+- Touch joystick: hold to keep walking (forward/back) and turning (left/right). Dead zone, eased acceleration and a smoother stop.
+- Look-drag on the rest of the screen is also hold-to-keep-turning (and pitch), by how far the finger is from the touch start. Release eases to a stop.
+- Settings menu (the old quality button): quality plus a sensitivity slider, saved in localStorage. Calmer default (75%).
+- Basket keeps every plant and quantity; the badge is the total count; contents persist in localStorage.

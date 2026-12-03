@@ -1,6 +1,6 @@
 // v0.4 process stories: Websites (paper cut-out), Digger rental (toy diorama / stop-motion), Abundia (whiteboard cartoon).
 import * as THREE from 'three';
-import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight, heart, trace, circ } from './storykit.js?v=0.4.0';
+import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight, heart, trace, circ } from './storykit.js?v=0.4.1';
 
 // =============== WEBSITES + APERTO: paper cut-out and UI layers ===============
 export const WEB_CAPS = [

@@ -1,6 +1,6 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.4.0';
+import { contactLine } from './config.js?v=0.4.1';
 const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
@@ -9,8 +9,8 @@ export const UI = {
   pt: {
     brand: 'Showroom de Serviços', draft: 'rascunho', open: 'Abrir detalhes', close: 'Fechar', back: 'Voltar',
     help: 'Ande, ou toque no ponto de informação. Numa sala, comece o processo para a ver explicar-se.',
-    helpTouch: 'Ande com o manípulo, arraste para olhar. Toque no ponto de informação; numa sala, comece o processo.',
-    walk: 'Andar', orbit: 'Orbitar', smooth: 'Suave', fast: 'Rápido', quality: 'Qualidade',
+    helpTouch: 'Segure o manípulo para andar e virar; no ecrã, deslize e mantenha para continuar a olhar. Toque no ponto de informação; numa sala, comece o processo.',
+    walk: 'Andar', orbit: 'Orbitar', smooth: 'Suave', fast: 'Rápido', quality: 'Qualidade', settings: 'Definições', sensitivity: 'Sensibilidade',
     guide: 'Leve-me lá', start: 'Começar o processo', soon: 'Começar o processo · em breve', skip: 'Saltar', replay: 'Repetir', pause: 'Pausa', resume: 'Continuar',
     tapRoom: 'Toque numa sala do modelo.', presets: { exterior: 'Exterior', reception: 'Receção', design: 'Desenho e 3D', animation: 'Animação', planning: 'Planeamento', websites: 'Sítios web', rental: 'Aluguer', abundia: 'Abundia', days: '365 Days', workshop: 'Oficina', work: 'Escavadora / Pátio' },
     flow: ['Modelo 3D da casa', 'Desenhos', 'Lista de corte', 'Materiais'], hourmeter: 'Conta-horas: as horas de aluguer leem-se no conta-horas da máquina.',
@@ -18,8 +18,8 @@ export const UI = {
   en: {
     brand: 'Services Showroom', draft: 'draft', open: 'Open details', close: 'Close', back: 'Back',
     help: 'Walk, or tap the information point. In a room, start the process to see it explain itself.',
-    helpTouch: 'Walk with the stick, drag to look. Tap the information point; in a room, start the process.',
-    walk: 'Walk', orbit: 'Orbit', smooth: 'Smooth', fast: 'Fast', quality: 'Quality',
+    helpTouch: 'Hold the stick to walk and turn; on the screen, slide and hold to keep looking. Tap the information point; in a room, start the process.',
+    walk: 'Walk', orbit: 'Orbit', smooth: 'Smooth', fast: 'Fast', quality: 'Quality', settings: 'Settings', sensitivity: 'Sensitivity',
     guide: 'Guide me', start: 'Start the process', soon: 'Start the process · coming soon', skip: 'Skip', replay: 'Replay', pause: 'Pause', resume: 'Resume',
     tapRoom: 'Tap a room on the model.', presets: { exterior: 'Exterior', reception: 'Reception', design: 'Design & 3D', animation: 'Animation', planning: 'Planning', websites: 'Websites', rental: 'Digger rental', abundia: 'Abundia', days: '365 Days', workshop: 'Workshop', work: 'Digger work / Yard' },
     flow: ['3D house model', 'Drawings', 'Cut list', 'Materials'], hourmeter: 'Hour meter: hire hours are read from the machine’s hour meter.',
@@ -179,7 +179,7 @@ export const DESIGN_STORY = [
 ];
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.4.0';
+import { PLANTS, NURSERY } from './plants.js?v=0.4.1';
 PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };

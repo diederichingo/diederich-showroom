@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Aperto Plaza — Showroom de Serviços</title>
-<link rel="stylesheet" href="style.css?v=0.4.0">
+<link rel="stylesheet" href="style.css?v=0.4.1">
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
 </script>
@@ -27,6 +27,16 @@
 
 <div id="joy" class="hidden"><div id="stick"></div></div>
 <div id="corner">
+  <div id="settings" class="hidden" role="dialog" aria-label="Settings">
+    <div class="srow">
+      <span id="setQualityL"></span>
+      <button id="setQuality" class="pill small" type="button"></button>
+    </div>
+    <label class="srow" for="setSens">
+      <span><span id="setSensL"></span> <b id="setSensVal"></b></span>
+      <input id="setSens" type="range" min="40" max="160" step="5" value="75">
+    </label>
+  </div>
   <button id="btnMode" class="pill"></button>
   <button id="btnQuality" class="pill small"></button>
 </div>
@@ -52,6 +62,6 @@
 
 <div id="landing" class="hidden"></div>
 <div id="err" class="hidden"></div>
-<script type="module" src="js/main.js?v=0.4.0"></script>
+<script type="module" src="js/main.js?v=0.4.1"></script>
 </body>
 </html>

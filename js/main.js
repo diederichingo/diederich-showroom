@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.0';
-import * as Art from './art.js?v=0.4.0';
-import { buildWorld } from './world.js?v=0.4.0';
-import { makeComposer } from './look.js?v=0.4.0';
-import { createDesignStory, DUR } from './story.js?v=0.4.0';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.0';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.0';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.0';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.0';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.1';
+import * as Art from './art.js?v=0.4.1';
+import { buildWorld } from './world.js?v=0.4.1';
+import { makeComposer } from './look.js?v=0.4.1';
+import { createDesignStory, DUR } from './story.js?v=0.4.1';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.1';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.1';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.1';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.1';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -20,6 +20,17 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 catch (e) { $('err').classList.remove('hidden'); $('err').textContent = 'WebGL não disponível / WebGL not available.'; throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 let quality = qs.get('quality') || localStorage.getItem('ds-quality') || 'smooth';
+const SENS_MIN = 0.4, SENS_MAX = 1.6, SENS_DEF = 0.75;
+const loadSens = () => { const v = parseFloat(localStorage.getItem('ds-sens')); return Number.isFinite(v) ? Math.min(SENS_MAX, Math.max(SENS_MIN, v)) : SENS_DEF; };
+let sens = loadSens();
+function setSens(v) {
+  sens = Math.min(SENS_MAX, Math.max(SENS_MIN, +v || SENS_DEF));
+  try { localStorage.setItem('ds-sens', String(sens)); } catch (e) { /* ignore */ }
+  const sl = $('setSens'), lab = $('setSensVal');
+  if (sl) sl.value = String(Math.round(sens * 100));
+  if (lab) lab.textContent = Math.round(sens * 100) + '%';
+}
+
 const pixelRatio = () => Math.min(window.devicePixelRatio || 1, quality === 'fast' ? 1 : 1.5);
 renderer.setPixelRatio(pixelRatio());
 
@@ -40,7 +51,7 @@ const S = { lang: qs.get('lang') || localStorage.getItem('ds-lang') || 'pt', mod
 if (!LANGS.some((l) => l.code === S.lang)) S.lang = 'pt';
 const U = () => UI[S.lang] ?? UI.en;
 const orbit = { az: 0.35, el: 0.3, r: 78, tx: 12, ty: 2, tz: -14, vaz: 0, vel: 0, vr: 0 };
-const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0 };
+const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 };
 const PRESETS = {
   exterior: null,
   reception: { x: -1.5, z: 0.2, yaw: 0.35 },
@@ -101,7 +112,7 @@ function goPreset(key, arrive) {
     const p = orbitPose(); fly(p.pos, p.quat, p.fov, 1.6, () => { S.mode = 'orbit'; setUI('free'); camera.fov = p.fov; camera.updateProjectionMatrix(); });
   } else {
     const P = arrive ? ARRIVE : PRESETS[key]; const q = walkQuat(P.yaw, 0);
-    fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.5, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); S.mode = 'walk'; setUI('free'); });
+    fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.5, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
   }
   setUI('flying');
 }
@@ -192,15 +203,34 @@ function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classLi
 function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(S.item ? 'zoom' : 'free'); }
 
 // ---------------- v0.3 basket (nursery plants; a request, not a purchase; no prices) ----------------
-const isPlant = (id) => !!id && id.startsWith('plant_');
-let basket = {}; try { basket = JSON.parse(localStorage.getItem('ds-basket') || '{}') || {}; } catch (e) { basket = {}; }
-const bCount = () => Object.values(basket).reduce((a, b) => a + b, 0);
+const isPlant = (id) => !!id && String(id).startsWith('plant_');
+function loadBasket() {
+  const out = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem('ds-basket') || '{}');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [k, v] of Object.entries(raw)) { const n = Math.floor(+v); if (isPlant(k) && n > 0) out[k] = n; }
+    }
+  } catch (e) { /* ignore */ }
+  return out;
+}
+let basket = loadBasket();
+const bCount = () => Object.values(basket).reduce((a, q) => a + (q | 0), 0);
 const basketLabel = (id) => (basket[id] ? '✓ ' + U().inBasket + ' (' + basket[id] + ')  ＋' : '＋  ' + U().addBasket);
 let bView = 'list', orderData = { name: '', contact: '', place: '', way: 'pick', note: '' };
 function saveBasket() { try { localStorage.setItem('ds-basket', JSON.stringify(basket)); } catch (e) { /* ignore */ } updateBasketBtn(); }
-function updateBasketBtn() { const n = bCount(); $('basketN').textContent = n; $('basketN').classList.toggle('hidden', !n); $('basketBtn').setAttribute('aria-label', U().basket + ' (' + n + ')'); $('basketL').textContent = U().basket; }
-function addToBasket(id) { basket[id] = (basket[id] || 0) + 1; saveBasket(); if (S.item === id) cardFill(); if (S.panel === id) renderPanel(); const b = $('basketBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-function setQty(id, q) { if (q <= 0) delete basket[id]; else basket[id] = q; saveBasket(); renderPanel(); }
+function updateBasketBtn() { const n = bCount(); $('basketN').textContent = String(n); $('basketN').classList.toggle('hidden', !n); $('basketBtn').setAttribute('aria-label', U().basket + ' (' + n + ')'); $('basketL').textContent = U().basket; }
+function addToBasket(id) {
+  if (!isPlant(id) || !ITEMS[id]) return basket;
+  basket[id] = (basket[id] | 0) + 1;
+  saveBasket();
+  if (S.item === id) cardFill();
+  if (S.panel === id || S.panel === 'basket') renderPanel();
+  const b = $('basketBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  return basket;
+}
+function setQty(id, q) { q = Math.floor(+q); if (!isPlant(id) || q <= 0) delete basket[id]; else basket[id] = q; saveBasket(); if (S.panel) renderPanel(); }
+function clearBasket() { for (const k of Object.keys(basket)) delete basket[k]; saveBasket(); if (S.panel === 'basket') renderPanel(); }
 function openBasket() { if (S.ui === 'story' || S.ui === 'flying') return; bView = 'list'; S.panelFrom = S.panel; openPanel('basket'); }
 function basketLines() { return Object.keys(basket).filter((id) => ITEMS[id]).map((id) => ({ id, name: t(ITEMS[id].title), latin: ITEMS[id].plant.latin, q: basket[id] })); }
 function renderBasket() {
@@ -269,8 +299,19 @@ function applyLang() {
 function updateChrome() {
   const u = U();
   $('btnMode').textContent = S.mode === 'walk' ? u.orbit : u.walk;
-  $('btnQuality').textContent = u.quality + ': ' + (quality === 'fast' ? u.fast : u.smooth);
+  $('btnQuality').textContent = u.settings;
+  $('btnQuality').setAttribute('aria-expanded', !$('settings').classList.contains('hidden'));
+  $('setQualityL').textContent = u.quality;
+  $('setQuality').textContent = quality === 'fast' ? u.fast : u.smooth;
+  $('setSensL').textContent = u.sensitivity;
+  setSens(sens);
   $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
+}
+function setQuality(q) { quality = q === 'fast' ? 'fast' : 'smooth'; try { localStorage.setItem('ds-quality', quality); } catch (e) { /* ignore */ } resize(); updateChrome(); }
+function toggleSettings(force) {
+  const el = $('settings'); const open = force === true || (force !== false && el.classList.contains('hidden'));
+  el.classList.toggle('hidden', !open);
+  $('btnQuality').setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 let helpTimer = 0;
 function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) return; $('help').textContent = isTouch ? U().helpTouch : U().help; $('help').classList.remove('hidden'); helpTimer = setTimeout(hideHelp, 9000); }
@@ -363,7 +404,7 @@ function stepGuide(dt) {
   let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-5 * dt));
   const bob = Math.sin(G.d * 5.5) * 0.015; camera.position.set(p.x, EYE + bob, p.z); camera.quaternion.copy(walkQuat(G.yaw, 0)); if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
   if (trail) trail.material.opacity = 0.9 * (1 - Math.min(1, Math.max(0, (G.d - G.tot + 6) / 6)) * 0.0);
-  if (fin) { Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); G = null; document.body.classList.remove('guiding'); setUI('free'); const tr = trail; setTimeout(() => { if (tr && tr.parent) { W.scene.remove(tr); } }, 4000); }
+  if (fin) { Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); G = null; document.body.classList.remove('guiding'); setUI('free'); const tr = trail; setTimeout(() => { if (tr && tr.parent) { W.scene.remove(tr); } }, 4000); }
 }
 
 // ---------------- picking ----------------
@@ -398,33 +439,53 @@ function onTap(x, y) {
 // ---------------- input ----------------
 const ptrs = new Map(); const keys = {};
 let joy = null;
-const LOOK_MOUSE = 0.00115, LOOK_TOUCH = 0.0014;
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), type: e.pointerType }); hideHelp(); });
+const JOY_DEAD = 0.18, LOOK_DEAD = 16, LOOK_MAX = 170;
+const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
+const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, t: performance.now(), type: e.pointerType });
+  hideHelp(); toggleSettings(false);
+});
 canvas.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId);
   if (!p) { if (e.pointerType === 'mouse' && (S.ui === 'free' || S.ui === 'zoom')) { const h = pickAt(e.clientX, e.clientY); setHover(h ? h.item : null); } return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
   if (S.ui !== 'free') return;
-  const k = p.type === 'mouse' ? LOOK_MOUSE : LOOK_TOUCH;
-  if (S.mode === 'walk') { walk.yawT += dx * k; walk.pitchT = THREE.MathUtils.clamp(walk.pitchT + dy * k, -1.396, 1.396); }
-  else if (ptrs.size === 1) { orbit.vaz -= dx * 0.0042; orbit.vel += dy * 0.0036; }
-  else if (ptrs.size === 2) { const o = [...ptrs.values()].find((q) => q !== p); const d0 = Math.hypot(p.x - dx - o.x, p.y - dy - o.y), d1 = Math.hypot(p.x - o.x, p.y - o.y); orbit.r = THREE.MathUtils.clamp(orbit.r * (d0 / Math.max(d1, 1)), 22, 190); }
+  if (S.mode === 'orbit' && ptrs.size === 2) {
+    const o = [...ptrs.values()].find((q) => q !== p);
+    const d0 = Math.hypot(p.x - dx - o.x, p.y - dy - o.y), d1 = Math.hypot(p.x - o.x, p.y - o.y);
+    orbit.r = THREE.MathUtils.clamp(orbit.r * (d0 / Math.max(d1, 1)), 22, 190);
+  }
 });
 const endPtr = (e, cancel) => { const p = ptrs.get(e.pointerId); if (!p) return; const only = ptrs.size === 1; ptrs.delete(e.pointerId); if (!cancel && only && p.moved < 9 && performance.now() - p.t < 600) onTap(e.clientX, e.clientY); };
 canvas.addEventListener('pointerup', (e) => endPtr(e, false)); canvas.addEventListener('pointercancel', (e) => endPtr(e, true));
 canvas.addEventListener('wheel', (e) => { if (S.ui === 'free' && S.mode === 'orbit') { orbit.r = THREE.MathUtils.clamp(orbit.r * (1 + Math.sign(e.deltaY) * 0.08), 22, 190); e.preventDefault(); } }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
+  if (e.key === 'Escape') { if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
   keys[e.code] = true;
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 const joyEl = $('joy'), stick = $('stick');
-joyEl.addEventListener('pointerdown', (e) => { joyEl.setPointerCapture(e.pointerId); joy = { id: e.pointerId, x: 0, y: 0 }; moveJoy(e); hideHelp(); });
-joyEl.addEventListener('pointermove', (e) => { if (joy && joy.id === e.pointerId) moveJoy(e); });
-const endJoy = (e) => { if (joy && joy.id === e.pointerId) { joy = null; stick.style.transform = ''; } };
-joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
-function moveJoy(e) { const r = joyEl.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; stick.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; }
+function moveJoyXY(cx, cy) {
+  if (!joy) return;
+  const r = joyEl.getBoundingClientRect();
+  let dx = (cx - r.left - r.width / 2) / (r.width / 2), dy = (cy - r.top - r.height / 2) / (r.height / 2);
+  const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+  joy.x = dx; joy.y = dy; stick.style.transform = `translate(${dx * 38}px,${dy * 38}px)`;
+}
+function startJoy(id, x, y) { joy = { id, x: 0, y: 0 }; moveJoyXY(x, y); hideHelp(); toggleSettings(false); }
+function endJoyId(id) { if (joy && joy.id === id) { joy = null; stick.style.transform = ''; } }
+joyEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); startJoy(e.pointerId, e.clientX, e.clientY); try { joyEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } });
+joyEl.addEventListener('pointermove', (e) => { if (joy && joy.id === e.pointerId) moveJoyXY(e.clientX, e.clientY); });
+joyEl.addEventListener('pointerup', (e) => endJoyId(e.pointerId));
+joyEl.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') endJoyId(e.pointerId); });
+joyEl.addEventListener('lostpointercapture', (e) => { if (joy && joy.id === e.pointerId && e.pointerType === 'touch') { try { joyEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } } });
+joyEl.addEventListener('touchstart', (e) => { e.preventDefault(); const t = e.targetTouches[0]; startJoy('t' + t.identifier, t.clientX, t.clientY); }, { passive: false });
+joyEl.addEventListener('touchmove', (e) => { e.preventDefault(); const t = e.targetTouches[0]; if (t) moveJoyXY(t.clientX, t.clientY); }, { passive: false });
+joyEl.addEventListener('touchend', (e) => { const live = new Set([...e.targetTouches].map((t) => 't' + t.identifier)); if (joy && String(joy.id).startsWith('t') && !live.has(joy.id)) endJoyId(joy.id); }, { passive: false });
+joyEl.addEventListener('touchcancel', (e) => { e.preventDefault(); }, { passive: false });
 
 // ---------------- walking + collision ----------------
 function collide(nx, nz) {
@@ -440,23 +501,47 @@ function collide(nx, nz) {
   return [nx, nz];
 }
 function updateWalk(dt) {
-  let fx = 0, fz = 0;
+  let fx = 0, fz = 0, yawWant = 0, pitchWant = 0;
   if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
-  if (keys.ArrowLeft) walk.yawT += 1.4 * dt; if (keys.ArrowRight) walk.yawT -= 1.4 * dt;
-  if (joy) { fx += joy.x; fz += joy.y; }
+  const turn = 1.05 * sens;
+  if (keys.ArrowLeft) yawWant += turn; if (keys.ArrowRight) yawWant -= turn;
+  if (joy) {
+    const jx = axisFrom(joy.x, JOY_DEAD), jy = axisFrom(joy.y, JOY_DEAD);
+    fz += jy;
+    yawWant -= jx * turn;
+  }
+  if (S.ui === 'free') {
+    for (const p of ptrs.values()) {
+      yawWant -= lookAxis(p.x - p.sx) * 1.15 * sens;
+      pitchWant += lookAxis(p.y - p.sy) * 0.7 * sens;
+    }
+  }
   const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
-  const speed = (keys.ShiftLeft || keys.ShiftRight ? 4.0 : 2.2);
+  const speed = (keys.ShiftLeft || keys.ShiftRight ? 3.0 : 1.65) * sens;
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
   const tx = (fx * cy + fz * sy) * speed, tz = (-fx * sy + fz * cy) * speed;
-  const k = 1 - Math.exp(-9 * dt); walk.vx += (tx - walk.vx) * k; walk.vz += (tz - walk.vz) * k;
+  const ak = 1 - Math.exp(-6 * dt); walk.vx += (tx - walk.vx) * ak; walk.vz += (tz - walk.vz) * ak;
+  const rk = 1 - Math.exp(-8 * dt);
+  walk.yawRate += (yawWant - walk.yawRate) * rk;
+  walk.pitchRate += (pitchWant - walk.pitchRate) * rk;
+  walk.yawT += walk.yawRate * dt;
+  walk.pitchT = THREE.MathUtils.clamp(walk.pitchT + walk.pitchRate * dt, -1.396, 1.396);
   const [nx, nz] = collide(walk.x + walk.vx * dt, walk.z + walk.vz * dt); walk.x = nx; walk.z = nz;
-  const lk = 1 - Math.exp(-16 * dt); walk.yaw += (walk.yawT - walk.yaw) * lk; walk.pitch += (walk.pitchT - walk.pitch) * lk;
+  const lk = 1 - Math.exp(-14 * dt); walk.yaw += (walk.yawT - walk.yaw) * lk; walk.pitch += (walk.pitchT - walk.pitch) * lk;
   camera.position.set(walk.x, EYE, walk.z); camera.quaternion.copy(walkQuat(walk.yaw, walk.pitch));
   if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
 }
 function updateOrbit(dt) {
-  if (!ptrs.size) { orbit.vaz *= 0.9; orbit.vel *= 0.9; }
-  orbit.az += orbit.vaz; orbit.el = THREE.MathUtils.clamp(orbit.el + orbit.vel, 0.05, 1.35); orbit.vaz *= 0.82; orbit.vel *= 0.82;
+  let azWant = 0, elWant = 0;
+  if (S.ui === 'free' && ptrs.size === 1) {
+    const p = [...ptrs.values()][0];
+    azWant -= lookAxis(p.x - p.sx) * 0.7 * sens;
+    elWant += lookAxis(p.y - p.sy) * 0.45 * sens;
+  }
+  const rk = 1 - Math.exp(-8 * dt);
+  orbit.vaz += (azWant - orbit.vaz) * rk; orbit.vel += (elWant - orbit.vel) * rk;
+  orbit.az += orbit.vaz * dt;
+  orbit.el = THREE.MathUtils.clamp(orbit.el + orbit.vel * dt, 0.05, 1.35);
   if (keys.ArrowLeft || keys.KeyA) orbit.az -= dt; if (keys.ArrowRight || keys.KeyD) orbit.az += dt; if (keys.ArrowUp || keys.KeyW) orbit.r = Math.max(22, orbit.r - 25 * dt); if (keys.ArrowDown || keys.KeyS) orbit.r = Math.min(190, orbit.r + 25 * dt);
   const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); if (Math.abs(camera.fov - p.fov) > 0.01) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
 }
@@ -467,7 +552,11 @@ $('basketBtn').addEventListener('click', openBasket);
 $('cardBasket').addEventListener('click', () => { if (S.item && isPlant(S.item)) addToBasket(S.item); });
 $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goPreset(b.dataset.k); });
 $('btnMode').addEventListener('click', () => { if (S.ui !== 'free') return; goPreset(S.mode === 'walk' ? 'exterior' : 'reception', S.mode !== 'walk'); });
-$('btnQuality').addEventListener('click', () => { quality = quality === 'fast' ? 'smooth' : 'fast'; localStorage.setItem('ds-quality', quality); resize(); updateChrome(); });
+$('btnQuality').addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
+$('setQuality').addEventListener('click', (e) => { e.stopPropagation(); setQuality(quality === 'fast' ? 'smooth' : 'fast'); });
+$('setSens').addEventListener('input', (e) => setSens((+e.target.value) / 100));
+$('settings').addEventListener('click', (e) => e.stopPropagation());
+addEventListener('pointerdown', (e) => { if (!$('settings').classList.contains('hidden') && !e.target.closest('#corner')) toggleSettings(false); });
 $('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item) openPanel(S.item); });
 $('cardBack').addEventListener('click', () => { if (S.ui === 'zoom') exitZoom(); });
 $('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.room) startGuide(S.room); });
@@ -509,6 +598,6 @@ applyLang(); resize(); story.apply(DUR);
 if (camera.aspect < 1) Object.assign(orbit, { r: 62, tx: 0, ty: 3, tz: 0, az: 0.28, el: 0.2 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
 { const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
 markPreset(); updateChrome(); if (landing.on) showLanding(); else setTimeout(showHelp, 800);
-window.__showroom = { chooseLang, addToBasket, openBasket, basket: () => basket, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
+window.__showroom = { chooseLang, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
 makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);
