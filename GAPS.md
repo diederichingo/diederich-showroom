@@ -29,17 +29,19 @@ Checked on 3 Dec 2026 (Europe/Lisbon). I compared the v0.2.0 draft (screens/v020
 - **Basket:** a basket button in the header with a count badge. The basket panel lists the plants with − / + and Remove. **Order / Encomendar** opens a request form (name, phone or e-mail, town, collect or delivery, note), then a summary. The summary says it is a request, not a purchase, with no payment, shows the contact line, and has an optional "send by e-mail" link that opens the visitor's own mail app. No prices.
 - **Process stories:** Animation room (14.3, "snow-globe" time-lapse: a still picture, the camera path draws itself, day → dusk → night with windows lighting up, an orbit, ending on the wall film) and Project planning (14.4, living blueprint: plan stamped, members draw on with lengths and names, cut list / materials / tools write out, the lists fly to a carpenter, timber yard and glazier, a line-timber ghost frame assembles, everything ticks). Each is about 33 s with PT/EN captions from the brief, and pause, replay and skip.
 
-## Still missing or weak after v0.3.0
-- **Facade slogan in the default exterior orbit is only mostly readable.** A bright bloom spot (a light seen through the glass above the arch) still partly covers "mão que" from that angle. The sign has a dark backing plate. The slogan is clearly readable on the landing screen and on the car-park totem. Next step: find that light source or lower the sign or the bloom.
-- 6 process stories are still "coming soon": Websites (14.5), Digger rental (14.6), Abundia (14.7), 365 Days (14.8), Workshop (14.9) and Digger work (14.10).
-- Interiors are only slightly better (reflections and glow). Offices still need timber furniture, drawings on desks and a more "used" feel. Workshop and yard are still darker than the rest.
+## Still missing or weak after v0.4.0
+- **Slogan glare: fixed in v0.4.0.** The default exterior view (desktop and phone) reads "Aperto Plaza" and the slogan clearly. The cause was bloom on a glossy clearcoat shell lit by the interior light. Fix: softer interior light, rougher shell clearcoat, lower env strips and LED intensity. Screens: screens/v040/desktop_p00_exterior.png and phone_p00_exterior.png.
+- All 9 process stories now exist. The v0.4.0 ones (Websites, Digger rental, Abundia, 365 Days, Workshop, Digger work) were checked frame by frame on desktop only (screens/v040/desktop_story_*). Not yet checked on a phone, and they need a look at pacing with a human eye.
+- The stories are simple stand-ins for the section 14 styles, not polished animation: paper cut-outs, avatars and the toy diorama are blocky; the Workshop hammer does not visibly deform the billet on the anvil; dirt chunks in Digger work are small and easy to miss; 365 Days orb labels get large when the camera passes close.
+- Workshop story: the pedestal top is bright orange under forge light. The pedestal could be darker.
+- Lived-in detail: four timber desks with drawings, a lamp, a plant and a stool were added along the west wall of the office wing. Exact spots were not collision-checked against every old prop, so a desk may sit close to a wall frame. Workshop and yard have more lights now but are still the darkest areas.
 - The office and workshop wing exteriors use the v0.2 stacked bands. They could take more curve and offset, like ref B.
 - No receptionist voice and no sit-in-the-digger view.
-- The phone exterior orbit is still a wide shot. The landing view works well on a phone; the exterior preset is a bit small there.
 - Sub-modules (js/*.js other than main.js) have no `?v=` of their own. A hard reload may be needed after an update until everything is served with no-cache.
 - Bloom costs GPU. On an older phone, "Quality: Fast" turns it off. This has only been tested in headless Chromium, not on a real Samsung or iPhone.
 - Nursery plants are stylised low-poly, not photo-real.
 
 ## PT-DRAFT (needs a native check)
 - Everything in PT is PT-DRAFT, per the brief. New in v0.3.0: the slogan "Um aperto de mão que conta"; all 10 plant texts (js/plants.js); the nursery line "Plantas escolhidas e criadas com formação em jardinagem…" (gender-neutral on purpose, because the gardener's gender isn't stated); the sign line "Plantas para Monsanto"; basket and order UI strings (cesto, encomendar, form labels, request note); landing strings ("Escolha a língua"); the planning blueprint labels and lists (Soleira, Pilar, Caibro, Cumeeira, Escora, Serração, Vidraceiro…); and the animation and planning captions (from the brief's PT-DRAFT).
+- New in v0.4.0: captions of the six new stories (js/stories3.js WEB_CAPS, RENT_CAPS, ABU_CAPS; js/stories4.js DAYS_CAPS, SHOP_CAPS, WORK_CAPS) and the on-stage labels (Comida, Plantas, Agua, Energia, Saberes, Comunidade, DIA 001, 9 de setembro, Em breve).
 - From v0.2.0, still open: UI chrome strings, the design-story captions, and the Ladder of Freedom rung names (my own guess; the brief does not name the five rungs).

@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.3.0)
+# Aperto Plaza — services showroom (draft v0.4.0)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -18,3 +18,10 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Garden nursery: plants + texts `js/plants.js`, 3D display `js/nursery.js`; basket + order request (no payment, no prices) in `js/main.js`.
 - Process stories: design `js/story.js`; animation + planning `js/stories2.js`.
 - Tests: `node tools/presets.mjs desktop|phone` (every preset + zoom + nursery/basket, OUT=dir), `LANDING=1 node tools/dev.mjs phone landing=` for the welcome screen. Run them one at a time (headless swiftshader + bloom is slow). Gap list: GAPS.md.
+
+## v0.4.0 additions
+- Facade slogan glare fixed (see GAPS.md). Phone exterior orbit frames the building larger (fov 62 in portrait).
+- `js/storykit.js`: shared helpers for stories (stage plinth, camera keys, canvas planes, figures).
+- `js/stories3.js`: Websites, Digger rental, Abundia. `js/stories4.js`: 365 Days, Workshop, Digger work. All registered in `STORIES` in `js/main.js`.
+- Brighter workshop and yard (extra lights, yard lamp posts). Timber desks with drawings in the office wing (end of `js/world.js`).
+- `node tools/story.mjs desktop|phone <storyId> 2,8,14` shoots frames of one story at given times (OUT is screens/v040/). `python3 tools/contact.py <storyId>` builds a contact sheet in scratch/.
