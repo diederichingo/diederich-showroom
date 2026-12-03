@@ -564,9 +564,9 @@ export function buildWorld(renderer) {
   const langApply = (L) => langDraw.forEach((f) => f(L));
   const tick = (dt, t) => { tickers.forEach((f) => f(dt, t)); info.sheen && info.sheen(t); };
   // ---------- v0.4: brighter workshop + yard, lived-in office details ----------
-  warmPt(13.5, 3.6, -24.5, 15, 14); warmPt(13.5, 3.6, -13.5, 15, 14); warmPt(12.5, 3.2, -4.5, 10, 12);
-  [[28, -31], [38, -38], [30, -38], [43, -30]].forEach(([x, z]) => { const l = warmPt(x, 4.2, z, 16, 17); l.color.set(0xffd9a0); });
-  [[28, -31], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); box(x, 4.05, z, 0.5, 0.08, 0.5, M.light); });
+  warmPt(6, 3.2, -28, 10, 12); warmPt(13.5, 3.6, -24.5, 15, 14); warmPt(13.5, 3.6, -13.5, 15, 14); warmPt(12.5, 3.2, -4.5, 10, 12);
+  [[22.5, -31], [38, -38], [30, -38], [43, -30]].forEach(([x, z]) => { const l = warmPt(x, 4.2, z, 16, 17); l.color.set(0xffd9a0); });
+  [[22.5, -31], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); box(x, 4.05, z, 0.5, 0.08, 0.5, M.light); });
   {
     const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
     // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant

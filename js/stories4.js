@@ -1,7 +1,7 @@
 // v0.4 process stories: 365 Days (seasonal time-lapse), Workshop (mechanical unfolding), Digger work (ground morph).
 import * as THREE from 'three';
 import * as Art from './art.js';
-import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath } from './storykit.js';
+import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js';
 
 // =============== 365 DAYS: a year in half a minute ===============
 export const DAYS_CAPS = [
@@ -117,7 +117,7 @@ export function createWorkshopStory(W) {
     bolts.forEach((b, i) => { const k = back(seg(T, 24.2 + i * 0.4, 25.2 + i * 0.4)); b.visible = T > 24.2 + i * 0.4; b.position.set(b.userData.x, 0.034 + (1 - clamp(k)) * 0.4, b.userData.z); b.rotation.y = (1 - clamp(k)) * 14; });
     outline.visible = T > 29.2; outline.material.opacity = sm(seg(T, 29.2, 30.2));
   }
-  const keys = [[0, [0, 1.5, 3.0], [-0.4, 1.0, 0]], [5, [-0.3, 1.35, 1.9], [-0.3, 0.98, 0]], [11, [0.3, 1.3, 2.1], [0.4, 0.98, 0.1]], [17, [0.5, 1.4, 2.3], [0.4, 1.0, 0]], [24, [0.2, 1.3, 1.7], [0.25, 0.98, 0]], [29, [0.2, 1.3, 1.8], [0.25, 0.98, 0.1]], [35, [0, 1.6, 3.3], [0, 1.0, 0]]];
+  const keys = tight([[0, [0, 1.5, 3.0], [-0.4, 1.0, 0]], [5, [-0.3, 1.35, 1.9], [-0.3, 0.98, 0]], [11, [0.3, 1.3, 2.1], [0.4, 0.98, 0.1]], [17, [0.5, 1.4, 2.3], [0.4, 1.0, 0]], [24, [0.2, 1.3, 1.7], [0.25, 0.98, 0]], [29, [0.2, 1.3, 1.8], [0.25, 0.98, 0.1]], [35, [0, 1.6, 3.3], [0, 1.0, 0]]], 0.66, 0.1);
   return { dur: DUR, caps: SHOP_CAPS, apply, path: (T) => keyPath(keys, T, root), setLang, end() { root.visible = false; } };
 }
 
