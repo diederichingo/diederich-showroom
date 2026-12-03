@@ -360,25 +360,44 @@ export function drawAnimFrame(c, t) {
 export function drawFacadeSign(c, name, slogan) {
   const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  // name: wide warm halo, then a sharp bright fill (backlit / channel-letter look)
+  const cx = W / 2;
+  // soft dark plate behind both lines, so the letters pop against the lit glass
   x.font = '300 210px "Helvetica Neue", "Segoe UI", Arial, sans-serif'; try { x.letterSpacing = '16px'; } catch (e) { /* older canvas */ }
-  x.shadowColor = 'rgba(255,200,120,1)'; x.shadowBlur = 72; x.fillStyle = 'rgba(255,228,180,0.7)'; x.fillText(name, W / 2, 205);
-  x.shadowBlur = 28; x.fillStyle = '#fff8ee'; x.fillText(name, W / 2, 205);
-  x.shadowBlur = 0; x.fillStyle = '#fffef8'; x.fillText(name, W / 2, 205);
-  // copper rule, faintly lit
-  x.shadowColor = 'rgba(255,170,80,0.85)'; x.shadowBlur = 14; x.fillStyle = '#ffc07a'; x.fillRect(W / 2 - 330, 250, 660, 5); x.shadowBlur = 0;
-  // slogan: clearly lit, but a step quieter than the name
+  const nameW = Math.min(x.measureText(name).width, W - 80);
   x.font = 'italic 600 150px Georgia, "Times New Roman", serif'; try { x.letterSpacing = '2px'; } catch (e) { /* */ }
-  x.shadowColor = 'rgba(255,170,100,0.75)'; x.shadowBlur = 22; x.fillStyle = '#f0d0a4'; x.fillText(slogan, W / 2, 430, W - 60);
-  x.shadowBlur = 0; x.fillStyle = '#ffe4c0'; x.fillText(slogan, W / 2, 430, W - 60);
+  const slogW = Math.min(x.measureText(slogan).width, W - 80);
+  const pw = Math.max(nameW, slogW) + 160, ph = 430, px0 = cx - pw / 2, py0 = 40;
+  const plate = x.createLinearGradient(cx, py0, cx, py0 + ph);
+  plate.addColorStop(0, 'rgba(0,0,0,0)'); plate.addColorStop(0.12, 'rgba(0,0,0,0.42)'); plate.addColorStop(0.5, 'rgba(0,0,0,0.55)'); plate.addColorStop(0.88, 'rgba(0,0,0,0.40)'); plate.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = plate; x.beginPath();
+  const r = 70; x.moveTo(px0 + r, py0); x.lineTo(px0 + pw - r, py0); x.quadraticCurveTo(px0 + pw, py0, px0 + pw, py0 + r); x.lineTo(px0 + pw, py0 + ph - r); x.quadraticCurveTo(px0 + pw, py0 + ph, px0 + pw - r, py0 + ph); x.lineTo(px0 + r, py0 + ph); x.quadraticCurveTo(px0, py0 + ph, px0, py0 + ph - r); x.lineTo(px0, py0 + r); x.quadraticCurveTo(px0, py0, px0 + r, py0); x.closePath(); x.fill();
+
+  const letter = (text, y, font, tracking, fill, outline, halo, maxW) => {
+    x.font = font; try { x.letterSpacing = tracking; } catch (e) { /* */ }
+    // dark halo / shade (no warm bloom)
+    x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = halo; x.shadowOffsetY = 3; x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillText(text, cx, y, maxW);
+    x.shadowBlur = 0; x.shadowOffsetY = 0;
+    // thin dark outline so the shape stays crisp against the facade
+    x.lineJoin = 'round'; x.miterLimit = 2; x.strokeStyle = 'rgba(6,6,8,0.95)'; x.lineWidth = outline; x.strokeText(text, cx, y, maxW);
+    // a very tight, quiet warm edge, then a crisp fill (not white-hot)
+    x.shadowColor = 'rgba(255,200,130,0.35)'; x.shadowBlur = 8; x.fillStyle = fill; x.fillText(text, cx, y, maxW);
+    x.shadowBlur = 0; x.fillText(text, cx, y, maxW);
+  };
+  letter(name, 205, '300 210px "Helvetica Neue", "Segoe UI", Arial, sans-serif', '16px', '#f4ebdc', 16, 28, W - 80);
+  // copper rule, quietly lit, with a thin dark edge
+  x.strokeStyle = 'rgba(20,12,8,0.85)'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - 330, 250); x.lineTo(cx + 330, 250); x.stroke();
+  x.strokeStyle = '#e0a56a'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx - 330, 250); x.lineTo(cx + 330, 250); x.stroke();
+  letter(slogan, 430, 'italic 600 150px Georgia, "Times New Roman", serif', '2px', '#ead3b0', 10, 18, W - 60);
 }
-// soft rounded backlight for the facade sign (drawn once, not language-dependent)
-export function signBackglow() {
+// soft dark shade plate behind the facade sign (drawn once, not language-dependent)
+export function signShade() {
   const [c, x] = mk(1024, 256);
-  const g = x.createRadialGradient(512, 128, 20, 512, 128, 520);
-  g.addColorStop(0, 'rgba(255,220,160,0.55)'); g.addColorStop(0.45, 'rgba(255,180,100,0.22)'); g.addColorStop(1, 'rgba(255,150,70,0)');
+  const g = x.createRadialGradient(512, 128, 30, 512, 128, 520);
+  g.addColorStop(0, 'rgba(0,0,0,0.58)'); g.addColorStop(0.5, 'rgba(0,0,0,0.32)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g; x.fillRect(0, 0, 1024, 256); return c;
 }
+// kept for anything that still calls the old name
+export function signBackglow() { return signShade(); }
 // vertical wash used by the in-ground facade uplights (bright at the base, fades up, soft sides)
 export function uplightWash() {
   const [c, x] = mk(128, 512);

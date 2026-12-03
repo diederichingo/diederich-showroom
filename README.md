@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.2)
+# Aperto Plaza — services showroom (draft v0.4.3)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -38,3 +38,7 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Faster default walk (~2.8 m/s at full joystick). Separate "Walking speed" slider (0.5×–4×) in Settings, saved in localStorage. Look sensitivity stays its own slider (defaults reset once on the 0.4.2 prefs migration).
 - Settings button is labelled with a gear and "Definições" / "Settings".
 - Look-drag: finger up looks up, finger down looks down; hold keeps tilting, with a stronger vertical response.
+
+## v0.4.3
+- Facade sign: thin dark outline and a soft dark shade behind "Aperto Plaza" and the tagline, with less glow, so the letters stay crisp and readable at the hero view.
+- Entrance: the two square basins become a mirrored pair of animated fountains (ring of jets arcing to the centre plus a central plume, ripples, uplights on the spray). Cheap points + a shader surface, for the phone.

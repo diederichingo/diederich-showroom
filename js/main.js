@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.2';
-import * as Art from './art.js?v=0.4.2';
-import { buildWorld } from './world.js?v=0.4.2';
-import { makeComposer } from './look.js?v=0.4.2';
-import { createDesignStory, DUR } from './story.js?v=0.4.2';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.2';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.2';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.2';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.2';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.3';
+import * as Art from './art.js?v=0.4.3';
+import { buildWorld } from './world.js?v=0.4.3';
+import { makeComposer } from './look.js?v=0.4.3';
+import { createDesignStory, DUR } from './story.js?v=0.4.3';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.3';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.3';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.3';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.3';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);

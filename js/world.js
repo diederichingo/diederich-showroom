@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.2';
-import * as Look from './look.js?v=0.4.2';
-import { buildNursery } from './nursery.js?v=0.4.2';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.2';
+import * as Art from './art.js?v=0.4.3';
+import * as Look from './look.js?v=0.4.3';
+import { buildNursery } from './nursery.js?v=0.4.3';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.3';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -130,9 +130,27 @@ export function buildWorld(renderer) {
   const groundMat = Look.groundMaterial([{ x0: -27, x1: 27, z0: -44, z1: 15 }, { x0: 20, x1: 50, z0: -45, z1: -22 }, { x0: -24, x1: 24, z0: 14, z1: 40 }, { x0: -3.2, x1: 3.2, z0: 38, z1: 80 }]);
   const ground = new THREE.Mesh(gGeo, groundMat); ground.rotation.x = -Math.PI / 2; ground.renderOrder = 1; scene.add(ground);
   const waterMat = Look.waterMaterial();
-  POOLS.forEach((q) => { const w = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), waterMat); w.rotation.x = -Math.PI / 2; w.position.set((q.x0 + q.x1) / 2, -0.06, (q.z0 + q.z1) / 2); w.renderOrder = 1; scene.add(w);
-    if (q !== poolR) { bbox(q.x0 - 0.25, 0, q.z0 - 0.25, q.x1 + 0.25, 0.12, q.z0, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z1, q.x1 + 0.25, 0.12, q.z1 + 0.25, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z0, q.x0, 0.12, q.z1, M.stone, ext); bbox(q.x1, 0, q.z0, q.x1 + 0.25, 0.12, q.z1, M.stone, ext); addCol(q.x0 - 0.25, q.x1 + 0.25, q.z0 - 0.25, q.z1 + 0.25); } });
-  tickers.push((dt, t) => { waterMat.uniforms.uT.value = t; skyMat.uniforms.uT.value = t; });
+  POOLS.forEach((q) => { const isFront = q !== poolR, yW = isFront ? 0.035 : -0.06;
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), waterMat); w.rotation.x = -Math.PI / 2; w.position.set((q.x0 + q.x1) / 2, yW, (q.z0 + q.z1) / 2); w.renderOrder = 1; scene.add(w);
+    if (isFront) { bbox(q.x0 - 0.25, 0, q.z0 - 0.25, q.x1 + 0.25, 0.16, q.z0, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z1, q.x1 + 0.25, 0.16, q.z1 + 0.25, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z0, q.x0, 0.16, q.z1, M.stone, ext); bbox(q.x1, 0, q.z0, q.x1 + 0.25, 0.16, q.z1, M.stone, ext); addCol(q.x0 - 0.25, q.x1 + 0.25, q.z0 - 0.25, q.z1 + 0.25); } });
+  const fountainMat = Look.fountainMaterial();
+  { const jets = 12, per = 24, plume = 96, n = 2 * (jets * per + plume);
+    const aJet = new Float32Array(n), aOff = new Float32Array(n), aSide = new Float32Array(n);
+    let i = 0;
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < jets; j++) for (let k = 0; k < per; k++) { aJet[i] = j; aOff[i] = (k + j * 0.08) / per; aSide[i] = side; i++; }
+      for (let k = 0; k < plume; k++) { aJet[i] = -1; aOff[i] = k / plume; aSide[i] = side; i++; }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute('aJet', new THREE.BufferAttribute(aJet, 1)); g.setAttribute('aOff', new THREE.BufferAttribute(aOff, 1)); g.setAttribute('aSide', new THREE.BufferAttribute(aSide, 1));
+    const pts = new THREE.Points(g, fountainMat); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+    // underwater uplight glow at each basin centre (lights the spray; fixtures are no longer sitting on the paving)
+    [-6.25, 6.25].forEach((x) => {
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24), new THREE.MeshBasicMaterial({ color: 0xffd2a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.28, toneMapped: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.02, 9.4); disc.renderOrder = 2; scene.add(disc);
+    });
+  }
+  tickers.push((dt, t) => { waterMat.uniforms.uT.value = t; skyMat.uniforms.uT.value = t; fountainMat.uniforms.uT.value = t; });
   bbox(poolR.x0 - 0.25, 0, poolR.z0 - 0.25, poolR.x1 + 0.25, 0.14, poolR.z0, M.stone, scene); bbox(poolR.x0 - 0.25, 0, poolR.z1, poolR.x1 + 0.25, 0.14, poolR.z1 + 0.25, M.stone, scene);
   bbox(poolR.x0 - 0.25, 0, poolR.z0, poolR.x0, 0.14, poolR.z1, M.stone, scene); bbox(poolR.x1, 0, poolR.z0, poolR.x1 + 0.25, 0.14, poolR.z1, M.stone, scene);
   addCol(poolR.x0 - 0.25, poolR.x1 + 0.25, poolR.z0 - 0.25, poolR.z1 + 0.25);
@@ -204,27 +222,17 @@ export function buildWorld(renderer) {
     // facade sign above the arch: name (never translated) + slogan (language)
     const sc = document.createElement('canvas'); sc.width = 2048; sc.height = 512;
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 2.3), new THREE.MeshBasicMaterial({ map: tex(sc), transparent: true, toneMapped: false, depthWrite: false })); sg.position.set(0, 9.2, zg + 0.10); sg.renderOrder = 4; ext.add(sg);
-    // warm backlit panel (replaces the old dark plate) + a soft additive halo
-    const sb = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.55), new THREE.MeshBasicMaterial({ map: tex(Art.signBackglow()), transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false })); sb.position.set(0, 9.18, zg + 0.06); sb.renderOrder = 2; ext.add(sb);
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 3.4), new THREE.MeshBasicMaterial({ map: tex(Art.signBackglow()), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.55 })); halo.position.set(0, 9.18, zg + 0.05); halo.renderOrder = 3; ext.add(halo);
+    // soft dark shade plate behind the letters (no additive bloom halo)
+    const sb = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 2.65), new THREE.MeshBasicMaterial({ map: tex(Art.signShade()), transparent: true, opacity: 0.92, toneMapped: false, depthWrite: false })); sb.position.set(0, 9.18, zg + 0.055); sb.renderOrder = 2; ext.add(sb);
     langDraw.push((L) => { Art.drawFacadeSign(sc, BUILDING_NAME, SLOGAN[L] ?? SLOGAN.en); sg.material.map.needsUpdate = true; });
 
-    // in-ground uplights in front of the facade (fixtures + fake wash; two real spots)
+    // facade wash planes (no in-ground fixtures in the basins — those are fountains now)
     const washT = tex(Art.uplightWash());
-    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 1 });
-    const ringM = M.char; const lensM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe1b0).multiplyScalar(1.4) });
-    const spots = [-8.2, -5.6, -3.2, 3.2, 5.6, 8.2];
-    spots.forEach((x) => {
-      const z = 8.15;
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.035, 20), ringM); ring.position.set(x, 0.022, z); ext.add(ring);
-      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), lensM); lens.position.set(x, 0.04, z); ext.add(lens);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.028, z); disc.renderOrder = 3; ext.add(disc);
-      // wash plane sits just in front of the glass, slightly pitched so it reads as an uplight beam
-      const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 9.4), washM); wash.position.set(x * 0.92, 4.7, zf + 0.18); wash.rotation.x = -0.08; ext.add(wash);
-    });
-    // two real lights only, from the ground up the left and right of the shell (shiny clearcoat)
-    [[-5.6, 8.15, -4.2], [5.6, 8.15, 4.2]].forEach(([x, z, tx]) => {
-      const sl = new THREE.SpotLight(0xffc8a0, 22, 24, Math.PI / 5.2, 0.62, 1.25); sl.position.set(x, 0.2, z); sl.target.position.set(tx, 7.4, zf - 0.4); scene.add(sl, sl.target);
+    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 0.85 });
+    [-8.0, -4.6, 4.6, 8.0].forEach((x) => { const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 9.4), washM); wash.position.set(x, 4.7, zf + 0.18); wash.rotation.x = -0.08; ext.add(wash); });
+    // two real lights: one in each fountain, lighting the spray and washing the facade
+    [[-6.25, 9.4], [6.25, 9.4]].forEach(([x, z]) => {
+      const sl = new THREE.SpotLight(0xffc8a0, 8, 16, Math.PI / 3.6, 0.6, 1.2); sl.position.set(x, 0.18, z); sl.target.position.set(x, 2.55, z); scene.add(sl, sl.target);
     });
     Object.assign(shell, { zf, zb, zg });
   }

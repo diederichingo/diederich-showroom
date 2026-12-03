@@ -86,18 +86,79 @@ export function groundMaterial(pave) {
 export function waterMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uT: { value: 0 }, uWarm: { value: SKY.warm }, uHor: { value: SKY.hor } },
+    uniforms: {
+      uT: { value: 0 }, uWarm: { value: SKY.warm }, uHor: { value: SKY.hor },
+      uRip: { value: [new THREE.Vector4(-6.25, 9.4, 0.55, 0), new THREE.Vector4(6.25, 9.4, 0.55, 0)] },
+    },
     vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: NOISE + `
-      uniform float uT; uniform vec3 uWarm, uHor; varying vec3 vW;
+      uniform float uT; uniform vec3 uWarm, uHor; uniform vec4 uRip[2]; varying vec3 vW;
       void main(){
         vec2 p = vW.xz;
         float r1 = vn(p*2.2 + vec2(uT*0.35, uT*0.2)), r2 = vn(p*4.7 - vec2(uT*0.25, -uT*0.4));
         float rip = r1*0.6 + r2*0.4;
+        float fRip = 0.0;
+        for (int i = 0; i < 2; i++) {
+          float d = length(p - uRip[i].xy);
+          fRip += uRip[i].z * sin(d * 16.0 - uT * 6.0) * exp(-d * 1.05);
+        }
+        rip = clamp(rip + fRip, -0.4, 1.2);
         vec3 V = normalize(cameraPosition - vW); float fres = pow(1.0 - max(V.y, 0.0), 3.0);
         vec3 c = mix(vec3(0.01,0.03,0.06), uHor*0.35, fres*0.6);
-        c += uWarm * smoothstep(0.72, 0.9, rip) * 0.10;
-        gl_FragColor = vec4(c, 0.22 + fres*0.25 + rip*0.06);
+        c += uWarm * (smoothstep(0.72, 0.9, rip) * 0.10 + max(fRip, 0.0) * 0.35);
+        gl_FragColor = vec4(c, 0.24 + fres*0.25 + rip*0.06 + abs(fRip)*0.12);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+// soft droplet sprite for the entrance fountains
+function dropTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 28, 2, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255,245,230,0.85)'); g.addColorStop(0.28, 'rgba(255,220,185,0.45)'); g.addColorStop(0.65, 'rgba(255,190,140,0.12)'); g.addColorStop(1, 'rgba(255,170,110,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// shader-driven fountain jets (ring arcing to the centre + a central plume). Two mirrored basins.
+export function fountainMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+    uniforms: { uT: { value: 0 }, uMap: { value: dropTex() }, uWarm: { value: new THREE.Color(0xffe4c0) } },
+    vertexShader: `
+      uniform float uT;
+      attribute float aJet; attribute float aOff; attribute float aSide;
+      varying float vFade;
+      void main(){
+        float t = fract(uT * 0.58 + aOff);
+        vec3 loc;
+        if (aJet < 0.0) {
+          float ang = aOff * 43.982; // 7 turns
+          float spr = 0.2 * t * t;
+          loc = vec3(cos(ang) * spr, 4.0 * 2.5 * t * (1.0 - t) + 0.04, sin(ang) * spr);
+        } else {
+          float a = (aJet + 0.5) / 12.0 * 6.2831853;
+          vec3 s = vec3(cos(a) * 1.95, 0.05, sin(a) * 1.38);
+          vec3 e = vec3(cos(a) * 0.12, 0.04, sin(a) * 0.10);
+          loc = mix(s, e, t);
+          loc.y = 4.0 * 1.85 * t * (1.0 - t) + 0.05;
+        }
+        vec3 wpos = vec3(aSide * 6.25 + loc.x * aSide, loc.y, 9.4 + loc.z);
+        vec4 mv = viewMatrix * vec4(wpos, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float dist = max(0.6, -mv.z);
+        float puff = (t > 0.82) ? 1.35 : 1.0;
+        gl_PointSize = clamp(280.0 / dist, 3.5, 14.0) * puff * (aJet < 0.0 ? 1.15 : 1.0);
+        vFade = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.86, t);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap; uniform vec3 uWarm; varying float vFade;
+      void main(){
+        vec4 s = texture2D(uMap, gl_PointCoord);
+        if (s.a < 0.04) discard;
+        gl_FragColor = vec4(uWarm * s.rgb, s.a * vFade * 0.55);
         #include <colorspace_fragment>
       }`,
   });
