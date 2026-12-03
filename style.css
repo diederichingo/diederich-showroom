@@ -135,7 +135,7 @@ body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,bo
   #infoMenu{top:86px;left:16px;width:min(380px,34vw);bottom:auto;max-height:calc(100vh - 110px);border-radius:18px;border-top:4px solid var(--cu)}
 }
 
-/* v0.4.7: room choice lives on the model, not a bottom sheet */
+/* v0.4.8: room choice lives on the model, not a bottom sheet */
 #infoMenu{display:none!important}
 #card.infoRoom{max-width:420px}
 #card.infoRoom .cbtns .primary{min-height:44px;font-size:16px}

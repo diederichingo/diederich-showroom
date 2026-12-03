@@ -52,10 +52,10 @@ export function groundMaterial(pave) {
   while (P.length < 6) P.push(new THREE.Vector4(9999, 9999, 0, 0));
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uP: { value: P }, uFog: { value: new THREE.Color(0x26324a) }, uT: { value: 0 } },
+    uniforms: { uP: { value: P }, uFog: { value: new THREE.Color(0x26324a) }, uT: { value: 0 }, uRefl: { value: 0.80 } },
     vertexShader: `varying vec3 vW; varying float vDist; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vec4 mv = viewMatrix*w; vDist = -mv.z; gl_Position = projectionMatrix*mv; }`,
     fragmentShader: NOISE + `
-      uniform vec4 uP[6]; uniform vec3 uFog; uniform float uT; varying vec3 vW; varying float vDist;
+      uniform vec4 uP[6]; uniform vec3 uFog; uniform float uT, uRefl; varying vec3 vW; varying float vDist;
       float sdRR(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.)) + min(max(q.x,q.y),0.) - r; }
       void main(){
         vec2 p = vW.xz;
@@ -69,6 +69,7 @@ export function groundMaterial(pave) {
         stone = mix(stone, vec3(0.006,0.007,0.01), joint*0.85);
         float wet = smoothstep(0.48, 0.62, fbm(p*0.12 + 3.1));             // puddles
         float aStone = mix(0.86, 0.38, wet);                                // lower alpha = more mirror shows through
+        aStone = 1.0 - uRefl * (1.0 - aStone);                              // uRefl 0.80 = ~20% less wet-stone reflectivity
         // lawn / meadow
         float gn = fbm(p*0.35); vec3 grass = mix(vec3(0.006,0.014,0.008), vec3(0.016,0.03,0.012), gn) * (0.85 + 0.3*h21(floor(p*9.0)));
         grass = mix(grass, vec3(0.03,0.05,0.04), smoothstep(-6.0, -40.0, -d) * 0.0);

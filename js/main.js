@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.4.7';
-import { INFO_ROOMS } from './mini.js?v=0.4.7';
-import * as Art from './art.js?v=0.4.7';
-import { buildWorld } from './world.js?v=0.4.7';
-import { makeComposer } from './look.js?v=0.4.7';
-import { createDesignStory, DUR } from './story.js?v=0.4.7';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.7';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.7';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.7';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.7';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.4.8';
+import { INFO_ROOMS } from './mini.js?v=0.4.8';
+import * as Art from './art.js?v=0.4.8';
+import { buildWorld } from './world.js?v=0.4.8';
+import { makeComposer } from './look.js?v=0.4.8';
+import { createDesignStory, DUR } from './story.js?v=0.4.8';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.8';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.8';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.8';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.8';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -176,23 +176,42 @@ function goPreset(key, arrive) {
 function markPreset() { document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.preset)); }
 
 // ---------------- information-point camera (auto-fit + orbit / pinch) ----------------
-const infoCam = { az: 0.12, el: 0.78, r: 3.6, look: null, fov: 56, minR: 2.8, user: false, pinch0: 0, r0: 0, _k: '' };
-function resetInfoCam() { infoCam.user = false; infoCam.look = null; infoCam._k = ''; infoCam.pinch0 = 0; }
+const infoCam = { az: 0.12, el: 0.78, r: 3.6, look: null, look0: null, fov: 56, fitR: 3.6, minR: 1.2, user: false, pinch0: 0, r0: 0, panX: 0, panZ: 0, _k: '' };
+function resetInfoCam() { infoCam.user = false; infoCam.look = null; infoCam.look0 = null; infoCam._k = ''; infoCam.pinch0 = 0; infoCam.panX = 0; infoCam.panZ = 0; }
 function applyInfoCam() {
   if (!W.info || !W.info.fitCamera) return;
   const portrait = camera.aspect < 1;
   if (!infoCam.fov) infoCam.fov = portrait ? 58 : 42;
   const key = infoCam.az.toFixed(3) + ',' + infoCam.el.toFixed(3) + ',' + camera.aspect.toFixed(3) + ',' + infoCam.fov;
-  if (key !== infoCam._k || !infoCam.look) {
+  if (key !== infoCam._k || !infoCam.look0) {
     const fit = W.info.fitCamera(camera.aspect, { az: infoCam.az, el: infoCam.el, fov: infoCam.fov, asOpen: true });
-    infoCam.minR = fit.minR;
-    infoCam.look = fit.look.clone();
+    infoCam.fitR = fit.r;
+    infoCam.look0 = fit.look.clone();
     infoCam._k = key;
-    if (!infoCam.user) infoCam.r = fit.r;
+    if (!infoCam.user) { infoCam.r = fit.r; infoCam.panX = 0; infoCam.panZ = 0; }
   }
-  const minR = infoCam.minR || 2.8;
-  infoCam.r = THREE.MathUtils.clamp(infoCam.r, minR * 0.85, minR * 2.4);
-  const { az, el, r, look } = infoCam;
+  const fitR = infoCam.fitR || 3.6;
+  // Pinch/wheel may go ~3.8× closer than auto-fit, or out to 2.4×.
+  const minR = Math.max(fitR / 3.8, 1.2);
+  const maxR = fitR * 2.4;
+  infoCam.minR = minR;
+  infoCam.r = THREE.MathUtils.clamp(infoCam.r, minR, maxR);
+  const zoomIn = THREE.MathUtils.clamp((fitR - infoCam.r) / Math.max(fitR * 0.75, 0.2), 0, 1);
+  const panLim = 0.22 + 1.75 * zoomIn;
+  infoCam.panX = THREE.MathUtils.clamp(infoCam.panX, -panLim, panLim);
+  infoCam.panZ = THREE.MathUtils.clamp(infoCam.panZ, -panLim, panLim);
+  const look = infoCam.look0.clone();
+  look.x += infoCam.panX;
+  look.z += infoCam.panZ;
+  infoCam.look = look;
+  const zoom = fitR / Math.max(infoCam.r, 0.05);
+  let worldMul = 1;
+  if (zoom > 1) {
+    const apparent = THREE.MathUtils.clamp(Math.pow(zoom, 0.4), 1, 1.65);
+    worldMul = apparent / zoom;
+  }
+  W.info.labelWorldMul = worldMul;
+  const { az, el, r } = infoCam;
   const pos = new THREE.Vector3(
     look.x + Math.sin(az) * Math.cos(el) * r,
     look.y + Math.sin(el) * r,
@@ -233,8 +252,8 @@ function zoomPose(id, vi = 0) {
   if (id === 'info' && W.info && W.info.fitCamera) {
     const fit = W.info.fitCamera(camera.aspect, { asOpen: true, az: 0.12, el: portrait ? 0.78 : 0.68, fov: portrait ? 56 : 42 });
     resetInfoCam();
-    infoCam.az = fit.az; infoCam.el = fit.el; infoCam.r = fit.r; infoCam.minR = fit.minR;
-    infoCam.look = fit.look.clone(); infoCam.fov = fit.fov;
+    infoCam.az = fit.az; infoCam.el = fit.el; infoCam.r = fit.r; infoCam.fitR = fit.r;
+    infoCam.look0 = fit.look.clone(); infoCam.look = fit.look.clone(); infoCam.fov = fit.fov; infoCam.panX = 0; infoCam.panZ = 0;
     return { pos: fit.pos, quat: lookQuat(fit.pos, fit.look), fov: fit.fov };
   } else if (tableTop) {
     // modest lean over a table, not a crouch
@@ -698,8 +717,20 @@ canvas.addEventListener('pointermove', (e) => {
         applyInfoCam();
       }
     } else if (p.moved > 14) {
-      infoCam.az = THREE.MathUtils.clamp(infoCam.az - dx * 0.0075, -0.9, 0.9);
-      infoCam.el = THREE.MathUtils.clamp(infoCam.el + dy * 0.004, 0.38, 1.05);
+      const fitR = infoCam.fitR || infoCam.r;
+      const zoomed = infoCam.r < fitR * 0.92;
+      if (zoomed) {
+        // Grab-the-world pan in the ground plane so a close zoom can reach any room.
+        const az = infoCam.az;
+        const rx = Math.cos(az), rz = -Math.sin(az);
+        const fx = -Math.sin(az), fz = -Math.cos(az);
+        const k = (2 * Math.tan(THREE.MathUtils.degToRad(infoCam.fov || 56) / 2) * infoCam.r) / Math.max(canvas.clientHeight, 1);
+        infoCam.panX += -dx * k * rx + dy * k * fx;
+        infoCam.panZ += -dx * k * rz + dy * k * fz;
+      } else {
+        infoCam.az = THREE.MathUtils.clamp(infoCam.az - dx * 0.0075, -0.9, 0.9);
+        infoCam.el = THREE.MathUtils.clamp(infoCam.el + dy * 0.004, 0.38, 1.05);
+      }
       infoCam.user = true;
       applyInfoCam();
     }
@@ -856,8 +887,8 @@ function frame() {
     if (G && G.P) dests.push(G.P);
     W.updateDoors(dt, camera.position, dests);
   }
-  if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'zoom' && S.item === 'info') applyInfoCam();
+  if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }

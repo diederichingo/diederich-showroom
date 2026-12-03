@@ -1,7 +1,7 @@
 // v0.3 process stories for the Animation room (cinematic time-lapse of light) and Project planning (living blueprint).
 // Deterministic functions of T (Skip / Replay / Pause stay trivial). Generic invented house and cabin; nothing from any client project.
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.7';
+import * as Art from './art.js?v=0.4.8';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };

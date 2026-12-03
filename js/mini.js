@@ -464,7 +464,8 @@ export function buildMiniPlaza(A) {
         const ls = labels[k].userData.s ?? 1;
         const ns = ls + (tgtLabS - ls) * 0.2;
         labels[k].userData.s = ns;
-        labels[k].scale.set(LAB_W * ns, LAB_H * ns, 1);
+        const zoomMul = info.labelWorldMul ?? 1;
+        labels[k].scale.set(LAB_W * ns * zoomMul, LAB_H * ns * zoomMul, 1);
         if (roomPick[k]) roomPick[k].position.set(b.position.x, b.position.y + 0.4, b.position.z);
         const lead = leaders[k];
         if (lead) {
