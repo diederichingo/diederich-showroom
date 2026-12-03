@@ -35,7 +35,7 @@ export function buildWorld(renderer) {
     forge: new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
     glassFront: new THREE.MeshPhysicalMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.6, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide }),
   };
-  M.led.color.set(0xffb25e).multiplyScalar(2.6); M.light.color.set(0xfff2dc).multiplyScalar(1.25);
+  M.led.color.set(0xffb25e).multiplyScalar(2.6); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
   M.white = new THREE.MeshPhysicalMaterial({ color: 0xeef2f5, roughness: 0.25, metalness: 0.12, clearcoat: 0.8, clearcoatRoughness: 0.15 });
   M.glass.map.repeat.set(1, 1); M.glassDecor.map.repeat.set(1, 1);
 
@@ -201,7 +201,8 @@ export function buildWorld(renderer) {
     addCol(-AX - 0.1, -AX + 0.5, zf - 1.9, zf); addCol(AX - 0.5, AX + 0.1, zf - 1.9, zf);
     // facade sign above the arch: name (never translated) + slogan (language)
     const sc = document.createElement('canvas'); sc.width = 2048; sc.height = 512;
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(9.0, 2.25), new THREE.MeshBasicMaterial({ map: tex(sc), transparent: true, toneMapped: false, depthWrite: false })); sg.position.set(0, 9.2, zg + 0.08); sg.renderOrder = 3; ext.add(sg);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 2.3), new THREE.MeshBasicMaterial({ map: tex(sc), transparent: true, toneMapped: false, depthWrite: false })); sg.position.set(0, 9.2, zg + 0.08); sg.renderOrder = 3; ext.add(sg);
+    const sb = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 2.5), new THREE.MeshBasicMaterial({ color: 0x0b1220, transparent: true, opacity: 0.78, depthWrite: false })); sb.position.set(0, 9.2, zg + 0.06); sb.renderOrder = 2; ext.add(sb);
     langDraw.push((L) => { Art.drawFacadeSign(sc, BUILDING_NAME, SLOGAN[L] ?? SLOGAN.en); sg.material.map.needsUpdate = true; });
     Object.assign(shell, { zf, zb });
   }
