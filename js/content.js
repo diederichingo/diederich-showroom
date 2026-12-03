@@ -1,6 +1,6 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.4.3';
+import { contactLine } from './config.js?v=0.4.4';
 const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
@@ -12,7 +12,7 @@ export const UI = {
     helpTouch: 'Segure o manípulo para andar e virar; no ecrã, deslize e mantenha para continuar a olhar. Toque no ponto de informação; numa sala, comece o processo.',
     walk: 'Andar', orbit: 'Orbitar', smooth: 'Suave', fast: 'Rápido', quality: 'Qualidade', settings: 'Definições', sensitivity: 'Sensibilidade', walkSpeed: 'Velocidade a pé',
     guide: 'Leve-me lá', start: 'Começar o processo', soon: 'Começar o processo · em breve', skip: 'Saltar', replay: 'Repetir', pause: 'Pausa', resume: 'Continuar',
-    tapRoom: 'Toque numa sala do modelo.', presets: { exterior: 'Exterior', reception: 'Receção', design: 'Desenho e 3D', animation: 'Animação', planning: 'Planeamento', websites: 'Sítios web', rental: 'Aluguer', abundia: 'Abundia', days: '365 Days', workshop: 'Oficina', work: 'Escavadora / Pátio' },
+    tapRoom: 'Toque numa sala do modelo.', infoChoose: 'Escolha uma sala', infoHint: 'Toque numa sala no modelo, ou escolha abaixo.', infoGo: 'Ir agora', infoWalk: 'Ir a pé', presets: { exterior: 'Exterior', reception: 'Receção', design: 'Desenho e 3D', animation: 'Animação', planning: 'Planeamento', websites: 'Sítios web', rental: 'Aluguer', abundia: 'Abundia', days: '365 Days', workshop: 'Oficina', work: 'Escavadora / Pátio' },
     flow: ['Modelo 3D da casa', 'Desenhos', 'Lista de corte', 'Materiais'], hourmeter: 'Conta-horas: as horas de aluguer leem-se no conta-horas da máquina.',
   },
   en: {
@@ -21,7 +21,7 @@ export const UI = {
     helpTouch: 'Hold the stick to walk and turn; on the screen, slide and hold to keep looking. Tap the information point; in a room, start the process.',
     walk: 'Walk', orbit: 'Orbit', smooth: 'Smooth', fast: 'Fast', quality: 'Quality', settings: 'Settings', sensitivity: 'Sensitivity', walkSpeed: 'Walking speed',
     guide: 'Guide me', start: 'Start the process', soon: 'Start the process · coming soon', skip: 'Skip', replay: 'Replay', pause: 'Pause', resume: 'Resume',
-    tapRoom: 'Tap a room on the model.', presets: { exterior: 'Exterior', reception: 'Reception', design: 'Design & 3D', animation: 'Animation', planning: 'Planning', websites: 'Websites', rental: 'Digger rental', abundia: 'Abundia', days: '365 Days', workshop: 'Workshop', work: 'Digger work / Yard' },
+    tapRoom: 'Tap a room on the model.', infoChoose: 'Choose a room', infoHint: 'Tap a room on the model, or choose below.', infoGo: 'Go there now', infoWalk: 'Walk there', presets: { exterior: 'Exterior', reception: 'Reception', design: 'Design & 3D', animation: 'Animation', planning: 'Planning', websites: 'Websites', rental: 'Digger rental', abundia: 'Abundia', days: '365 Days', workshop: 'Workshop', work: 'Digger work / Yard' },
     flow: ['3D house model', 'Drawings', 'Cut list', 'Materials'], hourmeter: 'Hour meter: hire hours are read from the machine’s hour meter.',
   },
 };
@@ -52,8 +52,8 @@ export const ITEMS = {
   },
   info: {
     title: L('Information point', 'Ponto de informação'),
-    short: L(`This is a small model of the building. Tap a room and I will take you there. Offices on the left. Courtyard in the middle. Workshop, homestead and yard on the right.`,
-      `Este é um pequeno modelo do edifício. Toquem numa sala e eu levo-vos lá. Escritórios à esquerda. Pátio ao meio. Oficina, horta e pátio de trabalho à direita.`),
+    short: L(`This is a miniature of Aperto Plaza. Tap it to open the roofs and choose a room: go there at once, or walk with a guide. Offices on the left, courtyard in the middle, workshop and yard on the right.`,
+      `Esta é uma miniatura do Aperto Plaza. Toquem para abrir os telhados e escolher uma sala: ir agora, ou ir a pé com um guia. Escritórios à esquerda, pátio ao meio, oficina e pátio de trabalho à direita.`),
     sections: [{ k: 'dir', h: L('Directory', 'Diretório'), b: UL(
       [`**Offices:** house design and 3D walkthroughs · animation · project planning · websites and Aperto · digger rental (machine only).`, `**Courtyard:** the garden nursery, with plants for gardens around Monsanto, and the Abundia corner, a community map for sharing what the land gives.`, `**Workshop wing:** 365 Days, a journey toward self-sufficiency · metal workshop (welding, blacksmithing, copper, mechanics) · digger work and the yard (earthworks with an operator).`],
       [`**Escritórios:** desenho de casas e visitas virtuais 3D · animação · planeamento de projeto · sítios web e Aperto · aluguer da escavadora (só a máquina).`, `**Pátio:** o viveiro, com plantas para jardins à volta de Monsanto, e o canto Abundia, um mapa da comunidade para partilhar o que a terra dá.`, `**Ala da oficina:** 365 Days, um caminho para a autosuficiência · oficina de metal (soldadura, forja, cobre, mecânica) · trabalho com a escavadora e o pátio (movimentação de terras com operador).`]) }], visuals: [],
@@ -179,7 +179,7 @@ export const DESIGN_STORY = [
 ];
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.4.3';
+import { PLANTS, NURSERY } from './plants.js?v=0.4.4';
 PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };

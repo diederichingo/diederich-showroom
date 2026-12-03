@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.4.3)
+# Aperto Plaza — services showroom (draft v0.4.4)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -42,3 +42,7 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 ## v0.4.3
 - Facade sign: thin dark outline and a soft dark shade behind "Aperto Plaza" and the tagline, with less glow, so the letters stay crisp and readable at the hero view.
 - Entrance: the two square basins become a mirrored pair of animated fountains (ring of jets arcing to the centre plus a central plume, ripples, uplights on the spray). Cheap points + a shader surface, for the phone.
+
+## v0.4.4
+- Information point: a true miniature of Aperto Plaza (same U-shape, slabs, glass, amber LEDs, arch, dome, fountains, courtyard pool, yard and digger, and the sign), on a lit pedestal.
+- Tap the model to open it: roofs lift and the wings ease apart, rooms get floating labels, and a room menu appears (PT/EN). "Go there now" teleports with a short fade; "Walk there" uses the existing guided route. A close button puts the model back together.

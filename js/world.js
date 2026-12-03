@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.3';
-import * as Look from './look.js?v=0.4.3';
-import { buildNursery } from './nursery.js?v=0.4.3';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.3';
+import * as Art from './art.js?v=0.4.4';
+import * as Look from './look.js?v=0.4.4';
+import { buildNursery } from './nursery.js?v=0.4.4';
+import { buildMiniPlaza } from './mini.js?v=0.4.4';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.4';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -381,29 +382,8 @@ export function buildWorld(renderer) {
     box(-3, 0.4, 1.4, 0.4, 0.8, 0.4, M.copper); // waiting bench
     bbox(5.2, 0.38, -9.2, 8.2, 0.44, -8.5, M.timber); bbox(5.4, 0, -9.1, 5.5, 0.38, -8.6, M.char); bbox(7.9, 0, -9.1, 8.0, 0.38, -8.6, M.char); colBox(6.7, -8.85, 3, 0.7);
   }
-  // information point: a glowing 3D model of this building on a pedestal
-  const info = { rooms: {}, sel: null };
-  {
-    const px = 3.0, pz = -3.2, S = 1 / 60, cxw = 13, czw = -19.5;
-    const ped = new THREE.Group(); ped.position.set(px, 0, pz); scene.add(ped);
-    cyl(0, 0.45, 0, 0.5, 0.62, 0.9, M.white, ped, 28); cyl(0, 0.93, 0, 0.95, 0.95, 0.07, M.copper, ped, 40); cyl(0, 0.87, 0, 0.7, 0.7, 0.04, M.led, ped, 32);
-    colBox(px, pz, 1.9, 1.9);
-    const mdl = new THREE.Group(); mdl.position.set(0, 1.0, 0); mdl.scale.setScalar(1.6); ped.add(mdl); info.model = mdl;
-    const mk = (key, x0, x1, z0, z1, col, h = 0.09) => {
-      const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.4, transparent: true, opacity: 0.92 });
-      const b = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) * S - 0.008, h, (z1 - z0) * S - 0.008), m); b.position.set(((x0 + x1) / 2 - cxw) * S * 0.78, h / 2, ((z0 + z1) / 2 - czw) * S * 0.78); b.scale.set(0.78, 1, 0.78);
-      mdl.add(b); b.userData.room = key; pick(b, 'info', 0); info.rooms[key] = b; return b;
-    };
-    // (the model is shrunk ×0.78 so it fits the pedestal)
-    const cool = 0xcfe6ff, warmc = 0xffa24a, green = 0x68c27a;
-    roomZ.forEach(([a, b], i) => mk(['design', 'animation', 'planning', 'websites', 'rental'][i], -21, -9, b, a, cool));
-    mk('days', 9, 21, -10, -3, green); mk('workshop', 9, 21, -28, -10, warmc); mk('work', 9, 47, -42, -28, 0xe0701c, 0.07);
-    mk('reception', -9, 9, -10, 3, 0xffd9a8, 0.12); mk('abundia', 2.6, 9, -38, -10, 0x4e8fd0, 0.04); mk('nursery', -9, -2.6, -38, -10, 0x7fcf6a, 0.06);
-    const lab = document.createElement('canvas'); lab.width = 512; lab.height = 96; info.lab = lab; const ls = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(lab), transparent: true, depthTest: false })); ls.scale.set(0.8, 0.15, 1); ls.position.set(0, 0.5, 0); ls.renderOrder = 6; ls.visible = false; mdl.add(ls); info.sprite = ls;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.012, 8, 60), M.led); ring.rotation.x = Math.PI / 2; ring.position.y = 1.05; ped.add(ring);
-    view('info', V(px, 1.12, pz), V(0, 0.62, 0.78), { w: 1.9, h: 1.4 }, { sizeP: { w: 1.7, h: 1.7 }, minD: 1.9 }); marker('info', 0, V(px, 1.75, pz)); pick(ped.children[0], 'info', 0); pick(ped.children[1], 'info', 0);
-    info.sheen = (t) => { ring.material.color.setHSL(0.08, 0.9, 0.55 + Math.sin(t * 2) * 0.05); };
-  }
+  // information point is built after makeDigger() so the yard machine can be reused at miniature scale
+  let info = { rooms: {}, sheen: () => {} };
 
   // ---------- DESIGN room (R1): house platform anchor, wall stills, samples ----------
   const houseAnchor = new THREE.Group(); houseAnchor.position.set(-16, 0.02, -6.5); houseAnchor.rotation.y = Math.PI / 2; scene.add(houseAnchor);
@@ -459,6 +439,13 @@ export function buildWorld(renderer) {
     const bk = new THREE.Group(); bk.position.set(stick.position.x + Math.cos(-0.95) * 0.9, stick.position.y + Math.sin(-0.95) * 0.9, 0); bk.rotation.z = -2.0; g.add(bk);
     box(0.12, 0, 0, 0.28, 0.05, 0.36, M.steel, bk); box(0.0, -0.1, 0, 0.06, 0.24, 0.36, M.steel, bk); box(0.12, -0.22, 0, 0.28, 0.04, 0.36, M.steel, bk); return g;
   }
+  // ---------- INFORMATION POINT: a true miniature of Aperto Plaza on a pedestal ----------
+  info = buildMiniPlaza({ M, Art, tex, box, bbox, cyl, rrPath, makeDigger, BUILDING_NAME, SLOGAN, pick, langDraw });
+  scene.add(info.root);
+  colBox(3.05, -3.15, 3.4, 2.7);
+  view('info', info.viewClosed.center, info.viewClosed.normal, info.viewClosed.size, { sizeP: info.viewClosed.sizeP, minD: info.viewClosed.minD });
+  marker('info', 0, V(3.05, 1.95, -3.15));
+
   // ---------- RENTAL desk (R5) ----------
   {
     bbox(-20.4, 0, -37.4, -19.0, 1.0, -31.6, M.whiteInt); bbox(-20.5, 1.0, -37.5, -18.9, 1.05, -31.5, M.timberLight); colBox(-19.7, -34.5, 1.6, 6);
@@ -592,7 +579,15 @@ export function buildWorld(renderer) {
   const mirror = ext.clone(); mirror.scale.y = -1; scene.add(mirror);
   // colour/emphasis for the sprites of lighting
   const langApply = (L) => langDraw.forEach((f) => f(L));
-  const tick = (dt, t) => { tickers.forEach((f) => f(dt, t)); info.sheen && info.sheen(t); };
+  const tick = (dt, t) => {
+    tickers.forEach((f) => f(dt, t)); info.sheen && info.sheen(t);
+    if (info.applyOpen) {
+      const target = info.open ? 1 : 0;
+      const next = info.openAmt + (target - info.openAmt) * Math.min(1, dt * 3.4);
+      info.openAmt = Math.abs(next - target) < 0.003 ? target : next;
+      info.applyOpen(info.openAmt);
+    }
+  };
   // ---------- v0.4: brighter workshop + yard, lived-in office details ----------
   warmPt(6, 3.2, -28, 10, 12); warmPt(13.5, 3.6, -24.5, 15, 14); warmPt(13.5, 3.6, -13.5, 15, 14); warmPt(12.5, 3.2, -4.5, 10, 12);
   [[22.5, -31], [38, -38], [30, -38], [43, -30]].forEach(([x, z]) => { const l = warmPt(x, 4.2, z, 16, 17); l.color.set(0xffd9a0); });

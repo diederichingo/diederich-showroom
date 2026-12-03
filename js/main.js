@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.3';
-import * as Art from './art.js?v=0.4.3';
-import { buildWorld } from './world.js?v=0.4.3';
-import { makeComposer } from './look.js?v=0.4.3';
-import { createDesignStory, DUR } from './story.js?v=0.4.3';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.3';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.3';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.3';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.3';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.4';
+import { INFO_ROOMS } from './mini.js?v=0.4.4';
+import * as Art from './art.js?v=0.4.4';
+import { buildWorld } from './world.js?v=0.4.4';
+import { makeComposer } from './look.js?v=0.4.4';
+import { createDesignStory, DUR } from './story.js?v=0.4.4';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.4';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.4';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.4';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.4';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -129,7 +130,7 @@ function stepFlight(dt) {
 
 // ---------------- presets / modes ----------------
 function setUI(u) { S.ui = u; document.body.classList.toggle('zoom', u === 'zoom'); document.body.classList.toggle('panel', u === 'panel'); document.body.classList.toggle('story', u === 'story'); updateChrome(); }
-function closeCard() { $('card').classList.add('hidden'); S.item = null; S.room = null; S.saved = null; document.body.classList.remove('zoom'); selectRoom(null); }
+function closeCard() { $('card').classList.add('hidden'); closeInfoUi(); S.item = null; S.room = null; S.saved = null; document.body.classList.remove('zoom', 'infoZoom'); selectRoom(null); }
 function goPreset(key, arrive) {
   if (S.ui === 'panel' || S.ui === 'story') return;
   if (S.ui === 'guide') stopGuide();
@@ -152,7 +153,19 @@ function markPreset() { document.querySelectorAll('#presets button').forEach((b)
 
 // ---------------- zoom ("magnifying glass") ----------------
 function zoomPose(id, vi) {
-  const it = W.items[id], v = it.views[Math.min(vi, it.views.length - 1)];
+  const it = W.items[id];
+  let v = it.views[Math.min(vi, it.views.length - 1)];
+  if (id === 'info' && W.info && W.info.viewClosed) {
+    const a = W.info.openAmt ?? (W.info.open ? 1 : 0);
+    const A = W.info.viewClosed, B = W.info.viewOpen, mix = (u, w) => u + (w - u) * a;
+    v = {
+      center: A.center.clone().lerp(B.center, a),
+      normal: A.normal.clone().lerp(B.normal, a).normalize(),
+      size: { w: mix(A.size.w, B.size.w), h: mix(A.size.h, B.size.h) },
+      sizeP: { w: mix(A.sizeP.w, B.sizeP.w), h: mix(A.sizeP.h, B.sizeP.h) },
+      minD: mix(A.minD, B.minD),
+    };
+  }
   const portrait = camera.aspect < 1;
   const size = portrait ? v.sizeP : v.size; const center = portrait && v.centerP ? v.centerP : v.center;
   const fov = portrait ? 72 : 40, vf = THREE.MathUtils.degToRad(fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
@@ -161,7 +174,8 @@ function zoomPose(id, vi) {
   let pos, look;
   if (Math.abs(v.normal.y) > 0.05) { // pitched view (information point model, map table)
     pos = new THREE.Vector3(center.x + v.normal.x * d, center.y + v.normal.y * d, center.z + v.normal.z * d);
-    look = center.clone(); if (portrait) look.y -= size.h * 0.25;
+    look = center.clone();
+    if (portrait) look.y -= size.h * (id === 'info' && W.info && W.info.open ? 0.52 : (id === 'info' ? 0.08 : 0.25));
   } else { // level camera: verticals stay vertical; the item sits above the text card
     const py = Math.max(0.85, center.y - size.h * (portrait ? 0.3 : 0.1));
     pos = new THREE.Vector3(center.x + v.normal.x * d, py, center.z + v.normal.z * d); look = new THREE.Vector3(center.x, py, center.z);
@@ -182,8 +196,17 @@ function cardFill() {
 function zoomTo(id, vi) {
   if (!S.saved) S.saved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   S.item = id; S.view = vi; if (id !== 'info') selectRoom(null);
-  cardFill(); $('card').classList.remove('hidden');
-  const p = zoomPose(id, vi); document.body.classList.add('zoom'); hideHelp();
+  if (id === 'info') {
+    openInfo();
+  } else {
+    closeInfoUi();
+    cardFill(); $('card').classList.remove('hidden');
+  }
+  let amt;
+  if (id === 'info' && W.info) { amt = W.info.openAmt; W.info.openAmt = 1; }
+  const p = zoomPose(id, vi);
+  if (amt != null) W.info.openAmt = amt;
+  document.body.classList.add('zoom'); document.body.classList.toggle('infoZoom', id === 'info'); hideHelp();
   if (id === 'reception') W.rec.nod = 1.2; if (id === 'workshop') W.shop.hit = 2.4;
   fly(p.pos, p.quat, p.fov, 0.9, () => setUI('zoom'));
   updateChrome();
@@ -195,12 +218,75 @@ function exitZoom() {
 }
 // information point: select a room box on the model
 function selectRoom(key) {
-  S.room = key; const rooms = W.info.rooms;
-  for (const k in rooms) { const m = rooms[k].material; m.emissiveIntensity = key ? (k === key ? 1.3 : 0.18) : 0.55; m.opacity = key && k !== key ? 0.55 : 0.92; }
-  const sp = W.info.sprite; if (!sp) return;
-  if (!key) { sp.visible = false; return; }
-  const c = W.info.lab, x = c.getContext('2d'); x.clearRect(0, 0, 512, 96); x.fillStyle = 'rgba(30,32,36,.92)'; x.beginPath(); x.roundRect(4, 8, 504, 80, 24); x.fill(); x.fillStyle = '#ffd9a8'; x.font = '700 38px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t(ROOMS[key]), 256, 50, 470);
-  sp.material.map.needsUpdate = true; sp.visible = true; sp.position.set(rooms[key].position.x, 0.42, rooms[key].position.z); if (S.item === 'info') cardFill();
+  S.room = key;
+  if (W.info && W.info.highlight) W.info.highlight(key);
+  if (S.item === 'info') { fillInfoMenu(); cardFill(); }
+}
+
+function refreshInfoLabels() {
+  if (!W.info || !W.info.setLabels) return;
+  const names = {};
+  for (const k of INFO_ROOMS) if (ROOMS[k]) names[k] = t(ROOMS[k]);
+  W.info.setLabels(S.lang, names);
+}
+function fillInfoMenu() {
+  const el = $('infoMenuList'); if (!el) return;
+  const u = U();
+  $('infoMenuTitle').textContent = u.infoChoose;
+  $('infoMenuHint').textContent = u.infoHint;
+  $('infoMenuClose').setAttribute('aria-label', u.close);
+  el.innerHTML = INFO_ROOMS.filter((k) => PRESETS[k] && ROOMS[k]).map((k) => {
+    const on = S.room === k ? ' on' : '';
+    return `<li class="im-room${on}" data-k="${k}"><b>${esc(t(ROOMS[k]))}</b><div class="im-acts"><button type="button" data-go="${k}">${esc(u.infoGo)}</button><button type="button" data-walk="${k}">${esc(u.infoWalk)}</button></div></li>`;
+  }).join('');
+}
+function openInfo() {
+  if (!W.info) return;
+  W.info.open = true;
+  refreshInfoLabels();
+  fillInfoMenu();
+  $('infoMenu').classList.remove('hidden');
+  document.body.classList.add('infoOpen');
+  $('card').classList.add('hidden');
+}
+function closeInfoUi() {
+  if (W.info) { W.info.open = false; W.info.highlight && W.info.highlight(null); }
+  const m = $('infoMenu'); if (m) m.classList.add('hidden');
+  document.body.classList.remove('infoOpen');
+}
+function showFade(on) {
+  const el = $('fade'); if (!el) return;
+  if (on) { el.hidden = false; el.classList.remove('on'); requestAnimationFrame(() => el.classList.add('on')); }
+  else { el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 420); }
+}
+function teleportTo(room) {
+  const P = PRESETS[room]; if (!P) return;
+  showFade(true);
+  setTimeout(() => {
+    closeInfoUi();
+    $('card').classList.add('hidden'); S.item = null; S.room = null; S.saved = null;
+    document.body.classList.remove('zoom', 'infoZoom'); F = null;
+    Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+    camera.position.set(P.x, EYE, P.z); camera.quaternion.copy(walkQuat(P.yaw, 0));
+    camera.fov = walkFov; camera.updateProjectionMatrix();
+    S.mode = 'walk'; S.preset = room; markPreset(); setUI('free');
+    requestAnimationFrame(() => showFade(false));
+  }, 380);
+}
+function walkToRoom(room) {
+  if (!PRESETS[room]) return;
+  const saved = S.saved;
+  closeInfoUi();
+  $('card').classList.add('hidden');
+  S.item = null; S.room = null; document.body.classList.remove('zoom', 'infoZoom');
+  if (saved) {
+    camera.position.copy(saved.pos); camera.quaternion.copy(saved.quat);
+    if (saved.fov) { camera.fov = saved.fov; camera.updateProjectionMatrix(); }
+    Object.assign(walk, { x: saved.pos.x, z: saved.pos.z, yaw: walk.yaw, yawT: walk.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+  }
+  S.saved = saved;
+  startGuide(room);
+  S.saved = null;
 }
 
 // ---------------- panels ----------------
@@ -324,7 +410,7 @@ function applyLang() {
   W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
   $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause;
   updateChrome();
-  if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
+  refreshInfoLabels(); if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (!$('infoMenu').classList.contains('hidden')) fillInfoMenu(); if (S.panel) renderPanel();
   if (S.ui === 'story') showCaption(); startBtn();
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
 }
@@ -342,7 +428,7 @@ function updateChrome() {
   setWalkMul(walkMul);
   $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
 }
-function setQuality(q) { quality = q === 'fast' ? 'fast' : 'smooth'; try { localStorage.setItem('ds-quality', quality); } catch (e) { /* ignore */ } resize(); updateChrome(); }
+function setQuality(q) { quality = q === 'fast' ? 'fast' : 'smooth'; try { localStorage.setItem('ds-quality', quality); } catch (e) { /* ignore */ } if (W.setQuality) W.setQuality(quality); resize(); updateChrome(); }
 function toggleSettings(force) {
   const el = $('settings'); const open = force === true || (force !== false && el.classList.contains('hidden'));
   el.classList.toggle('hidden', !open);
@@ -464,8 +550,14 @@ function onTap(x, y) {
   const hit = pickAt(x, y);
   if (S.ui === 'free') { if (hit) zoomTo(hit.item, hit.view); return; }
   if (S.ui === 'zoom') {
-    if (hit && hit.item === 'info' && S.item === 'info' && hit.room) { selectRoom(hit.room); cardFill(); }
-    else if (hit && hit.item === S.item) openPanel(S.item);
+    if (S.item === 'info') {
+      if (hit && hit.item === 'info' && hit.room) { selectRoom(hit.room); if (!W.info.open) openInfo(); }
+      else if (hit && hit.item === 'info') { if (!W.info.open) openInfo(); }
+      else if (hit) zoomTo(hit.item, hit.view);
+      else exitZoom();
+      return;
+    }
+    if (hit && hit.item === S.item) openPanel(S.item);
     else if (hit) zoomTo(hit.item, hit.view);
     else exitZoom();
   }
@@ -499,7 +591,7 @@ canvas.addEventListener('pointerup', (e) => endPtr(e, false)); canvas.addEventLi
 canvas.addEventListener('wheel', (e) => { if (S.ui === 'free' && S.mode === 'orbit') { orbit.r = THREE.MathUtils.clamp(orbit.r * (1 + Math.sign(e.deltaY) * 0.08), 22, 190); e.preventDefault(); } }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
+  if (e.key === 'Escape') { if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (!$('infoMenu').classList.contains('hidden')) { closeInfoUi(); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
   keys[e.code] = true;
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -597,6 +689,13 @@ $('settings').addEventListener('click', (e) => e.stopPropagation());
 addEventListener('pointerdown', (e) => { if (!$('settings').classList.contains('hidden') && !e.target.closest('#corner')) toggleSettings(false); });
 $('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item) openPanel(S.item); });
 $('cardBack').addEventListener('click', () => { if (S.ui === 'zoom') exitZoom(); });
+$('infoMenuClose').addEventListener('click', () => closeInfoUi());
+$('infoMenuList').addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]'); if (go) { teleportTo(go.dataset.go); return; }
+  const wk = e.target.closest('[data-walk]'); if (wk) { walkToRoom(wk.dataset.walk); return; }
+  const row = e.target.closest('li[data-k]'); if (row) selectRoom(row.dataset.k);
+});
+
 $('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.room) startGuide(S.room); });
 $('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[S.item]) startStory(S.item); });
 $('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
@@ -632,10 +731,10 @@ function frame() {
 }
 
 // init
-applyLang(); resize(); story.apply(DUR);
+applyLang(); resize(); story.apply(DUR); if (W.setQuality) W.setQuality(quality);
 if (camera.aspect < 1) Object.assign(orbit, { r: 62, tx: 0, ty: 3, tz: 0, az: 0.28, el: 0.2 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
 { const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
 markPreset(); updateChrome(); if (landing.on) showLanding(); else setTimeout(showHelp, 800);
-window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
+window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose };
 makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);
