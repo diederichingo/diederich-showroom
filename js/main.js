@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.4';
-import { INFO_ROOMS } from './mini.js?v=0.4.4';
-import * as Art from './art.js?v=0.4.4';
-import { buildWorld } from './world.js?v=0.4.4';
-import { makeComposer } from './look.js?v=0.4.4';
-import { createDesignStory, DUR } from './story.js?v=0.4.4';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.4';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.4';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.4';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.4';
+import { UI, ITEMS, ROOMS, DESIGN_STORY } from './content.js?v=0.4.4.1';
+import { INFO_ROOMS } from './mini.js?v=0.4.4.1';
+import * as Art from './art.js?v=0.4.4.1';
+import { buildWorld } from './world.js?v=0.4.4.1';
+import { makeComposer } from './look.js?v=0.4.4.1';
+import { createDesignStory, DUR } from './story.js?v=0.4.4.1';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.4.4.1';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.4.4.1';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.4.4.1';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.4.4.1';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);

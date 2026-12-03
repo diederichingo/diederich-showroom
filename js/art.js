@@ -420,3 +420,28 @@ export function drawTotem(c, name, slogan, sub) {
   x.fillStyle = '#ffd9b0'; x.font = 'italic 54px Georgia, serif'; wrap(x, slogan, W / 2, 500, W - 90, 64, 3);
   x.fillStyle = '#9aa0a8'; x.font = '36px "Helvetica Neue", Arial, sans-serif'; wrap(x, sub, W / 2, H - 110, W - 90, 44, 2);
 }
+
+export function lilyPadTex() {
+  const [c, x] = mk(256, 256);
+  x.clearRect(0, 0, 256, 256);
+  const g = x.createRadialGradient(128, 120, 8, 128, 128, 124);
+  g.addColorStop(0, '#5e9a52'); g.addColorStop(0.45, '#3d7a3c'); g.addColorStop(0.82, '#2a5a32'); g.addColorStop(1, 'rgba(20,50,28,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(128, 128, 122, 0.22, Math.PI * 2 - 0.22); x.lineTo(128, 128); x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(20,40,22,0.35)'; x.lineWidth = 3;
+  for (let i = 0; i < 9; i++) { const a = 0.35 + i * 0.64; x.beginPath(); x.moveTo(128, 128); x.quadraticCurveTo(128 + Math.cos(a) * 70, 128 + Math.sin(a) * 70, 128 + Math.cos(a) * 118, 128 + Math.sin(a) * 118); x.stroke(); }
+  x.fillStyle = 'rgba(180,220,120,0.18)'; x.beginPath(); x.arc(110, 108, 36, 0, Math.PI * 2); x.fill();
+  return c;
+}
+export function lilyPetalTex(kind) {
+  const [c, x] = mk(128, 256);
+  const inner = kind === 'pink' ? 'rgba(255,160,190,0.2)' : 'rgba(255,248,220,0.15)';
+  const mid = kind === 'pink' ? '#ff9bb8' : '#fff8f0';
+  const tip = kind === 'pink' ? '#ffe6ee' : '#ffffff';
+  const blush = kind === 'pink' ? '#e85a8c' : '#ffe8c8';
+  x.clearRect(0, 0, 128, 256);
+  const g = x.createLinearGradient(64, 250, 64, 8);
+  g.addColorStop(0, blush); g.addColorStop(0.28, mid); g.addColorStop(0.78, tip); g.addColorStop(1, tip);
+  x.fillStyle = g; x.beginPath(); x.moveTo(64, 248); x.bezierCurveTo(14, 200, 10, 80, 64, 10); x.bezierCurveTo(118, 80, 114, 200, 64, 248); x.closePath(); x.fill();
+  x.strokeStyle = inner; x.lineWidth = 2; x.beginPath(); x.moveTo(64, 236); x.quadraticCurveTo(64, 120, 64, 22); x.stroke();
+  return c;
+}

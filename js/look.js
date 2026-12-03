@@ -117,7 +117,7 @@ function dropTex() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 64;
   const x = c.getContext('2d');
   const g = x.createRadialGradient(32, 28, 2, 32, 32, 30);
-  g.addColorStop(0, 'rgba(255,245,230,0.85)'); g.addColorStop(0.28, 'rgba(255,220,185,0.45)'); g.addColorStop(0.65, 'rgba(255,190,140,0.12)'); g.addColorStop(1, 'rgba(255,170,110,0)');
+  g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.3, 'rgba(230,245,255,0.5)'); g.addColorStop(0.65, 'rgba(200,230,255,0.14)'); g.addColorStop(1, 'rgba(180,210,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -126,16 +126,19 @@ function dropTex() {
 export function fountainMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
-    uniforms: { uT: { value: 0 }, uMap: { value: dropTex() }, uWarm: { value: new THREE.Color(0xffe4c0) } },
+    uniforms: {
+      uT: { value: 0 }, uMap: { value: dropTex() }, uFast: { value: 0 },
+      uCol0: { value: new THREE.Color(0xffe566) }, uCol1: { value: new THREE.Color(0x5aa8ff) },
+    },
     vertexShader: `
-      uniform float uT;
+      uniform float uT, uFast; uniform vec3 uCol0, uCol1;
       attribute float aJet; attribute float aOff; attribute float aSide;
-      varying float vFade;
+      varying float vFade; varying vec3 vCol;
       void main(){
         float t = fract(uT * 0.58 + aOff);
         vec3 loc;
         if (aJet < 0.0) {
-          float ang = aOff * 43.982; // 7 turns
+          float ang = aOff * 43.982;
           float spr = 0.2 * t * t;
           loc = vec3(cos(ang) * spr, 4.0 * 2.5 * t * (1.0 - t) + 0.04, sin(ang) * spr);
         } else {
@@ -150,15 +153,63 @@ export function fountainMaterial() {
         gl_Position = projectionMatrix * mv;
         float dist = max(0.6, -mv.z);
         float puff = (t > 0.82) ? 1.35 : 1.0;
-        gl_PointSize = clamp(280.0 / dist, 3.5, 14.0) * puff * (aJet < 0.0 ? 1.15 : 1.0);
+        float keep = (uFast > 0.5 && aOff > 0.52 && aJet >= 0.0) ? 0.0 : 1.0;
+        gl_PointSize = clamp(280.0 / dist, 3.5, 14.0) * puff * (aJet < 0.0 ? 1.15 : 1.0) * (uFast > 0.5 ? 0.8 : 1.0) * keep;
         vFade = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.86, t);
+        vCol = (aSide < 0.0) ? uCol0 : uCol1;
       }`,
     fragmentShader: `
-      uniform sampler2D uMap; uniform vec3 uWarm; varying float vFade;
+      uniform sampler2D uMap; varying float vFade; varying vec3 vCol;
       void main(){
         vec4 s = texture2D(uMap, gl_PointCoord);
         if (s.a < 0.04) discard;
-        gl_FragColor = vec4(uWarm * s.rgb, s.a * vFade * 0.55);
+        gl_FragColor = vec4(vCol * s.rgb * 1.15, s.a * vFade * 0.7);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+// modest courtyard bubblers (low jets + a tight plume). aId selects which of 5 colour slots.
+export function bubblerMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+    uniforms: {
+      uT: { value: 0 }, uMap: { value: dropTex() }, uFast: { value: 0 },
+      uCols: { value: [new THREE.Color(0xffc27a), new THREE.Color(0x7ad0c8), new THREE.Color(0xff8fb8), new THREE.Color(0xa78bff), new THREE.Color(0x8ecfff)] },
+    },
+    vertexShader: `
+      uniform float uT, uFast; uniform vec3 uCols[5];
+      attribute float aId; attribute float aOff; attribute float aKind; attribute float aX; attribute float aZ;
+      varying float vFade; varying vec3 vCol;
+      void main(){
+        float t = fract(uT * 0.72 + aOff);
+        vec3 loc;
+        if (aKind < 0.5) {
+          float ang = aOff * 37.699;
+          float spr = 0.07 * t * t;
+          loc = vec3(cos(ang) * spr, 4.0 * 0.46 * t * (1.0 - t) + 0.02, sin(ang) * spr);
+        } else {
+          float a = aKind * 6.2831853;
+          vec3 s = vec3(cos(a) * 0.06, 0.02, sin(a) * 0.06);
+          loc = mix(s, vec3(0.0, 0.02, 0.0), t);
+          loc.y = 4.0 * 0.38 * t * (1.0 - t) + 0.02;
+        }
+        vec3 wpos = vec3(aX + loc.x, loc.y, aZ + loc.z);
+        vec4 mv = viewMatrix * vec4(wpos, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float dist = max(0.5, -mv.z);
+        int i = int(aId + 0.1);
+        vCol = uCols[i];
+        float keep = (uFast > 0.5 && aOff > 0.48) ? 0.0 : 1.0;
+        gl_PointSize = clamp(200.0 / dist, 2.8, 9.0) * (uFast > 0.5 ? 0.75 : 1.0) * keep;
+        vFade = smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.82, t);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap; varying float vFade; varying vec3 vCol;
+      void main(){
+        vec4 s = texture2D(uMap, gl_PointCoord);
+        if (s.a < 0.04) discard;
+        gl_FragColor = vec4(vCol * s.rgb * 1.1, s.a * vFade * 0.62);
         #include <colorspace_fragment>
       }`,
   });

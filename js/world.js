@@ -1,13 +1,177 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.4.4';
-import * as Look from './look.js?v=0.4.4';
-import { buildNursery } from './nursery.js?v=0.4.4';
-import { buildMiniPlaza } from './mini.js?v=0.4.4';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.4';
+import * as Art from './art.js?v=0.4.4.1';
+import * as Look from './look.js?v=0.4.4.1';
+import { buildNursery } from './nursery.js?v=0.4.4.1';
+import { buildMiniPlaza } from './mini.js?v=0.4.4.1';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.4.4.1';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
+
+
+function buildPoolGarden(scene, Look, Art, tex, tickers) {
+  const yW = -0.06;
+  const FNT = [
+    { x: 0.58, z: -16.7, col: 0xffc27a },
+    { x: -0.62, z: -20.5, col: 0x7ad0c8 },
+    { x: 0.22, z: -24.0, col: 0xff8fb8 },
+    { x: -0.52, z: -27.6, col: 0xa78bff },
+    { x: 0.48, z: -31.3, col: 0x8ecfff },
+  ];
+  const lights = [], discs = [];
+  FNT.forEach((f, i) => {
+    const col = new THREE.Color(f.col);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.42, toneMapped: false }));
+    disc.rotation.x = -Math.PI / 2; disc.position.set(f.x, yW + 0.04, f.z); disc.renderOrder = 2; scene.add(disc); discs.push(disc);
+    const l = new THREE.PointLight(col, 1.7, 2.3, 1.8); l.position.set(f.x, yW - 0.04, f.z); scene.add(l); lights.push(l);
+    // modest nozzle just under the surface
+    const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.05, 8), new THREE.MeshStandardMaterial({ color: 0x5a6066, metalness: 0.6, roughness: 0.35 }));
+    noz.position.set(f.x, yW + 0.01, f.z); scene.add(noz);
+  });
+  // particles
+  const ring = 7, per = 14, plume = 36, n = FNT.length * (ring * per + plume);
+  const aId = new Float32Array(n), aOff = new Float32Array(n), aKind = new Float32Array(n), aX = new Float32Array(n), aZ = new Float32Array(n);
+  let i = 0;
+  FNT.forEach((f, id) => {
+    for (let j = 0; j < ring; j++) for (let k = 0; k < per; k++) {
+      aId[i] = id; aOff[i] = (k + j * 0.11) / per; aKind[i] = (j + 0.5) / ring; aX[i] = f.x; aZ[i] = f.z; i++;
+    }
+    for (let k = 0; k < plume; k++) { aId[i] = id; aOff[i] = k / plume; aKind[i] = 0; aX[i] = f.x; aZ[i] = f.z; i++; }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aId', new THREE.BufferAttribute(aId, 1));
+  g.setAttribute('aOff', new THREE.BufferAttribute(aOff, 1));
+  g.setAttribute('aKind', new THREE.BufferAttribute(aKind, 1));
+  g.setAttribute('aX', new THREE.BufferAttribute(aX, 1));
+  g.setAttribute('aZ', new THREE.BufferAttribute(aZ, 1));
+  const bubMat = Look.bubblerMaterial();
+  const pts = new THREE.Points(g, bubMat); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts);
+
+  // ---- water lilies: instanced pads + white/pink flowers ----
+  const padTex = tex(Art.lilyPadTex());
+  const padMat = new THREE.MeshStandardMaterial({ map: padTex, transparent: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, depthWrite: false, emissive: 0x1a3a18, emissiveIntensity: 0.18 });
+  const padGeo = new THREE.CircleGeometry(1, 22);
+  { const pos = padGeo.attributes.position;
+    for (let k = 0; k < pos.count; k++) {
+      const x = pos.getX(k), y = pos.getY(k), r = Math.hypot(x, y), a = Math.atan2(y, x);
+      if (Math.abs(a) < 0.28 && r > 0.18) { pos.setX(k, x * 0.12); pos.setY(k, y * 0.12); }
+      pos.setZ(k, (1 - r) * 0.025);
+    }
+    padGeo.computeVertexNormals();
+  }
+  function stampPetalUVs(geo) {
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    const dx = maxX - minX || 1, dy = maxY - minY || 1;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - minX) / dx, (pos.getY(i) - minY) / dy);
+    uv.needsUpdate = true;
+  }
+  function petalGeo(texC, kind) {
+    const sh = new THREE.Shape();
+    sh.moveTo(0, 0); sh.bezierCurveTo(0.055, 0.035, 0.062, 0.12, 0, 0.20); sh.bezierCurveTo(-0.062, 0.12, -0.055, 0.035, 0, 0);
+    const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.005, bevelEnabled: false });
+    stampPetalUVs(eg);
+    const em = kind === 'pink' ? 0xff7aa0 : 0xfff0d8;
+    const mat = new THREE.MeshStandardMaterial({ map: tex(texC), roughness: 0.4, metalness: 0, side: THREE.DoubleSide, emissive: em, emissiveIntensity: 0.55, transparent: true, alphaTest: 0.12, depthWrite: true });
+    return { geo: eg, mat };
+  }
+  function makeFlowerMesh(kind) {
+    const grp = new THREE.Group();
+    const { geo, mat } = petalGeo(Art.lilyPetalTex(kind), kind);
+    const nOut = 12, nIn = 8;
+    // Petal geo lies in XY (length +Y, normal +Z). Pivot around Y, then pitch so the face looks up and the tip points outward.
+    for (let k = 0; k < nOut; k++) {
+      const pivot = new THREE.Group();
+      pivot.rotation.y = (k / nOut) * Math.PI * 2;
+      const m = new THREE.Mesh(geo, mat);
+      m.rotation.x = -Math.PI / 2 + 0.22;
+      m.position.set(0, 0.012, -0.02);
+      pivot.add(m); grp.add(pivot);
+    }
+    const innerKind = kind === 'pink' ? 'pink' : 'white';
+    const inner = petalGeo(Art.lilyPetalTex(innerKind), innerKind);
+    for (let k = 0; k < nIn; k++) {
+      const pivot = new THREE.Group();
+      pivot.rotation.y = ((k + 0.5) / nIn) * Math.PI * 2;
+      const m = new THREE.Mesh(inner.geo, inner.mat);
+      m.rotation.x = -Math.PI / 2 + 0.5;
+      m.scale.set(0.68, 0.74, 0.68);
+      m.position.set(0, 0.02, -0.012);
+      pivot.add(m); grp.add(pivot);
+    }
+    const stam = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd24a, emissive: 0xffb000, emissiveIntensity: 0.55, roughness: 0.5 }));
+    stam.position.y = 0.03; grp.add(stam);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.018, 0.01, 10), new THREE.MeshStandardMaterial({ color: 0xf0c020, emissive: 0xaa8800, emissiveIntensity: 0.25, roughness: 0.6 }));
+    ring.position.y = 0.02; grp.add(ring);
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.028, 4), new THREE.MeshStandardMaterial({ color: 0xffe28a, emissive: 0xcc9900, emissiveIntensity: 0.3 }));
+      fil.position.set(Math.cos(a) * 0.012, 0.028, Math.sin(a) * 0.012);
+      const an = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 5), new THREE.MeshStandardMaterial({ color: 0xffc107, emissive: 0xff9900, emissiveIntensity: 0.5 }));
+      an.position.set(Math.cos(a) * 0.014, 0.044, Math.sin(a) * 0.014);
+      grp.add(fil); grp.add(an);
+    }
+    return grp;
+  }
+
+  const clusters = [
+    { x: -0.95, z: -18.5, pads: 6, fl: [['white', 0.12, -0.1], ['pink', -0.18, 0.16]] },
+    { x: 0.92, z: -22.3, pads: 7, fl: [['pink', 0.08, 0.12], ['white', -0.2, -0.14]] },
+    { x: -0.88, z: -25.7, pads: 5, fl: [['white', 0.05, 0.08]] },
+    { x: 0.95, z: -29.2, pads: 6, fl: [['pink', -0.1, 0.15], ['white', 0.16, -0.12]] },
+  ];
+  const padList = [];
+  clusters.forEach((c, ci) => {
+    for (let k = 0; k < c.pads; k++) {
+      const a = (k / c.pads) * Math.PI * 2 + ci * 0.4, r = 0.18 + (k % 3) * 0.11 + (ci * 0.03);
+      padList.push({ x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r, s: 0.16 + ((k * 5 + ci) % 5) * 0.035, rot: a + k, bob: k * 0.7 + ci });
+    }
+  });
+  // a few stray pads
+  [[-0.3, -19.6, 0.15], [0.4, -26.5, 0.18], [-1.0, -32.2, 0.14], [0.7, -17.6, 0.13]].forEach(([x, z, s], k) => padList.push({ x, z, s, rot: k * 1.3, bob: 2 + k }));
+
+  const pads = new THREE.InstancedMesh(padGeo, padMat, padList.length);
+  pads.frustumCulled = false; pads.renderOrder = 3; scene.add(pads);
+  const dummy = new THREE.Object3D();
+  const placePads = (t) => {
+    padList.forEach((p, i) => {
+      dummy.position.set(p.x, yW + 0.035 + Math.sin((t || 0) * 0.7 + p.bob) * 0.008, p.z);
+      dummy.rotation.set(-Math.PI / 2, 0, p.rot);
+      dummy.scale.setScalar(p.s);
+      dummy.updateMatrix(); pads.setMatrixAt(i, dummy.matrix);
+    });
+    pads.instanceMatrix.needsUpdate = true;
+  };
+  placePads(0);
+
+  const flowers = [];
+  clusters.forEach((c) => c.fl.forEach(([kind, dx, dz]) => {
+    const f = makeFlowerMesh(kind);
+    f.position.set(c.x + dx, yW + 0.07, c.z + dz);
+    f.rotation.y = (dx + dz) * 4;
+    const sc = 1.25 + (kind === 'pink' ? 0.1 : 0);
+    f.scale.setScalar(sc);
+    f.traverse((o) => { if (o.isMesh) o.renderOrder = 5; });
+    scene.add(f); flowers.push({ m: f, y: yW + 0.07, ph: dx * 8 });
+  }));
+
+  const setFast = (fast) => {
+    lights.forEach((l) => { l.intensity = fast ? 0 : 1.7; });
+    bubMat.uniforms.uFast.value = fast ? 1 : 0;
+  };
+  const tick = (dt, t) => {
+    bubMat.uniforms.uT.value = t;
+    placePads(t);
+    flowers.forEach((f) => { f.m.position.y = f.y + Math.sin(t * 0.8 + f.ph) * 0.01; });
+  };
+  return { setFast, tick };
+}
 
 export function buildWorld(renderer) {
   const scene = new THREE.Scene();
@@ -134,6 +298,7 @@ export function buildWorld(renderer) {
   POOLS.forEach((q) => { const isFront = q !== poolR, yW = isFront ? 0.035 : -0.06;
     const w = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), waterMat); w.rotation.x = -Math.PI / 2; w.position.set((q.x0 + q.x1) / 2, yW, (q.z0 + q.z1) / 2); w.renderOrder = 1; scene.add(w);
     if (isFront) { bbox(q.x0 - 0.25, 0, q.z0 - 0.25, q.x1 + 0.25, 0.16, q.z0, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z1, q.x1 + 0.25, 0.16, q.z1 + 0.25, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z0, q.x0, 0.16, q.z1, M.stone, ext); bbox(q.x1, 0, q.z0, q.x1 + 0.25, 0.16, q.z1, M.stone, ext); addCol(q.x0 - 0.25, q.x1 + 0.25, q.z0 - 0.25, q.z1 + 0.25); } });
+  let worldSetFxQuality = () => {};
   const fountainMat = Look.fountainMaterial();
   { const jets = 12, per = 24, plume = 96, n = 2 * (jets * per + plume);
     const aJet = new Float32Array(n), aOff = new Float32Array(n), aSide = new Float32Array(n);
@@ -145,13 +310,30 @@ export function buildWorld(renderer) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute('aJet', new THREE.BufferAttribute(aJet, 1)); g.setAttribute('aOff', new THREE.BufferAttribute(aOff, 1)); g.setAttribute('aSide', new THREE.BufferAttribute(aSide, 1));
     const pts = new THREE.Points(g, fountainMat); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
-    // underwater uplight glow at each basin centre (lights the spray; fixtures are no longer sitting on the paving)
+    // underwater uplight glow at each basin centre — colour follows the spray (not the paving)
+    const frontDiscs = [];
     [-6.25, 6.25].forEach((x) => {
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24), new THREE.MeshBasicMaterial({ color: 0xffd2a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.28, toneMapped: false }));
-      disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.02, 9.4); disc.renderOrder = 2; scene.add(disc);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.95, 24), new THREE.MeshBasicMaterial({ color: 0xffe566, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.38, toneMapped: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.04, 9.4); disc.renderOrder = 2; scene.add(disc); frontDiscs.push(disc);
     });
+    const pal = [0xffe566, 0x54e07a, 0xff5a5a, 0x5aa8ff, 0xc070ff].map((c) => new THREE.Color(c));
+    const cA = new THREE.Color(), cB = new THREE.Color();
+    const cycleCol = (time, off, out) => {
+      const span = 3.4, u = ((time + off) / span) % pal.length, i = Math.floor(u), k = u - i, s = k * k * (3 - 2 * k);
+      out.copy(pal[i]).lerp(pal[(i + 1) % pal.length], s);
+    };
+    const poolFX = buildPoolGarden(scene, Look, Art, tex, tickers);
+    const setFxQuality = (q) => { const fast = q === 'fast'; fountainMat.uniforms.uFast.value = fast ? 1 : 0; poolFX.setFast(fast); };
+    tickers.push((dt, t) => {
+      waterMat.uniforms.uT.value = t; skyMat.uniforms.uT.value = t; fountainMat.uniforms.uT.value = t;
+      cycleCol(t, 0, cA); cycleCol(t, 2.15, cB);
+      fountainMat.uniforms.uCol0.value.copy(cA); fountainMat.uniforms.uCol1.value.copy(cB);
+      frontDiscs[0].material.color.copy(cA); frontDiscs[1].material.color.copy(cB);
+      poolFX.tick(dt, t);
+    });
+    // stash on a local we close over for the world API
+    worldSetFxQuality = setFxQuality;
   }
-  tickers.push((dt, t) => { waterMat.uniforms.uT.value = t; skyMat.uniforms.uT.value = t; fountainMat.uniforms.uT.value = t; });
   bbox(poolR.x0 - 0.25, 0, poolR.z0 - 0.25, poolR.x1 + 0.25, 0.14, poolR.z0, M.stone, scene); bbox(poolR.x0 - 0.25, 0, poolR.z1, poolR.x1 + 0.25, 0.14, poolR.z1 + 0.25, M.stone, scene);
   bbox(poolR.x0 - 0.25, 0, poolR.z0, poolR.x0, 0.14, poolR.z1, M.stone, scene); bbox(poolR.x1, 0, poolR.z0, poolR.x1 + 0.25, 0.14, poolR.z1, M.stone, scene);
   addCol(poolR.x0 - 0.25, poolR.x1 + 0.25, poolR.z0 - 0.25, poolR.z1 + 0.25);
@@ -604,5 +786,5 @@ export function buildWorld(renderer) {
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
     });
   }
-  return { nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }
