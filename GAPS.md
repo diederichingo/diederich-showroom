@@ -30,6 +30,7 @@ Checked on 3 Dec 2026 (Europe/Lisbon). I compared the v0.2.0 draft (screens/v020
 - **Process stories:** Animation room (14.3, "snow-globe" time-lapse: a still picture, the camera path draws itself, day → dusk → night with windows lighting up, an orbit, ending on the wall film) and Project planning (14.4, living blueprint: plan stamped, members draw on with lengths and names, cut list / materials / tools write out, the lists fly to a carpenter, timber yard and glazier, a line-timber ghost frame assembles, everything ticks). Each is about 33 s with PT/EN captions from the brief, and pause, replay and skip.
 
 ## Still missing or weak after v0.3.0
+- **Facade slogan in the default exterior orbit is only mostly readable.** A bright bloom spot (a light seen through the glass above the arch) still partly covers "mão que" from that angle. The sign has a dark backing plate. The slogan is clearly readable on the landing screen and on the car-park totem. Next step: find that light source or lower the sign or the bloom.
 - 6 process stories are still "coming soon": Websites (14.5), Digger rental (14.6), Abundia (14.7), 365 Days (14.8), Workshop (14.9) and Digger work (14.10).
 - Interiors are only slightly better (reflections and glow). Offices still need timber furniture, drawings on desks and a more "used" feel. Workshop and yard are still darker than the rest.
 - The office and workshop wing exteriors use the v0.2 stacked bands. They could take more curve and offset, like ref B.
