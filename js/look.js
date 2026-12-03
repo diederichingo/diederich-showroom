@@ -107,7 +107,7 @@ export function waterMaterial() {
 export function makeEnvironment(renderer) {
   const s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), skyMaterial({ stars: 0 })));
-  const strip = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb46a).multiplyScalar(2.2), side: THREE.DoubleSide });
+  const strip = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb46a).multiplyScalar(0.7), side: THREE.DoubleSide });
   [[0, 4, -20, 40, 1.2], [-25, 6, 0, 1.2, 30], [25, 3, 0, 1.2, 30], [0, 8, 22, 30, 0.8]].forEach(([x, y, z, w, d]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), strip); m.position.set(x, y, z); m.lookAt(0, y, 0); if (w < 2) m.rotation.y += 0; s.add(m); });
   const floorM = new THREE.Mesh(new THREE.CircleGeometry(48, 32), new THREE.MeshBasicMaterial({ color: 0x12161e })); floorM.rotation.x = -Math.PI / 2; floorM.position.y = -1; s.add(floorM);
   const pm = new THREE.PMREMGenerator(renderer); const rt = pm.fromScene(s, 0.02); pm.dispose();

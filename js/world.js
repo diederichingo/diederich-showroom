@@ -33,10 +33,10 @@ export function buildWorld(renderer) {
     glassDecor: new THREE.MeshBasicMaterial({ map: tex(Art.glassTex(), true), transparent: true, depthWrite: false, side: THREE.DoubleSide }),
     amberPane: new THREE.MeshBasicMaterial({ color: 0xffa955, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
     forge: new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
-    glassFront: new THREE.MeshPhysicalMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.6, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide }),
+    glassFront: new THREE.MeshPhysicalMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.6, envMapIntensity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
   };
-  M.led.color.set(0xffb25e).multiplyScalar(2.6); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
-  M.white = new THREE.MeshPhysicalMaterial({ color: 0xeef2f5, roughness: 0.25, metalness: 0.12, clearcoat: 0.8, clearcoatRoughness: 0.15 });
+  M.led.color.set(0xffb25e).multiplyScalar(2.0); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
+  M.white = new THREE.MeshPhysicalMaterial({ color: 0xeef2f5, roughness: 0.4, metalness: 0.1, clearcoat: 0.5, clearcoatRoughness: 0.4 });
   M.glass.map.repeat.set(1, 1); M.glassDecor.map.repeat.set(1, 1);
 
   // ---------- geometry helpers ----------
@@ -120,7 +120,7 @@ export function buildWorld(renderer) {
   const moon = new THREE.DirectionalLight(0xaec0ee, 0.55); moon.position.set(-30, 40, 30); scene.add(moon);
   const dusk = new THREE.DirectionalLight(0xffb27a, 0.35); dusk.position.set(-60, 12, -70); scene.add(dusk);
   const warmPt = (x, y, z, i, d = 14) => { const l = new THREE.PointLight(0xffb06a, i, d, 1.6); l.position.set(x, y, z); scene.add(l); return l; };
-  warmPt(0, 3.8, -3.5, 22, 16); const forgeLight = warmPt(20, 1.3, -17.5, 20, 12); forgeLight.color.set(0xff7a22);
+  warmPt(0, 2.6, -3.5, 16, 11); const forgeLight = warmPt(20, 1.3, -17.5, 20, 12); forgeLight.color.set(0xff7a22);
 
   const poolR = { x0: -2.2, x1: 2.2, z0: -34, z1: -14 };
   const POOLS = [poolR, { x0: -9.5, x1: -3.0, z0: 7.0, z1: 11.8 }, { x0: 3.0, x1: 9.5, z0: 7.0, z1: 11.8 }];
@@ -172,7 +172,7 @@ export function buildWorld(renderer) {
     const geo = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     const sweep = (pts, z0, z1, flip) => { const pos = [], idx = []; pts.forEach(([x, y]) => pos.push(x, y, z0, x, y, z1)); for (let i = 0; i < pts.length - 1; i++) { const a = i * 2, b = a + 2; if (flip) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, a + 1, b, b + 1); } return geo(pos, idx); };
     const strip = (A, B, z, flip) => { const pos = [], idx = []; A.forEach(([x, y], i) => pos.push(x, y, z, B[i][0], B[i][1], z)); for (let i = 0; i < A.length - 1; i++) { const a = i * 2, b = a + 2; if (flip) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1); } return geo(pos, idx); };
-    const W1 = new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.22, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
+    const W1 = new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.22, metalness: 0.12, clearcoat: 0.5, clearcoatRoughness: 0.4, roughness: 0.4, side: THREE.DoubleSide });
     const add = (g, m) => { const me = new THREE.Mesh(g, m); ext.add(me); occluders.push(me); return me; };
     add(sweep(out, zf, zb, false), W1); add(sweep(inn, zf - 0.02, zb + 0.02, true), M.whiteInt); add(strip(out, inn, zf, false), W1); add(strip(out, inn, zb, true), W1);
     // LED lines just inside the front and back edges

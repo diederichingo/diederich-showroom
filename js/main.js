@@ -28,7 +28,7 @@ let comp = null;
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setPixelRatio(pixelRatio()); renderer.setSize(w, h, false); if (comp) { comp.setPixelRatio(pixelRatio()); comp.setSize(w, h); }
   camera.aspect = w / h; walkFov = w / h < 1 ? 80 : 65;
-  if (S.ui === 'free') camera.fov = S.mode === 'orbit' ? 50 : walkFov; camera.updateProjectionMatrix();
+  if (S.ui === 'free') camera.fov = S.mode === 'orbit' ? orbitFov() : walkFov; camera.updateProjectionMatrix();
   document.body.classList.toggle('portrait', w / h < 1);
   if (S.ui === 'zoom' && S.item) { const p = zoomPose(S.item, S.view); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
 }
@@ -62,11 +62,12 @@ const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x);
 const t = (o) => o[S.lang] ?? o.en;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]/g, '<span class="tbc">[$1]</span>');
+const orbitFov = () => (camera.aspect < 1 ? 62 : 50);
 function orbitPose(o = orbit) {
   const ce = Math.cos(o.el);
   const pos = new THREE.Vector3(o.tx + o.r * ce * Math.sin(o.az), o.ty + o.r * Math.sin(o.el), o.tz + o.r * ce * Math.cos(o.az));
   const m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(o.tx, o.ty, o.tz), new THREE.Vector3(0, 1, 0));
-  return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(m), fov: 50 };
+  return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(m), fov: orbitFov() };
 }
 const walkQuat = (yaw, pitch) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
 const lookQuat = (pos, look) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, look, new THREE.Vector3(0, 1, 0)));
@@ -502,7 +503,7 @@ function frame() {
 
 // init
 applyLang(); resize(); story.apply(DUR);
-if (camera.aspect < 1) Object.assign(orbit, { r: 105, tx: 4, tz: -9, az: 0.25, el: 0.22 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
+if (camera.aspect < 1) Object.assign(orbit, { r: 62, tx: 0, ty: 3, tz: 0, az: 0.28, el: 0.2 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
 { const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
 markPreset(); updateChrome(); if (landing.on) showLanding(); else setTimeout(showHelp, 800);
 window.__showroom = { chooseLang, addToBasket, openBasket, basket: () => basket, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS };
