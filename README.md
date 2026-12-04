@@ -92,6 +92,12 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.0 — safety net for the new layout (no visible change)
+- `tools/regress.mjs`: every preset (desktop + phone, `PHONE=1`), journey start→finish, 365 cards swipe/deep/site, voice opt-in toggle, roundhouse, basket reload, PT/EN, journey pick box. Writes draw calls per preset to `tools/baseline/regress-<tag>-<vp>.json` and a text dump; `BASELINE=` checks the +5 % draw-call budget.
+- `tools/lint-data.mjs`: no prices, never the roundhouse client's name, no old name, PT present and unique ids in `data/rooms/`.
+- `tools/bump.mjs X.Y.Z` bumps every cache-busting version at once.
+- `data/365-public-data.json` start date set to 11 Dec 2026 (Day 1); it is not loaded by the site.
+
 ## v0.6.6 — faster carpet, follow-the-journey card
 
 - Magic-carpet journey and *Walk there* glides cruise about 18% faster (2.35 → 2.77 m/s), with the same ease-in and ease-out so the motion stays one fluent path. *Go there now* is still a short fade teleport (it was never a glide).

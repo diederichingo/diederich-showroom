@@ -1,0 +1,14 @@
+# v0.7 working notes (kept in repo, not a build folder)
+Base: v0.6.6 e5a2e6f. Plan: /workspace/christina-showroom/layout-v07-plan.md (§4 stages).
+
+## Approach decisions
+- Strangler: data/ (rooms/*.json, journey.json, shell, site) -> tools/build-data.mjs -> data/site.bundle.json; js/engine/registry.js (top-level await fetch) + adapter feeds content.js ROOMS/TAG/LINE, mini.js keys/box/col, main.js PRESETS/JOURNEY, world zones.
+- Stage 2 "slot origin" = generic capture-and-transform: place(id, fn) records scene/ext children, colliders, views, zones added by a room block and applies the room's xf {dx,dz,rot,px,pz} from the registry. Same wrapper for stories (path transformed only when the story path is in world coords).
+- Order swap: v0.7.3 = right wing + yard (frees west L4/L5), v0.7.4 = left wing house process. Tom sees both.
+- L4 = design block dz -21 + animation (rot PI about (-15.225,-20.5): screen on east glass wall facing west).
+- websites -> R3: rot PI about (0,-30.25). rental -> yard kiosk: rot PI about (12.32,-35.75) + new kiosk wall.
+- Journey (Tom 4 Dec): reception > idea > measure > planning > design(3D+anim) > built > nature > yard(work) > workshop(crafts) > websites > days > finale.
+- 365-public-data.json not fetched anywhere; inline SNAPSHOT startDate also unused for display. Both set to 2026-12-11 anyway.
+
+## Stage log
+- v0.7.0: regress/lint/bump tools, baselines tools/baseline/regress-v070-{desktop,phone}.json (phone reception 333, nursery 238). 365 date fixed.

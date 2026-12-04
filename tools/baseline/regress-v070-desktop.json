@@ -1,0 +1,89 @@
+{
+ "tag": "v070",
+ "vp": "desktop",
+ "version": "0.7.0",
+ "tier": {
+  "quality": "smooth",
+  "level": "low",
+  "tier": "low",
+  "pr": 0.875,
+  "bloom": true,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "fps": 0.1,
+  "lod": 49,
+  "batches": {
+   "batches": 80,
+   "merged": 816
+  }
+ },
+ "calls": {
+  "reception": 737,
+  "design": 134,
+  "animation": 107,
+  "planning": 96,
+  "websites": 120,
+  "rental": 97,
+  "nursery": 730,
+  "abundia": 272,
+  "days": 240,
+  "workshop": 129,
+  "work": 106
+ },
+ "journey": [
+  {
+   "want": "design",
+   "at": "design"
+  },
+  {
+   "want": "animation",
+   "at": "animation"
+  },
+  {
+   "want": "planning",
+   "at": "planning"
+  },
+  {
+   "want": "websites",
+   "at": "websites"
+  },
+  {
+   "want": "rental",
+   "at": "rental"
+  },
+  {
+   "want": "nursery",
+   "at": "(none)"
+  },
+  {
+   "want": "abundia",
+   "at": "abundia"
+  },
+  {
+   "want": "days",
+   "at": "days"
+  },
+  {
+   "want": "workshop",
+   "at": "workshop"
+  },
+  {
+   "want": "work",
+   "at": "work"
+  }
+ ],
+ "presets": [
+  "reception",
+  "design",
+  "animation",
+  "planning",
+  "websites",
+  "rental",
+  "nursery",
+  "abundia",
+  "days",
+  "workshop",
+  "work"
+ ],
+ "ok": 23,
+ "bad": []
+}
