@@ -235,3 +235,7 @@ body.story #btnCards,body.landing #btnCards,body.cards #btnCards,body.zoom #btnC
 #daysCards.out .dcArrow,#daysCards.out .dcBar,#daysCards.out .dcHint{opacity:0;transition:opacity .3s}
 @media (max-width:600px){#daysCards .dcArrow{top:auto;bottom:calc(84px + var(--safe-b));transform:none;width:46px;height:46px;font-size:26px}#daysCards .dcPrev{left:14px}#daysCards .dcNext{right:14px}#daysCards .dcCap{font-size:15px;top:calc(60px + var(--safe-t));padding:9px 14px}#daysCards .dcHint{bottom:calc(98px + var(--safe-b));padding:0 70px}}
 body.cards #corner,body.cards #joy,body.cards #btnStart,body.cards #card,body.cards #help,body.cards #foot,body.cards #badge,body.cards #presets{display:none!important}
+#daysCards .dcClose{white-space:nowrap}
+@media (max-width:600px){#daysCards .dcBar{gap:8px}#daysCards .dcDots{gap:4px;max-width:58vw}#daysCards .dcDots i{width:6px;height:6px}}
+#daysCards .dcHint,#daysCards .dcCap{pointer-events:none}
+#daysCards .dcBar{pointer-events:none}#daysCards .dcBar>*{pointer-events:auto}
