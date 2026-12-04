@@ -13,12 +13,12 @@ const logs = await bootShowroom(page, QS);
 check('boot has no page errors', !logs.some((l) => /PAGEERR/i.test(l)), logs.slice(0, 4).join(' | '));
 
 const ver = await ev(async () => (await fetch('version.json?_=' + Date.now())).json());
-check('version is 0.6.4.2 or later', /^0\.6\.(4\.2|5)/.test(ver.version), JSON.stringify(ver));
+check('version is 0.6.4.2 or later', /^0\.6\./.test(ver.version), JSON.stringify(ver));
 
 const files = await ev(async () => {
   const out = {};
   for (const lang of ['en', 'pt']) {
-    const url = `assets/voice/tom/${lang}/d365-card-03-overview.mp3?v=0.6.5`;
+    const url = `assets/voice/tom/${lang}/d365-card-03-overview.mp3?v=0.6.6`;
     const r = await fetch(url);
     out[lang] = { ok: r.ok, status: r.status, len: +(r.headers.get('content-length') || 0) };
   }

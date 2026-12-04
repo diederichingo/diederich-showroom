@@ -2,9 +2,10 @@
 // readable, swipeable cards (DOM overlay synced to the 3D positions: crisp text, no extra draw calls).
 // EN = source, PT = PT-DRAFT (native check). No prices.
 import * as THREE from 'three';
-import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.5';
-import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.6.5';
-import { CARD_BY_BOARD } from './voice-script.js?v=0.6.5';
+import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.6';
+import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.6.6';
+import { CARD_BY_BOARD } from './voice-script.js?v=0.6.6';
+import { FOLLOW_CARD, FOLLOW_LINKS, FOLLOW_ICONS } from './follow-links.js?v=0.6.6';
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
 // Narration shown above the cards while they come in, in the "Start the process" caption style.
@@ -44,6 +45,13 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   const tx = (o) => o[lang()] ?? o.en;
 
   // sources: canvas boards (first instance of an id) + pillar stations (text cards)
+  function followLinksHTML() {
+    return `<div class="dcLinks">${FOLLOW_LINKS.map((L) => {
+      const lab = tx(L.label);
+      const icon = FOLLOW_ICONS[L.icon] || '';
+      return `<a class="dcLink" data-follow="${L.id}" href="${L.href}" target="_blank" rel="noopener noreferrer" aria-label="${lab}"><span class="dcIco">${icon}</span><span>${lab}</span></a>`;
+    }).join('')}</div>`;
+  }
   function sources() {
     const list = [];
     for (const id of ORDER) {
@@ -52,6 +60,8 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
       if (!b && !v) continue;
       list.push({ id, b, v });
     }
+    // Final card is data-driven and has no wall plate; always last.
+    list.push({ id: FOLLOW_CARD.id, b: null, v: null, follow: true });
     return list;
   }
   function build() {
@@ -67,7 +77,12 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
         const pk = s.id.replace('days_pillar_', ''); const j = journeyByCategory(pk);
         media = `<div class="dcHead"><span>${esc(c.title)}</span>${j ? `<small>${esc(stLabel(j.status, lang()))}</small>` : ''}</div>`;
       }
-      el.innerHTML = `${media}<div class="dcBody"><h3>${esc(c.title)}</h3><p>${esc(c.short)}</p><button type="button" class="dcMore">${esc(c.openLabel)}  ›</button></div>`;
+      if (s.follow) {
+        el.classList.add('follow');
+        el.innerHTML = `<div class="dcHead dcFollowHead"><span>${esc(c.title)}</span></div><div class="dcBody"><p>${esc(c.short)}</p>${followLinksHTML()}</div>`;
+      } else {
+        el.innerHTML = `${media}<div class="dcBody"><h3>${esc(c.title)}</h3><p>${esc(c.short)}</p><button type="button" class="dcMore">${esc(c.openLabel)}  ›</button></div>`;
+      }
       if (s.b) { const cv = document.createElement('canvas'); cv.width = s.b.c.width; cv.height = s.b.c.height; cv.getContext('2d').drawImage(s.b.c, 0, 0); el.querySelector('.dcImg').appendChild(cv); }
       stage.appendChild(el);
       st.cards.push({ ...s, el });
@@ -151,7 +166,8 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   function screenRect(k) {
     let cen, nrm, w, h;
     if (k.b) { const g = k.b.g; g.updateMatrixWorld(true); cen = new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); nrm = V(0, 0, 1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())); w = k.b.w; h = k.b.h; }
-    else { cen = k.v.center.clone(); nrm = k.v.normal.clone(); nrm.y = 0; nrm.normalize(); w = k.v.size.w; h = k.v.size.h; }
+    else if (k.v) { cen = k.v.center.clone(); nrm = k.v.normal.clone(); nrm.y = 0; nrm.normalize(); w = k.v.size.w; h = k.v.size.h; }
+    else return null;
     const toCam = camera.position.clone().sub(cen); if (toCam.dot(nrm) < 0) return null;
     const right = new THREE.Vector3().crossVectors(V(0, 1, 0), nrm).normalize();
     const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => cen.clone().addScaledVector(right, a * w / 2).addScaledVector(V(0, 1, 0), b * h / 2).project(camera));
@@ -202,7 +218,9 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
 
   // input: swipe / mouse drag / tap
   stage.addEventListener('pointerdown', (e) => {
-    if (!st.open || st.busy) return; e.preventDefault(); armSpeak();
+    if (!st.open || st.busy) return;
+    if (e.target.closest('a.dcLink')) return; // let the link open in a new tab
+    e.preventDefault(); armSpeak();
     st.drag = { card: e.target.closest('.dcCard'), id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now(), f0: st.f, moved: 0, vx: 0, lt: performance.now(), lx: e.clientX };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
@@ -231,7 +249,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   root.querySelector('.dcSpeak').addEventListener('click', (e) => { e.stopPropagation(); const on = toggleSpeak(); labels(); if (on) speakCard(); });
   root.querySelector('.dcDim').addEventListener('click', () => close());
   dots.addEventListener('click', (e) => { const i = e.target.closest('i'); if (i) go(+i.dataset.i); });
-  function deep() { const k = st.cards[st.cur]; if (!k) return; armSpeak(); stopAuto(); stopSpeak(); onDeep && onDeep(k.id); }
+  function deep() { const k = st.cards[st.cur]; if (!k || k.follow || k.id === FOLLOW_CARD.id) return; armSpeak(); stopAuto(); stopSpeak(); onDeep && onDeep(k.id); }
   function key(e) {
     if (!st.open) return false;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { armSpeak(); go(st.cur + 1); return true; }

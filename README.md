@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.6.5)
+# Aperto Plaza — services showroom (draft v0.6.6)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -91,6 +91,11 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Automatic quality tier in `js/main.js` (`high` desktop / strong phones, `mid` most phones incl. Samsung A16 class, `low` old or software GPUs) + frame-rate governor that moves the pixel ratio inside the tier range (high 1.25–2, mid 1–1.5, low 0.8–1.15) and drops bloom only as a last resort. URL overrides for tests: `tier=high|mid|low`, `adapt=0`, `pr=1.5`, `bloom=0`. `__showroom.tier()` reports tier, pixel ratio, fps, LOD and batch counts.
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
+
+## v0.6.6 — faster carpet, follow-the-journey card
+
+- Magic-carpet journey and *Walk there* glides cruise about 18% faster (2.35 → 2.77 m/s), with the same ease-in and ease-out so the motion stays one fluent path. *Go there now* is still a short fade teleport (it was never a glide).
+- The 365 card tour ends with **Siga a jornada / Follow the journey**: icon buttons for Facebook, Instagram, YouTube and the 365 Days website, from a data array in `js/follow-links.js` (add a row to add a link). The existing site plaque card is unchanged and comes just before it. New spoken line `d365-card-20-follow`.
 
 ## v0.6.5 — clear door portals and helper narration
 

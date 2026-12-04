@@ -94,7 +94,7 @@ async def main():
     await asyncio.gather(*[one(j) for j in jobs])
 
     manifest = {
-        "version": "0.6.5",
+        "version": "0.6.6",
         "engine": "edge-tts",
         "voices": VOICES,
         "rate": RATE,

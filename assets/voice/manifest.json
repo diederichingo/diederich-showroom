@@ -1,5 +1,5 @@
 {
-  "version": "0.6.5",
+  "version": "0.6.6",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -794,6 +794,20 @@
       "tom": {
         "en": "assets/voice/tom/en/d365-card-19-site.mp3",
         "pt": "assets/voice/tom/pt/d365-card-19-site.mp3"
+      }
+    },
+    {
+      "id": "d365-card-20-follow",
+      "location": "365 Days room · swipe-card tour · follow the journey (final card)",
+      "en": "Follow the journey on Facebook, Instagram, YouTube, and the three hundred and sixty-five Days website.",
+      "pt": "Siga a jornada no Facebook, Instagram, YouTube e no sítio trezentos e sessenta e cinco Days.",
+      "files": {
+        "en": "assets/voice/en/d365-card-20-follow.mp3",
+        "pt": "assets/voice/pt/d365-card-20-follow.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-20-follow.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-20-follow.mp3"
       }
     },
     {

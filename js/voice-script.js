@@ -63,6 +63,9 @@ export const CARD_LINES = [
   { id: 'd365-card-19-site', board: 'days_site', location: '365 Days room · swipe-card tour · live site plaque',
     en: 'Every figure here comes from the public 365 Days site. Tap a card to go deeper.',
     pt: 'Cada número aqui vem do sítio público 365 Days. Toque num cartão para ler mais.' },
+  { id: 'd365-card-20-follow', board: 'days_follow', location: '365 Days room · swipe-card tour · follow the journey (final card)',
+    en: 'Follow the journey on Facebook, Instagram, YouTube, and the 365 Days website.',
+    pt: 'Siga a jornada no Facebook, Instagram, YouTube e no sítio 365 Days.' },
 ];
 
 function steps(room, loc, rows) {

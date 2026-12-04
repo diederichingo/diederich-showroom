@@ -1,4 +1,5 @@
 // 365 Days public snapshot (copied from the Echo of Coherence site, 24 Nov 2026).
+import { FOLLOW_CARD } from './follow-links.js?v=0.6.6';
 // Official Day 1 for the showroom counter is 11 December 2026 (not the snapshot startDate).
 // Figures are the published public totals; do not invent newer ones.
 export const SNAPSHOT_DATE = '2026-11-24';
@@ -174,6 +175,7 @@ export function parseDaysId(id) {
   if (id === 'days_overview' || id === 'days_meter') return { kind: 'overview', key: 'overview' };
   if (id === 'days_plan') return { kind: 'plan', key: 'plan' };
   if (id === 'days_site') return { kind: 'site', key: 'site' };
+  if (id === 'days_follow') return { kind: 'follow', key: 'follow' };
   if (id === 'days_feedsack') return { kind: 'news', key: 'discovery' };
   let m = /^days_pillar_(.+)$/.exec(id); if (m) return { kind: 'pillar', key: m[1] };
   m = /^days_item_(\d+)$/.exec(id); if (m) return { kind: 'item', key: +m[1] };
@@ -210,6 +212,7 @@ export function daysCard(id, lang) {
   if (kind === 'overview') return { title: tx(UI.overview, lang), short: `${SNAPSHOT.counts.tracked} ${tx(UI.itemsTracked, lang)} · ${SNAPSHOT.journey.transformationPercent}% ${tx(UI.transform, lang)}`, openLabel: tx(UI.viewAll, lang) };
   if (kind === 'plan') return { title: tx(UI.plan, lang), short: tx(UI.resources, lang) + ' — ' + SNAPSHOT.needs.length + (lang === 'pt' ? ' necessidades.' : ' needs.'), openLabel: open };
   if (kind === 'site') return { title: tx(UI.title, lang), short: tx(UI.siteInvite, lang), openLabel: tx(UI.openSite, lang) };
+  if (kind === 'follow') return { title: lang === 'en' ? FOLLOW_CARD.title.en : FOLLOW_CARD.title.pt, short: lang === 'en' ? FOLLOW_CARD.short.en : FOLLOW_CARD.short.pt, openLabel: '' };
   if (kind === 'pillar') {
     const j = journeyByCategory(key);
     return { title: catLabel(key, lang), short: (j ? stLabel(j.status, lang) + '. ' + (j.aim || '').slice(0, 160) + '…' : ''), openLabel: open };

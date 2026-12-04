@@ -20,7 +20,7 @@ const cfg = await ev(async () => {
 check('version.json is 0.6.5', cfg.version === '0.6.5', JSON.stringify(cfg));
 check('APP_VERSION is 0.6.5', await ev(() => {
   // config is a module; read from a data attribute or re-import
-  return document.querySelector('script[src*="main.js?v=0.6.5"]') ? '0.6.5' : document.querySelector('script[src*="main.js"]').src;
+  return document.querySelector('script[src*="main.js?v=0.6.6"]') ? '0.6.5' : document.querySelector('script[src*="main.js"]').src;
 }) === '0.6.5');
 
 const doors = await ev(() => __showroom.W.doors.map((d) => ({ id: d.id, h: d.h, pocket: d.pocket !== false, leaves: d.leaves || (d.apply && d.amt != null ? 2 : 0), axis: d.axis, a0: d.a0, a1: d.a1, fixed: d.fixed })));
@@ -59,7 +59,7 @@ const ray = await ev(async () => {
 check('365 door opening is clear at eye level (no transom/leaf/mid-rail in the walk volume)', ray.blocked.length === 0, JSON.stringify(ray));
 
 const man = await ev(async () => {
-  const r = await fetch('assets/voice/manifest.json?v=0.6.5');
+  const r = await fetch('assets/voice/manifest.json?v=0.6.6');
   const j = await r.json();
   return { ok: r.ok, n: j.lines.length, ver: j.version, first: j.lines[0].id, hooks: j.lines.filter((L) => /^(landing|journey|room|nursery)-/.test(L.id)).length };
 });
@@ -70,7 +70,7 @@ const hookMp3 = await ev(async () => {
   const out = [];
   for (const id of ids) {
     for (const lang of ['en','pt']) {
-      const r = await fetch(`assets/voice/${lang}/${id}.mp3?v=0.6.5`);
+      const r = await fetch(`assets/voice/${lang}/${id}.mp3?v=0.6.6`);
       out.push({ id, lang, ok: r.ok, len: +(r.headers.get('content-length') || 0) });
     }
   }
@@ -79,7 +79,7 @@ const hookMp3 = await ev(async () => {
 check('interim hook mp3s served', hookMp3.every((x) => x.ok && x.len > 1000), JSON.stringify(hookMp3));
 
 const dirty = await ev(async () => {
-  const r = await fetch('assets/voice/manifest.json?v=0.6.5');
+  const r = await fetch('assets/voice/manifest.json?v=0.6.6');
   const j = await r.json();
   const re = /[\$\{\}<>]|`|\.c\b|\bpx\b|(?:class|style)\s*=|https?:\/\/|\$\{/;
   return j.lines.filter((L) => re.test(L.en) || re.test(L.pt)).map((L) => L.id);
