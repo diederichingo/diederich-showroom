@@ -50,7 +50,7 @@
         -32.6
       ],
       "rotY": 1.5707963267948966,
-      "frame": "timber",
+      "frame": "char",
       "px": 900,
       "data": {
         "pal": "paper",
@@ -84,7 +84,7 @@
         -35.0
       ],
       "rotY": 1.5707963267948966,
-      "frame": "timber",
+      "frame": "char",
       "px": 1024,
       "data": {
         "label": {
@@ -105,7 +105,7 @@
         -37.15
       ],
       "rotY": 1.5707963267948966,
-      "frame": "timber",
+      "frame": "char",
       "px": 600,
       "data": {
         "label": {
@@ -126,7 +126,7 @@
         -37.15
       ],
       "rotY": 1.5707963267948966,
-      "frame": "timber",
+      "frame": "char",
       "px": 600,
       "data": {
         "label": {

@@ -9,11 +9,7 @@
     -24
   ],
   "color": "#cfe6ff",
-  "pose": {
-    "x": -12.4,
-    "z": -27.5,
-    "yaw": -1.5707963267948966
-  },
+  "pose": null,
   "title": {
     "pt": "Animação",
     "en": "Animation"

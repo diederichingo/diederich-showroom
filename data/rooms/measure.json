@@ -50,7 +50,7 @@
         -14.9
       ],
       "rotY": 1.5707963267948966,
-      "frame": "timber",
+      "frame": "char",
       "px": 900,
       "data": {
         "pal": "paper",
@@ -97,7 +97,7 @@
         -12.2
       ],
       "rotY": 1.5707963267948966,
-      "frame": "timber",
+      "frame": "char",
       "px": 800,
       "data": {
         "label": {
@@ -118,7 +118,7 @@
         0.5,
         -15.45
       ],
-      "mat": "white",
+      "mat": "char",
       "r": 0.01,
       "item": "measure"
     },
@@ -150,7 +150,7 @@
         1.5,
         -15.45
       ],
-      "mat": "white",
+      "mat": "char",
       "r": 0.01,
       "item": "measure"
     },
@@ -185,23 +185,6 @@
       "mat": "char",
       "col": true,
       "r": 0.01
-    },
-    {
-      "type": "box",
-      "min": [
-        -15.2,
-        0,
-        -12.6
-      ],
-      "max": [
-        -14.75,
-        0.32,
-        -12.2
-      ],
-      "mat": "copper",
-      "r": 0.04,
-      "item": "measure",
-      "col": true
     }
   ],
   "views": [

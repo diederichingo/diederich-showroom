@@ -83,12 +83,12 @@ export function installLOD(scene, o = {}) {
     if (keep(box, c)) continue;
     const w = new THREE.Group(); w.name = 'lod'; w.userData.noLOD = true;
     scene.add(w); w.attach(c);
-    items.push({ w, box, meshes });
+    items.push({ w, box, meshes, near: o.near ? o.near(box, c) : 0 });
   }
   let dist = o.dist ?? 30;
   return {
     items,
     setDist: (d) => { dist = d; },
-    update(cam) { for (const it of items) it.w.visible = it.box.distanceToPoint(cam) < dist; },
+    update(cam) { for (const it of items) it.w.visible = it.box.distanceToPoint(cam) < (it.near ? Math.min(dist, it.near) : dist); },
   };
 }

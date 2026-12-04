@@ -220,5 +220,5 @@ Object.assign(UI.en, {
   sendMail: 'Send this request by e-mail', newOrder: 'New request', qty: 'Quantity', need: 'Please fill in your name and a contact.',
   welcomeQ: 'Choose your language', enter: 'Enter', landingSub: 'A walk through the building: offices, garden nursery, workshop and yard.',
 });
-UI.pt.presets = { exterior: 'Exterior', reception: 'Receção', design: 'Desenho e 3D', animation: 'Animação', planning: 'Planeamento', websites: 'Sítios web', rental: 'Aluguer', nursery: 'Viveiro', abundia: 'Abundia', days: '365 Days', workshop: 'Oficina', work: 'Escavadora / Pátio' };
-UI.en.presets = { exterior: 'Exterior', reception: 'Reception', design: 'Design & 3D', animation: 'Animation', planning: 'Planning', websites: 'Websites', rental: 'Digger rental', nursery: 'Nursery', abundia: 'Abundia', days: '365 Days', workshop: 'Workshop', work: 'Digger work / Yard' };
+UI.pt.presets = { exterior: 'Exterior', ...PRESET_LABEL('pt') };   // v0.7: labels from data/rooms/*.json
+UI.en.presets = { exterior: 'Exterior', ...PRESET_LABEL('en') };

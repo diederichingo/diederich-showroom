@@ -92,6 +92,12 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.4 — west wing = the house process (Step 1–5)
+- West wing rooms now run in order: **1 Idea** (L1) → **2 Measuring** (L2) → **3 Plans** (L3) → **4 3D walkthrough & animation** (L4: Roundhouse project viewer + animation screen) → **5 Built house** (L5). Each room has a "Passo n de 5 / Step n of 5" placard, labelled placeholders ("Fotografia em breve · substituir / Photo to come · replace"), simple props and its own card + voice (new ids `room-idea-intro`, `journey-arrive-idea`, `room-measure-intro`, `journey-arrive-measure`, `room-built-intro`, `journey-arrive-built`; interim audio). New PT text marked PT-DRAFT.
+- Preset chips: Idea · Measuring · Plans · 3D & animation · Built house (the old separate "Animation" chip is gone; the animation lives in step 4).
+- Draw calls: detail groups inside the side wings only draw within 15 m (`installLOD` `near`), so the lobby and courtyard views stay inside the v0.7.0 budget (phone reception 307, nursery 213).
+- Journey still uses the old order; the new order with nature, digger stop and finale comes in v0.7.6.
+
 ## v0.7.3 — east wing and yard (Tom's side)
 - **Websites** moved into the east wing's third room (old digger stall), on the north wall, with the reveal: *"Este edifício é, ele próprio, um sítio web que eu fiz / This building is itself a website I made."* and three browser frames (this Plaza, 365 Days, Echo of Coherence). Tap → card with what I do and "A website like this? Ask me."
 - **Story corner** in the crafts hall (east wall): "My story · Ingo Diederich" timeline from the public 365 skills list, plus labelled placeholders for a portrait and hands-at-work photos (no fake photos).
