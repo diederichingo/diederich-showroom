@@ -8,14 +8,15 @@
   "rate": "-8%",
   "pitch": "-4Hz",
   "format": "mp3 48kbps mono 24kHz",
+  "sanitized": true,
   "replace": "To use Tom's own recording, save it as assets/voice/tom/<lang>/<id>.mp3 (same id). The plaza prefers that path automatically; no code change.",
   "note": "The counter line (d365-card-02-counter) was generated on 4 Dec 2026 ('Starts in 7 days'). Other 365 figures match the public snapshot. Station aim text after the Portuguese status line is the official English aim (the source site has no PT translation).",
   "lines": [
     {
       "id": "d365-card-01-hero",
       "location": "365 Days room · swipe-card tour · hero lintel",
-      "en": "365 Days: one household learning, day by day, to depend less and create more.",
-      "pt": "365 Dias: uma casa a aprender, dia após dia, a depender menos e a criar mais.",
+      "en": "three hundred and sixty-five Days: one household learning, day by day, to depend less and create more.",
+      "pt": "trezentos e sessenta e cinco Dias: uma casa a aprender, dia após dia, a depender menos e a criar mais.",
       "files": {
         "en": "assets/voice/en/d365-card-01-hero.mp3",
         "pt": "assets/voice/pt/d365-card-01-hero.mp3"
@@ -28,8 +29,8 @@
     {
       "id": "d365-card-02-counter",
       "location": "365 Days room · swipe-card tour · day counter plaque",
-      "en": "Starts in 7 days. Day 1 is 11 December 2026.",
-      "pt": "Começa em 7 dias. O dia 1 é 11 de dezembro de 2026.",
+      "en": "Starts in seven days. Day one is the eleventh of December, two thousand and twenty-six.",
+      "pt": "Começa em sete dias. O dia um é onze de dezembro de dois mil e vinte e seis.",
       "files": {
         "en": "assets/voice/en/d365-card-02-counter.mp3",
         "pt": "assets/voice/pt/d365-card-02-counter.mp3"
@@ -42,8 +43,8 @@
     {
       "id": "d365-card-03-overview",
       "location": "365 Days room · swipe-card tour · journey overview",
-      "en": "99 everyday things are tracked: 9 still dependent, 25 in transition, 65 established.",
-      "pt": "99 coisas do dia a dia são acompanhadas: 9 ainda dependentes, 25 em transição, 65 estabelecidas.",
+      "en": "ninety-nine everyday things are tracked: nine still dependent, twenty-five in transition, sixty-five established.",
+      "pt": "noventa e nove coisas do dia a dia são acompanhadas: nove ainda dependentes, vinte e cinco em transição, sessenta e cinco estabelecidas.",
       "files": {
         "en": "assets/voice/en/d365-card-03-overview.mp3",
         "pt": "assets/voice/pt/d365-card-03-overview.mp3"
@@ -56,8 +57,8 @@
     {
       "id": "d365-card-04-ladder",
       "location": "365 Days room · swipe-card tour · ladder of freedom",
-      "en": "48% is already in transformation. The climb starts with awareness: seeing clearly.",
-      "pt": "48% já está em transformação. A subida começa pela consciência: ver com clareza.",
+      "en": "forty-eight percent is already in transformation. The climb starts with awareness: seeing clearly.",
+      "pt": "quarenta e oito por cento já está em transformação. A subida começa pela consciência: ver com clareza.",
       "files": {
         "en": "assets/voice/en/d365-card-04-ladder.mp3",
         "pt": "assets/voice/pt/d365-card-04-ladder.mp3"
@@ -84,8 +85,8 @@
     {
       "id": "d365-card-06-discovery",
       "location": "365 Days room · swipe-card tour · current discovery",
-      "en": "One restock made it visible: about 115 kg of animal feed still comes from the agricultural shop.",
-      "pt": "Uma reposição tornou-o visível: cerca de 115 kg de ração ainda vêm da loja agrícola.",
+      "en": "One restock made it visible: about one hundred and fifteen kilograms of animal feed still comes from the agricultural shop.",
+      "pt": "Uma reposição tornou-o visível: cerca de cento e quinze quilogramas de ração ainda vêm da loja agrícola.",
       "files": {
         "en": "assets/voice/en/d365-card-06-discovery.mp3",
         "pt": "assets/voice/pt/d365-card-06-discovery.mp3"
@@ -112,8 +113,8 @@
     {
       "id": "d365-card-08-season",
       "location": "365 Days room · swipe-card tour · season",
-      "en": "After a 35–40°C summer, rain brings a second spring: plums, pomegranates, then oranges.",
-      "pt": "Depois de um verão de 35–40°C, a chuva traz uma segunda primavera: ameixas, romãs e depois laranjas.",
+      "en": "After a thirty-five to forty degrees Celsius summer, rain brings a second spring: plums, pomegranates, then oranges.",
+      "pt": "Depois de um verão de trinta e cinco a quarenta graus Celsius, a chuva traz uma segunda primavera: ameixas, romãs e depois laranjas.",
       "files": {
         "en": "assets/voice/en/d365-card-08-season.mp3",
         "pt": "assets/voice/pt/d365-card-08-season.mp3"
@@ -140,8 +141,8 @@
     {
       "id": "d365-card-10-plan",
       "location": "365 Days room · swipe-card tour · plan and needs",
-      "en": "13 practical needs are listed: machinery, haymaking, feed, water, seeds and know-how.",
-      "pt": "13 necessidades práticas: máquinas, feno, ração, água, sementes e saber.",
+      "en": "thirteen practical needs are listed: machinery, haymaking, feed, water, seeds and know-how.",
+      "pt": "treze necessidades práticas: máquinas, feno, ração, água, sementes e saber.",
       "files": {
         "en": "assets/voice/en/d365-card-10-plan.mp3",
         "pt": "assets/voice/pt/d365-card-10-plan.mp3"
@@ -266,8 +267,8 @@
     {
       "id": "d365-card-19-site",
       "location": "365 Days room · swipe-card tour · live site plaque",
-      "en": "Every figure here comes from the public 365 Days site. Tap a card to go deeper.",
-      "pt": "Cada número aqui vem do sítio público 365 Days. Toque num cartão para ler mais.",
+      "en": "Every figure here comes from the public three hundred and sixty-five Days site. Tap a card to go deeper.",
+      "pt": "Cada número aqui vem do sítio público trezentos e sessenta e cinco Days. Toque num cartão para ler mais.",
       "files": {
         "en": "assets/voice/en/d365-card-19-site.mp3",
         "pt": "assets/voice/pt/d365-card-19-site.mp3"
@@ -308,8 +309,8 @@
     {
       "id": "story-design-03",
       "location": "Design & 3D room · Start the process · step 3",
-      "en": "The sketches rise into a 3D model.",
-      "pt": "Os esboços erguem-se num modelo 3D.",
+      "en": "The sketches rise into a three-dimensional model.",
+      "pt": "Os esboços erguem-se num modelo tridimensional.",
       "files": {
         "en": "assets/voice/en/story-design-03.mp3",
         "pt": "assets/voice/pt/story-design-03.mp3"

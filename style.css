@@ -29,11 +29,13 @@ body.zoom #presets,body.panel #presets{display:none}
 #stick{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(180,105,58,.9);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 body.zoom #joy,body.panel #joy,body.zoom #corner,body.panel #corner{display:none}
 #corner{position:fixed;right:12px;bottom:calc(26px + var(--safe-b));display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5}
-#settings{width:min(72vw,260px);background:rgba(247,244,237,.96);color:var(--ch);border-radius:16px;padding:12px 14px 10px;box-shadow:0 4px 18px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
+#settings{width:min(78vw,300px);background:rgba(247,244,237,.96);color:var(--ch);border-radius:16px;padding:12px 14px 10px;box-shadow:0 4px 18px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
 #settings.hidden{display:none!important}
 #settings .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:650}
 #settings input[type=range]{width:100%;accent-color:var(--cu);margin-top:4px}
 #settings .srow b{font-variant-numeric:tabular-nums;color:var(--cu2)}
+#settings .sSpeakRow{display:block}
+#settings #setSpeak{width:100%;justify-content:center;padding:10px 12px;font-size:14px;font-weight:700}
 #btnQuality{min-width:7.5em;font-weight:700}
 body.zoom #settings,body.panel #settings,body.story #settings,body.landing #settings{display:none!important}
 #badge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + var(--safe-b));font-size:10px;color:rgba(40,40,40,.65);z-index:4;pointer-events:none;white-space:nowrap}
@@ -345,6 +347,6 @@ mix-blend-mode:multiply}
 body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,body.daysSiteOpen #btnCards,body.daysSiteOpen #jbar,body.daysSiteOpen #daysCards,body.daysSiteOpen #panelWrap{display:none!important}
 
 /* speaker toggle */
-#daysCards .dcSpeak, #sSpeak{min-width:52px;font-size:14px;font-weight:700;white-space:nowrap;background:rgba(246,240,223,.95)}
-#daysCards .dcSpeak.on,#sSpeak.on{background:#efe0c4;box-shadow:0 0 0 2px #d2a45a}
+#daysCards .dcSpeak, #sSpeak, #setSpeak{min-width:52px;font-size:14px;font-weight:700;white-space:nowrap;background:#b56a3c;color:#faf4e6}
+#daysCards .dcSpeak.on,#sSpeak.on,#setSpeak.on{background:#efe0c4;color:#2c2418;box-shadow:0 0 0 2px #d2a45a}
 #storybar #sSpeak{order:-1}

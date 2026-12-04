@@ -11,6 +11,8 @@ const ev = (f, a) => page.evaluate(f, a);
 const until = async (f, ms = 60000, a) => { try { await page.waitForFunction(f, a, { timeout: ms }); return true; } catch (e) { return false; } };
 const skipTo = async (f, n = 16) => { for (let k = 0; k < n; k++) { if (await ev(f)) return true; await ev(() => __showroom.skipMotion()); await page.waitForTimeout(500); } return ev(f); };
 const logs = await bootShowroom(page, QS);
+check('voice defaults to off', await ev(() => __showroom.speakState().muted === true), JSON.stringify(await ev(() => __showroom.speakState())));
+
 
 await ev(() => { __showroom.openPanel('days_week'); });
 await page.waitForTimeout(400);
@@ -52,10 +54,21 @@ await teleport(page, 'days', 400);
 await ev(() => { if (!__showroom.cardsState().open) __showroom.openCards(0); });
 check('cards open', await until(() => __showroom.cardsState().open && !__showroom.cardsState().busy, 20000));
 check('speaker toggle on cards', await ev(() => !!document.querySelector('#daysCards .dcSpeak')));
-const man = await ev(async () => { const r = await fetch('assets/voice/manifest.json?v=0.6.4'); const j = await r.json(); return { ok: r.ok, n: j.lines.length, id: j.lines[0].id, tom: j.lines[0].tom.pt }; });
+check('cards invite Read aloud when muted', await ev(() => /Read aloud|Ler em voz alta/.test(document.querySelector('#daysCards .dcSpeak').textContent)));
+check('settings has the same voice toggle', await ev(() => { const b = document.getElementById('setSpeak'); return !!(b && /Read aloud|Ler em voz alta/.test(b.textContent)); }));
+
+const man = await ev(async () => { const r = await fetch('assets/voice/manifest.json?v=0.6.4.1'); const j = await r.json(); return { ok: r.ok, n: j.lines.length, id: j.lines[0].id, tom: j.lines[0].tom.pt }; });
 check('voice manifest 75 lines', man.ok && man.n === 75 && man.id === 'd365-card-01-hero' && /voice\/tom\/pt\//.test(man.tom), JSON.stringify(man));
-const mp3 = await ev(async () => { const r = await fetch('assets/voice/pt/d365-card-01-hero.mp3?v=0.6.4'); return { ok: r.ok, len: +(r.headers.get('content-length') || 0) }; });
+const mp3 = await ev(async () => { const r = await fetch('assets/voice/pt/d365-card-01-hero.mp3?v=0.6.4.1'); return { ok: r.ok, len: +(r.headers.get('content-length') || 0) }; });
 check('interim PT mp3 served', mp3.ok && mp3.len > 1000, JSON.stringify(mp3));
+const dirty = await ev(async () => {
+  const r = await fetch('assets/voice/manifest.json?v=0.6.4.1');
+  const j = await r.json();
+  const re = /[\$\{\}<>]|`|\.c\b|\bpx\b|(?:class|style)\s*=|https?:\/\/|\$\{|[A-Z]\.[A-Za-z]/;
+  return j.lines.filter((L) => re.test(L.en) || re.test(L.pt)).map((L) => L.id);
+});
+check('manifest spoken text is clean', dirty.length === 0, JSON.stringify(dirty));
+
 await ev(() => { __showroom.setMuted(false); __showroom.armSpeak(); });
 const muted0 = await ev(() => __showroom.speakState().muted);
 await page.click('#daysCards .dcSpeak');

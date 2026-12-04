@@ -2,9 +2,9 @@
 // readable, swipeable cards (DOM overlay synced to the 3D positions: crisp text, no extra draw calls).
 // EN = source, PT = PT-DRAFT (native check). No prices.
 import * as THREE from 'three';
-import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.4';
-import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech } from './speak.js?v=0.6.4';
-import { CARD_BY_BOARD } from './voice-script.js?v=0.6.4';
+import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.4.1';
+import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech } from './speak.js?v=0.6.4.1';
+import { CARD_BY_BOARD } from './voice-script.js?v=0.6.4.1';
 
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
@@ -27,8 +27,8 @@ const T = {
   close: L('Back to the room', 'Voltar à sala'), hint: L('Swipe · tap a card to read more', 'Deslize · toque num cartão para ler mais'),
   hintDesk: L('Drag, use ← → or the arrows · click a card to read more', 'Arraste, use ← → ou as setas · clique num cartão para ler mais'),
   prev: L('Previous card', 'Cartão anterior'), next: L('Next card', 'Cartão seguinte'), play: L('Play', 'Reproduzir'), pause: L('Pause', 'Pausa'),
-  speakOn: L('Listen', 'Ouvir'), speakOff: L('Mute', 'Silenciar'),   // PT-DRAFT
-  speakHint: L('Tap the speaker to hear the tour', 'Toque no altifalante para ouvir a visita'),   // PT-DRAFT
+  speakOn: L('Read aloud', 'Ler em voz alta'), speakOff: L('Mute', 'Silenciar'),   // PT-DRAFT
+  speakHint: L('Tap Read aloud to hear the tour', 'Toque em Ler em voz alta para ouvir a visita'),   // PT-DRAFT
 };
 const ORDER = ['days_hero', 'days_counter', 'days_overview', 'days_ladder', 'days_week', 'days_discovery', 'days_homestead', 'days_season', 'days_journal', 'days_plan', ...PILLAR_ORDER.map((k) => 'days_pillar_' + k), 'days_site'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -79,11 +79,11 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   function labels() {
     root.querySelector('.dcClose').textContent = '✕  ' + tx(T.close);
     root.querySelector('.dcPrev').setAttribute('aria-label', tx(T.prev)); root.querySelector('.dcNext').setAttribute('aria-label', tx(T.next));
-    const listen = hasSpeech() && !isMuted() && !isArmed();
-    root.querySelector('.dcHint').textContent = listen ? tx(T.speakHint) + ' · ' + tx(isTouch ? T.hint : T.hintDesk) : tx(isTouch ? T.hint : T.hintDesk);
+    const invite = hasSpeech() && isMuted();
+    root.querySelector('.dcHint').textContent = invite ? tx(T.speakHint) + ' · ' + tx(isTouch ? T.hint : T.hintDesk) : tx(isTouch ? T.hint : T.hintDesk);
     root.querySelector('.dcPlay').textContent = st.auto ? '❚❚' : '▶'; root.querySelector('.dcPlay').setAttribute('aria-label', tx(st.auto ? T.pause : T.play));
     const sp = root.querySelector('.dcSpeak'); const on = !isMuted() && hasSpeech();
-    sp.textContent = (on ? '🔊  ' : '🔇  ') + tx(on ? T.speakOff : T.speakOn);
+    sp.textContent = (on ? '🔇  ' : '🔊  ') + tx(on ? T.speakOff : T.speakOn);
     sp.setAttribute('aria-label', tx(on ? T.speakOff : T.speakOn));
     sp.setAttribute('aria-pressed', on ? 'true' : 'false');
     sp.classList.toggle('on', on);

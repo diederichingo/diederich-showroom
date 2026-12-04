@@ -10,7 +10,18 @@ RATE, PITCH = "-8%", "-4Hz"
 CONC = 4
 
 def dump_lines():
-    js = "import { VOICE_LINES, VOICE_META } from './js/voice-script.js'; process.stdout.write(JSON.stringify({meta:VOICE_META, lines:VOICE_LINES}))"
+    js = """
+import { VOICE_LINES, VOICE_META } from './js/voice-script.js';
+import { sanitizeSpeak, isSpeakUnsafe } from './js/voice-sanitize.js';
+const lines = VOICE_LINES.map((L) => {
+  const en = sanitizeSpeak(L.en, 'en');
+  const pt = sanitizeSpeak(L.pt, 'pt');
+  const bad = [['en', en], ['pt', pt]].filter(([, t]) => isSpeakUnsafe(t));
+  if (bad.length) throw new Error('unsafe spoken text for ' + L.id + ': ' + bad.map((x) => x[0] + '=' + x[1]).join(' | '));
+  return { ...L, en, pt, enSrc: L.en, ptSrc: L.pt };
+});
+process.stdout.write(JSON.stringify({ meta: VOICE_META, lines }));
+"""
     r = subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
@@ -33,6 +44,17 @@ def transcode(raw, dest):
 
 async def main():
     import edge_tts
+    global OLD_TEXT
+    OLD_TEXT = {}
+    old_path = OUT / "manifest.json"
+    if old_path.exists():
+        try:
+            prev = json.loads(old_path.read_text())
+            for L in prev.get("lines", []):
+                OLD_TEXT[(L["id"], "en")] = L.get("en")
+                OLD_TEXT[(L["id"], "pt")] = L.get("pt")
+        except Exception:
+            OLD_TEXT = {}
     data = dump_lines()
     lines = data["lines"]
     print(f"lines: {len(lines)}  files: {len(lines)*2}", flush=True)
@@ -52,7 +74,8 @@ async def main():
         nonlocal done
         ident, lang, text, dest, raw = job
         async with sem:
-            if dest.exists() and dest.stat().st_size > 800 and "--force" not in sys.argv:
+            prev = OLD_TEXT.get((ident, lang))
+            if dest.exists() and dest.stat().st_size > 800 and "--force" not in sys.argv and prev == text:
                 done += 1
                 return
             try:
@@ -74,6 +97,7 @@ async def main():
         "rate": RATE,
         "pitch": PITCH,
         "format": "mp3 48kbps mono 24kHz",
+        "sanitized": True,
         "replace": "To use Tom's own recording, save it as assets/voice/tom/<lang>/<id>.mp3 (same id). The plaza prefers that path automatically; no code change.",
         "note": "The counter line (d365-card-02-counter) was generated on 4 Dec 2026 ('Starts in 7 days'). Other 365 figures match the public snapshot. Station aim text after the Portuguese status line is the official English aim (the source site has no PT translation).",
         "lines": [],

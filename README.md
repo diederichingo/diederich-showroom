@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.6.4)
+# Aperto Plaza — services showroom (draft v0.6.4.1)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -91,6 +91,11 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Automatic quality tier in `js/main.js` (`high` desktop / strong phones, `mid` most phones incl. Samsung A16 class, `low` old or software GPUs) + frame-rate governor that moves the pixel ratio inside the tier range (high 1.25–2, mid 1–1.5, low 0.8–1.15) and drops bloom only as a last resort. URL overrides for tests: `tier=high|mid|low`, `adapt=0`, `pr=1.5`, `bloom=0`. `__showroom.tier()` reports tier, pixel ratio, fps, LOD and batch counts.
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
+
+## v0.6.4.1 — spoken-text sanitizer, voice off by default
+
+- **Clean narration.** Every catalogue line is sanitized before TTS and before the speechSynthesis fallback: HTML, markdown, template tokens (`${…}`, `$`), CSS, URLs and leftover identifiers are stripped, and numbers, percentages, kilograms, degrees and dates are spoken as natural words. The 365 overview / ladder / plan MP3s had been baked from raw `${C.tracked}` template source and said “dollar” / “C dot”; those files (and every other line whose spoken text changed) are regenerated. `tools/voice-audit.mjs` fails the build if any spoken text still contains `$`, `{`, `}`, `<`, `>`, `.c`, `px` and the like.
+- **Voice is opt-in.** Speech starts off. A clear **🔊 Ler em voz alta / Read aloud** button sits on the card bar, the story bar, and in Settings. When voice is on it reads **🔇 Silenciar / Mute**. The choice is remembered in `localStorage`.
 
 ## v0.6.4 — in-plaza 365 pages, spoken tour, magic-carpet journey, z-fighting
 - **In-plaza 365 Days pages** (`js/days-site.js`, photographs in `assets/365/`). After *Ler tudo / Read all*, *Ver no site 365 Dias / See it on the 365 Days website* opens a warm, earthy page *inside* the plaza (not the live site). Tabs: Overview, News, Ladder, Farm stations, Products, Plan, Journal. Content and figures are taken from the public 365 Days site and `data/365-public-data.json` (no invented facts, no prices). A small *Original 365 Days website* link sits in the footer. Phone-first, cream paper / terracotta / olive / honey, serif headings, organic corners; LED/glass only as light touches. PT chrome is PT-DRAFT; body facts stay as on the site (English).

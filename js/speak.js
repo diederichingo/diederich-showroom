@@ -4,13 +4,14 @@
 // that file wins (Tom's own recording, same id, no code change).
 // Fall back to speechSynthesis only when a file is missing, preferring male voices.
 // Speech never starts on its own: armSpeak() must run from a click, tap or key first.
+import { sanitizeSpeak } from './voice-sanitize.js?v=0.6.4.1';
 const STORE = 'ds-speak';
-const VER = '0.6.4';
+const VER = '0.6.4.1';
 const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 
 function loadPref() {
   try { const v = localStorage.getItem(STORE); if (v === '0') return true; if (v === '1') return false; } catch (e) { /* ignore */ }
-  return false;   // default: speaking on, but still waiting for a gesture
+  return true;    // default: voice OFF (opt-in). Choice is remembered in localStorage.
 }
 
 let muted = loadPref();
@@ -171,7 +172,7 @@ function speakTTS(clean, lang) {
 }
 
 export function speak(text, lang, opts = {}) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  const clean = sanitizeSpeak(String(text || '').replace(/\s+/g, ' ').trim(), lang === 'en' ? 'en' : 'pt');
   stopSpeak();
   if (!clean || muted || !armed) return false;
   endCb = opts.onend || null;
@@ -207,6 +208,7 @@ export function state() {
   };
 }
 
+export { sanitizeSpeak };
 export function speakLabel(u, on) {
   if (on) return u.speakOff || (u.speak && u.speak.off) || 'Mute';
   return u.speakOn || (u.speak && u.speak.on) || 'Listen';
