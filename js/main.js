@@ -1,22 +1,23 @@
 import * as THREE from 'three';
-import { POSES, JOURNEY_STOPS } from './engine/adapter-legacy.js?v=0.7.1';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.1';
-import { INFO_ROOMS } from './mini.js?v=0.7.1';
-import * as Art from './art.js?v=0.7.1';
-import { buildWorld } from './world.js?v=0.7.1';
-import { makeComposer } from './look.js?v=0.7.1';
-import { installLOD } from './perf.js?v=0.7.1';
-import { createDesignStory, DUR } from './story.js?v=0.7.1';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.1';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.1';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.1';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.1';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.1';
-import { createDaysCards } from './days-cards.js?v=0.7.1';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.1';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.1';
-import { storyLine } from './voice-script.js?v=0.7.1';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.1';
+import { POSES, JOURNEY_STOPS, ROOM_XF, STORY_PATH_WORLD } from './engine/adapter-legacy.js?v=0.7.2';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.2';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.2';
+import { INFO_ROOMS } from './mini.js?v=0.7.2';
+import * as Art from './art.js?v=0.7.2';
+import { buildWorld } from './world.js?v=0.7.2';
+import { makeComposer } from './look.js?v=0.7.2';
+import { installLOD } from './perf.js?v=0.7.2';
+import { createDesignStory, DUR } from './story.js?v=0.7.2';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.2';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.2';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.2';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.2';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.2';
+import { createDaysCards } from './days-cards.js?v=0.7.2';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.2';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.2';
+import { storyLine } from './voice-script.js?v=0.7.2';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.2';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -627,9 +628,16 @@ function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer)
 
 // ---------------- process stories ("Start the process") ----------------
 const STORY_ITEMS = ['design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
-const story = createDesignStory(W, (m) => W.pick(m, 'design', 0));
+// v0.7.2: stories are built where their room was designed, then moved with the room (data/rooms/<id>.json "xf")
+function placeStory(id, make) {
+  const xf = ROOM_XF[id]; if (!isXf(xf)) return make();
+  const s0 = W.scene.children.length, st = make();
+  W.scene.children.slice(s0).forEach((o) => xfObject(xf, o));
+  return STORY_PATH_WORLD.has(id) ? xfStoryPath(xf, st) : st;
+}
+const story = placeStory('design', () => createDesignStory(W, (m) => W.pick(m, 'design', 0)));
 story.caps = DESIGN_STORY;
-const STORIES = { design: story, animation: createAnimationStory(W), planning: createPlanningStory(W), websites: createWebsitesStory(W), rental: createRentalStory(W), abundia: createAbundiaStory(W), days: createDaysStory(W), workshop: createWorkshopStory(W), work: createWorkStory(W) };   // other rooms: "coming soon" (not built yet)
+const STORIES = { design: story, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), workshop: placeStory('workshop', () => createWorkshopStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
 const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };

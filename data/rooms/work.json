@@ -36,5 +36,6 @@
     "pt": "Escavadora / Pátio",
     "en": "Digger work / Yard"
   },
-  "xf": null
+  "xf": null,
+  "storyPath": "world"
 }

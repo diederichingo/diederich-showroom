@@ -30,5 +30,6 @@
     "pt": "Animação",
     "en": "Animation"
   },
-  "xf": null
+  "xf": null,
+  "storyPath": "world"
 }

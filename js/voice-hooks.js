@@ -2,8 +2,8 @@
 // Looks up texts from voice-data.js. Speaks only when voice is on (opt-in) and armed.
 // Never overlaps the 365 card tour: cards open() should call stopHook(), and room-days
 // is not spoken on walk-in.
-import { hookText, hookLine, ROOM_INTRO_ID, JOURNEY_ARRIVE_ID, PLANT_HOOK_ID, NURSERY_SIGN_ID } from './voice-data.js?v=0.7.1';
-import { speak, stopSpeak, isMuted, isArmed } from './speak.js?v=0.7.1';
+import { hookText, hookLine, ROOM_INTRO_ID, JOURNEY_ARRIVE_ID, PLANT_HOOK_ID, NURSERY_SIGN_ID } from './voice-data.js?v=0.7.2';
+import { speak, stopSpeak, isMuted, isArmed } from './speak.js?v=0.7.2';
 
 let lastId = null;
 let lastAt = 0;

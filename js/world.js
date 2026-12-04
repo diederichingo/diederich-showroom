@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { zoneOf } from './engine/adapter-legacy.js?v=0.7.1';
-import * as Art from './art.js?v=0.7.1';
-import * as Look from './look.js?v=0.7.1';
-import { buildNursery } from './nursery.js?v=0.7.1';
-import { buildMiniPlaza } from './mini.js?v=0.7.1';
-import { installDoors } from './doors.js?v=0.7.1';
-import { buildDaysRoom } from './days-room.js?v=0.7.1';
-import { batchStatic } from './perf.js?v=0.7.1';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.1';
+import { zoneOf, ROOM_XF } from './engine/adapter-legacy.js?v=0.7.2';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.2';
+import * as Art from './art.js?v=0.7.2';
+import * as Look from './look.js?v=0.7.2';
+import { buildNursery } from './nursery.js?v=0.7.2';
+import { buildMiniPlaza } from './mini.js?v=0.7.2';
+import { installDoors } from './doors.js?v=0.7.2';
+import { buildDaysRoom } from './days-room.js?v=0.7.2';
+import { batchStatic } from './perf.js?v=0.7.2';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.2';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -674,7 +675,20 @@ export function buildWorld(renderer) {
     if (!o.noReveal) { const rv = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.024, h + 0.024), M.bezel); rv.position.z = 0.0365; g.add(rv); }
     const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: o.tex ?? tex(canvas), toneMapped: false })); art.position.z = 0.042; g.add(art); pick(art, id, o.view ?? 0); pick(f, id, o.view ?? 0); return { g, art, f };
   }
-  const WALLW = -21 + TZ / 2 + 0.035; // x for frames on the office west wall (facing +x)
+  const WALLW = -21 + TZ / 2 + 0.035;
+  // v0.7.2 slot origin: each room block is built in its home coordinates, then moved as a whole by the
+  // transform in its data/rooms/<id>.json ("xf"). Zones come from the data and are already final.
+  function place(id, fn) {
+    const xf = ROOM_XF[id]; if (!isXf(xf)) return fn();
+    const s0 = scene.children.length, e0 = ext.children.length, c0 = colliders.length, v0 = {};
+    for (const [k, r] of Object.entries(items)) v0[k] = r.views.length;
+    const out = fn();
+    scene.children.slice(s0).forEach((o) => xfObject(xf, o)); ext.children.slice(e0).forEach((o) => xfObject(xf, o));
+    colliders.slice(c0).forEach((c) => xfBox(xf, c));
+    for (const [k, r] of Object.entries(items)) r.views.slice(v0[k] || 0).forEach((v) => { xfVec(xf, v.center); xfDir(xf, v.normal); if (v.centerP) xfVec(xf, v.centerP); });
+    return out;
+  }
+ // x for frames on the office west wall (facing +x)
 
   // ---------- RECEPTION (desk + receptionist) and INFORMATION POINT ----------
   const snapD = snap();
@@ -722,6 +736,7 @@ export function buildWorld(renderer) {
 
   const snapE = snap();                   // v0.6.2: rooms get batched too (furniture merged per material)
   // ---------- DESIGN room (R1): house platform anchor, wall stills, samples ----------
+  const houseAnchor = place('design', () => {
   const houseAnchor = new THREE.Group(); houseAnchor.position.set(-16, 0.02, -6.5); houseAnchor.rotation.y = Math.PI / 2; scene.add(houseAnchor);
   {
     cyl(-16, 0.1, -6.5, 2.35, 2.45, 0.2, M.whiteInt, scene, 40); cyl(-16, 0.205, -6.5, 2.3, 2.3, 0.01, M.led, scene, 40).visible = false; colBox(-16, -6.5, 4.4, 4.4);
@@ -743,11 +758,13 @@ export function buildWorld(renderer) {
     bbox(PX - 1.0, 0, PZ + 0.0, PX + 1.0, 0.04, PZ + 0.45, M.copper);
     view('roundhouse', V(PX, 1.3, PZ), V(0, 0, 1), { w: 2.0, h: 2.5 }, { sizeP: { w: 1.7, h: 2.5 }, minD: 2.6 }); marker('roundhouse', 0, V(PX, 2.78, PZ + 0.12));
   }
+  return houseAnchor;
+  });
   function houseExt() { return Art.houseExt(); } function houseInt() { return Art.houseInt(); } function housePlan() { return Art.housePlan(); }
 
   // ---------- ANIMATION room (R2): looping screen + storyboards ----------
   const anim = {};
-  {
+  place('animation', () => {
     const c = document.createElement('canvas'); c.width = 960; c.height = 540; anim.canvas = c; Art.drawAnimFrame(c, 0);
     const t = tex(c); anim.tex = t; frame(c, 4.8, 2.7, V(WALLW, 2.1, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.1, tex: t });
     [0, 1, 2, 3].forEach((i) => frame(Art.storyboard(i), 1.1, 0.69, V(WALLW, 0.95 + 0.0, -11.8 + i * 1.15), Math.PI / 2, 'animation', { mat: M.copper, border: 0.04 }));
@@ -759,10 +776,10 @@ export function buildWorld(renderer) {
     view('animation', V(-20.9, 1.7, -13.5), V(1, 0, 0), { w: 5.0, h: 3.3 }, { minD: 3 }); marker('animation', 0, V(-20.8, 3.65, -11.2));
     zones.push(zoneOf('animation'));
     let acc = 0; tickers.push((dt, t) => { acc += dt; if (acc > 0.1 && anim.on) { acc = 0; Art.drawAnimFrame(c, t); anim.tex.needsUpdate = true; } });
-  }
+  });
 
   // ---------- PLANNING room (R3) ----------
-  {
+  place('planning', () => {
     [[Art.sheetPlan(), -2.0], [Art.sheetCut(), 0], [Art.sheetMat(), 2.0]].forEach(([c, dz]) => frame(c, 1.2, 1.6, V(WALLW, 1.85, -20.5 + dz), Math.PI / 2, 'planning', { mat: M.timberDark, border: 0.05 }));
     rb(-19.3, 0.85, -22.2, -16.8, 0.9, -18.8, M.oakTop, 0.025); [[-19.15, -22.05], [-16.95, -22.05], [-19.15, -18.95], [-16.95, -18.95]].forEach(([x, z]) => rb(x - 0.035, 0, z - 0.035, x + 0.035, 0.85, z + 0.035, M.char, 0.017)); colBox(-18.05, -20.5, 2.6, 3.5);
     blobAt(-18.05, -20.5, 3.4, 4.4);
@@ -771,9 +788,9 @@ export function buildWorld(renderer) {
     const pen = cyl(-18.0, 0.92, -19.6, 0.008, 0.008, 0.18, M.copper); pen.rotation.x = Math.PI / 2; box(-18.5, 0.92, -19.3, 0.03, 0.01, 0.4, M.steel);
     view('planning', V(-20.9, 1.75, -20.5), V(1, 0, 0), { w: 5.0, h: 2.1 }, { minD: 3 }); marker('planning', 0, V(-20.8, 2.85, -17.8));
     zones.push(zoneOf('planning'));
-  }
+  });
   // ---------- WEBSITES room (R4) ----------
-  {
+  place('websites', () => {
     frame(Art.siteMock(), 2.8, 1.75, V(WALLW, 1.8, -27.0), Math.PI / 2, 'websites', { mat: M.copper }); frame(Art.aperto(), 1.2, 0.8, V(WALLW, 1.8, -29.3), Math.PI / 2, 'websites', { mat: M.copper });
     rb(-19.6, 0.7, -29.6, -18.2, 0.75, -25.4, M.oakTop, 0.02); [[-19.5, -29.5], [-18.3, -29.5], [-19.5, -25.5], [-18.3, -25.5]].forEach(([x, z]) => rb(x - 0.025, 0, z - 0.025, x + 0.025, 0.7, z + 0.025, M.copper, 0.012)); colBox(-18.9, -27.5, 1.6, 4.4); blobAt(-18.9, -27.5, 2.2, 5.0);
     { const mg = new THREE.Group(); mg.position.set(-19.15, 0.75, -27.5); mg.rotation.z = -0.06; scene.add(mg); rb(-0.03, 0.12, -0.5, 0.03, 0.72, 0.5, M.bezel, 0.025, mg); rb(-0.12, 0, -0.14, 0.12, 0.015, 0.14, M.bezel, 0.007, mg); rb(-0.02, 0.0, -0.03, 0.02, 0.2, 0.03, M.bezel, 0.01, mg);
@@ -781,7 +798,7 @@ export function buildWorld(renderer) {
     rb(-18.9, 0.75, -26.75, -18.7, 0.77, -26.45, M.paper, 0.005); rb(-18.85, 0.75, -28.2, -18.55, 0.765, -27.95, M.bezel, 0.006);
     view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
     zones.push(zoneOf('websites'));
-  }
+  });
   // ---------- DIGGER factory (used small at the rental desk, full size in the yard) ----------
   function makeDigger() {
     const g = new THREE.Group(); const add = (x, y, z, w, h, d, m) => box(x, y, z, w, h, d, m, g);
@@ -805,7 +822,7 @@ export function buildWorld(renderer) {
   info.root.userData.noBatch = true;
   const snapF = snap();
   // ---------- RENTAL desk (R5) ----------
-  {
+  place('rental', () => {
     rb(-20.4, 0, -37.4, -19.0, 1.0, -31.6, M.white, 0.12, scene, 4); rb(-20.5, 1.0, -37.5, -18.9, 1.05, -31.5, M.oakTop, 0.025); bbox(-19.0, 0.03, -37.2, -18.97, 0.05, -31.8, M.led, ext); colBox(-19.7, -34.5, 1.6, 6); blobAt(-19.6, -34.5, 2.4, 7.0);
     const small = makeDigger(); small.scale.setScalar(0.2); small.position.set(-19.7, 1.05, -34.7); small.rotation.y = Math.PI / 2; scene.add(small); pickAll(small, 'rental', 0);
     // key board
@@ -817,10 +834,10 @@ export function buildWorld(renderer) {
     poolAt(-19.0, -34.5, 3.4, 6.5);
     view('rental', V(-20.4, 1.2, -34.5), V(1, 0, 0), { w: 4.6, h: 2.3 }, { minD: 3 }); marker('rental', 0, V(-19.7, 1.75, -34.7));
     zones.push(zoneOf('rental'));
-  }
+  });
 
   // ---------- COURTYARD: Abundia map table, pots, bench ----------
-  {
+  place('abundia', () => {
     const tx = 6.9, tz = -25;
     [[-0.45, -1.0], [0.45, -1.0], [-0.45, 1.0], [0.45, 1.0]].forEach(([x, z]) => bbox(tx + x - 0.07, 0, tz + z - 0.07, tx + x + 0.07, 0.8, tz + z + 0.07, M.stone, ext));
     const top = new THREE.Group(); top.position.set(tx, 0.92, tz); top.rotation.z = 0.0; scene.add(top);
@@ -839,23 +856,23 @@ export function buildWorld(renderer) {
     const pp = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.31), new THREE.MeshBasicMaterial({ map: tex(plate2), toneMapped: false })); pp.rotation.x = -Math.PI / 2 + 0.5; pp.position.set(tx - 0.2, 0.68, tz + 1.75); scene.add(pp); bbox(tx - 0.65, 0.0, tz + 1.7, tx + 0.25, 0.55, tz + 1.8, M.charInt);
     view('abundia', V(tx, 0.95, tz), V(-0.62, 0.78, 0), { w: 3.0, h: 1.6 }, { sizeP: { w: 2.8, h: 2.8 }, minD: 2.6 }); marker('abundia', 0, V(tx, 1.7, tz));
     zones.push(zoneOf('abundia'));
-  }
+  });
   take(snapF, true);
   // ---------- v0.3 COURTYARD GARDEN NURSERY (west half of the courtyard) ----------
-  const nursery = buildNursery({ scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers });
+  const nursery = place('nursery', () => buildNursery({ scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers }));
   zones.push(zoneOf('nursery'));
   [-16, -27].forEach((z) => warmPt(-4.2, 3.2, z, 9, 11));
 
   // ---------- 365 DAYS garden room (R6) — walkable site, v0.5.0 ----------
   const snapDays = snap();               // v0.6.2: static stands / pots / tables merge; boards + items stay pickable and untouched
-  const days = buildDaysRoom({ scene, M, box, bbox, cyl, colBox, pick, view, marker, langDraw, tex, tickers, std, warm });
+  const days = place('days', () => buildDaysRoom({ scene, M, box, bbox, cyl, colBox, pick, view, marker, langDraw, tex, tickers, std, warm }));
   zones.push(zoneOf('days'));
   take(snapDays, true);
 
   const snapG = snap();
   // ---------- WORKSHOP hall (R7): forge, anvil, welding bay, copper bench, tool wall, mechanics ----------
   const shop = {};
-  {
+  place('workshop', () => {
     const g = new THREE.Group(); scene.add(g);
     // forge/hearth in the east wall
     bbox(19.2, 0, -19.4, 20.9, 1.1, -15.6, M.charInt); bbox(19.2, 1.1, -19.4, 20.9, 4.0, -15.6, M.charInt); bbox(19.5, 1.0, -18.5, 20.7, 1.1, -16.5, M.forge);
@@ -889,10 +906,10 @@ export function buildWorld(renderer) {
     zones.push(zoneOf('workshop'));
     // hammer-and-anvil nudge when the anvil is clicked
     shop.hit = 0; tickers.push((dt) => { if (shop.hit > 0) { shop.hit = Math.max(0, shop.hit - dt); const k = 1 - shop.hit / 2.4; hammer.rotation.z = 0.5 - Math.abs(Math.sin(k * Math.PI * 6)) * 1.1 * (1 - k); } else hammer.rotation.z += (0.5 - hammer.rotation.z) * 0.1; });
-  }
+  });
 
   // ---------- DIGGER WORK stall (R8) + yard ----------
-  {
+  place('work', () => {
     const stallSign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.2), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Trabalho no terreno', 'Work on the land', '#1c2a22', '#e8d9b4')), toneMapped: false })); stallSign.rotation.y = -Math.PI / 2; stallSign.position.set(20.86, 3.95, -32.5); scene.add(stallSign); pick(stallSign, 'work', 1);
     const sg2 = stallSign.clone(); sg2.rotation.y = Math.PI / 2; sg2.position.set(21.15, 3.95, -32.5); scene.add(sg2); pick(sg2, 'work', 1);
     [[-35, 1], [-29.5, 1]].forEach(([z]) => bbox(20.9, 0, z - 0.1, 21.2, 3.9, z + 0.1, M.charInt)); bbox(20.9, 3.8, -35.1, 21.2, 4.4, -29.4, M.charInt);
@@ -910,7 +927,7 @@ export function buildWorld(renderer) {
     bbox(33.5, 0.0, -28, 33.7, 1.1, -27.8, M.timberDark); // stake
     view('work', V(31.5, 1.0, -33.5), V(-1, 0, 0.0), { w: 4.2, h: 2.4 }, { minD: 6 }); view('work', V(21.0, 3.95, -32.5), V(-1, 0, 0), { w: 3.8, h: 1.4 }, { minD: 5 }); marker('work', 0, V(31.5, 2.7, -33.5));
     zones.push(zoneOf('work'));
-  }
+  });
 
   // ---------- v0.4 lived-in office details + v0.6.2 light rebalance (same number of lights, placed where people look) ----------
   warmPt(6, 3.2, -28, 10, 12); warmPt(14, 3.7, -19, 12, 15); warmPt(12.5, 3.2, -4.5, 10, 12);
