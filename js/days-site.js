@@ -147,7 +147,7 @@ export function createDaysSite({ lang, onClose }) {
     const c = SNAPSHOT.counts, j = SNAPSHOT.journey, fp = freedomPercent(SNAPSHOT.items);
     const pill = dayPillText(lang());
     return `<section class="dsHero">
-        <img src="${A('365-concept-hero.jpg')}" alt="${esc(tx(COPY.heroAlt))}">
+        <img src="${A('365-land-path.webp')}" alt="${esc(tx(COPY.heroAlt))}">
         <div class="dsHeroCopy">
           <p class="dsKicker">${esc(tx(DU.section))}</p>
           <h1>${esc(tx(DU.title))}</h1>
@@ -317,11 +317,13 @@ export function createDaysSite({ lang, onClose }) {
     }
   }
 
+  let ignoreDim = 0;
   function open(id, fromEl) {
     if (st.busy) return false;
     const dest = daysSiteTab(id);
     st.open = true; st.back = null; st.tab = dest.tab; st.focus = dest.focus || '';
     labels(); body.innerHTML = render(); bind();
+    ignoreDim = performance.now() + 600;
     root.classList.remove('hidden', 'out'); document.body.classList.add('daysSiteOpen');
     const origin = originRect(fromEl);
     sheet.style.setProperty('--ox', origin.x + 'px');
@@ -356,7 +358,7 @@ export function createDaysSite({ lang, onClose }) {
 
   tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { st.back = null; goTab(b.dataset.tab, '', false); } });
   root.querySelector('.dsClose').addEventListener('click', () => close());
-  root.querySelector('.dsDim').addEventListener('click', () => close());
+  root.querySelector('.dsDim').addEventListener('click', () => { if (performance.now() < ignoreDim) return; close(); });
   root.querySelector('.dsBack').addEventListener('click', () => {
     if (!st.back) return;
     const b = st.back; st.back = null; goTab(b.tab, b.focus, false);

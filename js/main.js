@@ -14,6 +14,7 @@ import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days
 import { createDaysCards } from './days-cards.js?v=0.6.4';
 import { createDaysSite, daysSiteTab } from './days-site.js?v=0.6.4';
 import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange } from './speak.js?v=0.6.4';
+import { storyLine } from './voice-script.js?v=0.6.4';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -655,7 +656,12 @@ function showCaption() {
   labelSpeak();
   if (S.ui !== 'story') return;
   if (SP.paused) { pauseSpeak(); return; }
-  if (changed) speak(txt, S.lang); else resumeSpeak();
+  if (changed) {
+    const caps = curS().caps || [];
+    const i = caps.indexOf(c);
+    const line = i >= 0 ? storyLine(SP.cur, i) : null;
+    speak(txt, S.lang, { id: line && line.id });
+  } else resumeSpeak();
 }
 function startBtn() {
   const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
@@ -1117,7 +1123,7 @@ $('infoMenuList').addEventListener('click', (e) => {
 $('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'roundhouse') { openPanel('roundhouse'); return; } if (S.ui === 'zoom' && S.item === 'info' && S.room) { walkToRoom(S.room); return; } if (S.ui === 'zoom' && S.room) startGuide(S.room); });
 $('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[S.item]) startStory(S.item); });
 $('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
-$('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); if (S.ui === 'story' && on && !SP.paused) speak($('caption').textContent, S.lang); if (S.ui === 'cards' && on) cards.speakCard(); });
+$('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); if (S.ui === 'story' && on && !SP.paused) { const c = capNow(); const caps = curS().caps || []; const line = storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
 onSpeakChange(() => { labelSpeak(); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });

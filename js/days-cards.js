@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.4';
 import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech } from './speak.js?v=0.6.4';
+import { CARD_BY_BOARD } from './voice-script.js?v=0.6.4';
 
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
@@ -82,13 +83,16 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
     root.querySelector('.dcHint').textContent = listen ? tx(T.speakHint) + ' · ' + tx(isTouch ? T.hint : T.hintDesk) : tx(isTouch ? T.hint : T.hintDesk);
     root.querySelector('.dcPlay').textContent = st.auto ? '❚❚' : '▶'; root.querySelector('.dcPlay').setAttribute('aria-label', tx(st.auto ? T.pause : T.play));
     const sp = root.querySelector('.dcSpeak'); const on = !isMuted() && hasSpeech();
-    sp.textContent = on ? '🔊' : '🔇';
+    sp.textContent = (on ? '🔊  ' : '🔇  ') + tx(on ? T.speakOff : T.speakOn);
     sp.setAttribute('aria-label', tx(on ? T.speakOff : T.speakOn));
     sp.setAttribute('aria-pressed', on ? 'true' : 'false');
     sp.classList.toggle('on', on);
     sp.title = tx(on ? T.speakOff : T.speakOn);
   }
+  function cardLine() { const k = st.cards[st.cur]; return k ? (CARD_BY_BOARD[k.id] || null) : null; }
   function narrText() {
+    const line = cardLine();
+    if (line) return lang() === 'en' ? line.en : line.pt;
     const k = st.cards[st.cur]; if (!k) return '';
     const n = NARR[k.id]; return n ? tx(n()) : (daysCard(k.id, lang()).short.split('. ')[0] || '');
   }
@@ -103,7 +107,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   }
   function speakCard() {
     const txt = narrText();
-    const started = speak(txt, lang(), { onend: () => { if (st.auto && st.open) setTimeout(() => { if (st.auto && st.open) { if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); } }, 700); } });
+    const started = speak(txt, lang(), { id: (cardLine() || {}).id, onend: () => { if (st.auto && st.open) setTimeout(() => { if (st.auto && st.open) { if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); } }, 700); } });
     if (st.auto && !started) scheduleAuto();
   }
   const cardW = () => Math.round(Math.min(innerWidth * 0.8, 380, (innerHeight - 190) * 0.78));

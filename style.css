@@ -342,9 +342,9 @@ mix-blend-mode:multiply}
 .dsLink{border:0;background:none;color:var(--ds-terra);font-weight:600;cursor:pointer;padding:0}
 #panel .daysSiteBtn,.daysSiteBtn{display:inline-block;margin-top:14px;border:0;background:var(--ds-terra,#b56a3c);color:#faf4e6;font:700 15px/1 Montserrat,system-ui,sans-serif;padding:12px 18px;border-radius:999px;cursor:pointer;box-shadow:0 3px 12px rgba(80,40,10,.16)}
 .daysSite{margin:12px 0 4px}
-body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,body.daysSiteOpen #btnCards,body.daysSiteOpen #jbar{display:none!important}
+body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,body.daysSiteOpen #btnCards,body.daysSiteOpen #jbar,body.daysSiteOpen #daysCards,body.daysSiteOpen #panelWrap{display:none!important}
 
 /* speaker toggle */
-#daysCards .dcSpeak, #sSpeak{min-width:52px;font-size:16px;background:rgba(246,240,223,.95)}
+#daysCards .dcSpeak, #sSpeak{min-width:52px;font-size:14px;font-weight:700;white-space:nowrap;background:rgba(246,240,223,.95)}
 #daysCards .dcSpeak.on,#sSpeak.on{background:#efe0c4;box-shadow:0 0 0 2px #d2a45a}
 #storybar #sSpeak{order:-1}

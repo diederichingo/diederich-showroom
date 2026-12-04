@@ -1,0 +1,1065 @@
+{
+  "version": "0.6.4",
+  "engine": "edge-tts",
+  "voices": {
+    "pt": "pt-PT-DuarteNeural",
+    "en": "en-GB-RyanNeural"
+  },
+  "rate": "-8%",
+  "pitch": "-4Hz",
+  "format": "mp3 48kbps mono 24kHz",
+  "replace": "To use Tom's own recording, save it as assets/voice/tom/<lang>/<id>.mp3 (same id). The plaza prefers that path automatically; no code change.",
+  "note": "The counter line (d365-card-02-counter) was generated on 4 Dec 2026 ('Starts in 7 days'). Other 365 figures match the public snapshot. Station aim text after the Portuguese status line is the official English aim (the source site has no PT translation).",
+  "lines": [
+    {
+      "id": "d365-card-01-hero",
+      "location": "365 Days room · swipe-card tour · hero lintel",
+      "en": "365 Days: one household learning, day by day, to depend less and create more.",
+      "pt": "365 Dias: uma casa a aprender, dia após dia, a depender menos e a criar mais.",
+      "files": {
+        "en": "assets/voice/en/d365-card-01-hero.mp3",
+        "pt": "assets/voice/pt/d365-card-01-hero.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-01-hero.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-01-hero.mp3"
+      }
+    },
+    {
+      "id": "d365-card-02-counter",
+      "location": "365 Days room · swipe-card tour · day counter plaque",
+      "en": "Starts in 7 days. Day 1 is 11 December 2026.",
+      "pt": "Começa em 7 dias. O dia 1 é 11 de dezembro de 2026.",
+      "files": {
+        "en": "assets/voice/en/d365-card-02-counter.mp3",
+        "pt": "assets/voice/pt/d365-card-02-counter.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-02-counter.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-02-counter.mp3"
+      }
+    },
+    {
+      "id": "d365-card-03-overview",
+      "location": "365 Days room · swipe-card tour · journey overview",
+      "en": "99 everyday things are tracked: 9 still dependent, 25 in transition, 65 established.",
+      "pt": "99 coisas do dia a dia são acompanhadas: 9 ainda dependentes, 25 em transição, 65 estabelecidas.",
+      "files": {
+        "en": "assets/voice/en/d365-card-03-overview.mp3",
+        "pt": "assets/voice/pt/d365-card-03-overview.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-03-overview.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-03-overview.mp3"
+      }
+    },
+    {
+      "id": "d365-card-04-ladder",
+      "location": "365 Days room · swipe-card tour · ladder of freedom",
+      "en": "48% is already in transformation. The climb starts with awareness: seeing clearly.",
+      "pt": "48% já está em transformação. A subida começa pela consciência: ver com clareza.",
+      "files": {
+        "en": "assets/voice/en/d365-card-04-ladder.mp3",
+        "pt": "assets/voice/pt/d365-card-04-ladder.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-04-ladder.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-04-ladder.mp3"
+      }
+    },
+    {
+      "id": "d365-card-05-week",
+      "location": "365 Days room · swipe-card tour · this week",
+      "en": "This week: making animal-feed dependence visible — five feed purchases, logged one by one.",
+      "pt": "Esta semana: tornar visível a dependência da ração — cinco compras registadas, uma a uma.",
+      "files": {
+        "en": "assets/voice/en/d365-card-05-week.mp3",
+        "pt": "assets/voice/pt/d365-card-05-week.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-05-week.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-05-week.mp3"
+      }
+    },
+    {
+      "id": "d365-card-06-discovery",
+      "location": "365 Days room · swipe-card tour · current discovery",
+      "en": "One restock made it visible: about 115 kg of animal feed still comes from the agricultural shop.",
+      "pt": "Uma reposição tornou-o visível: cerca de 115 kg de ração ainda vêm da loja agrícola.",
+      "files": {
+        "en": "assets/voice/en/d365-card-06-discovery.mp3",
+        "pt": "assets/voice/pt/d365-card-06-discovery.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-06-discovery.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-06-discovery.mp3"
+      }
+    },
+    {
+      "id": "d365-card-07-homestead",
+      "location": "365 Days room · swipe-card tour · homestead",
+      "en": "On the land, the small cultivator proved unsafe for loaded work. A stable four-wheel tractor is the next step.",
+      "pt": "No terreno, o motocultivador revelou-se instável com carga. O próximo passo é um tractor estável de quatro rodas.",
+      "files": {
+        "en": "assets/voice/en/d365-card-07-homestead.mp3",
+        "pt": "assets/voice/pt/d365-card-07-homestead.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-07-homestead.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-07-homestead.mp3"
+      }
+    },
+    {
+      "id": "d365-card-08-season",
+      "location": "365 Days room · swipe-card tour · season",
+      "en": "After a 35–40°C summer, rain brings a second spring: plums, pomegranates, then oranges.",
+      "pt": "Depois de um verão de 35–40°C, a chuva traz uma segunda primavera: ameixas, romãs e depois laranjas.",
+      "files": {
+        "en": "assets/voice/en/d365-card-08-season.mp3",
+        "pt": "assets/voice/pt/d365-card-08-season.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-08-season.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-08-season.mp3"
+      }
+    },
+    {
+      "id": "d365-card-09-journal",
+      "location": "365 Days room · swipe-card tour · journal",
+      "en": "A journal follows the experiments and discoveries on the land, and shares what works.",
+      "pt": "Um diário acompanha as experiências e descobertas na terra, e partilha o que resulta.",
+      "files": {
+        "en": "assets/voice/en/d365-card-09-journal.mp3",
+        "pt": "assets/voice/pt/d365-card-09-journal.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-09-journal.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-09-journal.mp3"
+      }
+    },
+    {
+      "id": "d365-card-10-plan",
+      "location": "365 Days room · swipe-card tour · plan and needs",
+      "en": "13 practical needs are listed: machinery, haymaking, feed, water, seeds and know-how.",
+      "pt": "13 necessidades práticas: máquinas, feno, ração, água, sementes e saber.",
+      "files": {
+        "en": "assets/voice/en/d365-card-10-plan.mp3",
+        "pt": "assets/voice/pt/d365-card-10-plan.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-10-plan.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-10-plan.mp3"
+      }
+    },
+    {
+      "id": "d365-card-11-station-coffee",
+      "location": "365 Days room · swipe-card tour · farm station · Coffee",
+      "en": "Eight journeys: coffee, herbs, food, water, energy, nature, skills and community.",
+      "pt": "Oito jornadas: café, ervas, comida, água, energia, natureza, saberes e comunidade.",
+      "files": {
+        "en": "assets/voice/en/d365-card-11-station-coffee.mp3",
+        "pt": "assets/voice/pt/d365-card-11-station-coffee.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-11-station-coffee.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-11-station-coffee.mp3"
+      }
+    },
+    {
+      "id": "d365-card-12-station-herbs",
+      "location": "365 Days room · swipe-card tour · farm station · Herbs",
+      "en": "Herbs. Established and expanding. Create an evolving plant system that supplies flavour, teas, traditional food processing and carefully documented home preparations, while replacing purchased herbs and spices wherever realistically possible.",
+      "pt": "Ervas. Estabelecido e a crescer. Create an evolving plant system that supplies flavour, teas, traditional food processing and carefully documented home preparations, while replacing purchased herbs and spices wherever realistically possible.",
+      "files": {
+        "en": "assets/voice/en/d365-card-12-station-herbs.mp3",
+        "pt": "assets/voice/pt/d365-card-12-station-herbs.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-12-station-herbs.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-12-station-herbs.mp3"
+      }
+    },
+    {
+      "id": "d365-card-13-station-food",
+      "location": "365 Days room · swipe-card tour · farm station · Food",
+      "en": "Food. Established and expanding. A diverse food system in which nourishment comes first from the land, then from trusted local relationships, with outside purchases used consciously and increasingly replaced by practical skills, resilient animals, perennial plants and honest alternatives.",
+      "pt": "Comida. Estabelecido e a crescer. A diverse food system in which nourishment comes first from the land, then from trusted local relationships, with outside purchases used consciously and increasingly replaced by practical skills, resilient animals, perennial plants and honest alternatives.",
+      "files": {
+        "en": "assets/voice/en/d365-card-13-station-food.mp3",
+        "pt": "assets/voice/pt/d365-card-13-station-food.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-13-station-food.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-13-station-food.mp3"
+      }
+    },
+    {
+      "id": "d365-card-14-station-water",
+      "location": "365 Days room · swipe-card tour · farm station · Water",
+      "en": "Water. Established and strengthening. A safe, resilient and largely self-reliant water system whose thoughtful automation frees attention for life on the land.",
+      "pt": "Água. Estabelecido e a fortalecer-se. A safe, resilient and largely self-reliant water system whose thoughtful automation frees attention for life on the land.",
+      "files": {
+        "en": "assets/voice/en/d365-card-14-station-water.mp3",
+        "pt": "assets/voice/pt/d365-card-14-station-water.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-14-station-water.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-14-station-water.mp3"
+      }
+    },
+    {
+      "id": "d365-card-15-station-energy",
+      "location": "365 Days room · swipe-card tour · farm station · Energy",
+      "en": "Energy. Established and strengthening. An off-grid energy system that comfortably supports the homestead through winter while preserving conscious use and freeing attention from daily power calculations.",
+      "pt": "Energia. Estabelecido e a fortalecer-se. An off-grid energy system that comfortably supports the homestead through winter while preserving conscious use and freeing attention from daily power calculations.",
+      "files": {
+        "en": "assets/voice/en/d365-card-15-station-energy.mp3",
+        "pt": "assets/voice/pt/d365-card-15-station-energy.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-15-station-energy.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-15-station-energy.mp3"
+      }
+    },
+    {
+      "id": "d365-card-16-station-nature",
+      "location": "365 Days room · swipe-card tour · farm station · Nature",
+      "en": "Nature. Naturally abundant and being brought closer. A living landscape that remains recognisably part of its natural region while bringing food, medicine, materials, shade, animal support and beauty closer to everyday life.",
+      "pt": "Natureza. Naturalmente abundante, a ser aproximado. A living landscape that remains recognisably part of its natural region while bringing food, medicine, materials, shade, animal support and beauty closer to everyday life.",
+      "files": {
+        "en": "assets/voice/en/d365-card-16-station-nature.mp3",
+        "pt": "assets/voice/pt/d365-card-16-station-nature.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-16-station-nature.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-16-station-nature.mp3"
+      }
+    },
+    {
+      "id": "d365-card-17-station-skills",
+      "location": "365 Days room · swipe-card tour · farm station · Skills",
+      "en": "Skills. Established and expanding. A safer, practical and repairable machinery and knowledge system centred on a stable four-wheel tractor and proper trailer, able to maintain the land, transport firewood, grow and preserve winter feed, and gradually replace purchased animal feed without compromising nutrition or animal health.",
+      "pt": "Saberes. Estabelecido e a crescer. A safer, practical and repairable machinery and knowledge system centred on a stable four-wheel tractor and proper trailer, able to maintain the land, transport firewood, grow and preserve winter feed, and gradually replace purchased animal feed without compromising nutrition or animal health.",
+      "files": {
+        "en": "assets/voice/en/d365-card-17-station-skills.mp3",
+        "pt": "assets/voice/pt/d365-card-17-station-skills.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-17-station-skills.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-17-station-skills.mp3"
+      }
+    },
+    {
+      "id": "d365-card-18-station-community",
+      "location": "365 Days room · swipe-card tour · farm station · Community",
+      "en": "Community. Established and growing. A resilient local web in which residents, producers, craftspeople and people rebuilding life on the land support one another, bringing renewed activity into the region while respecting and strengthening the community that was already here.",
+      "pt": "Comunidade. Estabelecido e a crescer. A resilient local web in which residents, producers, craftspeople and people rebuilding life on the land support one another, bringing renewed activity into the region while respecting and strengthening the community that was already here.",
+      "files": {
+        "en": "assets/voice/en/d365-card-18-station-community.mp3",
+        "pt": "assets/voice/pt/d365-card-18-station-community.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-18-station-community.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-18-station-community.mp3"
+      }
+    },
+    {
+      "id": "d365-card-19-site",
+      "location": "365 Days room · swipe-card tour · live site plaque",
+      "en": "Every figure here comes from the public 365 Days site. Tap a card to go deeper.",
+      "pt": "Cada número aqui vem do sítio público 365 Days. Toque num cartão para ler mais.",
+      "files": {
+        "en": "assets/voice/en/d365-card-19-site.mp3",
+        "pt": "assets/voice/pt/d365-card-19-site.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/d365-card-19-site.mp3",
+        "pt": "assets/voice/tom/pt/d365-card-19-site.mp3"
+      }
+    },
+    {
+      "id": "story-design-01",
+      "location": "Design & 3D room · Start the process · step 1",
+      "en": "I start on the land, and I measure.",
+      "pt": "Começo na terra, e meço.",
+      "files": {
+        "en": "assets/voice/en/story-design-01.mp3",
+        "pt": "assets/voice/pt/story-design-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-01.mp3",
+        "pt": "assets/voice/tom/pt/story-design-01.mp3"
+      }
+    },
+    {
+      "id": "story-design-02",
+      "location": "Design & 3D room · Start the process · step 2",
+      "en": "The measures become ideas on paper.",
+      "pt": "As medidas tornam-se ideias no papel.",
+      "files": {
+        "en": "assets/voice/en/story-design-02.mp3",
+        "pt": "assets/voice/pt/story-design-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-02.mp3",
+        "pt": "assets/voice/tom/pt/story-design-02.mp3"
+      }
+    },
+    {
+      "id": "story-design-03",
+      "location": "Design & 3D room · Start the process · step 3",
+      "en": "The sketches rise into a 3D model.",
+      "pt": "Os esboços erguem-se num modelo 3D.",
+      "files": {
+        "en": "assets/voice/en/story-design-03.mp3",
+        "pt": "assets/voice/pt/story-design-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-03.mp3",
+        "pt": "assets/voice/tom/pt/story-design-03.mp3"
+      }
+    },
+    {
+      "id": "story-design-04",
+      "location": "Design & 3D room · Start the process · step 4",
+      "en": "From the model, the drawings appear.",
+      "pt": "Do modelo, surgem os desenhos.",
+      "files": {
+        "en": "assets/voice/en/story-design-04.mp3",
+        "pt": "assets/voice/pt/story-design-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-04.mp3",
+        "pt": "assets/voice/tom/pt/story-design-04.mp3"
+      }
+    },
+    {
+      "id": "story-design-05",
+      "location": "Design & 3D room · Start the process · step 5",
+      "en": "The drawings fly out to every trade.",
+      "pt": "Os desenhos voam para cada ofício.",
+      "files": {
+        "en": "assets/voice/en/story-design-05.mp3",
+        "pt": "assets/voice/pt/story-design-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-05.mp3",
+        "pt": "assets/voice/tom/pt/story-design-05.mp3"
+      }
+    },
+    {
+      "id": "story-design-06",
+      "location": "Design & 3D room · Start the process · step 6",
+      "en": "Foundation, frame and roof come together.",
+      "pt": "Fundação, estrutura e telhado juntam-se.",
+      "files": {
+        "en": "assets/voice/en/story-design-06.mp3",
+        "pt": "assets/voice/pt/story-design-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-06.mp3",
+        "pt": "assets/voice/tom/pt/story-design-06.mp3"
+      }
+    },
+    {
+      "id": "story-design-07",
+      "location": "Design & 3D room · Start the process · step 7",
+      "en": "Windows, services and rooms fall into place.",
+      "pt": "Janelas, instalações e divisões encaixam-se.",
+      "files": {
+        "en": "assets/voice/en/story-design-07.mp3",
+        "pt": "assets/voice/pt/story-design-07.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-07.mp3",
+        "pt": "assets/voice/tom/pt/story-design-07.mp3"
+      }
+    },
+    {
+      "id": "story-design-08",
+      "location": "Design & 3D room · Start the process · step 8",
+      "en": "And here is the house, ready to walk.",
+      "pt": "E aqui está a casa, pronta a percorrer.",
+      "files": {
+        "en": "assets/voice/en/story-design-08.mp3",
+        "pt": "assets/voice/pt/story-design-08.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-design-08.mp3",
+        "pt": "assets/voice/tom/pt/story-design-08.mp3"
+      }
+    },
+    {
+      "id": "story-animation-01",
+      "location": "Animation room · Start the process · step 1",
+      "en": "It begins with a still picture.",
+      "pt": "Começa com uma imagem parada.",
+      "files": {
+        "en": "assets/voice/en/story-animation-01.mp3",
+        "pt": "assets/voice/pt/story-animation-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-animation-01.mp3",
+        "pt": "assets/voice/tom/pt/story-animation-01.mp3"
+      }
+    },
+    {
+      "id": "story-animation-02",
+      "location": "Animation room · Start the process · step 2",
+      "en": "I set a path for the camera.",
+      "pt": "Defino um caminho para a câmara.",
+      "files": {
+        "en": "assets/voice/en/story-animation-02.mp3",
+        "pt": "assets/voice/pt/story-animation-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-animation-02.mp3",
+        "pt": "assets/voice/tom/pt/story-animation-02.mp3"
+      }
+    },
+    {
+      "id": "story-animation-03",
+      "location": "Animation room · Start the process · step 3",
+      "en": "Day turns to dusk, then to night.",
+      "pt": "O dia passa a crepúsculo, depois à noite.",
+      "files": {
+        "en": "assets/voice/en/story-animation-03.mp3",
+        "pt": "assets/voice/pt/story-animation-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-animation-03.mp3",
+        "pt": "assets/voice/tom/pt/story-animation-03.mp3"
+      }
+    },
+    {
+      "id": "story-animation-04",
+      "location": "Animation room · Start the process · step 4",
+      "en": "The stills begin to move.",
+      "pt": "As imagens começam a mover-se.",
+      "files": {
+        "en": "assets/voice/en/story-animation-04.mp3",
+        "pt": "assets/voice/pt/story-animation-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-animation-04.mp3",
+        "pt": "assets/voice/tom/pt/story-animation-04.mp3"
+      }
+    },
+    {
+      "id": "story-animation-05",
+      "location": "Animation room · Start the process · step 5",
+      "en": "Light, time and space tell the story.",
+      "pt": "A luz, o tempo e o espaço contam.",
+      "files": {
+        "en": "assets/voice/en/story-animation-05.mp3",
+        "pt": "assets/voice/pt/story-animation-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-animation-05.mp3",
+        "pt": "assets/voice/tom/pt/story-animation-05.mp3"
+      }
+    },
+    {
+      "id": "story-animation-06",
+      "location": "Animation room · Start the process · step 6",
+      "en": "A short film you can feel from far away.",
+      "pt": "Um filme curto que se sente à distância.",
+      "files": {
+        "en": "assets/voice/en/story-animation-06.mp3",
+        "pt": "assets/voice/pt/story-animation-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-animation-06.mp3",
+        "pt": "assets/voice/tom/pt/story-animation-06.mp3"
+      }
+    },
+    {
+      "id": "story-planning-01",
+      "location": "Planning room · Start the process · step 1",
+      "en": "The design is agreed. Now I count.",
+      "pt": "O desenho está acordado. Agora conto.",
+      "files": {
+        "en": "assets/voice/en/story-planning-01.mp3",
+        "pt": "assets/voice/pt/story-planning-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-planning-01.mp3",
+        "pt": "assets/voice/tom/pt/story-planning-01.mp3"
+      }
+    },
+    {
+      "id": "story-planning-02",
+      "location": "Planning room · Start the process · step 2",
+      "en": "Every piece gets a length and a name.",
+      "pt": "Cada peça ganha um comprimento e um nome.",
+      "files": {
+        "en": "assets/voice/en/story-planning-02.mp3",
+        "pt": "assets/voice/pt/story-planning-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-planning-02.mp3",
+        "pt": "assets/voice/tom/pt/story-planning-02.mp3"
+      }
+    },
+    {
+      "id": "story-planning-03",
+      "location": "Planning room · Start the process · step 3",
+      "en": "A cut list, materials, tools — all in order.",
+      "pt": "Lista de corte, materiais, ferramentas — em ordem.",
+      "files": {
+        "en": "assets/voice/en/story-planning-03.mp3",
+        "pt": "assets/voice/pt/story-planning-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-planning-03.mp3",
+        "pt": "assets/voice/tom/pt/story-planning-03.mp3"
+      }
+    },
+    {
+      "id": "story-planning-04",
+      "location": "Planning room · Start the process · step 4",
+      "en": "The lists go out to the people who build.",
+      "pt": "As listas vão para quem constrói.",
+      "files": {
+        "en": "assets/voice/en/story-planning-04.mp3",
+        "pt": "assets/voice/pt/story-planning-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-planning-04.mp3",
+        "pt": "assets/voice/tom/pt/story-planning-04.mp3"
+      }
+    },
+    {
+      "id": "story-planning-05",
+      "location": "Planning room · Start the process · step 5",
+      "en": "Timber, fixings and glass arrive as planned.",
+      "pt": "Madeira, fixações e vidro chegam como previsto.",
+      "files": {
+        "en": "assets/voice/en/story-planning-05.mp3",
+        "pt": "assets/voice/pt/story-planning-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-planning-05.mp3",
+        "pt": "assets/voice/tom/pt/story-planning-05.mp3"
+      }
+    },
+    {
+      "id": "story-planning-06",
+      "location": "Planning room · Start the process · step 6",
+      "en": "Nothing is missing. The numbers all fit.",
+      "pt": "Não falta nada. Os números encaixam.",
+      "files": {
+        "en": "assets/voice/en/story-planning-06.mp3",
+        "pt": "assets/voice/pt/story-planning-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-planning-06.mp3",
+        "pt": "assets/voice/tom/pt/story-planning-06.mp3"
+      }
+    },
+    {
+      "id": "story-websites-01",
+      "location": "Websites room · Start the process · step 1",
+      "en": "We start with a blank page.",
+      "pt": "Começamos com uma página em branco.",
+      "files": {
+        "en": "assets/voice/en/story-websites-01.mp3",
+        "pt": "assets/voice/pt/story-websites-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-websites-01.mp3",
+        "pt": "assets/voice/tom/pt/story-websites-01.mp3"
+      }
+    },
+    {
+      "id": "story-websites-02",
+      "location": "Websites room · Start the process · step 2",
+      "en": "Structure first, then colour and words.",
+      "pt": "Primeiro a estrutura, depois cor e palavras.",
+      "files": {
+        "en": "assets/voice/en/story-websites-02.mp3",
+        "pt": "assets/voice/pt/story-websites-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-websites-02.mp3",
+        "pt": "assets/voice/tom/pt/story-websites-02.mp3"
+      }
+    },
+    {
+      "id": "story-websites-03",
+      "location": "Websites room · Start the process · step 3",
+      "en": "It opens clearly on a phone.",
+      "pt": "Abre-se com clareza num telemóvel.",
+      "files": {
+        "en": "assets/voice/en/story-websites-03.mp3",
+        "pt": "assets/voice/pt/story-websites-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-websites-03.mp3",
+        "pt": "assets/voice/tom/pt/story-websites-03.mp3"
+      }
+    },
+    {
+      "id": "story-websites-04",
+      "location": "Websites room · Start the process · step 4",
+      "en": "Aperto is for people who trained for the work.",
+      "pt": "O Aperto é para quem se formou para o trabalho.",
+      "files": {
+        "en": "assets/voice/en/story-websites-04.mp3",
+        "pt": "assets/voice/pt/story-websites-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-websites-04.mp3",
+        "pt": "assets/voice/tom/pt/story-websites-04.mp3"
+      }
+    },
+    {
+      "id": "story-websites-05",
+      "location": "Websites room · Start the process · step 5",
+      "en": "A handshake: trust you can see.",
+      "pt": "Um aperto de mão: confiança que se vê.",
+      "files": {
+        "en": "assets/voice/en/story-websites-05.mp3",
+        "pt": "assets/voice/pt/story-websites-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-websites-05.mp3",
+        "pt": "assets/voice/tom/pt/story-websites-05.mp3"
+      }
+    },
+    {
+      "id": "story-websites-06",
+      "location": "Websites room · Start the process · step 6",
+      "en": "The platform is growing, not yet open.",
+      "pt": "A plataforma está a crescer, ainda não abriu.",
+      "files": {
+        "en": "assets/voice/en/story-websites-06.mp3",
+        "pt": "assets/voice/pt/story-websites-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-websites-06.mp3",
+        "pt": "assets/voice/tom/pt/story-websites-06.mp3"
+      }
+    },
+    {
+      "id": "story-rental-01",
+      "location": "Digger rental room · Start the process · step 1",
+      "en": "You need the machine, not a driver.",
+      "pt": "Precisa da máquina, não de um condutor.",
+      "files": {
+        "en": "assets/voice/en/story-rental-01.mp3",
+        "pt": "assets/voice/pt/story-rental-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-rental-01.mp3",
+        "pt": "assets/voice/tom/pt/story-rental-01.mp3"
+      }
+    },
+    {
+      "id": "story-rental-02",
+      "location": "Digger rental room · Start the process · step 2",
+      "en": "We read the hours on the meter.",
+      "pt": "Lemos as horas no conta-horas.",
+      "files": {
+        "en": "assets/voice/en/story-rental-02.mp3",
+        "pt": "assets/voice/pt/story-rental-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-rental-02.mp3",
+        "pt": "assets/voice/tom/pt/story-rental-02.mp3"
+      }
+    },
+    {
+      "id": "story-rental-03",
+      "location": "Digger rental room · Start the process · step 3",
+      "en": "The digger arrives on a trailer.",
+      "pt": "A escavadora chega num reboque.",
+      "files": {
+        "en": "assets/voice/en/story-rental-03.mp3",
+        "pt": "assets/voice/pt/story-rental-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-rental-03.mp3",
+        "pt": "assets/voice/tom/pt/story-rental-03.mp3"
+      }
+    },
+    {
+      "id": "story-rental-04",
+      "location": "Digger rental room · Start the process · step 4",
+      "en": "You work. Fuel is yours.",
+      "pt": "Trabalha. O combustível é seu.",
+      "files": {
+        "en": "assets/voice/en/story-rental-04.mp3",
+        "pt": "assets/voice/pt/story-rental-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-rental-04.mp3",
+        "pt": "assets/voice/tom/pt/story-rental-04.mp3"
+      }
+    },
+    {
+      "id": "story-rental-05",
+      "location": "Digger rental room · Start the process · step 5",
+      "en": "You bring it back, and we read again.",
+      "pt": "Traz de volta, e lemos outra vez.",
+      "files": {
+        "en": "assets/voice/en/story-rental-05.mp3",
+        "pt": "assets/voice/pt/story-rental-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-rental-05.mp3",
+        "pt": "assets/voice/tom/pt/story-rental-05.mp3"
+      }
+    },
+    {
+      "id": "story-rental-06",
+      "location": "Digger rental room · Start the process · step 6",
+      "en": "The hours are the hire. That is all.",
+      "pt": "As horas são o aluguer. É só isto.",
+      "files": {
+        "en": "assets/voice/en/story-rental-06.mp3",
+        "pt": "assets/voice/pt/story-rental-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-rental-06.mp3",
+        "pt": "assets/voice/tom/pt/story-rental-06.mp3"
+      }
+    },
+    {
+      "id": "story-abundia-01",
+      "location": "Abundia room · Start the process · step 1",
+      "en": "I find something good on the land.",
+      "pt": "Encontro algo bom na terra.",
+      "files": {
+        "en": "assets/voice/en/story-abundia-01.mp3",
+        "pt": "assets/voice/pt/story-abundia-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-abundia-01.mp3",
+        "pt": "assets/voice/tom/pt/story-abundia-01.mp3"
+      }
+    },
+    {
+      "id": "story-abundia-02",
+      "location": "Abundia room · Start the process · step 2",
+      "en": "A small pin on the map — a gift.",
+      "pt": "Um alfinete no mapa — um presente.",
+      "files": {
+        "en": "assets/voice/en/story-abundia-02.mp3",
+        "pt": "assets/voice/pt/story-abundia-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-abundia-02.mp3",
+        "pt": "assets/voice/tom/pt/story-abundia-02.mp3"
+      }
+    },
+    {
+      "id": "story-abundia-03",
+      "location": "Abundia room · Start the process · step 3",
+      "en": "Keep it private, or share it.",
+      "pt": "Mantenha-o privado, ou partilhe.",
+      "files": {
+        "en": "assets/voice/en/story-abundia-03.mp3",
+        "pt": "assets/voice/pt/story-abundia-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-abundia-03.mp3",
+        "pt": "assets/voice/tom/pt/story-abundia-03.mp3"
+      }
+    },
+    {
+      "id": "story-abundia-04",
+      "location": "Abundia room · Start the process · step 4",
+      "en": "Extra fruit, a message, a neighbour.",
+      "pt": "Fruta a mais, uma mensagem, um vizinho.",
+      "files": {
+        "en": "assets/voice/en/story-abundia-04.mp3",
+        "pt": "assets/voice/pt/story-abundia-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-abundia-04.mp3",
+        "pt": "assets/voice/tom/pt/story-abundia-04.mp3"
+      }
+    },
+    {
+      "id": "story-abundia-05",
+      "location": "Abundia room · Start the process · step 5",
+      "en": "Community is abundance. Community is freedom.",
+      "pt": "Comunidade é abundância. Comunidade é liberdade.",
+      "files": {
+        "en": "assets/voice/en/story-abundia-05.mp3",
+        "pt": "assets/voice/pt/story-abundia-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-abundia-05.mp3",
+        "pt": "assets/voice/tom/pt/story-abundia-05.mp3"
+      }
+    },
+    {
+      "id": "story-abundia-06",
+      "location": "Abundia room · Start the process · step 6",
+      "en": "A day full of abundance, made together.",
+      "pt": "Um dia cheio de abundância, feito juntos.",
+      "files": {
+        "en": "assets/voice/en/story-abundia-06.mp3",
+        "pt": "assets/voice/pt/story-abundia-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-abundia-06.mp3",
+        "pt": "assets/voice/tom/pt/story-abundia-06.mp3"
+      }
+    },
+    {
+      "id": "story-days-01",
+      "location": "365 Days room · Start the process · step 1",
+      "en": "Most of what we need still comes through shops.",
+      "pt": "A maior parte do que precisamos ainda vem das lojas.",
+      "files": {
+        "en": "assets/voice/en/story-days-01.mp3",
+        "pt": "assets/voice/pt/story-days-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-days-01.mp3",
+        "pt": "assets/voice/tom/pt/story-days-01.mp3"
+      }
+    },
+    {
+      "id": "story-days-02",
+      "location": "365 Days room · Start the process · step 2",
+      "en": "Day one begins on the eleventh of December.",
+      "pt": "O dia um começa a onze de dezembro.",
+      "files": {
+        "en": "assets/voice/en/story-days-02.mp3",
+        "pt": "assets/voice/pt/story-days-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-days-02.mp3",
+        "pt": "assets/voice/tom/pt/story-days-02.mp3"
+      }
+    },
+    {
+      "id": "story-days-03",
+      "location": "365 Days room · Start the process · step 3",
+      "en": "Day by day, the dependence fades away.",
+      "pt": "Dia após dia, a dependência desvanece-se.",
+      "files": {
+        "en": "assets/voice/en/story-days-03.mp3",
+        "pt": "assets/voice/pt/story-days-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-days-03.mp3",
+        "pt": "assets/voice/tom/pt/story-days-03.mp3"
+      }
+    },
+    {
+      "id": "story-days-04",
+      "location": "365 Days room · Start the process · step 4",
+      "en": "We grow food, keep animals, and tend this land.",
+      "pt": "Cultivamos comida, criamos animais e cuidamos desta terra.",
+      "files": {
+        "en": "assets/voice/en/story-days-04.mp3",
+        "pt": "assets/voice/pt/story-days-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-days-04.mp3",
+        "pt": "assets/voice/tom/pt/story-days-04.mp3"
+      }
+    },
+    {
+      "id": "story-days-05",
+      "location": "365 Days room · Start the process · step 5",
+      "en": "Known food and simple living bring better health.",
+      "pt": "Comida conhecida e vida simples trazem melhor saúde.",
+      "files": {
+        "en": "assets/voice/en/story-days-05.mp3",
+        "pt": "assets/voice/pt/story-days-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-days-05.mp3",
+        "pt": "assets/voice/tom/pt/story-days-05.mp3"
+      }
+    },
+    {
+      "id": "story-days-06",
+      "location": "365 Days room · Start the process · step 6",
+      "en": "Freedom is having choices. Abundance is creating possibilities.",
+      "pt": "Liberdade é ter escolhas. Abundância é criar possibilidades.",
+      "files": {
+        "en": "assets/voice/en/story-days-06.mp3",
+        "pt": "assets/voice/pt/story-days-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-days-06.mp3",
+        "pt": "assets/voice/tom/pt/story-days-06.mp3"
+      }
+    },
+    {
+      "id": "story-workshop-01",
+      "location": "Workshop room · Start the process · step 1",
+      "en": "Fire first. The metal begins to listen.",
+      "pt": "Primeiro o fogo. O metal começa a ouvir.",
+      "files": {
+        "en": "assets/voice/en/story-workshop-01.mp3",
+        "pt": "assets/voice/pt/story-workshop-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-workshop-01.mp3",
+        "pt": "assets/voice/tom/pt/story-workshop-01.mp3"
+      }
+    },
+    {
+      "id": "story-workshop-02",
+      "location": "Workshop room · Start the process · step 2",
+      "en": "I heat it, hammer it, give it form.",
+      "pt": "Aqueço, martelo, e dou-lhe forma.",
+      "files": {
+        "en": "assets/voice/en/story-workshop-02.mp3",
+        "pt": "assets/voice/pt/story-workshop-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-workshop-02.mp3",
+        "pt": "assets/voice/tom/pt/story-workshop-02.mp3"
+      }
+    },
+    {
+      "id": "story-workshop-03",
+      "location": "Workshop room · Start the process · step 3",
+      "en": "Copper, weld, or a piece from the forge.",
+      "pt": "Cobre, solda, ou uma peça da forja.",
+      "files": {
+        "en": "assets/voice/en/story-workshop-03.mp3",
+        "pt": "assets/voice/pt/story-workshop-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-workshop-03.mp3",
+        "pt": "assets/voice/tom/pt/story-workshop-03.mp3"
+      }
+    },
+    {
+      "id": "story-workshop-04",
+      "location": "Workshop room · Start the process · step 4",
+      "en": "Separate parts fold into one thing.",
+      "pt": "Peças soltas dobram-se numa só coisa.",
+      "files": {
+        "en": "assets/voice/en/story-workshop-04.mp3",
+        "pt": "assets/voice/pt/story-workshop-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-workshop-04.mp3",
+        "pt": "assets/voice/tom/pt/story-workshop-04.mp3"
+      }
+    },
+    {
+      "id": "story-workshop-05",
+      "location": "Workshop room · Start the process · step 5",
+      "en": "A detail made by hand, not only drawn.",
+      "pt": "Um pormenor feito à mão, não só desenhado.",
+      "files": {
+        "en": "assets/voice/en/story-workshop-05.mp3",
+        "pt": "assets/voice/pt/story-workshop-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-workshop-05.mp3",
+        "pt": "assets/voice/tom/pt/story-workshop-05.mp3"
+      }
+    },
+    {
+      "id": "story-workshop-06",
+      "location": "Workshop room · Start the process · step 6",
+      "en": "What the office imagines, this workshop can make.",
+      "pt": "O que o escritório imagina, a oficina faz.",
+      "files": {
+        "en": "assets/voice/en/story-workshop-06.mp3",
+        "pt": "assets/voice/pt/story-workshop-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-workshop-06.mp3",
+        "pt": "assets/voice/tom/pt/story-workshop-06.mp3"
+      }
+    },
+    {
+      "id": "story-work-01",
+      "location": "Digger work / yard · Start the process · step 1",
+      "en": "I come to the land and I look.",
+      "pt": "Venho à terra e olho.",
+      "files": {
+        "en": "assets/voice/en/story-work-01.mp3",
+        "pt": "assets/voice/pt/story-work-01.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-work-01.mp3",
+        "pt": "assets/voice/tom/pt/story-work-01.mp3"
+      }
+    },
+    {
+      "id": "story-work-02",
+      "location": "Digger work / yard · Start the process · step 2",
+      "en": "The machine comes with me, and I drive.",
+      "pt": "A máquina vem comigo, e eu conduzo.",
+      "files": {
+        "en": "assets/voice/en/story-work-02.mp3",
+        "pt": "assets/voice/pt/story-work-02.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-work-02.mp3",
+        "pt": "assets/voice/tom/pt/story-work-02.mp3"
+      }
+    },
+    {
+      "id": "story-work-03",
+      "location": "Digger work / yard · Start the process · step 3",
+      "en": "We open a trench, or level a place.",
+      "pt": "Abrimos uma vala, ou nivelamos um sítio.",
+      "files": {
+        "en": "assets/voice/en/story-work-03.mp3",
+        "pt": "assets/voice/pt/story-work-03.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-work-03.mp3",
+        "pt": "assets/voice/tom/pt/story-work-03.mp3"
+      }
+    },
+    {
+      "id": "story-work-04",
+      "location": "Digger work / yard · Start the process · step 4",
+      "en": "Soil, gravel and rubble move aside.",
+      "pt": "Terra, gravilha e entulho saem do caminho.",
+      "files": {
+        "en": "assets/voice/en/story-work-04.mp3",
+        "pt": "assets/voice/pt/story-work-04.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-work-04.mp3",
+        "pt": "assets/voice/tom/pt/story-work-04.mp3"
+      }
+    },
+    {
+      "id": "story-work-05",
+      "location": "Digger work / yard · Start the process · step 5",
+      "en": "The plot is ready for what comes next.",
+      "pt": "O terreno fica pronto para o que vem.",
+      "files": {
+        "en": "assets/voice/en/story-work-05.mp3",
+        "pt": "assets/voice/pt/story-work-05.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-work-05.mp3",
+        "pt": "assets/voice/tom/pt/story-work-05.mp3"
+      }
+    },
+    {
+      "id": "story-work-06",
+      "location": "Digger work / yard · Start the process · step 6",
+      "en": "This is the work, with me on the machine.",
+      "pt": "Este é o trabalho, comigo à máquina.",
+      "files": {
+        "en": "assets/voice/en/story-work-06.mp3",
+        "pt": "assets/voice/pt/story-work-06.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-work-06.mp3",
+        "pt": "assets/voice/tom/pt/story-work-06.mp3"
+      }
+    }
+  ]
+}
