@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.6.1';
-import * as Look from './look.js?v=0.6.1';
-import { buildNursery } from './nursery.js?v=0.6.1';
-import { buildMiniPlaza } from './mini.js?v=0.6.1';
-import { installDoors } from './doors.js?v=0.6.1';
-import { buildDaysRoom } from './days-room.js?v=0.6.1';
-import { batchStatic } from './perf.js?v=0.6.1';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.1';
+import * as Art from './art.js?v=0.6.2';
+import * as Look from './look.js?v=0.6.2';
+import { buildNursery } from './nursery.js?v=0.6.2';
+import { buildMiniPlaza } from './mini.js?v=0.6.2';
+import { installDoors } from './doors.js?v=0.6.2';
+import { buildDaysRoom } from './days-room.js?v=0.6.2';
+import { batchStatic } from './perf.js?v=0.6.2';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.2';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -218,7 +218,7 @@ export function buildWorld(renderer) {
   // v0.6 static batching: everything added to scene / ext between snap() and take() that never moves gets merged per material
   const batchCand = [];
   const snap = () => ({ s: scene.children.length, e: ext.children.length });
-  const take = (a) => { const push = (o) => { if (o.isMesh) batchCand.push(o); else if (o.isGroup && !o.userData.noBatch) o.children.forEach(push); }; scene.children.slice(a.s).forEach(push); ext.children.slice(a.e).forEach(push); };
+  const take = (a, cell = false) => { const push = (o) => { if (o.isMesh) { if (cell) o.userData.bcell = true; batchCand.push(o); } else if (o.isGroup && !o.userData.noBatch) o.children.forEach(push); }; scene.children.slice(a.s).forEach(push); ext.children.slice(a.e).forEach(push); };
 
   const M = {
     plaster: warm(0xf0ece4, { roughness: 0.95 }), white: std(0xeef2f5, { roughness: 0.35, metalness: 0.1 }), whiteInt: warm(0xf4f1ea, { roughness: 0.9 }),
@@ -238,10 +238,22 @@ export function buildWorld(renderer) {
   };
   M.led.color.set(0xffb25e).multiplyScalar(2.8); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
   M.white = new THREE.MeshPhysicalMaterial({ color: 0xf2f4f6, roughness: 0.35, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.3, emissive: 0xb8c2d2, emissiveIntensity: 0.13 });
-  M.glass.map.repeat.set(1, 1); M.glassDecor.map.repeat.set(1, 1);
+  M.glass.map.repeat.set(1, 1);
   { const bt = tex(Look.boxwoodTex(256), true); bt.repeat.set(3, 2); M.boxwood = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.9, color: 0xc8dcb8, emissive: 0x0d2410, emissiveIntensity: 0.4 }); }
   { const ot = tex(Look.oakTex(256), true); M.oakTop = warm(0xffffff, { map: ot, roughness: 0.45, emissiveIntensity: 0.05 }); }
   M.blob = new THREE.MeshBasicMaterial({ map: tex(Look.blobTex(128)), transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  // ---------- v0.6.2 room materials: warmer and richer, so the rooms feel inviting under the darker dusk ----------
+  M.plaster.emissiveIntensity = 0.16; M.plasterW = M.plaster;      // shared material = no extra draw calls
+  { const t = tex(Look.plankTex(512), true); t.repeat.set(1.2, 1.2); M.oakFloor = warm(0xffffff, { map: t, roughness: 0.5, emissiveIntensity: 0.07, envMapIntensity: 0.7 }); }
+  { const t = tex(Look.concreteTex(512), true); t.repeat.set(0.67, 0.67); M.shopFloor = warm(0xffffff, { map: t, roughness: 0.42, emissiveIntensity: 0.05, envMapIntensity: 0.8 }); }
+  { const t = tex(Look.brickTex(512), true); t.repeat.set(1.6, 1.6); M.brick = warm(0xffffff, { map: t, emissiveMap: t, roughness: 0.9, emissiveIntensity: 0.22 }); }
+  { const t = tex(Look.gravelTex(256), true); t.repeat.set(0.8, 0.8); M.gravel = std(0xd8d0c4, { map: t, roughness: 0.95 }); }
+  { const t = tex(Look.fxAtlasTex()); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; M.fx = new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); }
+  // upper storeys: the decorative glass now shows a warm lit interior behind its mullions (no extra geometry or draw calls)
+  { const t = tex(Look.roomBackTex(), true); t.repeat.set(0.25, 0.8); M.glassDecor.map = t; M.glassDecor.color.set(0xd2b498); M.glassDecor.opacity = 0.94; }
+  const fxUV = (geo, i) => { const uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (i + 0.02 + uv.getX(k) * 0.96) / 3); return geo; };
+  M.sofa = warm(0xa0563a, { roughness: 0.95, emissiveIntensity: 0.12 }); M.cushion = M.whiteInt;
+  M.bezel = M.char; M.lampShade = M.char;            // reuse existing materials: fewer draw calls on phones
 
   // ---------- geometry helpers ----------
   function boxGeo(w, h, d) {
@@ -254,6 +266,11 @@ export function buildWorld(renderer) {
   const cyl = (x, y, z, r0, r1, h, mat, parent = scene, seg = 16) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), mat); m.position.set(x, y, z); parent.add(m); return m; };
   const addCol = (x0, x1, z0, z1, extra) => { const c = { x0, x1, z0, z1, ...(extra || {}) }; colliders.push(c); return c; };
   const colBox = (cx, cz, w, d) => addCol(cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2);
+  // v0.6.2: rounded furniture box, soft contact shadow, warm floor light pool, ceiling-down wall wash
+  const rb = (x0, y0, z0, x1, y1, z1, mat, r = 0.03, parent = scene, s = 3) => { const w = x1 - x0, h = y1 - y0, d = z1 - z0; const m = new THREE.Mesh(roundBox(w, h, d, Math.min(r, w / 2.01, h / 2.01, d / 2.01), s), mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); parent.add(m); return m; };
+  const blobAt = (x, z, w, d, y = 0.026) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), M.blob); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 1; scene.add(m); return m; };
+  const poolAt = (x, z, w, d, y = 0.03) => { const m = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(w, d), 1), M.fx); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 2; scene.add(m); return m; };
+  const washAt = (x, y, z, rotY, w = 2.2, h = 2.8) => { const m = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(w, h), 2), M.fx); m.position.set(x, y - h / 2, z); m.rotation.y = rotY; m.renderOrder = 2; scene.add(m); return m; };
 
   // walls. axis 'x': runs along x at z=fixed; 'z': runs along z at x=fixed. gaps: {a,b,y0,y1,glass}
   function wall(axis, fixed, a0, a1, o = {}) {
@@ -311,9 +328,13 @@ export function buildWorld(renderer) {
     const m = new THREE.Mesh(g, [topMat, botMat]); parent.add(m); return m;
   }
   // a curved storey plate: white slab + dark lip + warm LED line under it
+  const edgeGeos = [];
   function plate(pts, y, thick = 0.34) {
     slab(pts, y, y + thick, M.white, M.whiteInt); ribbon(pts, y + 0.02, y + thick - 0.02, M.char, { outset: 0.03 });
     ribbon(pts, y - 0.01, y + 0.1, M.led, { outset: 0.06 });
+    // v0.6.2 roof / storey edges: a soft white bullnose catches the light like the shell
+    const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, y + thick - 0.02, z)), true, 'centripetal');
+    edgeGeos.push(new THREE.TubeGeometry(c, Math.min(160, pts.length * 2), 0.075, 6, true).toNonIndexed());
   }
 
   // ---------- sky, ground, lights ----------
@@ -385,17 +406,15 @@ export function buildWorld(renderer) {
   bbox(poolR.x0 - 0.25, 0, poolR.z0 - 0.25, poolR.x1 + 0.25, 0.14, poolR.z0, M.stone, scene); bbox(poolR.x0 - 0.25, 0, poolR.z1, poolR.x1 + 0.25, 0.14, poolR.z1 + 0.25, M.stone, scene);
   bbox(poolR.x0 - 0.25, 0, poolR.z0, poolR.x0, 0.14, poolR.z1, M.stone, scene); bbox(poolR.x1, 0, poolR.z0, poolR.x1 + 0.25, 0.14, poolR.z1, M.stone, scene);
   addCol(poolR.x0 - 0.25, poolR.x1 + 0.25, poolR.z0 - 0.25, poolR.z1 + 0.25);
-  const glowT = tex(Art.glowTex());
-  { const gt = tex(Art.noiseTex('#8a8372', 22, 256, 0), true); gt.repeat.set(26 / 3, 14 / 3); const gv = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0.55, depthWrite: false })); gv.rotation.x = -Math.PI / 2; gv.position.set(34, 0.014, -35); gv.renderOrder = 2; scene.add(gv); }
-  const glowM = new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-  const glow = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), glowM); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.012, z); m.renderOrder = 2; scene.add(m); };
+  const glowM = M.fx;
+  const glow = (x, z, w, d) => { const m = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(w, d), 0), glowM); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.012, z); m.renderOrder = 2; scene.add(m); };
 
   // ---------- floors (top y=0.02) ----------
   const floor = (x0, x1, z0, z1, mat) => { const m = bbox(x0, -0.25, z0, x1, 0.02, z1, mat); mat.map && mat.map.repeat.set(0.28, 0.28); return m; };
   M.oak.map.repeat.set(0.3, 0.3); M.concrete.map.repeat.set(0.3, 0.3); M.stone.map.repeat.set(0.3, 0.3); M.tile.map.repeat.set(0.3, 0.3);
   { M.lobbyFloor = new THREE.MeshStandardMaterial({ map: tex(Look.stoneTileTex(512), true), roughness: 0.5, metalness: 0.0, emissive: AMBER, emissiveIntensity: 0.03, envMapIntensity: 0.8 }); M.lobbyFloor.map.repeat.set(0.8333, 0.8333); bbox(-9, -0.25, -10, 9, 0.02, 3, M.lobbyFloor); }
-  floor(-21, -9, -38, -3, M.oak); floor(9, 21, -10, -3, M.tile); floor(9, 21, -38, -10, M.concrete);
-  floor(21, 47, -42, -25, std(0x2a3040, { roughness: 0.4 }));
+  bbox(-21, -0.25, -38, -9, 0.02, -3, M.oakFloor); floor(9, 21, -10, -3, M.tile); bbox(9, -0.25, -38, 21, 0.02, -10, M.shopFloor);
+  bbox(21, -0.25, -42, 47, 0.02, -25, M.gravel);
 
   // ---------- LOBBY (x -9..9, z -10..3, h 5.4) ----------
   const lobbyBack = [gl(-9, -2, 0, HL, 2.2), dr(-2, 2, 3.4), gl(2, 9, 0, HL, 2.2)];
@@ -502,11 +521,11 @@ export function buildWorld(renderer) {
   // ---------- OFFICE WING (x -21..-9, z -3..-38): five rooms ----------
   const roomZ = [[-3, -10], [-10, -17], [-17, -24], [-24, -31], [-31, -38]];
   // outer shell: solid west wall with a high glass band, glass fronts and courtyard sides
-  wall('z', -21, -36, -5, { h: HW, ext: '-x', exMat: M.white, gaps: [gl(-36, -5, 2.9, HW, 3)] });
-  wall('x', -3, -19, -9, { h: HW, gaps: [gl(-19, -9, 0, HW, 2.5)] });
-  wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, gaps: [gl(-19, -11.5, 2.9, HW, 3)] });
-  wall('z', -9, -36, -10, { h: HW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, 3.2), gl(-32.5, -10, 0, HW, 2.0)] });
-  roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, 3.2), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
+  wall('z', -21, -36, -5, { h: HW, ext: '-x', exMat: M.white, inMat: M.plasterW, gaps: [gl(-36, -5, 2.9, HW, 3)] });
+  wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)] });
+  wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 2.9, HW, 3)] });
+  wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, 3.2), gl(-32.5, -10, 0, HW, 2.0)] });
+  roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, 3.2), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
   { const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]); ribbon(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
     [[-21, -3], [-21, -38], [-9, -38]].forEach(([cx, cz]) => addCol(cx + (cx < -15 ? 0 : -1.0), cx + (cx < -15 ? 1.0 : 0), cz + (cz < -20 ? 0 : -1.0), cz + (cz < -20 ? 1.0 : 0)));
     plate(rrPath(-21.3, -8.7, -38.3, -2.7, [R + 0.3, 0.2, R + 0.3, R + 0.3]), HW);
@@ -515,20 +534,45 @@ export function buildWorld(renderer) {
       const p = rrPath(-20.6 + dx * 0.5, -9.4 + dx * 0.5, -37 + dz, -3.4 + dz, [R, 1.2, R, R]); ribbon(p, yb, yt, M.glassDecor);
       slab(p, yb + 0.02, yb + 0.05, M.amberPane, M.amberPane); plate(rrPath(-20.9 + dx * 0.5, -9.1 + dx * 0.5, -37.3 + dz, -3.1 + dz, [R + 0.3, 1.5, R + 0.3, R + 0.3]), yt);
     }); }
-  [[-15, -6.5], [-15, -13.5], [-15, -20.5], [-15, -27.5], [-15, -34.5]].forEach(([x, z]) => { bbox(x - 1, HW - 0.04, z - 0.4, x + 1, HW - 0.02, z + 0.4, M.light); });
+  // v0.6.2: warm timber-slat ceiling, slim linear pendants with a soft pool of light below, an LED cove + wall washes over the art wall
+  const ceil = (pts, mat) => { const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)))); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = HW - 0.012; scene.add(m); return m; };
+  ceil(rrPath(-21, -9, -38, -3, [R, 0, R, R]), M.oakFloor);          // same oak as the floor: merges with it (one draw call)
+  [[-15, -6.5], [-15, -13.5], [-15, -20.5], [-15, -27.5], [-15, -34.5]].forEach(([x, z]) => {
+    rb(x - 1.3, 3.18, z - 0.09, x + 1.3, 3.26, z + 0.09, M.lampShade, 0.035); bbox(x - 1.25, 3.172, z - 0.06, x + 1.25, 3.18, z + 0.06, M.light);
+    [-1.1, 1.1].forEach((dx) => cyl(x + dx, 3.82, z, 0.006, 0.006, 1.15, M.char, scene, 4)); poolAt(x, z, 4.6, 3.2);
+  });
+  bbox(-20.875, 2.84, -35.9, -20.83, 2.87, -5.1, M.led, ext);
+  for (let z = -4.6; z > -37; z -= 2.3) washAt(-21 + TZ / 2 + 0.006, 2.86, z, Math.PI / 2, 2.0, 2.5);
 
   // ---------- WORKSHOP WING (x 9..21, z -3..-38) ----------
-  wall('z', 21, -36, -5, { h: HW, ext: '+x', exMat: M.char, inMat: M.charInt, gaps: [gl(-10, -5, 0, HW, 2.4), gl(-27.9, -10.1, 3.2, HW, 3), dr(-35, -29.5, 3.8)] });
+  wall('z', 21, -36, -5, { h: HW, ext: '+x', exMat: M.char, inMat: M.brick, gaps: [gl(-10, -5, 0, HW, 2.4), gl(-27.9, -10.1, 3.2, HW, 3), dr(-35, -29.5, 3.8)] });
   wall('x', -3, 9, 19, { h: HW, gaps: [gl(9, 19, 0, HW, 2.5)] });
-  wall('x', -38, 11.5, 19, { h: HW, ext: '-z', exMat: M.char, inMat: M.charInt, gaps: [gl(11.5, 19, 3.2, HW, 3)] });
-  wall('z', 9, -36, -10, { h: HW, ext: '-x', exMat: M.char, inMat: M.charInt, gaps: [dr(-19.5, -17.5, 3.0), dr(-34, -32, 3.0), gl(-27.9, -21, 3.2, HW, 3)] });
-  wall('x', -10, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.charInt, gaps: [dr(13, 16, 3.4)] });
-  wall('x', -28, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.charInt, gaps: [dr(12, 18, 3.6)] });
+  wall('x', -38, 11.5, 19, { h: HW, ext: '-z', exMat: M.char, inMat: M.brick, gaps: [gl(11.5, 19, 3.2, HW, 3)] });
+  wall('z', 9, -36, -10, { h: HW, ext: '-x', exMat: M.char, inMat: M.brick, gaps: [dr(-19.5, -17.5, 3.0), dr(-34, -32, 3.0), gl(-27.9, -21, 3.2, HW, 3)] });
+  wall('x', -10, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, ext: '+z', exMat: M.plaster, gaps: [dr(13, 16, 3.4)] });
+  wall('x', -28, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, gaps: [dr(12, 18, 3.6)] });
   { const op = rrPath(9, 21, -38, -3, [0, R, R, R]); ribbon(op.filter((p) => !(p[0] < 9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
     [[21, -3], [21, -38], [9, -38]].forEach(([cx, cz]) => addCol(cx + (cx > 15 ? -1.0 : 0), cx + (cx > 15 ? 0 : 1.0), cz + (cz < -20 ? 0 : -1.0), cz + (cz < -20 ? 1.0 : 0)));
     plate(rrPath(8.7, 21.3, -38.3, -2.7, [0.2, R + 0.3, R + 0.3, R + 0.3]), HW);
     [[HW + 0.34, 7.1, -0.9, 0.5], [7.1 + 0.34, 9.8, 0.7, 0.0]].forEach(([yb, yt, dx, dz]) => { const p = rrPath(9.4 + dx * 0.5, 20.6 + dx * 0.5, -37 + dz, -3.4 + dz, [1.2, R, R, R]); ribbon(p, yb, yt, M.glassDecor); slab(p, yb + 0.02, yb + 0.05, M.amberPane, M.amberPane); plate(rrPath(9.1 + dx * 0.5, 20.9 + dx * 0.5, -37.3 + dz, -3.1 + dz, [1.5, R + 0.3, R + 0.3, R + 0.3]), yt); }); }
-  [[15, -6.5], [15, -16], [15, -22], [15, -33]].forEach(([x, z]) => bbox(x - 1, HW - 0.04, z - 0.4, x + 1, HW - 0.02, z + 0.4, M.light));
+  [[15, -6.5]].forEach(([x, z]) => bbox(x - 1, HW - 0.04, z - 0.4, x + 1, HW - 0.02, z + 0.4, M.light));
+  // v0.6.2 workshop hall: dark timber ceiling with steel beams, industrial pendants with pools of light, washes on the brick
+  ceil(rrPath(9, 21, -38, -10, [0, 0, R, R]), M.charInt);
+  [-14, -19.5, -25, -31.5].forEach((z) => { bbox(9.1, HW - 0.34, z - 0.09, 20.9, HW - 0.012, z + 0.09, M.char); bbox(9.1, HW - 0.36, z - 0.16, 20.9, HW - 0.33, z + 0.16, M.char); });
+  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [15.5, -33.0]].forEach(([x, z]) => {
+    const sh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.26, 20, 1, true), M.lampShade); sh.position.set(x, 2.95, z); scene.add(sh);
+    const d = new THREE.Mesh(new THREE.CircleGeometry(0.27, 20), M.light); d.rotation.x = Math.PI / 2; d.position.set(x, 2.83, z); scene.add(d);
+    cyl(x, 3.68, z, 0.008, 0.008, 1.2, M.char, scene, 4); poolAt(x, z, 3.6, 3.6);
+  });
+  for (let z = -11.4; z > -27.5; z -= 2.6) washAt(21 - TZ / 2 - 0.006, 3.15, z, -Math.PI / 2, 2.2, 2.7);
+  [12.0, 15.0, 18.0].forEach((x) => washAt(x, 3.15, -38 + T / 2 + 0.006, 0, 2.2, 2.7));
+  // courtyard side of the workshop wing: warm washes lift the dark wall behind Abundia
+  [-12, -15, -22.8, -25.8, -29.2, -35.2].forEach((z) => washAt(9 - TZ / 2 - 0.006, 3.1, z, -Math.PI / 2, 2.0, 2.7));
+  // v0.6.2: all storey / roof bullnoses in one mesh (merges into the white batch)
+  { const n = edgeGeos.reduce((a, g) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let k = 0;
+    edgeGeos.forEach((g) => { P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3); U.set(g.attributes.uv.array, k * 2); k += g.attributes.position.count; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.computeBoundingSphere();
+    const em = new THREE.Mesh(g, M.white); ext.add(em); }
   // yard: low walls / hedges
   wall('z', 47, -42, -25, { h: 1.2, inMat: M.leafDark }); wall('x', -42, 21, 47, { h: 1.2, inMat: M.leafDark }); wall('x', -25, 21, 47, { h: 1.2, inMat: M.leafDark });
   // courtyard north edge: low planter wall with glass balustrade-ish hedge
@@ -605,7 +649,8 @@ export function buildWorld(renderer) {
   function marker(id, vi, pos) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, transparent: true, depthWrite: false })); s.position.copy(pos); s.scale.set(0.3, 0.3, 1); s.renderOrder = 4; s.userData.base = 0.3; scene.add(s); pick(s, id, vi); ref(id).markers.push(s); }
   function frame(canvas, w, h, pos, rotY, id, o = {}) {
     const g = new THREE.Group(); g.position.copy(pos); g.rotation.y = rotY; scene.add(g); const b = o.border ?? 0.06, fmat = (o.mat ?? M.copper).clone(); ref(id).frameMats.push(fmat);
-    const f = new THREE.Mesh(boxGeo(w + 2 * b, h + 2 * b, 0.07), fmat); g.add(f);
+    const f = new THREE.Mesh(roundBox(w + 2 * b, h + 2 * b, 0.07, Math.min(0.025, b * 0.45), 3), fmat); g.add(f);
+    if (!o.noReveal) { const rv = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.024, h + 0.024), M.bezel); rv.position.z = 0.0365; g.add(rv); }
     const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: o.tex ?? tex(canvas), toneMapped: false })); art.position.z = 0.042; g.add(art); pick(art, id, o.view ?? 0); pick(f, id, o.view ?? 0); return { g, art, f };
   }
   const WALLW = -21 + TZ / 2 + 0.035; // x for frames on the office west wall (facing +x)
@@ -654,14 +699,16 @@ export function buildWorld(renderer) {
   // information point is built after makeDigger() so the yard machine can be reused at miniature scale
   let info = { rooms: {}, sheen: () => {} };
 
+  const snapE = snap();                   // v0.6.2: rooms get batched too (furniture merged per material)
   // ---------- DESIGN room (R1): house platform anchor, wall stills, samples ----------
   const houseAnchor = new THREE.Group(); houseAnchor.position.set(-16, 0.02, -6.5); houseAnchor.rotation.y = Math.PI / 2; scene.add(houseAnchor);
   {
     cyl(-16, 0.1, -6.5, 2.35, 2.45, 0.2, M.whiteInt, scene, 40); cyl(-16, 0.205, -6.5, 2.3, 2.3, 0.01, M.led, scene, 40).visible = false; colBox(-16, -6.5, 4.4, 4.4);
     [[-4.5, houseExt], [-6.5, houseInt], [-8.5, housePlan]].forEach(([z, fn], i) => frame(fn(), 1.5, 1.05, V(WALLW, 1.85, z), Math.PI / 2, 'design', { mat: M.copper }));
     // sample shelf + drawing board
-    bbox(-20.9, 0.7, -9.7, -20.3, 0.76, -8.9, M.timber); box(-20.6, 0.85, -9.3, 0.2, 0.18, 0.3, M.stone); box(-20.6, 0.85, -9.55, 0.2, 0.18, 0.15, M.timberLight); colBox(-20.6, -9.3, 0.7, 0.9);
-    const bd = box(-19.2, 0.95, -3.7, 0.04, 0.9, 1.3, M.paper); bd.rotation.z = -0.25; box(-19.35, 0.4, -3.7, 0.05, 0.8, 0.05, M.char); colBox(-19.3, -3.7, 0.6, 1.4);
+    rb(-20.9, 0.7, -9.7, -20.3, 0.76, -8.9, M.oakTop, 0.02); rb(-20.85, 0, -9.65, -20.35, 0.7, -8.95, M.whiteInt, 0.03); rb(-20.7, 0.76, -9.45, -20.5, 0.94, -9.15, M.stone, 0.02); rb(-20.7, 0.76, -9.63, -20.5, 0.94, -9.48, M.timberLight, 0.02); colBox(-20.6, -9.3, 0.7, 0.9); blobAt(-20.6, -9.3, 1.1, 1.3);
+    const bd = rb(-19.22, 0.5, -4.35, -19.18, 1.4, -3.05, M.paper, 0.015); bd.rotation.z = -0.25; rb(-19.375, 0, -3.725, -19.325, 0.8, -3.675, M.char, 0.02); colBox(-19.3, -3.7, 0.6, 1.4); blobAt(-19.3, -3.7, 0.9, 1.6);
+    blobAt(-16, -6.5, 5.9, 5.9); poolAt(-16, -6.5, 6.5, 6.5);
     view('design', V(-16, 1.1, -6.5), V(1, 0, 0), { w: 4.4, h: 2.6 }, { sizeP: { w: 3.6, h: 2.6 }, minD: 3.4 }); marker('design', 0, V(-16, 2.55, -6.5));
     zones.push({ id: 'design', x0: -21, x1: -9, z0: -10, z1: -3, story: true });
   }
@@ -683,8 +730,11 @@ export function buildWorld(renderer) {
     const c = document.createElement('canvas'); c.width = 960; c.height = 540; anim.canvas = c; Art.drawAnimFrame(c, 0);
     const t = tex(c); anim.tex = t; frame(c, 4.8, 2.7, V(WALLW, 2.1, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.1, tex: t });
     [0, 1, 2, 3].forEach((i) => frame(Art.storyboard(i), 1.1, 0.69, V(WALLW, 0.95 + 0.0, -11.8 + i * 1.15), Math.PI / 2, 'animation', { mat: M.copper, border: 0.04 }));
-    bbox(-20.2, 0.38, -15.9, -18.6, 0.44, -15.0, M.charInt); // low sofa/bench
-    bbox(-20.2, 0, -15.9, -18.6, 0.38, -15.0, M.charInt); colBox(-19.4, -15.45, 1.6, 0.9);
+    // low sofa: rounded, warm fabric, cushions; small round coffee table; soft contact shadows
+    rb(-20.2, 0.04, -15.9, -18.6, 0.42, -15.0, M.sofa, 0.1); rb(-20.2, 0.38, -15.9, -18.6, 0.5, -15.65, M.sofa, 0.06); rb(-20.15, 0.42, -15.86, -18.65, 0.82, -15.62, M.sofa, 0.1);
+    rb(-20.05, 0.42, -15.62, -19.43, 0.55, -15.05, M.cushion, 0.06); rb(-19.37, 0.42, -15.62, -18.75, 0.55, -15.05, M.cushion, 0.06); colBox(-19.4, -15.45, 1.6, 0.9); blobAt(-19.4, -15.45, 2.2, 1.4);
+    cyl(-19.4, 0.38, -14.25, 0.32, 0.32, 0.04, M.oakTop, scene, 32); cyl(-19.4, 0.18, -14.25, 0.035, 0.035, 0.36, M.char, scene, 10); cyl(-19.4, 0.012, -14.25, 0.18, 0.2, 0.02, M.char, scene, 24); colBox(-19.4, -14.25, 0.66, 0.66); blobAt(-19.4, -14.25, 0.9, 0.9);
+    { const h = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(6.4, 4.0), 0), glowM); h.rotation.y = Math.PI / 2; h.position.set(-21 + TZ / 2 + 0.008, 2.1, -13.5); h.renderOrder = 2; scene.add(h); }
     view('animation', V(-20.9, 1.7, -13.5), V(1, 0, 0), { w: 5.0, h: 3.3 }, { minD: 3 }); marker('animation', 0, V(-20.8, 3.65, -11.2));
     zones.push({ id: 'animation', x0: -21, x1: -9, z0: -17, z1: -10 });
     let acc = 0; tickers.push((dt, t) => { acc += dt; if (acc > 0.1 && anim.on) { acc = 0; Art.drawAnimFrame(c, t); anim.tex.needsUpdate = true; } });
@@ -693,7 +743,9 @@ export function buildWorld(renderer) {
   // ---------- PLANNING room (R3) ----------
   {
     [[Art.sheetPlan(), -2.0], [Art.sheetCut(), 0], [Art.sheetMat(), 2.0]].forEach(([c, dz]) => frame(c, 1.2, 1.6, V(WALLW, 1.85, -20.5 + dz), Math.PI / 2, 'planning', { mat: M.timberDark, border: 0.05 }));
-    bbox(-19.3, 0.86, -22.2, -16.8, 0.9, -18.8, M.timber); [[-19.2, -22.1], [-16.9, -22.1], [-19.2, -18.9], [-16.9, -18.9]].forEach(([x, z]) => bbox(x - 0.04, 0, z - 0.04, x + 0.04, 0.86, z + 0.04, M.char)); colBox(-18.05, -20.5, 2.6, 3.5);
+    rb(-19.3, 0.85, -22.2, -16.8, 0.9, -18.8, M.oakTop, 0.025); [[-19.15, -22.05], [-16.95, -22.05], [-19.15, -18.95], [-16.95, -18.95]].forEach(([x, z]) => rb(x - 0.035, 0, z - 0.035, x + 0.035, 0.85, z + 0.035, M.char, 0.017)); colBox(-18.05, -20.5, 2.6, 3.5);
+    blobAt(-18.05, -20.5, 3.4, 4.4);
+    [[-18.05, -22.75, 0], [-18.05, -18.25, Math.PI]].forEach(([x, z, ry]) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; scene.add(c); rb(-0.24, 0.44, -0.22, 0.24, 0.5, 0.22, M.sofa, 0.03, c); rb(-0.24, 0.5, -0.24, 0.24, 0.92, -0.19, M.sofa, 0.025, c); [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]].forEach(([a, b]) => rb(a - 0.015, 0, b - 0.015, a + 0.015, 0.44, b + 0.015, M.char, 0.01, c)); colBox(x, z, 0.5, 0.5); blobAt(x, z, 0.8, 0.8); });
     const roll = cyl(-17.8, 0.96, -20.8, 0.05, 0.05, 0.8, M.paper); roll.rotation.x = Math.PI / 2; roll.rotation.z = 0.4; const sheet = bbox(-18.9, 0.9, -21.8, -18.2, 0.915, -20.8, M.paper);
     const pen = cyl(-18.0, 0.92, -19.6, 0.008, 0.008, 0.18, M.copper); pen.rotation.x = Math.PI / 2; box(-18.5, 0.92, -19.3, 0.03, 0.01, 0.4, M.steel);
     view('planning', V(-20.9, 1.75, -20.5), V(1, 0, 0), { w: 5.0, h: 2.1 }, { minD: 3 }); marker('planning', 0, V(-20.8, 2.85, -17.8));
@@ -702,8 +754,10 @@ export function buildWorld(renderer) {
   // ---------- WEBSITES room (R4) ----------
   {
     frame(Art.siteMock(), 2.8, 1.75, V(WALLW, 1.8, -27.0), Math.PI / 2, 'websites', { mat: M.copper }); frame(Art.aperto(), 1.2, 0.8, V(WALLW, 1.8, -29.3), Math.PI / 2, 'websites', { mat: M.copper });
-    bbox(-19.6, 0.7, -29.6, -18.2, 0.75, -25.4, M.timberLight); [[-19.5, -29.5], [-18.3, -29.5], [-19.5, -25.5], [-18.3, -25.5]].forEach(([x, z]) => bbox(x - 0.03, 0, z - 0.03, x + 0.03, 0.7, z + 0.03, M.copper)); colBox(-18.9, -27.5, 1.6, 4.4);
-    box(-19.0, 0.9, -27.5, 0.5, 0.3, 0.7, M.char).rotation.z = -0.1; box(-18.8, 0.77, -26.6, 0.2, 0.02, 0.3, M.paper);
+    rb(-19.6, 0.7, -29.6, -18.2, 0.75, -25.4, M.oakTop, 0.02); [[-19.5, -29.5], [-18.3, -29.5], [-19.5, -25.5], [-18.3, -25.5]].forEach(([x, z]) => rb(x - 0.025, 0, z - 0.025, x + 0.025, 0.7, z + 0.025, M.copper, 0.012)); colBox(-18.9, -27.5, 1.6, 4.4); blobAt(-18.9, -27.5, 2.2, 5.0);
+    { const mg = new THREE.Group(); mg.position.set(-19.15, 0.75, -27.5); mg.rotation.z = -0.06; scene.add(mg); rb(-0.03, 0.12, -0.5, 0.03, 0.72, 0.5, M.bezel, 0.025, mg); rb(-0.12, 0, -0.14, 0.12, 0.015, 0.14, M.bezel, 0.007, mg); rb(-0.02, 0.0, -0.03, 0.02, 0.2, 0.03, M.bezel, 0.01, mg);
+      const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.56), new THREE.MeshBasicMaterial({ map: tex(Art.siteMock()), toneMapped: false })); sc.rotation.y = Math.PI / 2; sc.position.set(0.032, 0.42, 0); mg.add(sc); }
+    rb(-18.9, 0.75, -26.75, -18.7, 0.77, -26.45, M.paper, 0.005); rb(-18.85, 0.75, -28.2, -18.55, 0.765, -27.95, M.bezel, 0.006);
     view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
     zones.push({ id: 'websites', x0: -21, x1: -9, z0: -31, z1: -24 });
   }
@@ -711,7 +765,8 @@ export function buildWorld(renderer) {
   function makeDigger() {
     const g = new THREE.Group(); const add = (x, y, z, w, h, d, m) => box(x, y, z, w, h, d, m, g);
     [-0.37, 0.37].forEach((z) => { add(0, 0.14, z, 1.5, 0.28, 0.22, M.rubber); [0.66, -0.66].forEach((x) => { const w = cyl(x, 0.17, z, 0.17, 0.17, 0.22, M.rubber, g, 14); w.rotation.x = Math.PI / 2; }); });
-    add(0.05, 0.42, 0, 0.9, 0.16, 0.9, M.charInt); add(-0.2, 0.86, 0, 1.05, 0.5, 0.9, M.orange); add(-0.62, 0.82, 0, 0.3, 0.42, 0.86, M.charInt); add(0.2, 0.66, 0, 0.45, 0.28, 0.5, M.charInt); add(1.0, 0.28, 0, 0.1, 0.34, 1.04, M.orange);
+    add(0.05, 0.42, 0, 0.9, 0.16, 0.9, M.charInt); rb(-0.725, 0.61, -0.45, 0.325, 1.11, 0.45, M.orange, 0.08, g); rb(-0.77, 0.61, -0.43, -0.47, 1.03, 0.43, M.charInt, 0.1, g);
+    rb(-0.47, 1.12, -0.42, 0.22, 1.98, 0.42, M.glassFront, 0.05, g); add(0.2, 0.66, 0, 0.45, 0.28, 0.5, M.charInt); add(1.0, 0.28, 0, 0.1, 0.34, 1.04, M.orange);
     [[-0.45, -0.4], [-0.45, 0.4], [0.2, -0.4], [0.2, 0.4]].forEach(([x, z]) => add(x, 1.5, z, 0.05, 1.15, 0.05, M.charInt)); add(-0.12, 2.08, 0, 0.8, 0.05, 0.95, M.charInt); add(-0.25, 1.2, 0, 0.35, 0.1, 0.4, M.charInt); add(-0.38, 1.4, 0, 0.1, 0.4, 0.4, M.charInt);
     const boom = add(0.6, 1.05, 0, 1.0, 0.13, 0.13, M.orange); boom.geometry.translate(0.5, 0, 0); boom.rotation.z = 0.5; boom.position.set(0.2, 0.95, 0);
     const stick = add(0, 0, 0, 0.9, 0.1, 0.1, M.orange); stick.geometry.translate(0.45, 0, 0); stick.position.set(0.2 + Math.cos(0.5), 0.95 + Math.sin(0.5), 0); stick.rotation.z = -0.95;
@@ -719,22 +774,26 @@ export function buildWorld(renderer) {
     box(0.12, 0, 0, 0.28, 0.05, 0.36, M.steel, bk); box(0.0, -0.1, 0, 0.06, 0.24, 0.36, M.steel, bk); box(0.12, -0.22, 0, 0.28, 0.04, 0.36, M.steel, bk); return g;
   }
   // ---------- INFORMATION POINT: a true miniature of Aperto Plaza on a pedestal ----------
+  take(snapE, true);
   info = buildMiniPlaza({ M, Art, tex, box, bbox, cyl, rrPath, makeDigger, BUILDING_NAME, SLOGAN, pick, langDraw });
   scene.add(info.root);
   colBox(4.0, -5.55, 2.75, 2.2);
   view('info', info.viewClosed.center, info.viewClosed.normal, info.viewClosed.size, { sizeP: info.viewClosed.sizeP, minD: info.viewClosed.minD });
   marker('info', 0, V(4.0, 1.85, -5.55));
 
+  info.root.userData.noBatch = true;
+  const snapF = snap();
   // ---------- RENTAL desk (R5) ----------
   {
-    bbox(-20.4, 0, -37.4, -19.0, 1.0, -31.6, M.whiteInt); bbox(-20.5, 1.0, -37.5, -18.9, 1.05, -31.5, M.timberLight); colBox(-19.7, -34.5, 1.6, 6);
+    rb(-20.4, 0, -37.4, -19.0, 1.0, -31.6, M.white, 0.12, scene, 4); rb(-20.5, 1.0, -37.5, -18.9, 1.05, -31.5, M.oakTop, 0.025); bbox(-19.0, 0.03, -37.2, -18.97, 0.05, -31.8, M.led, ext); colBox(-19.7, -34.5, 1.6, 6); blobAt(-19.6, -34.5, 2.4, 7.0);
     const small = makeDigger(); small.scale.setScalar(0.2); small.position.set(-19.7, 1.05, -34.7); small.rotation.y = Math.PI / 2; scene.add(small); pickAll(small, 'rental', 0);
     // key board
     bbox(-20.93, 1.55, -33.4, -20.88, 2.15, -32.3, M.timberDark); [0, 1, 2, 3].forEach((i) => { const k = cyl(-20.84, 1.9 - (i % 2) * 0.3, -33.25 + i * 0.25, 0.015, 0.015, 0.05, M.copper); k.rotation.z = Math.PI / 2; });
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Aluguer', 'Hire')), toneMapped: false })); sg.rotation.y = Math.PI / 2; sg.position.set(-20.86, 3.2, -35.2); scene.add(sg); pick(sg, 'rental', 0);
     frame(Art.hourMeter(), 1.2, 0.48, V(WALLW, 1.8, -36.2), Math.PI / 2, 'rental', { mat: M.charInt, border: 0.04 }); frame(Art.attach(), 1.8, 0.75, V(WALLW, 2.05, -34.2), Math.PI / 2, 'rental', { mat: M.copper, border: 0.04 });
     bbox(-19.5, 1.05, -32.4, -19.1, 1.07, -32.0, M.paper); box(-19.3, 1.15, -32.3, 0.1, 0.18, 0.1, M.orange);
-    [-16, -13.5].forEach((x) => { const c = box(x, 0.4, -37.2, 0.5, 0.8, 0.5, M.copper); });
+    [-16, -13.5].forEach((x) => { rb(x - 0.25, 0, -37.45, x + 0.25, 0.8, -36.95, M.copper, 0.05); blobAt(x, -37.2, 0.9, 0.9); });
+    poolAt(-19.0, -34.5, 3.4, 6.5);
     view('rental', V(-20.4, 1.2, -34.5), V(1, 0, 0), { w: 4.6, h: 2.3 }, { minD: 3 }); marker('rental', 0, V(-19.7, 1.75, -34.7));
     zones.push({ id: 'rental', x0: -21, x1: -9, z0: -38, z1: -31 });
   }
@@ -744,14 +803,14 @@ export function buildWorld(renderer) {
     const tx = 6.9, tz = -25;
     [[-0.45, -1.0], [0.45, -1.0], [-0.45, 1.0], [0.45, 1.0]].forEach(([x, z]) => bbox(tx + x - 0.07, 0, tz + z - 0.07, tx + x + 0.07, 0.8, tz + z + 0.07, M.stone, ext));
     const top = new THREE.Group(); top.position.set(tx, 0.92, tz); top.rotation.z = 0.0; scene.add(top);
-    box(0, -0.08, 0, 1.4, 0.16, 2.6, M.stone, top); const mp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ map: tex(Art.mapPic()), toneMapped: false })); mp.rotation.x = -Math.PI / 2; mp.position.y = 0.012; top.add(mp);
+    rb(-0.7, -0.16, -1.3, 0.7, 0.0, 1.3, M.stone, 0.05, top); const mp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ map: tex(Art.mapPic()), toneMapped: false })); mp.rotation.x = -Math.PI / 2; mp.position.y = 0.012; top.add(mp);
     const gls = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 2.45), new THREE.MeshStandardMaterial({ color: 0xbfe0f0, transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false })); gls.rotation.x = -Math.PI / 2; gls.position.y = 0.05; gls.renderOrder = 3; top.add(gls);
     const hm = new THREE.MeshStandardMaterial({ color: 0xd5223a, emissive: 0x5a0d18, roughness: 0.4 }), hg = new THREE.MeshStandardMaterial({ color: 0x1f6b3a, emissive: 0x0a2a15, roughness: 0.4 });
     const hearts = [];
     [[-0.3, -0.7, hg], [0.25, 0.2, hm], [-0.2, 0.7, hg], [0.3, -0.35, hm], [0.0, 1.0, hg]].forEach(([x, z, m], i) => { const h = new THREE.Group(); h.position.set(x, 0.1, z); const a = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), m), b = a.clone(); a.position.x = -0.035; b.position.x = 0.035; const c = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.13, 8), m); c.rotation.x = Math.PI; c.position.y = -0.07; c.scale.z = 0.6; a.scale.z = b.scale.z = 0.6; h.add(a, b, c); top.add(h); hearts.push(h); });
     tickers.push((dt, t) => hearts.forEach((h, i) => { h.position.y = 0.12 + Math.sin(t * 2 + i) * 0.015; }));
     top.traverse((m) => m.isMesh && pick(m, 'abundia', 0));
-    colBox(tx, tz, 1.6, 2.8); bbox(8.1, 0.38, tz - 1.4, 8.5, 0.44, tz + 1.4, M.timber, ext); bbox(8.45, 0, tz - 1.3, 8.52, 0.4, tz - 1.2, M.char, ext); bbox(8.45, 0, tz + 1.2, 8.52, 0.4, tz + 1.3, M.char, ext); colBox(8.3, tz, 0.5, 3);
+    colBox(tx, tz, 1.6, 2.8); rb(8.1, 0.38, tz - 1.4, 8.5, 0.45, tz + 1.4, M.timber, 0.03, ext); blobAt(tx, tz, 2.2, 3.4); blobAt(8.3, tz, 0.8, 3.2); bbox(8.45, 0, tz - 1.3, 8.52, 0.4, tz - 1.2, M.char, ext); bbox(8.45, 0, tz + 1.2, 8.52, 0.4, tz + 1.3, M.char, ext); colBox(8.3, tz, 0.5, 3);
     const pl = document.createElement('canvas'); pl.width = 640; pl.height = 200; const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.2), new THREE.MeshBasicMaterial({ map: tex(pl), toneMapped: false })); pm.position.set(tx - 0.69, 0.76, tz); pm.rotation.y = -Math.PI / 2; pm.visible = false;
     [[5.2, -29.5, 0.25], [7.8, -30.5, 0.2], [5.5, -20.5, 0.2]].forEach(([x, z, r]) => { cyl(x, r * 0.8, z, r, r * 0.75, r * 1.6, M.copper, ext); const hb = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 0.9, 1), M.leaf); hb.position.set(x, r * 2, z); ext.add(hb); });
     // abundia name plate (small, both languages)
@@ -760,22 +819,26 @@ export function buildWorld(renderer) {
     view('abundia', V(tx, 0.95, tz), V(-0.62, 0.78, 0), { w: 3.0, h: 1.6 }, { sizeP: { w: 2.8, h: 2.8 }, minD: 2.6 }); marker('abundia', 0, V(tx, 1.7, tz));
     zones.push({ id: 'abundia', x0: 2.6, x1: 9, z0: -38, z1: -10 });
   }
+  take(snapF, true);
   // ---------- v0.3 COURTYARD GARDEN NURSERY (west half of the courtyard) ----------
   const nursery = buildNursery({ scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers });
   zones.push({ id: 'nursery', x0: -9, x1: -2.6, z0: -38, z1: -10 });
   [-16, -27].forEach((z) => warmPt(-4.2, 3.2, z, 9, 11));
 
   // ---------- 365 DAYS garden room (R6) — walkable site, v0.5.0 ----------
+  const snapDays = snap();               // v0.6.2: static stands / pots / tables merge; boards + items stay pickable and untouched
   const days = buildDaysRoom({ scene, M, box, bbox, cyl, colBox, pick, view, marker, langDraw, tex, tickers, std, warm });
   zones.push({ id: 'days', x0: 9, x1: 21, z0: -10, z1: -3 });
+  take(snapDays, true);
 
+  const snapG = snap();
   // ---------- WORKSHOP hall (R7): forge, anvil, welding bay, copper bench, tool wall, mechanics ----------
   const shop = {};
   {
     const g = new THREE.Group(); scene.add(g);
     // forge/hearth in the east wall
     bbox(19.2, 0, -19.4, 20.9, 1.1, -15.6, M.charInt); bbox(19.2, 1.1, -19.4, 20.9, 4.0, -15.6, M.charInt); bbox(19.5, 1.0, -18.5, 20.7, 1.1, -16.5, M.forge);
-    const fire = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), new THREE.MeshBasicMaterial({ map: tex(Art.glowTex()), color: 0xff8a2a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); fire.rotation.y = -Math.PI / 2; fire.position.set(19.18, 1.45, -17.5); scene.add(fire);
+    const fire = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), new THREE.MeshBasicMaterial({ map: tex(Art.glowTex()), color: 0xff8a2a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); fire.rotation.y = -Math.PI / 2; fire.position.set(19.18, 1.45, -17.5); scene.add(fire); fire.userData.noBatch = true;
     const hood = bbox(18.7, 2.6, -19.6, 19.2, 2.7, -15.4, M.steel); colBox(20, -17.5, 1.8, 3.9);
     shop.fire = fire; tickers.push((dt, t) => { forgeLight.intensity = 18 + Math.sin(t * 9) * 3 + Math.sin(t * 23) * 2; fire.scale.set(1 + Math.sin(t * 8) * 0.06, 1 + Math.sin(t * 13) * 0.12, 1); });
     // anvil
@@ -785,19 +848,20 @@ export function buildWorld(renderer) {
     const hammer = new THREE.Group(); hammer.position.set(17.2, 0.95, -17.5); scene.add(hammer); box(0, 0.15, 0, 0.03, 0.34, 0.03, M.timberDark, hammer); box(0, 0.33, 0, 0.14, 0.07, 0.07, M.steel, hammer); shop.hammer = hammer; hammer.rotation.z = 0.5;
     const glowPiece = box(17.5, 0.99, -17.5, 0.28, 0.04, 0.05, new THREE.MeshBasicMaterial({ color: 0xff6a1a })); glowPiece.rotation.y = 0.2;
     // copper bench + one invented detail (a bracket / copper fitting)
-    bbox(11.2, 0.86, -14.4, 14.6, 0.92, -13.0, M.timber); [[11.3, -14.3], [14.5, -14.3], [11.3, -13.1], [14.5, -13.1]].forEach(([x, z]) => bbox(x - 0.05, 0, z - 0.05, x + 0.05, 0.86, z + 0.05, M.charInt)); colBox(12.9, -13.7, 3.4, 1.4);
+    rb(11.2, 0.85, -14.4, 14.6, 0.93, -13.0, M.oakTop, 0.025); [[11.3, -14.3], [14.5, -14.3], [11.3, -13.1], [14.5, -13.1]].forEach(([x, z]) => rb(x - 0.05, 0, z - 0.05, x + 0.05, 0.85, z + 0.05, M.char, 0.02)); rb(11.3, 0.18, -14.3, 14.5, 0.22, -13.1, M.timberDark, 0.015); colBox(12.9, -13.7, 3.4, 1.4); blobAt(12.9, -13.7, 4.2, 2.2);
     const cv = cyl(12.0, 1.06, -13.7, 0.15, 0.1, 0.28, M.copper, scene); cyl(12.0, 1.24, -13.7, 0.07, 0.13, 0.08, M.copper, scene); const pipe = cyl(13.1, 0.97, -13.7, 0.04, 0.04, 0.7, M.copper, scene); pipe.rotation.z = Math.PI / 2; box(13.9, 0.97, -13.7, 0.2, 0.04, 0.14, M.steel);
     const vice = box(14.2, 1.0, -14.0, 0.2, 0.15, 0.12, M.steel);
     // welding bay with helmet + screen
-    bbox(11.0, 0, -22.2, 14.4, 0.9, -20.9, M.charInt); bbox(11.0, 0.9, -22.2, 14.4, 0.94, -20.9, M.steel); colBox(12.7, -21.5, 3.4, 1.3);
+    rb(11.0, 0, -22.2, 14.4, 0.9, -20.9, M.char, 0.04); rb(10.98, 0.9, -22.22, 14.42, 0.95, -20.88, M.steel, 0.015); colBox(12.7, -21.5, 3.4, 1.3); blobAt(12.7, -21.5, 4.2, 2.1);
     const scr = bbox(10.6, 0.0, -22.3, 10.7, 2.4, -20.8, new THREE.MeshStandardMaterial({ color: 0x223326, transparent: true, opacity: 0.55, side: THREE.DoubleSide })); colBox(10.65, -21.5, 0.3, 1.6);
     const hm = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), M.char); hm.position.set(13.2, 1.1, -21.5); hm.rotation.y = Math.PI / 2; scene.add(hm); box(13.35, 1.12, -21.5, 0.03, 0.12, 0.2, std(0x1b3a2a, { roughness: 0.3 }));
     const wr = cyl(11.8, 1.15, -21.2, 0.01, 0.01, 0.6, M.rubber); wr.rotation.z = 1.2; const fl = box(11.5, 1.1, -21.4, 0.02, 0.02, 0.02, new THREE.MeshBasicMaterial({ color: 0x9fd8ff }));
     // tool wall (rack) on the hall's west side
     bbox(9.12, 1.0, -26.4, 9.2, 3.0, -21.8, M.timberDark); for (let i = 0; i < 9; i++) { const t = box(9.28, 1.5 + (i % 3) * 0.55, -26.0 + i * 0.5, 0.05, 0.4, 0.07, M.steel); } for (let i = 0; i < 4; i++) { const h = cyl(9.3, 2.7, -25.8 + i * 1.0, 0.02, 0.02, 0.6, M.timber); h.rotation.x = Math.PI / 2 * 0; }
     // mechanical corner: engine block on a stand
-    bbox(10.0, 0, -26.8, 12.2, 0.5, -25.4, M.charInt); const eng = box(11.1, 0.9, -26.1, 0.8, 0.5, 0.6, M.orange); [0, 1, 2, 3].forEach((i) => cyl(10.85 + i * 0.16, 1.28, -26.1, 0.04, 0.04, 0.12, M.steel)); colBox(11.1, -26.1, 2.2, 1.4);
-    [[20, -12, 0.7], [20, -26, 0.9]].forEach(([x, z, s]) => { box(x, s / 2, z, s, s, s, M.charInt); colBox(x, z, s, s); });
+    rb(10.0, 0, -26.8, 12.2, 0.5, -25.4, M.char, 0.04); const eng = rb(10.7, 0.65, -26.4, 11.5, 1.15, -25.8, M.orange, 0.06); blobAt(11.1, -26.1, 3.0, 2.2); [0, 1, 2, 3].forEach((i) => cyl(10.85 + i * 0.16, 1.28, -26.1, 0.04, 0.04, 0.12, M.steel)); colBox(11.1, -26.1, 2.2, 1.4);
+    [[20, -12, 0.7], [20, -26, 0.9]].forEach(([x, z, s]) => { rb(x - s / 2, 0, z - s / 2, x + s / 2, s, z + s / 2, M.timber, 0.04); rb(x - s / 2 - 0.01, s * 0.45, z - s / 2 - 0.01, x + s / 2 + 0.01, s * 0.55, z + s / 2 + 0.01, M.timberDark, 0.02); colBox(x, z, s, s); blobAt(x, z, s * 1.6, s * 1.6); });
+    blobAt(20.05, -17.5, 2.6, 4.8); blobAt(17.4, -17.5, 1.4, 1.2); poolAt(19.0, -17.5, 4.5, 5.5);
     view('workshop', V(18.6, 1.3, -17.2), V(-1, 0, 0), { w: 4.6, h: 2.6 }, { minD: 3.8 }); marker('workshop', 0, V(17.4, 2.1, -17.5));
     [av, hammer, glowPiece, cv, pipe, vice].forEach((o) => o.traverse ? o.traverse((m) => m.isMesh && pick(m, 'workshop', 0)) : 0);
     pickAll(g, 'workshop'); pick(hood, 'workshop', 0);
@@ -827,9 +891,32 @@ export function buildWorld(renderer) {
     zones.push({ id: 'work', x0: 9, x1: 47, z0: -42, z1: -28 });
   }
 
+  // ---------- v0.4 lived-in office details + v0.6.2 light rebalance (same number of lights, placed where people look) ----------
+  warmPt(6, 3.2, -28, 10, 12); warmPt(14, 3.7, -19, 12, 15); warmPt(12.5, 3.2, -4.5, 10, 12);
+  // office wing had no lamp of its own: three soft warm lights over the art wall (from the yard's four, which become two)
+  [-8, -20.5, -33].forEach((z) => { const l = warmPt(-16.2, 3.5, z, 7.5, 12); l.color.set(0xffc58a); });
+  [[23.5, -31], [38, -37.5]].forEach(([x, z]) => { const l = warmPt(x, 4.3, z, 22, 22); l.color.set(0xffd9a0); });
+  [[22.5, -31], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); rb(x - 0.28, 4.0, z - 0.28, x + 0.28, 4.1, z + 0.28, M.lampShade, 0.03); bbox(x - 0.24, 3.985, z - 0.24, x + 0.24, 4.0, z + 0.24, M.light); poolAt(x, z, 7, 7); blobAt(x, z, 0.5, 0.5); });
+  {
+    const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
+    // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant
+    [[-20.35, -12.6], [-20.35, -19.4], [-20.35, -26.2], [-20.35, -33.3]].forEach(([x, z], i) => {
+      const g = rolls(x, z); rb(-0.4, 0.72, -0.7, 0.4, 0.76, 0.7, M.oakTop, 0.018, g); [[-0.35, -0.65], [0.35, -0.65], [-0.35, 0.65], [0.35, 0.65]].forEach(([a, b]) => rb(a - 0.022, 0, b - 0.022, a + 0.022, 0.72, b + 0.022, M.char, 0.011, g));
+      blobAt(x, z, 1.2, 1.9); blobAt(x + 0.8, z + 0.2, 0.6, 0.6);
+      const sh = box(0.02, 0.765, -0.1, 0.5, 0.006, 0.7, M.paper, g); sh.rotation.y = 0.12 * (i - 1.5); const sh2 = box(0.1, 0.771, 0.25, 0.4, 0.004, 0.5, M.whiteInt, g); sh2.rotation.y = -0.2 + 0.1 * i;
+      const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 10), M.paper); roll.rotation.x = Math.PI / 2; roll.position.set(-0.22, 0.8, 0.0); g.add(roll);
+      bbox(0.15, 0.76, -0.62, 0.17, 1.0, -0.6, M.char, g); bbox(0.15, 1.0, -0.62, 0.17, 1.02, -0.4, M.char, g); const lamp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 12, 1, true), M.orange); lamp.position.set(0.16, 0.98, -0.34); lamp.rotation.x = Math.PI; g.add(lamp);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 10), M.copper); pot.position.set(-0.3, 0.81, 0.5); g.add(pot); const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), M.leaf); pl.position.set(-0.3, 0.93, 0.5); g.add(pl);
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
+    });
+  }
+  // v0.6.2 contact shadows in the yard and under the 365 Days stations (their content stays untouched)
+  blobAt(31.5, -33.5, 4.2, 4.2); blobAt(40, -30, 1.6, 5.4); blobAt(26, -38, 7.6, 5.6); blobAt(36, -39, 4.2, 3.6);
+  [[10.45, -4.25], [12.85, -4.2], [15.35, -4.28], [19.45, -7.85], [19.5, -5.5], [18.9, -8.9], [17.15, -8.75], [11.2, -8.55], [12.35, -8.55]].forEach(([x, z]) => blobAt(x, z, 1.5, 1.3));
+  take(snapG, true);
   // reflections: mirror the exterior group under the wet ground
   scene.updateMatrixWorld(true);
-  const batchInfo = batchStatic(batchCand, { skip: new Set(pickables) });
+  const batchInfo = batchStatic(batchCand, { skip: new Set(pickables), roots: new Set([scene, ext]), global: new Set([M.blob, M.fx, M.light, M.led, M.char, M.charInt]) });
   const mirror = ext.clone(); mirror.scale.y = -1; scene.add(mirror);
   // tree crowns stand on the lawn, not on the wet stone: no need to draw their reflection (v0.6)
   ext.children.forEach((c, i) => { if (c.userData.noMirror) mirror.children[i].visible = false; });
@@ -844,21 +931,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  // ---------- v0.4: brighter workshop + yard, lived-in office details ----------
-  warmPt(6, 3.2, -28, 10, 12); warmPt(13.5, 3.6, -24.5, 15, 14); warmPt(13.5, 3.6, -13.5, 15, 14); warmPt(12.5, 3.2, -4.5, 10, 12);
-  [[22.5, -31], [38, -38], [30, -38], [43, -30]].forEach(([x, z]) => { const l = warmPt(x, 4.2, z, 16, 17); l.color.set(0xffd9a0); });
-  [[22.5, -31], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); box(x, 4.05, z, 0.5, 0.08, 0.5, M.light); });
-  {
-    const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
-    // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant
-    [[-20.35, -12.6], [-20.35, -19.4], [-20.35, -26.2], [-20.35, -33.3]].forEach(([x, z], i) => {
-      const g = rolls(x, z); bbox(-0.4, 0.72, -0.7, 0.4, 0.76, 0.7, M.timberLight, g); [[-0.35, -0.65], [0.35, -0.65], [-0.35, 0.65], [0.35, 0.65]].forEach(([a, b]) => bbox(a - 0.025, 0, b - 0.025, a + 0.025, 0.72, b + 0.025, M.timberDark, g));
-      const sh = box(0.02, 0.765, -0.1, 0.5, 0.006, 0.7, M.paper, g); sh.rotation.y = 0.12 * (i - 1.5); const sh2 = box(0.1, 0.771, 0.25, 0.4, 0.004, 0.5, M.whiteInt, g); sh2.rotation.y = -0.2 + 0.1 * i;
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 10), M.paper); roll.rotation.x = Math.PI / 2; roll.position.set(-0.22, 0.8, 0.0); g.add(roll);
-      bbox(0.15, 0.76, -0.62, 0.17, 1.0, -0.6, M.char, g); bbox(0.15, 1.0, -0.62, 0.17, 1.02, -0.4, M.char, g); const lamp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 12, 1, true), M.orange); lamp.position.set(0.16, 0.98, -0.34); lamp.rotation.x = Math.PI; g.add(lamp);
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 10), M.copper); pot.position.set(-0.3, 0.81, 0.5); g.add(pot); const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), M.leaf); pl.position.set(-0.3, 0.93, 0.5); g.add(pl);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
-    });
-  }
   return { batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

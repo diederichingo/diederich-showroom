@@ -341,3 +341,84 @@ export function blobTex(size = 128) {
   const [c, x] = cnv(size); const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   g.addColorStop(0, 'rgba(0,0,0,0.8)'); g.addColorStop(0.5, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
 }
+
+// ---------- v0.6.2 room textures (procedural, no downloads) ----------
+// wide oak floor planks: staggered boards, grain, soft tone variation, fine dark seams
+export function plankTex(size = 512) {
+  _seed = 21; const [c, x] = cnv(size); const rows = 8, bh = size / rows;
+  for (let r = 0; r < rows; r++) {
+    let px = -rnd() * size * 0.5;
+    while (px < size) {
+      const len = size * (0.45 + rnd() * 0.5), tone = rnd();
+      const R = 196 + tone * 26, G = 152 + tone * 22, B = 102 + tone * 16;
+      x.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`; x.fillRect(px, r * bh, len, bh);
+      for (let i = 0; i < 9; i++) { const y = r * bh + 2 + rnd() * (bh - 4), a = 0.04 + rnd() * 0.08; x.strokeStyle = rnd() < 0.6 ? `rgba(110,68,32,${a})` : `rgba(240,205,160,${a})`; x.lineWidth = 0.6 + rnd() * 1.4; x.beginPath(); x.moveTo(px, y); for (let s2 = 1; s2 <= 6; s2++) x.lineTo(px + s2 * len / 6, y + Math.sin(s2 + i * 1.7) * 1.6); x.stroke(); }
+      x.fillStyle = 'rgba(70,44,22,0.55)'; x.fillRect(px, r * bh, 1.5, bh);
+      px += len;
+    }
+    x.fillStyle = 'rgba(70,44,22,0.6)'; x.fillRect(0, r * bh, size, 1.5);
+  }
+  noiseLayer(x, size, size, 2, 0.035);
+  return c;
+}
+// warm timber ceiling slats with dark shadow gaps
+export function slatTex(size = 256) {
+  _seed = 5; const [c, x] = cnv(size); x.fillStyle = '#2a1d12'; x.fillRect(0, 0, size, size);
+  const n = 8, w = size / n;
+  for (let i = 0; i < n; i++) { const t = rnd(); x.fillStyle = `rgb(${(206 + t * 22) | 0},${(160 + t * 18) | 0},${(108 + t * 14) | 0})`; x.fillRect(i * w + 2, 0, w - 4, size); for (let k = 0; k < 6; k++) { x.fillStyle = `rgba(120,76,36,${0.05 + rnd() * 0.07})`; x.fillRect(i * w + 2 + rnd() * (w - 6), 0, 1 + rnd() * 1.5, size); } }
+  return c;
+}
+// polished warm concrete with saw-cut joints (workshop hall)
+export function concreteTex(size = 512) {
+  _seed = 41; const [c, x] = cnv(size); x.fillStyle = '#a49a8c'; x.fillRect(0, 0, size, size);
+  for (let k = 0; k < 60; k++) { const g = x.createRadialGradient(rnd() * size, rnd() * size, 0, rnd() * size, rnd() * size, 30 + rnd() * 90); const a = 0.04 + rnd() * 0.06; g.addColorStop(0, rnd() < 0.5 ? `rgba(110,98,84,${a})` : `rgba(210,200,184,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, size, size); }
+  noiseLayer(x, size, size, 2, 0.06); noiseLayer(x, size, size, 1, 0.04, false);
+  x.fillStyle = 'rgba(52,46,40,0.6)'; x.fillRect(0, 0, size, 2); x.fillRect(0, 0, 2, size);
+  return c;
+}
+// dark hand-made brick (workshop walls)
+export function brickTex(size = 512) {
+  _seed = 63; const [c, x] = cnv(size); x.fillStyle = '#3b2f28'; x.fillRect(0, 0, size, size);
+  const rows = 16, bh = size / rows, bw = size / 4;
+  for (let r = 0; r < rows; r++) { const off = r % 2 ? bw / 2 : 0; for (let k = -1; k < 5; k++) { const t = rnd(); x.fillStyle = `rgb(${(122 + t * 40) | 0},${(66 + t * 22) | 0},${(46 + t * 14) | 0})`; x.fillRect(off + k * bw + 2, r * bh + 2, bw - 4, bh - 4); x.fillStyle = `rgba(30,18,12,${0.1 + rnd() * 0.2})`; x.fillRect(off + k * bw + 2, r * bh + bh - 5, bw - 4, 3); } }
+  noiseLayer(x, size, size, 2, 0.08);
+  return c;
+}
+// compacted gravel / hardstanding (yard)
+export function gravelTex(size = 256) {
+  _seed = 88; const [c, x] = cnv(size); x.fillStyle = '#6e665a'; x.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2200; i++) { const t = rnd(); x.fillStyle = `rgba(${(90 + t * 110) | 0},${(84 + t * 100) | 0},${(72 + t * 90) | 0},${0.35 + rnd() * 0.5})`; x.beginPath(); x.ellipse(rnd() * size, rnd() * size, 0.8 + rnd() * 2.2, 0.6 + rnd() * 1.6, rnd() * 3, 0, 6.283); x.fill(); }
+  return c;
+}
+// downlight wall wash: a soft scalloped cone from the ceiling (additive)
+export function washTex(w = 128, h = 256) {
+  const [c, x] = cnv(w, h); const img = x.createImageData(w, h), d = img.data;
+  for (let yy = 0; yy < h; yy++) { const t = yy / (h - 1); const spread = 0.18 + t * 0.55, fall = Math.pow(1 - t, 1.6) * Math.min(1, t * 14);
+    for (let px = 0; px < w; px++) { const u = (px / (w - 1) - 0.5) / spread; const k = fall * Math.exp(-u * u * 3.2) * 0.85, i = (yy * w + px) * 4; d[i] = 255; d[i + 1] = 196; d[i + 2] = 128; d[i + 3] = k * 255; } }
+  x.putImageData(img, 0, 0); return c;
+}
+// lit upper-floor interior seen through glass: warm ceiling band, pendant dots, desk/plant silhouettes
+export function roomBackTex(w = 1024, h = 128) {
+  _seed = 14; const [c, x] = cnv(w, h);
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffcf96'); g.addColorStop(0.18, '#e7a464'); g.addColorStop(0.6, '#8a5a34'); g.addColorStop(1, '#3a2616'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (let px = 20; px < w; px += 46 + rnd() * 40) { const rg = x.createRadialGradient(px, 8, 0, px, 8, 26); rg.addColorStop(0, 'rgba(255,240,210,0.95)'); rg.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = rg; x.fillRect(px - 26, 0, 52, 40); }
+  for (let px = 0; px < w; px += 30 + rnd() * 70) { const k = rnd(); x.fillStyle = 'rgba(40,24,14,0.75)';
+    if (k < 0.45) { x.fillRect(px, h * 0.62, 34, 4); x.fillRect(px + 3, h * 0.62, 3, h * 0.38); x.fillRect(px + 28, h * 0.62, 3, h * 0.38); }
+    else if (k < 0.7) { x.beginPath(); x.ellipse(px + 10, h * 0.6, 9, 14, 0, 0, 6.283); x.fill(); x.fillRect(px + 6, h * 0.7, 8, h * 0.3); }
+    else { x.fillRect(px, h * 0.5, 4, h * 0.5); } }
+  x.fillStyle = 'rgba(20,14,10,0.9)'; for (let px = 0; px < w; px += 256) x.fillRect(px, 0, 4, h);
+  x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(0, 0, w, h * 0.12);
+  return c;
+}
+// one additive atlas for every floor glow, light pool and wall wash = one material, one draw call
+// regions (each a third of the width): 0 = lamp glow, 1 = soft interior light pool, 2 = ceiling-down wall wash
+export function fxAtlasTex() {
+  const W3 = 128, H = 256; const [c, x] = cnv(W3 * 3, H);
+  const radial = (ox, a0, a1) => { x.save(); x.translate(ox + W3 / 2, H / 2); x.scale(1, 2); const g = x.createRadialGradient(0, 0, 1, 0, 0, W3 / 2 - 2); g.addColorStop(0, `rgba(255,190,110,${a0})`); g.addColorStop(0.5, `rgba(255,170,80,${a1})`); g.addColorStop(1, 'rgba(255,160,70,0)'); x.fillStyle = g; x.fillRect(-W3 / 2, -H / 4, W3, H / 2); x.restore(); };
+  radial(0, 0.9, 0.28); radial(W3, 0.9 * 0.42, 0.28 * 0.42);
+  const img = x.getImageData(W3 * 2, 0, W3, H), d = img.data;
+  for (let yy = 0; yy < H; yy++) { const t = yy / (H - 1); const spread = 0.18 + t * 0.55, fall = Math.pow(1 - t, 1.6) * Math.min(1, t * 14);
+    for (let px = 0; px < W3; px++) { const u = (px / (W3 - 1) - 0.5) / spread; const edge = Math.min(1, Math.min(px, W3 - 1 - px) / 6); const k = fall * Math.exp(-u * u * 3.2) * 0.85 * 0.55 * edge, i = (yy * W3 + px) * 4; d[i] = 255; d[i + 1] = 196; d[i + 2] = 128; d[i + 3] = k * 255; } }
+  x.putImageData(img, W3 * 2, 0);
+  return c;
+}

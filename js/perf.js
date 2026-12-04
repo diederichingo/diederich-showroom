@@ -15,7 +15,14 @@ export function batchStatic(meshes, o = {}) {
   let used = 0;
   for (const mesh of meshes) {
     if (!mesh.isMesh || mesh.isInstancedMesh || mesh.isSkinnedMesh || !mesh.visible || skip.has(mesh) || mesh.userData.noBatch) continue;
-    const parent = mesh.parent; if (!parent) continue;
+    let parent = mesh.parent; if (!parent) continue;
+    // v0.6.2: with o.roots, static meshes inside static groups merge into their scene-level root (far fewer draw calls)
+    // Room meshes (userData.bcell) are also split into ~12 x 7 m cells so a room only draws its own batches.
+    let cellKey = '';
+    if (o.roots && mesh.userData.bcell) { let r = parent; while (r && !o.roots.has(r) && !r.userData.noBatch) r = r.parent; if (r && o.roots.has(r)) parent = r;
+      mesh.updateWorldMatrix(true, false); const wp = new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld); cellKey = '|c' + Math.floor((wp.x + 21) / 12) + "," + Math.floor((wp.z + 3) / 7);
+      // flat decals and tiny emissive bits (o.global) are cheap to draw anywhere: one batch for the whole building
+      const ms = Array.isArray(mesh.material) ? mesh.material : [mesh.material]; if (o.global && ms.every((x) => o.global.has(x))) cellKey = ''; }
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     if (mats.some((x) => !x || x.isShaderMaterial || x.isRawShaderMaterial || x.isPointsMaterial || x.isSpriteMaterial)) continue;
     const g = mesh.geometry; if (!g || !g.attributes.position || g.morphAttributes.position) continue;
@@ -29,7 +36,7 @@ export function batchStatic(meshes, o = {}) {
     const groups = Array.isArray(mesh.material) ? (geo.groups.length ? geo.groups : [{ start: 0, count: geo.attributes.position.count, materialIndex: 0 }]) : [{ start: 0, count: geo.attributes.position.count, materialIndex: 0 }];
     for (const gr of groups) {
       const mat = mats[gr.materialIndex ?? 0]; if (!mat) continue;
-      const key = parent.uuid + '|' + mat.uuid + '|' + mesh.renderOrder + '|' + (mesh.castShadow ? 1 : 0);
+      const key = parent.uuid + '|' + mat.uuid + '|' + mesh.renderOrder + '|' + (mesh.castShadow ? 1 : 0) + cellKey;
       let b = buckets.get(key); if (!b) { b = { parent, mat, ro: mesh.renderOrder, parts: [], n: 0, meshes: new Set() }; buckets.set(key, b); }
       const cnt = Math.min(gr.count, geo.attributes.position.count - gr.start);
       b.parts.push({ geo, start: gr.start, count: cnt, m: m.clone(), nm: nm.clone(), flip }); b.n += cnt; b.meshes.add(mesh);
