@@ -86,7 +86,7 @@ export function createRoundhouseHall(W, o) {
   const roofM = fade(mat(0x5f7f4a)); const roofG = new THREE.BoxGeometry(mm(G.roof.x1 - G.roof.x0), mm(180), mm(G.roof.y1 - G.roof.y0) / Math.cos(Math.atan(G.tan))); roofG.rotateX(Math.atan(G.tan));
   const roof = new THREE.Mesh(roofG, roofM); const roofY = Y0 + mm(topAt(0)) + mm(530); root.add(roof);
   // step 6: cob wall + windows + door
-  const cobM = fade(mat(0xd9c3a0, { side: THREE.DoubleSide })); const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, mm(G.head - G.plinth.h), 64, 1, true), cobM); wall.position.y = Y0 + mm(G.plinth.h) + mm(G.head - G.plinth.h) / 2; root.add(wall);
+  const cobM = fade(mat(0xe2cfac, { side: THREE.DoubleSide, emissive: 0x4a3620, emissiveIntensity: 0.5 })); const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, mm(G.head - G.plinth.h), 64, 1, true), cobM); wall.position.y = Y0 + mm(G.plinth.h) + mm(G.head - G.plinth.h) / 2; root.add(wall);
   const glassM = fade(mat(0x1d2a38, { emissive: 0x6b4a22, emissiveIntensity: 0.6 })); const winA = [-0.9, -0.3, 0.5, 1.9, 2.6, 3.6, 4.4]; const wins = new THREE.InstancedMesh(new THREE.BoxGeometry(mm(1000), mm(1900), mm(40)), glassM, winA.length); root.add(wins);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   winA.forEach((a, i) => { q.setFromAxisAngle(up, a + Math.PI / 2); v.set(Math.cos(a) * (R + 0.01), Y0 + mm(580 + 950), -Math.sin(a) * (R + 0.01)); m4.compose(v, q, sc.set(1, 1, 1)); wins.setMatrixAt(i, m4); });
@@ -101,31 +101,31 @@ export function createRoundhouseHall(W, o) {
     const pr = p(0, 0.5, 3.2), done6 = p(5, 0.5, 4.0);
     ribbon.visible = pr > 0 && done6 < 1; ribbon.scale.x = Math.max(0.001, 2 * R * pr); ribbon.position.set(-R + R * pr, Y0 + 0.006, 0); tapeCase.visible = ribbon.visible;
     for (let i = 0; i <= pegN; i++) { const k = sm(seg(T, st[0] + 2.4 + i * 0.22, st[0] + 2.8 + i * 0.22)) * (1 - done6); const [px, pz] = pegPos[i]; setInst(pegs, i, px, Y0 + 0.08 * k, pz, 1, Math.max(0.001, k), 1); }
-    pegs.instanceMatrix.needsUpdate = true;
+    pegs.instanceMatrix.needsUpdate = true; pegs.visible = T > st[0] + 2.4 && done6 < 1;
     // 2 marking (string sweeps round the centre peg)
     const mk = p(1, 0.6, 5.4); ringTo(mk * (1 - done6) > 0 ? mk : 0); if (ring) ring.visible = done6 < 1;
     const sw = mk > 0 && mk < 1 ? mk : (T > st[0] + 3 && T < st[1] ? 0.08 : -1); string.visible = sw >= 0; if (sw >= 0) { const a = sw * Math.PI * 2; string.scale.x = R; string.position.set(Math.cos(a) * R / 2, Y0 + 0.05, -Math.sin(a) * R / 2); string.rotation.y = a; }
     // 3 foundation
     const fd = p(2, 0.4, 4.2); plinth.visible = fd > 0; plinth.scale.y = Math.max(0.001, fd); plinth.position.y = Y0 + mm(G.plinth.h) * fd / 2;
-    allPosts.forEach(([hx, hy], i) => { const k = sm(seg(T, st[2] + 2.5 + i * 0.12, st[2] + 3.2 + i * 0.12)); const [lx, lz] = H(hx, hy); setInst(foot, i, lx, Y0 + mm(125) * k, lz, 1, Math.max(0.001, k), 1); }); foot.instanceMatrix.needsUpdate = true;
+    allPosts.forEach(([hx, hy], i) => { const k = sm(seg(T, st[2] + 2.5 + i * 0.12, st[2] + 3.2 + i * 0.12)); const [lx, lz] = H(hx, hy); setInst(foot, i, lx, Y0 + mm(125) * k, lz, 1, Math.max(0.001, k), 1); }); foot.instanceMatrix.needsUpdate = true; foot.visible = T > st[2] + 2.5;
     // 4 frames & posts
-    allPosts.forEach(([hx, hy, top], i) => { const k = sm(seg(T, st[3] + 0.4 + i * 0.25, st[3] + 1.4 + i * 0.25)); const [lx, lz] = H(hx, hy); const h = mm(top + 200); setInst(posts, i, lx, Y0 + h * k / 2, lz, 1, Math.max(0.001, h * k), 1); }); posts.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < studN; i++) { const a = (i / studN) * Math.PI * 2, k = sm(seg(T, st[3] + 2.0 + i * 0.06, st[3] + 2.6 + i * 0.06)); setInst(studs, i, Math.cos(a) * R, Y0 + mm(G.plinth.h) + studH * k / 2, -Math.sin(a) * R, 1, Math.max(0.001, studH * k), 1); } studs.instanceMatrix.needsUpdate = true;
+    allPosts.forEach(([hx, hy, top], i) => { const k = sm(seg(T, st[3] + 0.4 + i * 0.25, st[3] + 1.4 + i * 0.25)); const [lx, lz] = H(hx, hy); const h = mm(top + 200); setInst(posts, i, lx, Y0 + h * k / 2, lz, 1, Math.max(0.001, h * k), 1); }); posts.instanceMatrix.needsUpdate = true; posts.visible = T > st[3] + 0.4;
+    for (let i = 0; i < studN; i++) { const a = (i / studN) * Math.PI * 2, k = sm(seg(T, st[3] + 2.0 + i * 0.06, st[3] + 2.6 + i * 0.06)); setInst(studs, i, Math.cos(a) * R, Y0 + mm(G.plinth.h) + studH * k / 2, -Math.sin(a) * R, 1, Math.max(0.001, studH * k), 1); } studs.instanceMatrix.needsUpdate = true; const studOn = T > st[3] + 2.0;
     const hr = p(3, 4.2, 5.2); headRing.visible = hr > 0; headRing.scale.setScalar(Math.max(0.001, 0.6 + 0.4 * hr));
     const bm = p(3, 4.6, 6.0); beams.visible = bm > 0; beams.position.y = (1 - bm) * 1.2;
     // 5 roof
     const pu = p(4, 0.4, 2.6); purl.visible = pu > 0; purl.position.y = (1 - pu) * 1.0;
     const rf = p(4, 2.6, 5.4); roof.visible = rf > 0; roof.position.y = roofY + (1 - rf) * 1.4; roofM.opacity = rf; roofM.transparent = rf < 1;
     // 6 finished
-    const fn = done6; wall.visible = fn > 0; cobM.opacity = fn; cobM.transparent = fn < 1; wins.visible = fn > 0.5; door.visible = fn > 0.5; studs.visible = fn < 1;
+    const fn = done6; wall.visible = fn > 0; cobM.opacity = fn; cobM.transparent = fn < 1; wins.visible = fn > 0.5; door.visible = fn > 0.5; studs.visible = studOn && fn < 1;
   }
   // camera path: slow orbit from the walkway side, low for measuring, higher for the roof
   const local = (x, y, z) => root.localToWorld(new THREE.Vector3(x, y, z));
   function path(T) {
     const k = sm(seg(T, 0, RH_DUR)), az = 0.25 + 1.0 * k + 0.12 * Math.sin(T * 0.25);   // world azimuth around the model, +x (walkway) to +z (entrance)
-    const r = 4.9 - 0.6 * sm(seg(T, STEP_T[0], STEP_T[1])) + 0.5 * sm(seg(T, STEP_T[3], STEP_T[5])), h = 1.7 + 1.3 * sm(seg(T, STEP_T[1], STEP_T[4]));
+    const r = 4.9 - 0.6 * sm(seg(T, STEP_T[0], STEP_T[1])) + 0.5 * sm(seg(T, STEP_T[3], STEP_T[5])) + 0.9 * sm(seg(T, STEP_T[5], STEP_T[5] + 4)), h = 1.7 + 1.3 * sm(seg(T, STEP_T[1], STEP_T[4])) - 1.75 * sm(seg(T, STEP_T[5], STEP_T[5] + 4));
     const c = new THREE.Vector3(C[0], 0, C[1] - mm(2250));
-    return { pos: new THREE.Vector3(c.x + Math.sin(az) * r, h, c.z + Math.cos(az) * r), look: new THREE.Vector3(c.x, 0.5 + 0.3 * sm(seg(T, STEP_T[3], STEP_T[5])), c.z), fov: 58 };
+    return { pos: new THREE.Vector3(c.x + Math.sin(az) * r, h, c.z + Math.cos(az) * r), look: new THREE.Vector3(c.x, 0.5 + 0.3 * sm(seg(T, STEP_T[3], STEP_T[5])) - 0.25 * sm(seg(T, STEP_T[5], STEP_T[5] + 4)), c.z), fov: 58 };
   }
   // drafting table (free-standing, tilted board, parallel ruler, lamp, stool, pencils, scale ruler)
   const DT = o.table, tg = new THREE.Group(); tg.position.set(DT[0], 0, DT[1]); tg.rotation.y = DT[2] || 0; scene.add(tg);
