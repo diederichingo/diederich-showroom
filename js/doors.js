@@ -1,6 +1,6 @@
 // Automatic glass sliding / roller doors. Closed by default; open when the visitor is within ~3 m.
 import * as THREE from 'three';
-import { DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.7';
+import { DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.8';
 
 const SENSE = 3.0;
 const OPEN_K = 5.2;
@@ -190,7 +190,7 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   addSlide({ id: 'courtyard', axis: 'x', fixed: -10, a0: -2, a1: 2, h: DOOR_H_LOBBY, pocket: true });
   addSlide({ id: 'officeWing', axis: 'z', fixed: -9, a0: -7.2, a1: -4.8, h: DOOR_H_LOBBY, pocket: true });
   addSlide({ id: 'daysWing', axis: 'z', fixed: 9, a0: -7.2, a1: -4.8, h: DOOR_H_LOBBY, pocket: true });
-  [-10, -17, -24, -31].forEach((z, i) => addSlide({ id: 'office' + i, axis: 'x', fixed: z, a0: -13, a1: -11, h: DOOR_H_WING, pocket: true }));
+  if (false) [-10, -17, -24, -31].forEach((z, i) => addSlide({ id: 'office' + i, axis: 'x', fixed: z, a0: -13, a1: -11, h: DOOR_H_WING, pocket: true }));
   addSlide({ id: 'rentalCourt', axis: 'z', fixed: -9, a0: -34.5, a1: -32.5, h: DOOR_H_WING, pocket: true });
   addSlide({ id: 'daysShop', axis: 'x', fixed: -10, a0: 13, a1: 16, h: DOOR_H_WING, pocket: true });
   addSlide({ id: 'shopCourt', axis: 'z', fixed: 9, a0: -19.5, a1: -17.5, h: DOOR_H_WING, pocket: true });

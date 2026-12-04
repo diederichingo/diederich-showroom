@@ -11,6 +11,7 @@
   "shell": "plaza-u",
   "rooms": [
     "reception",
+    "hall",
     "idea",
     "measure",
     "planning",
@@ -26,11 +27,7 @@
     "days"
   ],
   "zoneOrder": [
-    "idea",
-    "measure",
-    "planning",
-    "design",
-    "built",
+    "hall",
     "rental",
     "abundia",
     "nursery",

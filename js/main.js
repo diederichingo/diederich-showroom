@@ -1,23 +1,22 @@
 import * as THREE from 'three';
-import { POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.7';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.7';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.7';
-import { INFO_ROOMS } from './mini.js?v=0.7.7';
-import * as Art from './art.js?v=0.7.7';
-import { buildWorld } from './world.js?v=0.7.7';
-import { makeComposer } from './look.js?v=0.7.7';
-import { installLOD } from './perf.js?v=0.7.7';
-import { createDesignStory, DUR } from './story.js?v=0.7.7';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.7';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.7';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.7';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.7';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.7';
-import { createDaysCards } from './days-cards.js?v=0.7.7';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.7';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.7';
-import { storyLine } from './voice-script.js?v=0.7.7';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.7';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.8';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.8';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.8';
+import { INFO_ROOMS } from './mini.js?v=0.7.8';
+import * as Art from './art.js?v=0.7.8';
+import { buildWorld } from './world.js?v=0.7.8';
+import { makeComposer } from './look.js?v=0.7.8';
+import { installLOD } from './perf.js?v=0.7.8';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.8';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.8';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.8';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.8';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.8';
+import { createDaysCards } from './days-cards.js?v=0.7.8';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.8';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.8';
+import { storyLine } from './voice-script.js?v=0.7.8';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.8';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -630,7 +629,7 @@ function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) re
 function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer); try { localStorage.setItem('ds-help', '1'); } catch (e) { /* ignore */ } }
 
 // ---------------- process stories ("Start the process") ----------------
-const STORY_ITEMS = ['design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
+const STORY_ITEMS = ['hall', 'design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
 // v0.7.2: stories are built where their room was designed, then moved with the room (data/rooms/<id>.json "xf")
 function placeStory(id, make) {
   const xf = ROOM_XF[id]; if (!isXf(xf)) return make();
@@ -638,9 +637,9 @@ function placeStory(id, make) {
   W.scene.children.slice(s0).forEach((o) => xfObject(xf, o));
   return STORY_PATH_WORLD.has(id) ? xfStoryPath(xf, st) : st;
 }
-const story = placeStory('design', () => createDesignStory(W, (m) => W.pick(m, 'design', 0)));
-story.caps = DESIGN_STORY;
-const STORIES = { design: story, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), workshop: placeStory('workshop', () => createWorkshopStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
+// v0.7.8: the house-process hall story = the Roundhouse project building itself (js/rooms/roundhouse-build.js); captions + voice ids in data/rooms/hall.json
+const story = W.rhHall; story.caps = (DATA_ROOMS.find((r) => r.id === 'hall') || {}).story || [];
+const STORIES = { hall: story, design: story, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), workshop: placeStory('workshop', () => createWorkshopStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
 const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };
@@ -675,7 +674,7 @@ function showCaption() {
   if (changed) {
     const caps = curS().caps || [];
     const i = caps.indexOf(c);
-    const line = i >= 0 ? storyLine(SP.cur, i) : null;
+    const line = c && c.id ? { id: c.id } : (i >= 0 ? storyLine(SP.cur, i) : null);
     speak(txt, S.lang, { id: line && line.id });
   } else resumeSpeak();
 }
@@ -868,7 +867,7 @@ function journeyNext() {
   if (!nk) { J.atFinale = false; journeyInfo(); return; }
   if (nk === 'finale') { const P = JOURNEY_FINALE.pose; startGuide(JOURNEY_FINALE.room || 'reception', P, () => { J.atFinale = true; updateJBar(); zoomTo(JOURNEY_FINALE.item); }); return; }   // the finale card's intro line speaks (if voice is on)
   J.atFinale = false;
-  startGuide(nk, PRESETS[nk], () => speakJourneyArrive(nk, S.lang));
+  startGuide(nk, PRESETS[nk], () => { if (STORIES[nk] && nk === 'hall') startStory(nk); else speakJourneyArrive(nk, S.lang); });   // v0.7.8: the hall plays its six steps on arrival
 }
 function endJourney() { J.on = false; J.paused = false; J.atFinale = false; if (S.ui === 'guide') interruptGuide(); updateJBar(); }
 function interruptGuide() {
@@ -1159,6 +1158,14 @@ $('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpe
 onSpeakChange(() => { labelSpeak(); labelSetSpeak(); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
+// v0.7.8: step back / forward through a story's captions
+function storyStep(dir) {
+  if (S.ui !== 'story') return; const caps = curS().caps || []; if (!caps.length) return;
+  let i = -1; caps.forEach((c, k) => { if (SP.T >= c.t - 0.05) i = k; });
+  const j = Math.max(0, Math.min(caps.length - 1, i + dir)); if (dir > 0 && i === caps.length - 1) { endStory(true); return; }
+  SP.T = caps[j].t + 0.01; SP.paused = false; stopSpeak(); $('caption').textContent = ''; showCaption();
+}
+$('sBack').addEventListener('click', () => storyStep(-1)); $('sNext').addEventListener('click', () => storyStep(1));
 $('sReplay').addEventListener('click', () => { if (S.ui === 'story') { SP.T = 0; SP.paused = false; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov }; showCaption(); } });
 $('sPause').addEventListener('click', () => { SP.paused = !SP.paused; showCaption(); });
 $('panelClose').addEventListener('click', closePanel);
@@ -1216,7 +1223,7 @@ function frame() {
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
-  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design')) || S.item === 'animation'; tickRoomHook(z); }
+  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design' || z.id === 'hall')) || S.item === 'animation'; tickRoomHook(z); }
   W.tick(dt, t0);
   const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
@@ -1226,7 +1233,7 @@ function frame() {
 }
 
 // init
-applyLang(); resize(); story.apply(DUR); if (W.setQuality) W.setQuality(quality);
+applyLang(); resize(); story.apply(story.dur); if (W.setQuality) W.setQuality(quality);
 if (camera.aspect < 1) Object.assign(orbit, { r: 62, tx: 0, ty: 3, tz: 0, az: 0.28, el: 0.2 }); else Object.assign(orbit, { r: 48, tx: 12, tz: -12, az: 0.3, el: 0.24 });
 { const p = orbitPose(); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix(); }
 markPreset(); updateChrome();
@@ -1240,7 +1247,7 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
+window.__showroom = { endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))),
   // v0.7.4: detail groups inside the side wings only draw within 15 m (keeps the lobby and courtyard views inside the draw-call budget)

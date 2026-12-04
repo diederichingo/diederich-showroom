@@ -9,11 +9,7 @@
     -24
   ],
   "color": "#cfe6ff",
-  "pose": {
-    "x": -11.6,
-    "z": -27.5,
-    "yaw": 1.5707963267948966
-  },
+  "pose": null,
   "title": {
     "pt": "Visita virtual 3D e animação",
     "en": "3D walkthrough & animation"
@@ -26,16 +22,11 @@
     "pt": "Passo 4: percorra a casa em 3D antes de se construir.",
     "en": "Step 4: walk the house in 3D before it is built."
   },
-  "preset": {
-    "pt": "3D e animação",
-    "en": "3D & animation"
-  },
   "zoneStory": true,
   "xf": {
     "dx": 0,
     "dz": -21
   },
-  "step": "4/5",
   "miniLabel": [
     -23.4,
     4.2,
@@ -49,5 +40,7 @@
       "en": "Step four of five: walk the house in 3D, and watch the animation.",
       "pt": "Passo quatro de cinco: percorra a casa em 3D e veja a animação."
     }
-  ]
+  ],
+  "noZone": true,
+  "info": false
 }

@@ -1,15 +1,16 @@
 import * as THREE from 'three';
-import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.7';
-import { buildPieces } from './rooms/builders.js?v=0.7.7';
-import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.7';
-import * as Art from './art.js?v=0.7.7';
-import * as Look from './look.js?v=0.7.7';
-import { buildNursery } from './nursery.js?v=0.7.7';
-import { buildMiniPlaza } from './mini.js?v=0.7.7';
-import { installDoors } from './doors.js?v=0.7.7';
-import { buildDaysRoom } from './days-room.js?v=0.7.7';
-import { batchStatic } from './perf.js?v=0.7.7';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.7';
+import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.8';
+import { buildPieces } from './rooms/builders.js?v=0.7.8';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.8';
+import * as Art from './art.js?v=0.7.8';
+import * as Look from './look.js?v=0.7.8';
+import { buildNursery } from './nursery.js?v=0.7.8';
+import { buildMiniPlaza } from './mini.js?v=0.7.8';
+import { installDoors } from './doors.js?v=0.7.8';
+import { buildDaysRoom } from './days-room.js?v=0.7.8';
+import { createRoundhouseHall } from './rooms/roundhouse-build.js?v=0.7.8';
+import { batchStatic } from './perf.js?v=0.7.8';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.8';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -548,7 +549,7 @@ export function buildWorld(renderer) {
   wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)], glassPush: -0.06 });
   wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 2.9, HW, 3)] });
   wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, DOOR_H_WING), gl(-32.5, -10, 0, HW, 2.0)] });
-  roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, DOOR_H_WING), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
+  if (false) roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, DOOR_H_WING), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
   { const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]); ribbonSkipDoors(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
     [[-21, -3], [-21, -38], [-9, -38]].forEach(([cx, cz]) => addCol(cx + (cx < -15 ? 0 : -1.0), cx + (cx < -15 ? 1.0 : 0), cz + (cz < -20 ? 0 : -1.0), cz + (cz < -20 ? 1.0 : 0)));
     plate(rrPath(-21.3, -8.7, -38.3, -2.7, [R + 0.3, 0.2, R + 0.3, R + 0.3]), HW);
@@ -741,25 +742,15 @@ export function buildWorld(renderer) {
   const houseAnchor = place('design', () => {
   const houseAnchor = new THREE.Group(); houseAnchor.position.set(-16, 0.02, -6.5); houseAnchor.rotation.y = Math.PI / 2; scene.add(houseAnchor);
   {
-    cyl(-16, 0.1, -6.5, 2.35, 2.45, 0.2, M.whiteInt, scene, 40); cyl(-16, 0.205, -6.5, 2.3, 2.3, 0.01, M.led, scene, 40).visible = false; colBox(-16, -6.5, 4.4, 4.4);
+    // v0.7.8: the old platform for the invented rectangular house is gone (the roundhouse builds itself in the hall)
     [[-4.5, houseExt], [-6.5, houseInt], [-8.5, housePlan]].forEach(([z, fn], i) => frame(fn(), 1.5, 1.05, V(WALLW, 1.85, z), Math.PI / 2, 'design', { mat: M.copper }));
     // sample shelf + drawing board
     rb(-20.9, 0.7, -9.7, -20.3, 0.76, -8.9, M.oakTop, 0.02); rb(-20.85, 0, -9.65, -20.35, 0.7, -8.95, M.whiteInt, 0.03); rb(-20.7, 0.76, -9.45, -20.5, 0.94, -9.15, M.stone, 0.02); rb(-20.7, 0.76, -9.63, -20.5, 0.94, -9.48, M.timberLight, 0.02); colBox(-20.6, -9.3, 0.7, 0.9); blobAt(-20.6, -9.3, 1.1, 1.3);
     const bd = rb(-19.22, 0.5, -4.35, -19.18, 1.4, -3.05, M.paper, 0.015); bd.rotation.z = -0.25; rb(-19.375, 0, -3.725, -19.325, 0.8, -3.675, M.char, 0.02); colBox(-19.3, -3.7, 0.6, 1.4); blobAt(-19.3, -3.7, 0.9, 1.6);
-    blobAt(-16, -6.5, 5.9, 5.9); poolAt(-16, -6.5, 6.5, 6.5);
-    view('design', V(-16, 1.1, -6.5), V(1, 0, 0), { w: 4.4, h: 2.6 }, { sizeP: { w: 3.6, h: 2.6 }, minD: 3.4 }); marker('design', 0, V(-16, 2.55, -6.5));
+    view('design', V(-20.9, 1.85, -6.5), V(1, 0, 0), { w: 5.0, h: 2.2 }, { minD: 3 }); marker('design', 0, V(-20.8, 2.6, -4.0));
     pushZone('design');
   }
-  // ---------- ROUNDHOUSE portal (v0.5.1): a door in the Design room that opens the roundhouse viewer ----------
-  {
-    const PX = -12.6, PZ = -10 + TZ / 2 + 0.035;
-    const pc = document.createElement('canvas'); pc.width = 560; pc.height = 860; const pt = tex(pc);
-    langDraw.push((L) => { Art.drawRoundhousePortal(pc, L === 'pt' ? 'Projeto casa redonda' : 'Roundhouse project', L === 'pt' ? 'Toque para entrar' : 'Tap to step in'); pt.needsUpdate = true; });
-    frame(pc, 1.3, 2.0, V(PX, 1.17, PZ), 0, 'roundhouse', { mat: M.copper, border: 0.1, tex: pt });
-    bbox(PX - 0.95, 2.36, PZ - 0.04, PX + 0.95, 2.46, PZ + 0.12, M.copper); box(PX, 2.34, PZ + 0.08, 1.7, 0.03, 0.05, M.led);
-    bbox(PX - 1.0, 0, PZ + 0.0, PX + 1.0, 0.04, PZ + 0.45, M.copper);
-    view('roundhouse', V(PX, 1.3, PZ), V(0, 0, 1), { w: 2.0, h: 2.5 }, { sizeP: { w: 1.7, h: 2.5 }, minD: 2.6 }); marker('roundhouse', 0, V(PX, 2.78, PZ + 0.12));
-  }
+  // v0.7.8: the roundhouse portal is replaced by the drafting table in the hall (js/rooms/roundhouse-build.js)
   return houseAnchor;
   });
   function houseExt() { return Art.houseExt(); } function houseInt() { return Art.houseInt(); } function housePlan() { return Art.housePlan(); }
@@ -779,14 +770,14 @@ export function buildWorld(renderer) {
   // ---------- PLANNING room (R3) ----------
   place('planning', () => {
     [[Art.sheetPlan(), -2.0], [Art.sheetCut(), 0], [Art.sheetMat(), 2.0]].forEach(([c, dz]) => frame(c, 1.2, 1.6, V(WALLW, 1.85, -20.5 + dz), Math.PI / 2, 'planning', { mat: M.timberDark, border: 0.05 }));
-    rb(-19.3, 0.85, -22.2, -16.8, 0.9, -18.8, M.oakTop, 0.025); [[-19.15, -22.05], [-16.95, -22.05], [-19.15, -18.95], [-16.95, -18.95]].forEach(([x, z]) => rb(x - 0.035, 0, z - 0.035, x + 0.035, 0.85, z + 0.035, M.char, 0.017)); colBox(-18.05, -20.5, 2.6, 3.5);
-    blobAt(-18.05, -20.5, 3.4, 4.4);
-    [[-18.05, -22.75, 0], [-18.05, -18.25, Math.PI]].forEach(([x, z, ry]) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; scene.add(c); rb(-0.24, 0.44, -0.22, 0.24, 0.5, 0.22, M.sofa, 0.03, c); rb(-0.24, 0.5, -0.24, 0.24, 0.92, -0.19, M.sofa, 0.025, c); [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]].forEach(([a, b]) => rb(a - 0.015, 0, b - 0.015, a + 0.015, 0.44, b + 0.015, M.char, 0.01, c)); colBox(x, z, 0.5, 0.5); blobAt(x, z, 0.8, 0.8); });
-    const roll = cyl(-17.8, 0.96, -20.8, 0.05, 0.05, 0.8, M.paper); roll.rotation.x = Math.PI / 2; roll.rotation.z = 0.4; const sheet = bbox(-18.9, 0.9, -21.8, -18.2, 0.915, -20.8, M.paper);
-    const pen = cyl(-18.0, 0.92, -19.6, 0.008, 0.008, 0.18, M.copper); pen.rotation.x = Math.PI / 2; box(-18.5, 0.92, -19.3, 0.03, 0.01, 0.4, M.steel);
+    // v0.7.8: planning table and chairs removed (the roundhouse model stands here now)
     view('planning', V(-20.9, 1.75, -20.5), V(1, 0, 0), { w: 5.0, h: 2.1 }, { minD: 3 }); marker('planning', 0, V(-20.8, 2.85, -17.8));
     pushZone('planning');
   });
+  // ---------- v0.7.8 HOUSE-PROCESS HALL: self-building roundhouse + drafting table ----------
+  const rhHall = createRoundhouseHall(null, { scene, M, pick, tex, langDraw, colBox, blobAt, center: [-15.3, -21.6], scale: 0.34, table: [-12.7, -13.0, 0] });
+  { const n = new THREE.Vector3(0, Math.sin(0.65), Math.cos(0.65)); const c = new THREE.Vector3(-12.7, 0.93, -13.12);
+    view('roundhouse', c, n, { w: 1.6, h: 1.15 }, { sizeP: { w: 1.4, h: 1.6 }, minD: 1.6 }); marker('roundhouse', 0, new THREE.Vector3(-12.05, 1.75, -13.4)); }
   // ---------- WEBSITES room (R4) ----------
   place('websites', () => {
     frame(Art.siteMock(), 2.8, 1.75, V(WALLW, 1.8, -27.0), Math.PI / 2, 'websites', { mat: M.copper }); frame(Art.aperto(), 1.2, 0.8, V(WALLW, 1.8, -29.3), Math.PI / 2, 'websites', { mat: M.copper });
@@ -971,5 +962,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { rhHall, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

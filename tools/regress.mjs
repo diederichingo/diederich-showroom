@@ -53,11 +53,12 @@ await ev(() => { if (__showroom.S.ui === 'zoom') __showroom.exitZoom(); }); awai
 for (let i = 0; i < 24; i++) {
   const nk = await ev(() => document.getElementById('jNext').dataset.k || '');
   if (!nk) break;
-  await ev(() => { if (__showroom.S.ui === 'zoom') __showroom.exitZoom(); });
+  await ev(() => { if (__showroom.S.ui === 'zoom') __showroom.exitZoom(); if (__showroom.S.ui === 'story') __showroom.endStory(true); });
   await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 20000 }).catch(() => {});
   await ev(() => __showroom.journeyNext()); await settle();
   await page.waitForTimeout(250);
   const z = await ev(() => { const c = __showroom.camera.position; const q = __showroom.W.zones.find((q) => c.x >= q.x0 && c.x <= q.x1 && c.z >= q.z0 && c.z <= q.z1); return q ? q.id : '(none)'; });
+  const sto = nk === 'hall' ? await ev(() => ({ ui: __showroom.S.ui, cur: __showroom.SP && __showroom.SP.cur })) : null; if (sto) check('hall arrival plays the roundhouse story', sto.ui === 'story' && sto.cur === 'hall', JSON.stringify(sto));
   const fin = nk === 'finale' ? await ev(() => ({ ui: __showroom.S.ui, item: __showroom.S.item })) : null;
   res.journey.push({ want: nk, at: nk === 'finale' && z === 'reception' ? 'finale' : z, ...(fin ? { fin } : {}) });
 }

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const HW = 4.4, HL = 5.4, R = 2.5;
 // v0.7: room list, rectangles and colours come from the registry (data/rooms/*.json)
-import { INFO_ROOMS, ROOM_BOX, ROOM_COL, ROOM_WING, MINI_LABEL } from './engine/adapter-legacy.js?v=0.7.7';
+import { INFO_ROOMS, ROOM_BOX, ROOM_COL, ROOM_WING, MINI_LABEL } from './engine/adapter-legacy.js?v=0.7.8';
 const ROOM_KEYS = INFO_ROOMS.filter((k) => ROOM_BOX[k]);
 export { INFO_ROOMS };
 
@@ -161,7 +161,7 @@ export function buildMiniPlaza(A) {
   wallBox(-21, 0, -38.15, -9, HW, -37.85, M.white, wingL);
   wallBox(-9.15, 0, -38, -8.85, HW, -10, M.white, wingL);
   glassBand('z', -9, -36, -10, 0.05, HW, wingL);
-  [-10, -17, -24, -31].forEach((z) => wallBox(-21, 0, z - 0.08, -9, HW - 0.15, z + 0.08, M.whiteInt, wingL));
+  // v0.7.8: the west wing is one open hall (no partitions)
   {
     const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]);
     ribbon(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glassFront, wingL);

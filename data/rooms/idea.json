@@ -9,12 +9,7 @@
     -3
   ],
   "color": "#cfe6ff",
-  "step": "1/5",
-  "pose": {
-    "x": -11.6,
-    "z": -6.5,
-    "yaw": 1.5707963267948966
-  },
+  "pose": null,
   "miniLabel": [
     -23.4,
     4.2,
@@ -27,10 +22,6 @@
   "tag": {
     "pt": "1 · Ideia",
     "en": "1 · Idea"
-  },
-  "preset": {
-    "pt": "Ideia",
-    "en": "Idea"
   },
   "line": {
     "pt": "Passo 1: como quer viver, o que tem, o que a terra dá.",
@@ -54,10 +45,9 @@
       "px": 900,
       "data": {
         "pal": "paper",
-        "step": "1",
         "kicker": {
-          "en": "Step 1 of 5",
-          "pt": "Passo 1 de 5"
+          "en": "Where it starts",
+          "pt": "Onde começa"
         },
         "title": {
           "en": "The idea",
@@ -281,5 +271,7 @@
       "en": "Step one of five: the idea.",
       "pt": "Passo um de cinco: a ideia."
     }
-  ]
+  ],
+  "noZone": true,
+  "info": false
 }

@@ -9,12 +9,7 @@
     -31
   ],
   "color": "#cfe6ff",
-  "step": "5/5",
-  "pose": {
-    "x": -12.2,
-    "z": -34.5,
-    "yaw": 1.5707963267948966
-  },
+  "pose": null,
   "miniLabel": [
     -23.4,
     4.2,
@@ -27,10 +22,6 @@
   "tag": {
     "pt": "5 · Construída",
     "en": "5 · Built"
-  },
-  "preset": {
-    "pt": "Construída",
-    "en": "Built house"
   },
   "line": {
     "pt": "Passo 5: a casa real, depois de percorrida em 3D.",
@@ -54,10 +45,10 @@
       "px": 900,
       "data": {
         "pal": "paper",
-        "step": "5",
+        "step": "6",
         "kicker": {
-          "en": "Step 5 of 5",
-          "pt": "Passo 5 de 5"
+          "en": "Step 6 of 6",
+          "pt": "Passo 6 de 6"
         },
         "title": {
           "en": "The built house",
@@ -213,5 +204,7 @@
       "en": "Step five of five: the built house.",
       "pt": "Passo cinco de cinco: a casa construída."
     }
-  ]
+  ],
+  "noZone": true,
+  "info": false
 }

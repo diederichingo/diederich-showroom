@@ -9,12 +9,7 @@
     -10
   ],
   "color": "#cfe6ff",
-  "step": "2/5",
-  "pose": {
-    "x": -12.2,
-    "z": -13.5,
-    "yaw": 1.5707963267948966
-  },
+  "pose": null,
   "miniLabel": [
     -23.4,
     4.2,
@@ -27,10 +22,6 @@
   "tag": {
     "pt": "2 · Medir",
     "en": "2 · Measuring"
-  },
-  "preset": {
-    "pt": "Medir",
-    "en": "Measuring"
   },
   "line": {
     "pt": "Passo 2: as medidas reais, no local.",
@@ -54,27 +45,27 @@
       "px": 900,
       "data": {
         "pal": "paper",
-        "step": "2",
+        "step": "1",
         "kicker": {
-          "en": "Step 2 of 5",
-          "pt": "Passo 2 de 5"
+          "en": "Step 1 of 6",
+          "pt": "Passo 1 de 6"
         },
         "title": {
           "en": "Measuring",
           "pt": "Medir"
         },
         "body": {
-          "en": "Before drawing to scale, I take the measurements on site when the job needs it: the land, the levels and anything already standing.",
-          "pt": "Antes de desenhar à escala, faço as medições no local quando o trabalho o pede: o terreno, os níveis e tudo o que já existe."
+          "en": "The measures are taken on site, or they come from the client's existing technical drawings, which I analyse and build from.",
+          "pt": "As medidas são tiradas no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo."
         },
         "list": [
           {
-            "en": "Plot, slopes and levels",
-            "pt": "Terreno, inclinações e níveis"
+            "en": "On site: plot, slopes, levels, anything already standing",
+            "pt": "No terreno: lote, inclinações, níveis, tudo o que já existe"
           },
           {
-            "en": "Existing walls and openings",
-            "pt": "Paredes e vãos existentes"
+            "en": "From drawings: plans, sections and elevations the client already has",
+            "pt": "A partir de desenhos: plantas, cortes e alçados que o cliente já tem"
           },
           {
             "en": "Sizes checked twice",
@@ -101,90 +92,10 @@
       "px": 800,
       "data": {
         "label": {
-          "en": "Measuring on site",
-          "pt": "Medições no local"
+          "en": "Measuring on site · or from the client's drawings",
+          "pt": "Medições no terreno · ou a partir dos desenhos do cliente"
         }
       }
-    },
-    {
-      "type": "box",
-      "min": [
-        -16.55,
-        0.0,
-        -15.55
-      ],
-      "max": [
-        -16.45,
-        0.5,
-        -15.45
-      ],
-      "mat": "char",
-      "r": 0.01,
-      "item": "measure"
-    },
-    {
-      "type": "box",
-      "min": [
-        -16.55,
-        0.5,
-        -15.55
-      ],
-      "max": [
-        -16.45,
-        1.0,
-        -15.45
-      ],
-      "mat": "char",
-      "r": 0.01,
-      "item": "measure"
-    },
-    {
-      "type": "box",
-      "min": [
-        -16.55,
-        1.0,
-        -15.55
-      ],
-      "max": [
-        -16.45,
-        1.5,
-        -15.45
-      ],
-      "mat": "char",
-      "r": 0.01,
-      "item": "measure"
-    },
-    {
-      "type": "box",
-      "min": [
-        -16.55,
-        1.5,
-        -15.55
-      ],
-      "max": [
-        -16.45,
-        2.0,
-        -15.45
-      ],
-      "mat": "char",
-      "r": 0.01,
-      "item": "measure"
-    },
-    {
-      "type": "box",
-      "min": [
-        -16.7,
-        0,
-        -15.7
-      ],
-      "max": [
-        -16.3,
-        0.04,
-        -15.3
-      ],
-      "mat": "char",
-      "col": true,
-      "r": 0.01
     }
   ],
   "views": [
@@ -264,5 +175,7 @@
       "en": "Step two of five: measuring.",
       "pt": "Passo dois de cinco: medir."
     }
-  ]
+  ],
+  "noZone": true,
+  "info": false
 }

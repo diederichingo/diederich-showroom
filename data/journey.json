@@ -1,12 +1,8 @@
 {
   "id": "main",
-  "note": "Guided journey stops after the reception/info point, in order (Tom 4 Dec): 5 house rooms, nature, a quick yard stop, crafts, websites, 365, then the finale in the lobby.",
+  "note": "Guided journey (Tom 4 Dec, v0.7.8): reception > house-process hall (self-building roundhouse) > nature > quick yard stop > crafts > websites > 365 > finale.",
   "stops": [
-    "idea",
-    "measure",
-    "planning",
-    "design",
-    "built",
+    "hall",
     "nursery",
     "work",
     "workshop",

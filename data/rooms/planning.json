@@ -9,11 +9,7 @@
     -17
   ],
   "color": "#cfe6ff",
-  "pose": {
-    "x": -12.2,
-    "z": -20.5,
-    "yaw": 1.5707963267948966
-  },
+  "pose": null,
   "title": {
     "pt": "Planeamento de projeto",
     "en": "Project planning"
@@ -26,13 +22,8 @@
     "pt": "Desenhos, licenças e o caminho até ao licenciamento.",
     "en": "Drawings, licences and the path to a building permit."
   },
-  "preset": {
-    "pt": "Planos",
-    "en": "Plans"
-  },
   "xf": null,
   "storyPath": "world",
-  "step": "3/5",
   "voice": [
     {
       "id": "journey-arrive-plans",
@@ -41,5 +32,7 @@
       "en": "Step three of five: the plans, the drawings and the path to a permit.",
       "pt": "Passo três de cinco: os planos, os desenhos e o caminho até ao licenciamento."
     }
-  ]
+  ],
+  "noZone": true,
+  "info": false
 }

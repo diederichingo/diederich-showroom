@@ -1,0 +1,168 @@
+{
+  "id": "hall",
+  "wing": "west",
+  "slot": "LW",
+  "box": [
+    -21,
+    -9,
+    -38,
+    -3
+  ],
+  "color": "#ffd7a8",
+  "pose": {
+    "x": -10.6,
+    "z": -8.0,
+    "yaw": 0.34
+  },
+  "miniLabel": [
+    -23.4,
+    4.2,
+    -20.5
+  ],
+  "title": {
+    "en": "House process hall",
+    "pt": "Sala do processo da casa"
+  },
+  "tag": {
+    "en": "House process",
+    "pt": "Processo da casa"
+  },
+  "line": {
+    "en": "One hall: from the idea to the finished house, with the Roundhouse project building itself on the floor.",
+    "pt": "Uma sala: da ideia à casa acabada, com o Projeto casa redonda a construir-se no chão."
+  },
+  "preset": {
+    "en": "House process",
+    "pt": "Processo da casa"
+  },
+  "xf": null,
+  "story": [
+    {
+      "t": 0.6,
+      "id": "rh-step-1-measure",
+      "en": "Step 1 · Measuring. The measures are taken on site, or from the client's existing technical drawings, which I analyse and build from.",
+      "pt": "Passo 1 · Medir. As medidas tiram-se no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo."
+    },
+    {
+      "t": 7.6,
+      "id": "rh-step-2-circle",
+      "en": "Step 2 · Marking the circle. A string from the centre peg draws the five-metre radius on the ground.",
+      "pt": "Passo 2 · Marcar o círculo. Um fio preso à estaca do centro desenha no chão o raio de cinco metros."
+    },
+    {
+      "t": 14.6,
+      "id": "rh-step-3-foundation",
+      "en": "Step 3 · Foundation. A plinth all the way round, and a footing under every post.",
+      "pt": "Passo 3 · Fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste."
+    },
+    {
+      "t": 21.6,
+      "id": "rh-step-4-frames",
+      "en": "Step 4 · Wood frames and posts. Nine posts carry the beams, and a timber frame follows the circle.",
+      "pt": "Passo 4 · Estrutura de madeira e postes. Nove postes seguram as vigas, e uma estrutura de madeira segue o círculo."
+    },
+    {
+      "t": 28.6,
+      "id": "rh-step-5-roof",
+      "en": "Step 5 · The roof. One gentle slope of seven degrees, on purlins over the beams.",
+      "pt": "Passo 5 · O telhado. Uma só água, suave, de sete graus, sobre madres apoiadas nas vigas."
+    },
+    {
+      "t": 35.6,
+      "id": "rh-step-6-finished",
+      "en": "Step 6 · The finished house. At the drafting table you can walk inside it in 3D.",
+      "pt": "Passo 6 · A casa acabada. Na mesa de desenho pode entrar nela em 3D."
+    }
+  ],
+  "items": {
+    "hall": {
+      "title": {
+        "en": "The house process",
+        "pt": "O processo da casa"
+      },
+      "short": {
+        "en": "This hall follows a house from the first idea to the finished building. On the floor the Roundhouse project builds itself in six steps: measuring, marking the circle, foundation, wood frames and posts, roof, finished house. Press Start to watch it, and step back or forward at any time.",
+        "pt": "Esta sala segue uma casa desde a primeira ideia até ao edifício acabado. No chão, o Projeto casa redonda constrói-se em seis passos: medir, marcar o círculo, fundação, estrutura de madeira e postes, telhado, casa acabada. Carregue em Começar para ver, e recue ou avance quando quiser."
+      },
+      "sections": [
+        {
+          "k": "poss",
+          "h": {
+            "en": "In this hall",
+            "pt": "Nesta sala"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "**The idea**: the first wall, where every project starts.",
+                  "**Measuring**: on site, or from the client's existing technical drawings.",
+                  "**The drafting table**: the Roundhouse project, a project I'm working on now. Tap the drawing to walk inside it in 3D.",
+                  "**Plans and 3D**: drawings, still views and the animation on the walls.",
+                  "**The built house**: the last wall, with photos to come."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "**A ideia**: a primeira parede, onde cada projeto começa.",
+                  "**Medir**: no terreno, ou a partir dos desenhos técnicos que o cliente já tem.",
+                  "**A mesa de desenho**: o Projeto casa redonda, um projeto em curso. Toque no desenho para entrar nele em 3D.",
+                  "**Planos e 3D**: desenhos, imagens e a animação nas paredes.",
+                  "**A casa construída**: a última parede, com fotografias em breve."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    }
+  },
+  "voice": [
+    {
+      "id": "room-hall-intro",
+      "intro": "hall",
+      "en": "This hall follows a house from the idea to the finished building. Watch the Roundhouse project build itself on the floor, in six steps.",
+      "pt": "Esta sala segue uma casa desde a ideia até ao edifício acabado. Veja o Projeto casa redonda a construir-se no chão, em seis passos."
+    },
+    {
+      "id": "journey-arrive-hall",
+      "arrive": "hall",
+      "replace": true,
+      "en": "The house process: six steps, from measuring to the finished house.",
+      "pt": "O processo da casa: seis passos, desde as medições até à casa acabada."
+    },
+    {
+      "id": "rh-step-1-measure",
+      "en": "Step 1 · Measuring. The measures are taken on site, or from the client's existing technical drawings, which I analyse and build from.",
+      "pt": "Passo 1 · Medir. As medidas tiram-se no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo."
+    },
+    {
+      "id": "rh-step-2-circle",
+      "en": "Step 2 · Marking the circle. A string from the centre peg draws the five-metre radius on the ground.",
+      "pt": "Passo 2 · Marcar o círculo. Um fio preso à estaca do centro desenha no chão o raio de cinco metros."
+    },
+    {
+      "id": "rh-step-3-foundation",
+      "en": "Step 3 · Foundation. A plinth all the way round, and a footing under every post.",
+      "pt": "Passo 3 · Fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste."
+    },
+    {
+      "id": "rh-step-4-frames",
+      "en": "Step 4 · Wood frames and posts. Nine posts carry the beams, and a timber frame follows the circle.",
+      "pt": "Passo 4 · Estrutura de madeira e postes. Nove postes seguram as vigas, e uma estrutura de madeira segue o círculo."
+    },
+    {
+      "id": "rh-step-5-roof",
+      "en": "Step 5 · The roof. One gentle slope of seven degrees, on purlins over the beams.",
+      "pt": "Passo 5 · O telhado. Uma só água, suave, de sete graus, sobre madres apoiadas nas vigas."
+    },
+    {
+      "id": "rh-step-6-finished",
+      "en": "Step 6 · The finished house. At the drafting table you can walk inside it in 3D.",
+      "pt": "Passo 6 · A casa acabada. Na mesa de desenho pode entrar nela em 3D."
+    }
+  ]
+}
