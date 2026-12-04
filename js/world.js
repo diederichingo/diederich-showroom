@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { zoneOf, ROOM_XF } from './engine/adapter-legacy.js?v=0.7.2';
-import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.2';
-import * as Art from './art.js?v=0.7.2';
-import * as Look from './look.js?v=0.7.2';
-import { buildNursery } from './nursery.js?v=0.7.2';
-import { buildMiniPlaza } from './mini.js?v=0.7.2';
-import { installDoors } from './doors.js?v=0.7.2';
-import { buildDaysRoom } from './days-room.js?v=0.7.2';
-import { batchStatic } from './perf.js?v=0.7.2';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.2';
+import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.3';
+import { buildPieces } from './rooms/builders.js?v=0.7.3';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.3';
+import * as Art from './art.js?v=0.7.3';
+import * as Look from './look.js?v=0.7.3';
+import { buildNursery } from './nursery.js?v=0.7.3';
+import { buildMiniPlaza } from './mini.js?v=0.7.3';
+import { installDoors } from './doors.js?v=0.7.3';
+import { buildDaysRoom } from './days-room.js?v=0.7.3';
+import { batchStatic } from './perf.js?v=0.7.3';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.3';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -581,7 +582,7 @@ export function buildWorld(renderer) {
   // v0.6.2 workshop hall: dark timber ceiling with steel beams, industrial pendants with pools of light, washes on the brick
   ceil(rrPath(9, 21, -38, -10, [0, 0, R, R]), M.charInt);
   [-14, -19.5, -25, -31.5].forEach((z) => { bbox(9.1, HW - 0.34, z - 0.09, 20.9, HW - 0.012, z + 0.09, M.char); bbox(9.1, HW - 0.36, z - 0.16, 20.9, HW - 0.33, z + 0.16, M.char); });
-  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [15.5, -33.0]].forEach(([x, z]) => {
+  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [14.8, -35.9]].forEach(([x, z]) => {   // v0.7.3: R3 pendant moved over the Websites desk
     const sh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.26, 20, 1, true), M.lampShade); sh.position.set(x, 2.95, z); scene.add(sh);
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.27, 20), M.light); d.rotation.x = Math.PI / 2; d.position.set(x, 2.83, z); scene.add(d);
     cyl(x, 3.68, z, 0.008, 0.008, 1.2, M.char, scene, 4); poolAt(x, z, 3.6, 3.6);
@@ -910,14 +911,14 @@ export function buildWorld(renderer) {
 
   // ---------- DIGGER WORK stall (R8) + yard ----------
   place('work', () => {
-    const stallSign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.2), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Trabalho no terreno', 'Work on the land', '#1c2a22', '#e8d9b4')), toneMapped: false })); stallSign.rotation.y = -Math.PI / 2; stallSign.position.set(20.86, 3.95, -32.5); scene.add(stallSign); pick(stallSign, 'work', 1);
+    const stallSign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.2), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Trabalho no terreno', 'Work on the land', '#1c2a22', '#e8d9b4')), toneMapped: false })); stallSign.rotation.y = -Math.PI / 2; stallSign.position.set(20.86, 3.95, -32.5); // v0.7.3: the sign now hangs only on the yard side (template mesh, not added)
     const sg2 = stallSign.clone(); sg2.rotation.y = Math.PI / 2; sg2.position.set(21.15, 3.95, -32.5); scene.add(sg2); pick(sg2, 'work', 1);
     [[-35, 1], [-29.5, 1]].forEach(([z]) => bbox(20.9, 0, z - 0.1, 21.2, 3.9, z + 0.1, M.charInt)); bbox(20.9, 3.8, -35.1, 21.2, 4.4, -29.4, M.charInt);
-    [[13, -36], [13, -30.5]].forEach(([x, z]) => { bbox(x - 0.2, 0.0, z - 0.2, x + 0.2, 0.25, z + 0.2, M.char); }); // mud mats
-    bbox(14, 0.02, -34.5, 18, 0.05, -33.0, M.rubber); bbox(14, 0.02, -31.0, 18, 0.05, -29.5, M.rubber);
-    // chalkboard
-    const cb = document.createElement('canvas'); cb.width = 800; cb.height = 500; const cx = cb.getContext('2d'); cx.fillStyle = '#25302a'; cx.fillRect(0, 0, 800, 500); cx.strokeStyle = '#a9855a'; cx.lineWidth = 14; cx.strokeRect(7, 7, 786, 486); cx.fillStyle = '#efe9d6'; cx.font = '700 58px Georgia, serif'; cx.textAlign = 'center'; cx.fillText('Trabalho no terreno', 400, 150); cx.font = '44px Georgia, serif'; cx.fillText('Work on the land', 400, 220); cx.font = '34px sans-serif'; cx.fillText('com operador · with operator', 400, 320);
-    const cm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: tex(cb), toneMapped: false })); cm.position.set(9.0 + TZ / 2 + 0.04, 1.8, -29.6); cm.rotation.y = Math.PI / 2; scene.add(cm); pick(cm, 'work', 1);
+    // v0.7.3: stall mud mats, rubber mats and chalkboard removed (the room is now Websites)
+
+
+
+
     // yard machine, rack with attachments, working mound
     const dg = makeDigger(); dg.position.set(31.5, 0.02, -33.5); dg.rotation.y = Math.PI * 0.85; scene.add(dg); pickAll(dg, 'work', 0); colBox(31.5, -33.5, 2.6, 2.6); ref('work').machine = dg;
     const rack = new THREE.Group(); rack.position.set(40, 0, -30); scene.add(rack); bbox(-0.4, 0.28, -2.2, 0.4, 0.34, 2.2, M.charInt, rack); [-2.1, 2.1].forEach((dz) => bbox(-0.3, 0, dz - 0.03, 0.3, 0.28, dz + 0.03, M.charInt, rack));
@@ -925,9 +926,13 @@ export function buildWorld(renderer) {
     const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.soil); mound.scale.set(3.2, 1.0, 2.4); mound.position.set(26, 0.02, -38); scene.add(mound); colBox(26, -38, 4.2, 3);
     const gravel = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0x8e8a80, { roughness: 1 })); gravel.scale.set(1.8, 0.7, 1.6); gravel.position.set(36, 0.02, -39); scene.add(gravel);
     bbox(33.5, 0.0, -28, 33.7, 1.1, -27.8, M.timberDark); // stake
-    view('work', V(31.5, 1.0, -33.5), V(-1, 0, 0.0), { w: 4.2, h: 2.4 }, { minD: 6 }); view('work', V(21.0, 3.95, -32.5), V(-1, 0, 0), { w: 3.8, h: 1.4 }, { minD: 5 }); marker('work', 0, V(31.5, 2.7, -33.5));
+    view('work', V(31.5, 1.0, -33.5), V(-1, 0, 0.0), { w: 4.2, h: 2.4 }, { minD: 6 }); view('work', V(21.3, 3.95, -32.5), V(1, 0, 0), { w: 3.8, h: 1.4 }, { minD: 5 }); marker('work', 0, V(31.5, 2.7, -33.5));
     zones.push(zoneOf('work'));
   });
+
+  // ---------- v0.7.3 data-driven pieces (wall panels, placeholders, browser frames, simple furniture) ----------
+  const pieceCtx = { scene, M, frame, view, marker, colBox, blobAt, tex, langDraw, rb, pick };
+  for (const r of DATA_ROOMS) if (r.pieces || r.views || r.markers) buildPieces(pieceCtx, r);
 
   // ---------- v0.4 lived-in office details + v0.6.2 light rebalance (same number of lights, placed where people look) ----------
   warmPt(6, 3.2, -28, 10, 12); warmPt(14, 3.7, -19, 12, 15); warmPt(12.5, 3.2, -4.5, 10, 12);

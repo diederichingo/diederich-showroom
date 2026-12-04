@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const HW = 4.4, HL = 5.4, R = 2.5;
 // v0.7: room list, rectangles and colours come from the registry (data/rooms/*.json)
-import { INFO_ROOMS, ROOM_BOX, ROOM_COL } from './engine/adapter-legacy.js?v=0.7.2';
+import { INFO_ROOMS, ROOM_BOX, ROOM_COL, ROOM_WING, MINI_LABEL } from './engine/adapter-legacy.js?v=0.7.3';
 const ROOM_KEYS = INFO_ROOMS.filter((k) => ROOM_BOX[k]);
 export { INFO_ROOMS };
 
@@ -255,18 +255,14 @@ export function buildMiniPlaza(A) {
   const leadMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, toneMapped: false });
   ROOM_KEYS.forEach((key) => {
     const [x0, x1, z0, z1] = ROOM_BOX[key];
-    const h = key === 'work' || key === 'nursery' || key === 'abundia' ? 2.2 : 3.15;
+    const wing = ROOM_WING[key]; const h = wing === 'yard' || wing === 'middle' ? 2.2 : 3.15;   // v0.7: from data
     const mat = new THREE.MeshStandardMaterial({ color: ROOM_COL[key], emissive: ROOM_COL[key], emissiveIntensity: 0.35, roughness: 0.45, transparent: true, opacity: 0.18, depthWrite: false });
     const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 - 0.2, h, z1 - z0 - 0.2), mat);
     const bx = (x0 + x1) / 2, bz = (z0 + z1) / 2, by = h / 2 + 0.04;
     b.position.set(bx, by, bz);
     b.userData.room = key;
     pick(b, 'info', 0);
-    const parent = (key === 'design' || key === 'animation' || key === 'planning' || key === 'websites' || key === 'rental') ? wingL
-      : (key === 'days' || key === 'workshop') ? wingR
-        : key === 'work' ? yard
-          : key === 'reception' ? lobbyG
-            : court;
+    const parent = wing === 'west' ? wingL : wing === 'east' ? wingR : wing === 'yard' ? yard : wing === 'lobby' ? lobbyG : court;
     parent.add(b);
     rooms[key] = b;
     roomBase[key] = { x: bx, y: by, z: bz, sx: 1, sy: 1, sz: 1, h };
@@ -277,7 +273,7 @@ export function buildMiniPlaza(A) {
     parent.add(hb); pick(hb, 'info', 0); roomPick[key] = hb;
     const c = document.createElement('canvas'); c.width = 768; c.height = 192; labelCanvases[key] = c;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
-    const lp = LAB_POS[key] || [bx, h + 3.6, bz];
+    const lp = MINI_LABEL[key] || LAB_POS[key] || [bx, h + 3.6, bz];
     sp.scale.set(LAB_W, LAB_H, 1); sp.position.set(lp[0], lp[1], lp[2]); sp.renderOrder = 8; sp.visible = false;
     sp.userData.room = key; parent.add(sp); labels[key] = sp; pick(sp, 'info', 0);
     const g = new THREE.BufferGeometry();
@@ -442,7 +438,7 @@ export function buildMiniPlaza(A) {
           tmp.copy(worldBase);
         }
         b.position.lerp(tmp, 0.2);
-        const lp = LAB_POS[k];
+        const lp = MINI_LABEL[k] || LAB_POS[k];
         if (lp) labels[k].position.set(lp[0], lp[1] + (on ? 1.1 : 0), lp[2]);
         const tgtLabS = on ? 1.18 : 1;
         const ls = labels[k].userData.s ?? 1;

@@ -14,3 +14,4 @@ Base: v0.6.6 e5a2e6f. Plan: /workspace/christina-showroom/layout-v07-plan.md (§
 - v0.7.0: regress/lint/bump tools, baselines tools/baseline/regress-v070-{desktop,phone}.json (phone reception 333, nursery 238). 365 date fixed.
 - v0.7.1: registry/adapter/data files; text identical; draw calls identical.
 - v0.7.2: place()/placeStory transforms (identity). Proof shot screens/v072/proof_websites_xf_R3.png
+- v0.7.3: websites->R3 north wall (xf rot -PI/2 dx -12.5 dz -17), rental kiosk in yard (xf rot PI about 12.32,-35.75), story corner composite board, light panels. Phone abundia 176->193 WARN (moved rooms now in frustum), worst view reception 307 < 333.

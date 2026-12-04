@@ -213,8 +213,8 @@
    "pt": "Sítios web e Aperto"
   },
   "rental": {
-   "en": "Digger rental desk",
-   "pt": "Balcão de aluguer da escavadora"
+   "en": "Digger rental kiosk (yard)",
+   "pt": "Quiosque de aluguer da escavadora (pátio)"
   },
   "nursery": {
    "en": "Garden nursery (courtyard)",
@@ -229,8 +229,8 @@
    "pt": "365 Days"
   },
   "workshop": {
-   "en": "Metal workshop",
-   "pt": "Oficina de metal"
+   "en": "Metal workshop & story corner",
+   "pt": "Oficina de metal e canto da história"
   },
   "work": {
    "en": "Digger work & yard",
@@ -305,8 +305,8 @@
    "pt": "Desenhos, licenças e o caminho até ao licenciamento."
   },
   "websites": {
-   "en": "Sites and the Aperto platform.",
-   "pt": "Sítios web e a plataforma Aperto."
+   "en": "Sites, the Aperto platform, and this building.",
+   "pt": "Sítios web, a plataforma Aperto, e este edifício."
   },
   "rental": {
    "en": "Hire the digger for a day or a job.",
@@ -717,7 +717,7 @@
          "Hire by the hour or by the day, counted on the hour meter.",
          "Delivery there and back, when agreed.",
          "Attachments included as listed above.",
-         "If you need the work done for you, that is the digger stall in the workshop and the yard, not this desk."
+         "If you need the work done for you, that is the digger work in the yard, right next to this kiosk."
         ]
        }
       ],
@@ -727,7 +727,7 @@
          "Aluguer à hora ou ao dia, contado no conta-horas.",
          "Entrega, ida e volta, quando se acordar.",
          "Acessórios incluídos, como acima.",
-         "Se precisar que o trabalho seja feito por mim, isso fica na baía da escavadora na oficina e no pátio, não neste balcão."
+         "Se precisar que o trabalho seja feito por mim, isso é o trabalho com a escavadora no pátio, mesmo ao lado deste quiosque."
         ]
        }
       ]
@@ -986,6 +986,104 @@
    "visuals": [
     "attach"
    ]
+  },
+  "reveal": {
+   "title": {
+    "en": "This building is a website",
+    "pt": "Este edifício é um sítio web"
+   },
+   "short": {
+    "en": "Everything you walk through here is a website I made: the rooms, the doors, the plants and the 365 cards. It opens in the browser of a phone or a computer, in Portuguese and English, with nothing to install.",
+    "pt": "Tudo o que percorre aqui é um sítio web que eu fiz: as salas, as portas, as plantas e os cartões 365. Abre no navegador do telemóvel ou do computador, em português e inglês, sem nada para instalar."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "A site can be a page you read, or a place you walk through. I build both: clear sites that work on a phone, and walkable 3D places like this one, made from the same plans as the real thing."
+      ],
+      "pt": [
+       "Um sítio pode ser uma página que se lê, ou um lugar que se percorre. Faço os dois: sítios claros que funcionam no telemóvel, e lugares 3D que se percorrem, como este, feitos a partir dos mesmos planos que a coisa real."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "On this wall",
+      "pt": "Nesta parede"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**Aperto Plaza**: this building, in 3D, in your browser.",
+         "**365 Days**: a year toward self-sufficiency, tracked in public (echoofcoherence.world/365-days).",
+         "**Echo of Coherence**: my site for the book and the journey (echoofcoherence.world)."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**Aperto Plaza**: este edifício, em 3D, no seu navegador.",
+         "**365 Days**: um ano rumo à autossuficiência, acompanhado em público (echoofcoherence.world/365-days).",
+         "**Echo of Coherence**: o meu sítio para o livro e para o caminho (echoofcoherence.world)."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "cta",
+     "h": {
+      "en": "A website like this?",
+      "pt": "Um sítio web como este?"
+     },
+     "b": {
+      "en": [
+       "Ask me. The contact is at the bottom of the screen."
+      ],
+      "pt": [
+       "Pergunte-me. O contacto está no fundo do ecrã."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "story": {
+   "title": {
+    "en": "My story · Ingo Diederich",
+    "pt": "A minha história · Ingo Diederich"
+   },
+   "short": {
+    "en": "I trained in welding and metal work and in copper work, and I know my way around older vehicles, tractors and motorcycles. Today I build, repair and grow on a homestead in Central Portugal, and I share the journey as 365 Days.",
+    "pt": "Tenho formação em soldadura e serralharia e em trabalho de cobre, e conheço bem veículos antigos, tratores e motas. Hoje construo, reparo e cultivo numa quinta no Centro de Portugal, e partilho o caminho no 365 Days."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "In this corner",
+      "pt": "Neste canto"
+     },
+     "b": {
+      "en": [
+       "Photos and short clips of my own work will hang here: welds, copper, the forge, the land. Until they arrive, the frames are marked as placeholders."
+      ],
+      "pt": [
+       "Aqui vão ficar fotografias e pequenos vídeos do meu próprio trabalho: soldaduras, cobre, a forja, a terra. Até chegarem, as molduras estão marcadas como espaços reservados."
+      ]
+     }
+    }
+   ],
+   "visuals": []
   },
   "roundhouse": {
    "title": {

@@ -1,7 +1,7 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.7.2';
-import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.2';const L = (en, pt) => ({ en, pt });
+import { contactLine } from './config.js?v=0.7.3';
+import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.3';const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
 
@@ -33,7 +33,7 @@ export const UI = {
 };
 
 // v0.7: room titles, tags and lines live in data/rooms/*.json (registry); re-exported here under the old names.
-import { ROOMS, ROOM_TAG, ROOM_LINE } from './engine/adapter-legacy.js?v=0.7.2';
+import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.7.3';
 export { ROOMS, ROOM_TAG, ROOM_LINE };
 
 const OFFICIAL = (en, pt) => ({ k: 'official', h: L('Official plans', 'Projetos oficiais'), b: P(en, pt) });
@@ -115,8 +115,8 @@ export const ITEMS = {
     sections: [
       what(`I rent a new Rippa R10 mini-digger, about 1 tonne, with a Kubota diesel engine. It comes with a digging bucket, a hydraulic grapple, a cleaning bucket and a rake. It is well suited to rural land, gardens and tight sites, and it arrives on a trailer. This desk is for **hire without an operator**: the renter drives the machine. Bare hire without an operator does not need a contractor’s licence. Insurance and a short written agreement are part of doing this properly; that side is still being put in place, and I will only hire the machine out when it is covered.`,
         `Alugo uma mini-escavadora Rippa R10 nova, de cerca de 1 tonelada, com motor diesel Kubota. Vem com balde de escavação, garra hidráulica, balde de limpeza e ancinho. Serve bem terrenos rurais, jardins e espaços apertados, e chega em reboque. Este balcão é para o **aluguer sem operador**: quem aluga é quem conduz a máquina. O aluguer sem operador não exige alvará de empreiteiro. O seguro e um acordo escrito curto fazem parte de o fazer bem; esse lado está a ser regularizado, e só alugo a máquina quando estiver coberta.`),
-      poss([`Hire by the hour or by the day, counted on the hour meter.`, `Delivery there and back, when agreed.`, `Attachments included as listed above.`, `If you need the work done for you, that is the digger stall in the workshop and the yard, not this desk.`],
-        [`Aluguer à hora ou ao dia, contado no conta-horas.`, `Entrega, ida e volta, quando se acordar.`, `Acessórios incluídos, como acima.`, `Se precisar que o trabalho seja feito por mim, isso fica na baía da escavadora na oficina e no pátio, não neste balcão.`]),
+      poss([`Hire by the hour or by the day, counted on the hour meter.`, `Delivery there and back, when agreed.`, `Attachments included as listed above.`, `If you need the work done for you, that is the digger work in the yard, right next to this kiosk.`],
+        [`Aluguer à hora ou ao dia, contado no conta-horas.`, `Entrega, ida e volta, quando se acordar.`, `Acessórios incluídos, como acima.`, `Se precisar que o trabalho seja feito por mim, isso é o trabalho com a escavadora no pátio, mesmo ao lado deste quiosque.`]),
     ], visuals: ['attach', 'hourMeter'],
   },
   abundia: {
@@ -167,7 +167,9 @@ export const ITEMS = {
         [`Valas, pequenas plataformas e acessos.`, `Jardins e espaços apertados.`, `Movimentação de terra, gravilha ou entulho, e limpeza.`, `Preparação do terreno para uma obra posterior, quando as licenças permitirem trabalho no local.`]),
     ], visuals: ['attach'],
   },
-};
+};// v0.7: cards for data-driven pieces (data/rooms/<id>.json "items") join the same table
+Object.assign(ITEMS, DATA_ITEMS);
+
 
 // ---- process animations: design office (beats from the brief, §14.2) ----
 export const DESIGN_STORY = [
@@ -199,7 +201,7 @@ Object.assign(UI.pt, { rhOpen: 'Entrar na casa redonda', rhDetails: 'Detalhes', 
 Object.assign(UI.en, { rhOpen: 'Enter the roundhouse', rhDetails: 'Details', rhClose: 'Back to Aperto Plaza', rhLoading: 'Opening the roundhouse…' });
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.7.2';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
+import { PLANTS, NURSERY } from './plants.js?v=0.7.3';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };
 Object.assign(UI.pt, {

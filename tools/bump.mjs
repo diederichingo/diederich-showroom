@@ -3,7 +3,7 @@ import fs from 'fs';
 const NEW = process.argv[2]; if (!/^\d+\.\d+\.\d+(\.\d+)?$/.test(NEW || '')) { console.error('usage: node tools/bump.mjs X.Y.Z'); process.exit(1); }
 const OLD = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const esc = (s) => s.replace(/\./g, '\\.');
-const files = ['index.html', 'style.css', ...fs.readdirSync('js').filter((f) => f.endsWith('.js')).map((f) => 'js/' + f), ...(fs.existsSync('js/engine') ? fs.readdirSync('js/engine').map((f) => 'js/engine/' + f) : [])];
+const files = ['index.html', 'style.css', ...fs.readdirSync('js').filter((f) => f.endsWith('.js')).map((f) => 'js/' + f), ...['js/engine', 'js/rooms'].flatMap((d) => (fs.existsSync(d) ? fs.readdirSync(d).map((f) => d + '/' + f) : []))];
 let n = 0;
 for (const f of files) {
   if (!fs.existsSync(f)) continue; const s = fs.readFileSync(f, 'utf8');

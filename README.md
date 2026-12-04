@@ -92,6 +92,13 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.3 — east wing and yard (Tom's side)
+- **Websites** moved into the east wing's third room (old digger stall), on the north wall, with the reveal: *"Este edifício é, ele próprio, um sítio web que eu fiz / This building is itself a website I made."* and three browser frames (this Plaza, 365 Days, Echo of Coherence). Tap → card with what I do and "A website like this? Ask me."
+- **Story corner** in the crafts hall (east wall): "My story · Ingo Diederich" timeline from the public 365 skills list, plus labelled placeholders for a portrait and hands-at-work photos (no fake photos).
+- **Yard**: the rental desk is now a small **rental kiosk** next to the digger; the "Trabalho no terreno" sign hangs on the yard side; stall chalkboard and mats removed.
+- New data-driven pieces: `pieces` / `views` / `markers` / `items` / `voice` in `data/rooms/<id>.json`, painted by `js/rooms/art2.js`, built by `js/rooms/builders.js` (one draw call per panel). New voice ids `reveal-01-building`, `story-01-corner` (interim audio); existing ids unchanged.
+- The west wing's last two rooms are empty until v0.7.4.
+
 ## v0.7.2 — rooms can move (no visible change)
 - Every room block in `world.js` is wrapped in `place(id, …)`: it is built in its home coordinates, then moved as a whole (meshes, colliders, camera views, markers) by the `xf` in `data/rooms/<id>.json` (`{rot, px, pz, dx, dz}`, `js/engine/xf.js`). Stories move with their room (`placeStory`); stories whose camera path is in world coordinates are marked `"storyPath": "world"`.
 - All transforms are still identity: text, draw calls and regression checks identical to v0.7.0. A proof with the Websites room turned into the east wing is in `screens/v072/`.

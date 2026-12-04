@@ -1,33 +1,33 @@
 {
- "tag": "v071live",
- "vp": "desktop",
- "version": "0.7.1",
+ "tag": "v073",
+ "vp": "phone",
+ "version": "0.7.3",
  "tier": {
   "quality": "smooth",
   "level": "low",
   "tier": "low",
   "pr": 0.8,
-  "bloom": false,
+  "bloom": true,
   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "fps": 1.6,
-  "lod": 49,
+  "fps": 1,
+  "lod": 51,
   "batches": {
-   "batches": 80,
-   "merged": 816
+   "batches": 78,
+   "merged": 817
   }
  },
  "calls": {
-  "reception": 737,
-  "design": 134,
-  "animation": 107,
-  "planning": 96,
-  "websites": 120,
-  "rental": 97,
-  "nursery": 730,
-  "abundia": 272,
-  "days": 240,
-  "workshop": 129,
-  "work": 105
+  "reception": 307,
+  "design": 112,
+  "animation": 61,
+  "planning": 60,
+  "websites": 64,
+  "rental": 54,
+  "nursery": 229,
+  "abundia": 193,
+  "days": 168,
+  "workshop": 60,
+  "work": 116
  },
  "journey": [
   {

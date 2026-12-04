@@ -1,5 +1,5 @@
 {
-  "version": "0.6.6",
+  "version": "0.7.3",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -1592,6 +1592,34 @@
       "tom": {
         "en": "assets/voice/tom/en/story-work-06.mp3",
         "pt": "assets/voice/tom/pt/story-work-06.mp3"
+      }
+    },
+    {
+      "id": "reveal-01-building",
+      "location": "data/rooms/websites.json",
+      "en": "This building is itself a website I made. Everything you walk through runs in your browser, on a phone or a computer, with nothing to install.",
+      "pt": "Este edifício é, ele próprio, um sítio web que eu fiz. Tudo o que percorre corre no navegador, no telemóvel ou no computador, sem nada para instalar.",
+      "files": {
+        "en": "assets/voice/en/reveal-01-building.mp3",
+        "pt": "assets/voice/pt/reveal-01-building.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/reveal-01-building.mp3",
+        "pt": "assets/voice/tom/pt/reveal-01-building.mp3"
+      }
+    },
+    {
+      "id": "story-01-corner",
+      "location": "data/rooms/workshop.json",
+      "en": "My story. Trained in welding and in copper work, a mechanic for older vehicles, tractors and motorcycles, and now building, repairing and growing on a homestead in Central Portugal.",
+      "pt": "A minha história. Formação em soldadura e em trabalho de cobre, mecânico de veículos antigos, tratores e motas, e agora a construir, reparar e cultivar numa quinta no Centro de Portugal.",
+      "files": {
+        "en": "assets/voice/en/story-01-corner.mp3",
+        "pt": "assets/voice/pt/story-01-corner.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/story-01-corner.mp3",
+        "pt": "assets/voice/tom/pt/story-01-corner.mp3"
       }
     }
   ]

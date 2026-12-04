@@ -14,8 +14,11 @@ def dump_lines():
 import { VOICE_LINES, VOICE_META } from './js/voice-script.js';
 import { HOOK_LINES } from './js/voice-data.js';
 import { sanitizeSpeak, isSpeakUnsafe } from './js/voice-sanitize.js';
+import fs from 'fs';
+const B = JSON.parse(fs.readFileSync('data/site.bundle.json', 'utf8'));
+const ROOM_LINES = Object.values(B.rooms).flatMap((r) => (r.voice || []).map((v) => ({ kind: v.intro ? 'room-intro' : 'journey-arrive', location: 'data/rooms/' + r.id + '.json', ...v })));
 const seen = new Set();
-const all = [...HOOK_LINES, ...VOICE_LINES].filter((L) => { if (seen.has(L.id)) return false; seen.add(L.id); return true; });
+const all = [...HOOK_LINES, ...VOICE_LINES, ...ROOM_LINES].filter((L) => { if (seen.has(L.id)) return false; seen.add(L.id); return true; });
 const lines = all.map((L) => {
   const en = sanitizeSpeak(L.en, 'en');
   const pt = sanitizeSpeak(L.pt, 'pt');
@@ -94,7 +97,7 @@ async def main():
     await asyncio.gather(*[one(j) for j in jobs])
 
     manifest = {
-        "version": "0.6.6",
+        "version": json.loads((ROOT / "version.json").read_text())["version"],
         "engine": "edge-tts",
         "voices": VOICES,
         "rate": RATE,

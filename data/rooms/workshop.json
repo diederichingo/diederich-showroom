@@ -15,8 +15,8 @@
     "yaw": -1.5707963267948966
   },
   "title": {
-    "pt": "Oficina de metal",
-    "en": "Metal workshop"
+    "pt": "Oficina de metal e canto da história",
+    "en": "Metal workshop & story corner"
   },
   "tag": {
     "pt": "Oficina",
@@ -30,5 +30,217 @@
     "pt": "Oficina",
     "en": "Workshop"
   },
-  "xf": null
+  "xf": null,
+  "pieces": [
+    {
+      "type": "panel",
+      "painter": "composite",
+      "item": "story",
+      "w": 3.9,
+      "h": 1.85,
+      "pos": [
+        20.845,
+        1.8,
+        -23.3
+      ],
+      "rotY": -1.5707963267948966,
+      "frame": "timber",
+      "px": 2048,
+      "data": {
+        "bg": "#3b2b1f",
+        "parts": [
+          {
+            "painter": "timeline",
+            "data": {
+              "pal": "paper",
+              "kicker": {
+                "en": "Ingo Diederich",
+                "pt": "Ingo Diederich"
+              },
+              "title": {
+                "en": "My story",
+                "pt": "A minha história"
+              },
+              "top": 0.26,
+              "items": [
+                {
+                  "what": {
+                    "en": "Welding and metal work",
+                    "pt": "Soldadura e serralharia"
+                  },
+                  "note": {
+                    "en": "Formal training and practice.",
+                    "pt": "Formação e prática."
+                  }
+                },
+                {
+                  "what": {
+                    "en": "Copper work",
+                    "pt": "Trabalho em cobre"
+                  },
+                  "note": {
+                    "en": "Formal training.",
+                    "pt": "Formação."
+                  }
+                },
+                {
+                  "what": {
+                    "en": "Mechanics",
+                    "pt": "Mecânica"
+                  },
+                  "note": {
+                    "en": "Older vehicles, tractors, motorcycles.",
+                    "pt": "Veículos antigos, tratores, motas."
+                  }
+                },
+                {
+                  "what": {
+                    "en": "Masonry and local granite",
+                    "pt": "Alvenaria e granito local"
+                  },
+                  "note": {
+                    "en": "Deepened through current building projects.",
+                    "pt": "Aprofundada nos projetos de construção atuais."
+                  }
+                },
+                {
+                  "what": {
+                    "en": "A homestead in Central Portugal",
+                    "pt": "Uma quinta no Centro de Portugal"
+                  },
+                  "note": {
+                    "en": "365 Days starts on 11 Dec 2026.",
+                    "pt": "O 365 Days começa a 11 dez 2026."
+                  }
+                }
+              ],
+              "quote": {
+                "en": "Every repair teaches something beyond mechanics.",
+                "pt": "Cada reparação ensina algo para lá da mecânica."
+              }
+            },
+            "x": 0.025,
+            "y": 0.04,
+            "w": 0.37,
+            "h": 0.92
+          },
+          {
+            "painter": "placeholder",
+            "data": {
+              "label": {
+                "en": "Portrait of Ingo",
+                "pt": "Retrato do Ingo"
+              }
+            },
+            "x": 0.425,
+            "y": 0.1,
+            "w": 0.22,
+            "h": 0.6
+          },
+          {
+            "painter": "placeholder",
+            "data": {
+              "label": {
+                "en": "Hands and tools at work",
+                "pt": "Mãos e ferramentas a trabalhar"
+              }
+            },
+            "x": 0.675,
+            "y": 0.16,
+            "w": 0.3,
+            "h": 0.42
+          }
+        ]
+      }
+    },
+    {
+      "type": "box",
+      "min": [
+        19.95,
+        0,
+        -24.5
+      ],
+      "max": [
+        20.5,
+        0.46,
+        -21.1
+      ],
+      "mat": "timber",
+      "col": true,
+      "blob": true,
+      "item": "story"
+    }
+  ],
+  "views": [
+    {
+      "item": "story",
+      "center": [
+        20.845,
+        1.7,
+        -23.2
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 4.4,
+        "h": 2.3
+      },
+      "sizeP": {
+        "w": 3.2,
+        "h": 2.6
+      },
+      "minD": 3
+    }
+  ],
+  "markers": [
+    {
+      "item": "story",
+      "pos": [
+        20.744999999999997,
+        2.95,
+        -23.35
+      ]
+    }
+  ],
+  "items": {
+    "story": {
+      "title": {
+        "en": "My story · Ingo Diederich",
+        "pt": "A minha história · Ingo Diederich"
+      },
+      "short": {
+        "en": "I trained in welding and metal work and in copper work, and I know my way around older vehicles, tractors and motorcycles. Today I build, repair and grow on a homestead in Central Portugal, and I share the journey as 365 Days.",
+        "pt": "Tenho formação em soldadura e serralharia e em trabalho de cobre, e conheço bem veículos antigos, tratores e motas. Hoje construo, reparo e cultivo numa quinta no Centro de Portugal, e partilho o caminho no 365 Days."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "In this corner",
+            "pt": "Neste canto"
+          },
+          "b": {
+            "en": [
+              "Photos and short clips of my own work will hang here: welds, copper, the forge, the land. Until they arrive, the frames are marked as placeholders."
+            ],
+            "pt": [
+              "Aqui vão ficar fotografias e pequenos vídeos do meu próprio trabalho: soldaduras, cobre, a forja, a terra. Até chegarem, as molduras estão marcadas como espaços reservados."
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    }
+  },
+  "voice": [
+    {
+      "id": "story-01-corner",
+      "intro": "story",
+      "en": "My story. Trained in welding and in copper work, a mechanic for older vehicles, tractors and motorcycles, and now building, repairing and growing on a homestead in Central Portugal.",
+      "pt": "A minha história. Formação em soldadura e em trabalho de cobre, mecânico de veículos antigos, tratores e motas, e agora a construir, reparar e cultivar numa quinta no Centro de Portugal."
+    }
+  ]
 }

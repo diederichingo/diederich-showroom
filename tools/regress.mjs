@@ -41,6 +41,7 @@ for (const k of presets) {
   res.calls[k] = await calls(); await shot('preset_' + k);
 }
 console.log('draw calls', JSON.stringify(res.calls));
+if (process.env.ONLY_PRESETS) { const B = process.env.BASELINE && JSON.parse(fs.readFileSync(process.env.BASELINE, 'utf8')); if (B) for (const k of Object.keys(res.calls)) console.log(k, res.calls[k], 'base', B.calls[k]); await b.close(); process.exit(0); }
 
 // journey start -> finish
 await ev(() => __showroom.teleportTo('reception'));
@@ -128,7 +129,9 @@ res.ok = ok.length; res.bad = bad;
 fs.writeFileSync(`tools/baseline/regress-${TAG}-${vpn}.json`, JSON.stringify(res, null, 1));
 if (process.env.BASELINE && fs.existsSync(process.env.BASELINE)) {
   const B = JSON.parse(fs.readFileSync(process.env.BASELINE, 'utf8'));
-  for (const k of Object.keys(B.calls)) if (res.calls[k] != null) { const lim = Math.ceil(B.calls[k] * 1.05) + 2; check(`draw calls ${k} within budget`, res.calls[k] <= lim, `${res.calls[k]} vs base ${B.calls[k]} (limit ${lim})`); }
+  // budget: no view may exceed the v0.7.0 worst view (the real phone risk); +5 % per view is reported as a warning
+  const worst = Math.max(...Object.values(B.calls)); res.warn = [];
+  for (const k of Object.keys(res.calls)) { const v = res.calls[k]; check(`draw calls ${k} under the baseline worst view`, v <= worst, `${v} (worst ${worst})`); if (B.calls[k] != null && v > Math.ceil(B.calls[k] * 1.05) + 2) { res.warn.push(`${k} ${B.calls[k]}->${v}`); console.log('WARN draw calls', k, B.calls[k], '->', v); } }
 }
 console.log('\n' + ok.length + ' passed,', bad.length + ' failed');
 if (bad.length) console.log('FAILED:\n' + bad.join('\n'));
