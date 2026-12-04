@@ -4,9 +4,9 @@
 // that file wins (Tom's own recording, same id, no code change).
 // Fall back to speechSynthesis only when a file is missing, preferring male voices.
 // Speech never starts on its own: armSpeak() must run from a click, tap or key first.
-import { sanitizeSpeak } from './voice-sanitize.js?v=0.6.4.1';
+import { sanitizeSpeak } from './voice-sanitize.js?v=0.6.4.2';
 const STORE = 'ds-speak';
-const VER = '0.6.4.1';
+const VER = '0.6.4.2';
 const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 
 function loadPref() {
@@ -205,6 +205,10 @@ export function state() {
     voices: voices.length,
     source: audio ? 'file' : (ttsOn || (current && current.kind === 'tts') ? 'tts' : (current && current.kind === 'pending' ? 'file' : null)),
     id: current && current.id ? current.id : null,
+    src: audio ? audio.currentSrc || audio.src || null : null,
+    duration: audio && isFinite(audio.duration) ? audio.duration : null,
+    currentTime: audio ? audio.currentTime : 0,
+    ended: !!(audio && audio.ended),
   };
 }
 

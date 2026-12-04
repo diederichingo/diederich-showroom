@@ -2,9 +2,9 @@
 // readable, swipeable cards (DOM overlay synced to the 3D positions: crisp text, no extra draw calls).
 // EN = source, PT = PT-DRAFT (native check). No prices.
 import * as THREE from 'three';
-import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.4.1';
-import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech } from './speak.js?v=0.6.4.1';
-import { CARD_BY_BOARD } from './voice-script.js?v=0.6.4.1';
+import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.4.2';
+import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.6.4.2';
+import { CARD_BY_BOARD } from './voice-script.js?v=0.6.4.2';
 
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
@@ -96,17 +96,25 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
     const k = st.cards[st.cur]; if (!k) return '';
     const n = NARR[k.id]; return n ? tx(n()) : (daysCard(k.id, lang()).short.split('. ')[0] || '');
   }
+  function filePlaying() {
+    const s = speakState();
+    return !!(s && s.source === 'file' && (s.speaking || s.paused || (s.src && !s.ended)));
+  }
   function scheduleAuto() {
     clearTimeout(st.timer); st.timer = 0;
     if (!st.auto || !st.open) return;
+    // A Tom recording (or any file) advances only on the audio 'ended' event — never on a text-length timer.
+    if (filePlaying()) return;
     st.timer = setTimeout(() => {
       if (!st.open || !st.auto || st.busy || document.body.classList.contains('panel')) return;
+      if (filePlaying()) return;
       if (st.cur >= st.cards.length - 1) { stopAuto(); return; }
       go(st.cur + 1, false);
     }, 5600);
   }
   function speakCard() {
     const txt = narrText();
+    clearTimeout(st.timer); st.timer = 0;   // drop any leftover fallback so a long Tom file is not cut short
     const started = speak(txt, lang(), { id: (cardLine() || {}).id, onend: () => { if (st.auto && st.open) setTimeout(() => { if (st.auto && st.open) { if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); } }, 700); } });
     if (st.auto && !started) scheduleAuto();
   }
