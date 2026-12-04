@@ -185,7 +185,7 @@ body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,bo
 #journeyPick .jbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #journeyPick .jbtns button{min-height:48px;padding:13px 20px;font-size:16px;border-radius:14px;width:auto;flex:1 1 200px;max-width:260px}
 #journeyPick .ghost{border:1.5px solid rgba(255,255,255,.85);background:rgba(20,22,28,.35);color:#fff;font-weight:600}
-body.journeyPick #joy,body.journeyPick #help,body.journeyPick #btnStart,body.journeyPick #btnCards,body.journeyPick #foot{display:none!important}
+body.journeyPick #joy,body.journeyPick #corner,body.journeyPick #help,body.journeyPick #btnStart,body.journeyPick #btnCards,body.journeyPick #foot{display:none!important}
 #jbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(44px + var(--safe-b));z-index:7;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;max-width:calc(100vw - 24px)}
 #jbar.hidden{display:none}
 #jbar button{pointer-events:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

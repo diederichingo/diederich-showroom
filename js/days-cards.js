@@ -87,7 +87,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
     const op = a <= 1 ? 1 - a * 0.25 : Math.max(0, 0.75 - (a - 1) * 0.75);
     return { t: `translate3d(${x.toFixed(1)}px,0,${(-a * 40).toFixed(0)}px) rotateY(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`, op, z: 100 - Math.round(a * 10), vis: a < 2.4 };
   }
-  function place(w, c) { stage.style.setProperty('--cw', w + 'px'); stage.style.setProperty('--chh', Math.round(Math.min(w * 1.36, innerHeight - (innerWidth < 600 ? 230 : 190))) + 'px'); stage.style.left = c.x + 'px'; stage.style.top = c.y + 'px'; }
+  function place(w, c) { stage.style.setProperty('--cw', w + 'px'); stage.style.setProperty('--chh', Math.round(Math.min(w * 1.2, innerHeight - (innerWidth < 600 ? 230 : 190))) + 'px'); stage.style.left = c.x + 'px'; stage.style.top = c.y + 'px'; }
   function layout(trans = true) {
     const w = cardW(), c = center();
     place(w, c);
@@ -165,7 +165,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   // input: swipe / mouse drag / tap
   stage.addEventListener('pointerdown', (e) => {
     if (!st.open || st.busy) return; e.preventDefault();
-    st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now(), f0: st.f, moved: 0, vx: 0, lt: performance.now(), lx: e.clientX };
+    st.drag = { card: e.target.closest('.dcCard'), id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now(), f0: st.f, moved: 0, vx: 0, lt: performance.now(), lx: e.clientX };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
   stage.addEventListener('pointermove', (e) => {
@@ -177,7 +177,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   const endDrag = (e, cancel) => {
     const d = st.drag; if (!d || d.id !== e.pointerId) return; st.drag = null;
     if (!cancel && d.moved <= 6) {
-      const el = e.target.closest('.dcCard'); if (!el) return;
+      const el = d.card; if (!el) return;
       const i = st.cards.findIndex((k) => k.el === el);
       if (i === st.cur) deep(); else if (i >= 0) go(i);
       return;

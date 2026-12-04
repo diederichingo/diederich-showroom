@@ -193,7 +193,7 @@ function stepFlight(dt) {
 }
 
 // ---------------- presets / modes ----------------
-function setUI(u) { S.ui = u; document.body.classList.toggle('zoom', u === 'zoom'); document.body.classList.toggle('panel', u === 'panel'); document.body.classList.toggle('story', u === 'story'); updateChrome(); }
+function setUI(u) { S.ui = u; if (typeof J !== 'undefined') updateJBar(); document.body.classList.toggle('zoom', u === 'zoom'); document.body.classList.toggle('panel', u === 'panel'); document.body.classList.toggle('story', u === 'story'); updateChrome(); }
 function closeCard() { if (typeof J !== 'undefined') J.near = false; $('card').classList.add('hidden'); closeInfoUi(); S.item = null; S.room = null; S.saved = null; document.body.classList.remove('zoom', 'infoZoom'); selectRoom(null); }
 function goPreset(key, arrive) {
   if (S.ui === 'panel' || S.ui === 'story') return;
@@ -606,7 +606,7 @@ function updateChrome() {
   setSens(sens);
   $('setWalkL').textContent = u.walkSpeed;
   setWalkMul(walkMul);
-  $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
+  $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && (S.ui === 'free' || S.ui === 'guide')));
 }
 let compSamples = null;
 function applyTier() {
@@ -729,7 +729,7 @@ function infoStand() {
 }
 function showJourneyPick() {
   const el = $('journeyPick'); jLabels(); el.classList.remove('hidden'); document.body.classList.add('journeyPick'); J.pickShown = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  void el.offsetWidth; setTimeout(() => el.classList.add('show'), 30);
 }
 function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; }
 function jLabels() {
@@ -1084,6 +1084,7 @@ function frame() {
   if (rhOpen) { clock.getDelta(); requestAnimationFrame(frame); return; }   // the roundhouse overlay has the GPU
   const rawDt = clock.getDelta(); governFps(rawDt); const dt = Math.min(rawDt, 0.08); t0 += dt; zt += dt;
   if (lod) lod.update(camera.position);
+  if (S.ui === 'guide' && (joy || [...ptrs.values()].some((p) => p.moved > 14))) interruptGuide();
   if (W.updateDoors && S.ui !== 'shot') {
     const dests = [];
     if (F && F.p1) dests.push(F.p1);
@@ -1093,7 +1094,6 @@ function frame() {
   if (S.ui === 'zoom' && S.item === 'info') applyInfoCam();
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
-  if (S.ui === 'guide' && (joy || [...ptrs.values()].some((p) => p.moved > 14))) interruptGuide();
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
   W.tick(dt, t0);
