@@ -92,6 +92,13 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.6 — the new journey order and the finale
+- Journey (Tom, 4 Dec): reception → 1 Idea → 2 Measuring → 3 Plans → 4 3D & animation → 5 Built → Nature → a quick yard stop (digger + rental kiosk) → Workshop & story → Websites → 365 Days → **Finale**.
+- **Finale** in the lobby: a hanging board over the reception desk, *"Este edifício inteiro é um sítio web / This whole building is a website."*, and a card listing what you walked through + "A website like this? Ask me." Voice `finale-01-website`.
+- The journey bar shows *"Passo n de 5 / Step n of 5"* in the house-process rooms; the last "Next" says *Finale*.
+- New arrive lines for plans, 3D, nature and the yard (`journey-arrive-plans`, `-3d`, `-nature`, `-yard`; `"replace": true` in room data — the old ids stay in the manifest). Reception and information-point directory text describe the new layout.
+- Regression suite checks the journey ends on the finale card.
+
 ## v0.7.5 — courtyard = nature
 - Chip and title now **Nature / Natureza** (nursery + food-forest edge + water + Abundia). Room id stays `nursery` (basket, voice ids unchanged).
 - New in the courtyard: a low **"Nature"** sign at the head of the pool; the **six questions** board at the end of the pool ("Can I grow this? … Can I exchange it with someone?", from his 27 Aug 2026 365 checklist); a **food-forest edge** of trees and shrubs along the north parapet with a placard (holm oak, olive, fig, pomegranate, comfrey, St John's wort, cardoon, all from the public 365 data); **The Fountain** plaque by the pool (place name + the copper spiral for living water, marked *planned, not yet built*).
