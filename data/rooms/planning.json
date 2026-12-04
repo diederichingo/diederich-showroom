@@ -19,17 +19,18 @@
     "en": "Project planning"
   },
   "tag": {
-    "pt": "Planeamento",
-    "en": "Planning"
+    "pt": "3 · Planos",
+    "en": "3 · Plans"
   },
   "line": {
     "pt": "Desenhos, licenças e o caminho até ao licenciamento.",
     "en": "Drawings, licences and the path to a building permit."
   },
   "preset": {
-    "pt": "Planeamento",
-    "en": "Planning"
+    "pt": "Planos",
+    "en": "Plans"
   },
   "xf": null,
-  "storyPath": "world"
+  "storyPath": "world",
+  "step": "3/5"
 }

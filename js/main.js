@@ -1,23 +1,23 @@
 import * as THREE from 'three';
-import { POSES, JOURNEY_STOPS, ROOM_XF, STORY_PATH_WORLD } from './engine/adapter-legacy.js?v=0.7.3';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.3';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.3';
-import { INFO_ROOMS } from './mini.js?v=0.7.3';
-import * as Art from './art.js?v=0.7.3';
-import { buildWorld } from './world.js?v=0.7.3';
-import { makeComposer } from './look.js?v=0.7.3';
-import { installLOD } from './perf.js?v=0.7.3';
-import { createDesignStory, DUR } from './story.js?v=0.7.3';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.3';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.3';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.3';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.3';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.3';
-import { createDaysCards } from './days-cards.js?v=0.7.3';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.3';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.3';
-import { storyLine } from './voice-script.js?v=0.7.3';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.3';
+import { POSES, JOURNEY_STOPS, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.4';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.4';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.4';
+import { INFO_ROOMS } from './mini.js?v=0.7.4';
+import * as Art from './art.js?v=0.7.4';
+import { buildWorld } from './world.js?v=0.7.4';
+import { makeComposer } from './look.js?v=0.7.4';
+import { installLOD } from './perf.js?v=0.7.4';
+import { createDesignStory, DUR } from './story.js?v=0.7.4';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.4';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.4';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.4';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.4';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.4';
+import { createDaysCards } from './days-cards.js?v=0.7.4';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.4';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.4';
+import { storyLine } from './voice-script.js?v=0.7.4';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.4';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -324,7 +324,8 @@ function cardFill() {
   }
   const it = ITEMS[S.item]; if (!it) return;
   const sel = S.item === 'info' && S.room;
-  $('cardTitle').textContent = sel ? t(ROOMS[S.room]) : t(it.title);
+  const stp = ROOM_STEP[sel ? S.room : S.item];   // v0.7.4 house-process step badge
+  $('cardTitle').textContent = (sel && stp ? (S.lang === 'pt' ? 'Passo ' : 'Step ') + stp.replace('/', S.lang === 'pt' ? ' de ' : ' of ') + ' · ' : '') + (sel ? t(ROOMS[S.room]) : t(it.title));
   const line = sel && ROOM_LINE && ROOM_LINE[S.room] ? t(ROOM_LINE[S.room]) : '';
   $('cardText').textContent = sel ? line : (S.item === 'info' ? u.tapRoom : t(it.short));
   if (sel) {
@@ -579,7 +580,7 @@ function applyLang() {
   updateBasketBtn();
   $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · ' + OWNER + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');
   document.title = BUILDING_NAME + ' — ' + u.brand;
-  $('presets').innerHTML = Object.keys(PRESETS).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
+  $('presets').innerHTML = Object.keys(PRESETS).filter((k) => u.presets[k]).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
   $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a>`;
   W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
   $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause; labelSpeak();
@@ -1208,7 +1209,7 @@ function frame() {
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
-  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; tickRoomHook(z); }
+  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design')) || S.item === 'animation'; tickRoomHook(z); }
   W.tick(dt, t0);
   const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;

@@ -1,0 +1,333 @@
+{
+  "id": "idea",
+  "wing": "west",
+  "slot": "L1",
+  "box": [
+    -21,
+    -9,
+    -10,
+    -3
+  ],
+  "color": "#cfe6ff",
+  "step": "1/5",
+  "pose": {
+    "x": -11.6,
+    "z": -6.5,
+    "yaw": 1.5707963267948966
+  },
+  "miniLabel": [
+    -23.4,
+    4.2,
+    -6.5
+  ],
+  "title": {
+    "pt": "A ideia",
+    "en": "The idea"
+  },
+  "tag": {
+    "pt": "1 · Ideia",
+    "en": "1 · Idea"
+  },
+  "preset": {
+    "pt": "Ideia",
+    "en": "Idea"
+  },
+  "line": {
+    "pt": "Passo 1: como quer viver, o que tem, o que a terra dá.",
+    "en": "Step 1: how you want to live, what you have, what the land gives."
+  },
+  "xf": null,
+  "pieces": [
+    {
+      "type": "panel",
+      "painter": "placard",
+      "item": "idea",
+      "w": 1.5,
+      "h": 2.0,
+      "pos": [
+        -20.845,
+        1.85,
+        -5.2
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 900,
+      "data": {
+        "pal": "paper",
+        "step": "1",
+        "kicker": {
+          "en": "Step 1 of 5",
+          "pt": "Passo 1 de 5"
+        },
+        "title": {
+          "en": "The idea",
+          "pt": "A ideia"
+        },
+        "body": {
+          "en": "A house starts with a conversation. I listen first: how you want to live, what you already have, and what the land is like.",
+          "pt": "Uma casa começa com uma conversa. Primeiro oiço: como quer viver, o que já tem e como é o terreno."
+        },
+        "list": [
+          {
+            "en": "Your wishes, in your words",
+            "pt": "Os seus desejos, nas suas palavras"
+          },
+          {
+            "en": "Rough sketches, photos of the land",
+            "pt": "Esboços rápidos, fotografias do terreno"
+          },
+          {
+            "en": "What should stay, what can change",
+            "pt": "O que deve ficar, o que pode mudar"
+          }
+        ],
+        "titleSize": 0.1,
+        "bodySize": 0.045
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "placeholder",
+      "item": "idea",
+      "w": 1.6,
+      "h": 1.1,
+      "pos": [
+        -20.845,
+        1.95,
+        -7.9
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 800,
+      "data": {
+        "label": {
+          "en": "First sketches of a project",
+          "pt": "Primeiros esboços de um projeto"
+        }
+      }
+    },
+    {
+      "type": "box",
+      "min": [
+        -17.4,
+        0.72,
+        -7.3
+      ],
+      "max": [
+        -15.2,
+        0.76,
+        -5.7
+      ],
+      "mat": "oak",
+      "col": true,
+      "blob": true,
+      "r": 0.02,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -17.365,
+        0,
+        -7.265000000000001
+      ],
+      "max": [
+        -17.315,
+        0.72,
+        -7.215
+      ],
+      "mat": "char",
+      "r": 0.01,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -15.285,
+        0,
+        -7.265000000000001
+      ],
+      "max": [
+        -15.235,
+        0.72,
+        -7.215
+      ],
+      "mat": "char",
+      "r": 0.01,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -17.365,
+        0,
+        -5.785
+      ],
+      "max": [
+        -17.315,
+        0.72,
+        -5.734999999999999
+      ],
+      "mat": "char",
+      "r": 0.01,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -15.285,
+        0,
+        -5.785
+      ],
+      "max": [
+        -15.235,
+        0.72,
+        -5.734999999999999
+      ],
+      "mat": "char",
+      "r": 0.01,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -16.9,
+        0.76,
+        -7.0
+      ],
+      "max": [
+        -16.2,
+        0.765,
+        -6.4
+      ],
+      "mat": "paper",
+      "r": 0.002,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -16.1,
+        0.76,
+        -6.6
+      ],
+      "max": [
+        -15.5,
+        0.766,
+        -5.95
+      ],
+      "mat": "paper",
+      "r": 0.002,
+      "item": "idea"
+    },
+    {
+      "type": "box",
+      "min": [
+        -17.2,
+        0.76,
+        -6.2
+      ],
+      "max": [
+        -16.95,
+        0.79,
+        -5.9
+      ],
+      "mat": "copper",
+      "r": 0.01,
+      "item": "idea"
+    }
+  ],
+  "views": [
+    {
+      "item": "idea",
+      "center": [
+        -20.794999999999998,
+        1.75,
+        -6.4
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 4.6,
+        "h": 2.5
+      },
+      "sizeP": {
+        "w": 3.0,
+        "h": 2.8
+      },
+      "minD": 3
+    }
+  ],
+  "markers": [
+    {
+      "item": "idea",
+      "pos": [
+        -20.695,
+        3.1,
+        -5.2
+      ]
+    }
+  ],
+  "items": {
+    "idea": {
+      "title": {
+        "en": "Step 1 · The idea",
+        "pt": "Passo 1 · A ideia"
+      },
+      "short": {
+        "en": "Every project starts with listening: how you want to live, what you already have, and what the land is like. From there we sketch, quickly and roughly, until the idea is clear.",
+        "pt": "Cada projeto começa por ouvir: como quer viver, o que já tem e como é o terreno. A partir daí esboçamos, depressa e sem pormenor, até a ideia ficar clara."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "What I do",
+            "pt": "O que faço"
+          },
+          "b": {
+            "en": [
+              "I listen to the client and work out what the project really needs before anything is drawn to scale. A sketch, a photo of the land or a list of wishes is enough to begin."
+            ],
+            "pt": [
+              "Oiço o cliente e percebo o que o projeto realmente precisa antes de desenhar à escala. Um esboço, uma fotografia do terreno ou uma lista de desejos chega para começar."
+            ]
+          }
+        },
+        {
+          "k": "next",
+          "h": {
+            "en": "Next step",
+            "pt": "Passo seguinte"
+          },
+          "b": {
+            "en": [
+              "Measuring: the real sizes of the land and of anything already standing."
+            ],
+            "pt": [
+              "Medir: as medidas reais do terreno e de tudo o que já existe."
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    }
+  },
+  "voice": [
+    {
+      "id": "room-idea-intro",
+      "intro": "idea",
+      "en": "Step one, the idea. Every project starts with listening: how you want to live, what you already have, and what the land is like.",
+      "pt": "Passo um, a ideia. Cada projeto começa por ouvir: como quer viver, o que já tem e como é o terreno."
+    },
+    {
+      "id": "journey-arrive-idea",
+      "arrive": "idea",
+      "en": "Step one of five: the idea.",
+      "pt": "Passo um de cinco: a ideia."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // Automatic glass sliding / roller doors. Closed by default; open when the visitor is within ~3 m.
 import * as THREE from 'three';
-import { DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.3';
+import { DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.4';
 
 const SENSE = 3.0;
 const OPEN_K = 5.2;

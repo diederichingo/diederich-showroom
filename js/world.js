@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.3';
-import { buildPieces } from './rooms/builders.js?v=0.7.3';
-import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.3';
-import * as Art from './art.js?v=0.7.3';
-import * as Look from './look.js?v=0.7.3';
-import { buildNursery } from './nursery.js?v=0.7.3';
-import { buildMiniPlaza } from './mini.js?v=0.7.3';
-import { installDoors } from './doors.js?v=0.7.3';
-import { buildDaysRoom } from './days-room.js?v=0.7.3';
-import { batchStatic } from './perf.js?v=0.7.3';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.3';
+import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.4';
+import { buildPieces } from './rooms/builders.js?v=0.7.4';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.4';
+import * as Art from './art.js?v=0.7.4';
+import * as Look from './look.js?v=0.7.4';
+import { buildNursery } from './nursery.js?v=0.7.4';
+import { buildMiniPlaza } from './mini.js?v=0.7.4';
+import { installDoors } from './doors.js?v=0.7.4';
+import { buildDaysRoom } from './days-room.js?v=0.7.4';
+import { batchStatic } from './perf.js?v=0.7.4';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.4';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -679,6 +679,7 @@ export function buildWorld(renderer) {
   const WALLW = -21 + TZ / 2 + 0.035;
   // v0.7.2 slot origin: each room block is built in its home coordinates, then moved as a whole by the
   // transform in its data/rooms/<id>.json ("xf"). Zones come from the data and are already final.
+  function pushZone(id) { const z = zoneOf(id); if (z && !zones.some((q) => q.id === id)) zones.push(z); }
   function place(id, fn) {
     const xf = ROOM_XF[id]; if (!isXf(xf)) return fn();
     const s0 = scene.children.length, e0 = ext.children.length, c0 = colliders.length, v0 = {};
@@ -747,7 +748,7 @@ export function buildWorld(renderer) {
     const bd = rb(-19.22, 0.5, -4.35, -19.18, 1.4, -3.05, M.paper, 0.015); bd.rotation.z = -0.25; rb(-19.375, 0, -3.725, -19.325, 0.8, -3.675, M.char, 0.02); colBox(-19.3, -3.7, 0.6, 1.4); blobAt(-19.3, -3.7, 0.9, 1.6);
     blobAt(-16, -6.5, 5.9, 5.9); poolAt(-16, -6.5, 6.5, 6.5);
     view('design', V(-16, 1.1, -6.5), V(1, 0, 0), { w: 4.4, h: 2.6 }, { sizeP: { w: 3.6, h: 2.6 }, minD: 3.4 }); marker('design', 0, V(-16, 2.55, -6.5));
-    zones.push(zoneOf('design'));
+    pushZone('design');
   }
   // ---------- ROUNDHOUSE portal (v0.5.1): a door in the Design room that opens the roundhouse viewer ----------
   {
@@ -767,15 +768,11 @@ export function buildWorld(renderer) {
   const anim = {};
   place('animation', () => {
     const c = document.createElement('canvas'); c.width = 960; c.height = 540; anim.canvas = c; Art.drawAnimFrame(c, 0);
-    const t = tex(c); anim.tex = t; frame(c, 4.8, 2.7, V(WALLW, 2.1, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.1, tex: t });
-    [0, 1, 2, 3].forEach((i) => frame(Art.storyboard(i), 1.1, 0.69, V(WALLW, 0.95 + 0.0, -11.8 + i * 1.15), Math.PI / 2, 'animation', { mat: M.copper, border: 0.04 }));
-    // low sofa: rounded, warm fabric, cushions; small round coffee table; soft contact shadows
-    rb(-20.2, 0.04, -15.9, -18.6, 0.42, -15.0, M.sofa, 0.1); rb(-20.2, 0.38, -15.9, -18.6, 0.5, -15.65, M.sofa, 0.06); rb(-20.15, 0.42, -15.86, -18.65, 0.82, -15.62, M.sofa, 0.1);
-    rb(-20.05, 0.42, -15.62, -19.43, 0.55, -15.05, M.cushion, 0.06); rb(-19.37, 0.42, -15.62, -18.75, 0.55, -15.05, M.cushion, 0.06); colBox(-19.4, -15.45, 1.6, 0.9); blobAt(-19.4, -15.45, 2.2, 1.4);
-    cyl(-19.4, 0.38, -14.25, 0.32, 0.32, 0.04, M.oakTop, scene, 32); cyl(-19.4, 0.18, -14.25, 0.035, 0.035, 0.36, M.char, scene, 10); cyl(-19.4, 0.012, -14.25, 0.18, 0.2, 0.02, M.char, scene, 24); colBox(-19.4, -14.25, 0.66, 0.66); blobAt(-19.4, -14.25, 0.9, 0.9);
-    { const h = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(6.4, 4.0), 0), glowM); h.rotation.y = Math.PI / 2; h.position.set(-21 + TZ / 2 + 0.008, 2.1, -13.5); h.renderOrder = 2; scene.add(h); }
-    view('animation', V(-20.9, 1.7, -13.5), V(1, 0, 0), { w: 5.0, h: 3.3 }, { minD: 3 }); marker('animation', 0, V(-20.8, 3.65, -11.2));
-    zones.push(zoneOf('animation'));
+    const t = tex(c); anim.tex = t; frame(c, 3.6, 2.03, V(WALLW, 2.3, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.08, tex: t });   // v0.7.4: smaller, it shares the 3D room
+    [0, 1, 2, 3].forEach((i) => frame(Art.storyboard(i), 0.8, 0.5, V(WALLW, 0.72, -12.075 - i * 0.95), Math.PI / 2, 'animation', { mat: M.copper, border: 0.03 }));
+    { const h = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(4.8, 3.0), 0), glowM); h.rotation.y = Math.PI / 2; h.position.set(-21 + TZ / 2 + 0.008, 2.3, -13.5); h.renderOrder = 2; scene.add(h); }
+    view('animation', V(-20.9, 1.6, -13.5), V(1, 0, 0), { w: 4.0, h: 3.0 }, { minD: 3 }); marker('animation', 0, V(-20.8, 3.55, -12.0));
+    pushZone('animation');
     let acc = 0; tickers.push((dt, t) => { acc += dt; if (acc > 0.1 && anim.on) { acc = 0; Art.drawAnimFrame(c, t); anim.tex.needsUpdate = true; } });
   });
 
@@ -788,7 +785,7 @@ export function buildWorld(renderer) {
     const roll = cyl(-17.8, 0.96, -20.8, 0.05, 0.05, 0.8, M.paper); roll.rotation.x = Math.PI / 2; roll.rotation.z = 0.4; const sheet = bbox(-18.9, 0.9, -21.8, -18.2, 0.915, -20.8, M.paper);
     const pen = cyl(-18.0, 0.92, -19.6, 0.008, 0.008, 0.18, M.copper); pen.rotation.x = Math.PI / 2; box(-18.5, 0.92, -19.3, 0.03, 0.01, 0.4, M.steel);
     view('planning', V(-20.9, 1.75, -20.5), V(1, 0, 0), { w: 5.0, h: 2.1 }, { minD: 3 }); marker('planning', 0, V(-20.8, 2.85, -17.8));
-    zones.push(zoneOf('planning'));
+    pushZone('planning');
   });
   // ---------- WEBSITES room (R4) ----------
   place('websites', () => {
@@ -798,7 +795,7 @@ export function buildWorld(renderer) {
       const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.56), new THREE.MeshBasicMaterial({ map: tex(Art.siteMock()), toneMapped: false })); sc.rotation.y = Math.PI / 2; sc.position.set(0.032, 0.42, 0); mg.add(sc); }
     rb(-18.9, 0.75, -26.75, -18.7, 0.77, -26.45, M.paper, 0.005); rb(-18.85, 0.75, -28.2, -18.55, 0.765, -27.95, M.bezel, 0.006);
     view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
-    zones.push(zoneOf('websites'));
+    pushZone('websites');
   });
   // ---------- DIGGER factory (used small at the rental desk, full size in the yard) ----------
   function makeDigger() {
@@ -834,7 +831,7 @@ export function buildWorld(renderer) {
     [-16, -13.5].forEach((x) => { rb(x - 0.25, 0, -37.45, x + 0.25, 0.8, -36.95, M.copper, 0.05); blobAt(x, -37.2, 0.9, 0.9); });
     poolAt(-19.0, -34.5, 3.4, 6.5);
     view('rental', V(-20.4, 1.2, -34.5), V(1, 0, 0), { w: 4.6, h: 2.3 }, { minD: 3 }); marker('rental', 0, V(-19.7, 1.75, -34.7));
-    zones.push(zoneOf('rental'));
+    pushZone('rental');
   });
 
   // ---------- COURTYARD: Abundia map table, pots, bench ----------
@@ -856,18 +853,18 @@ export function buildWorld(renderer) {
     const plate2 = document.createElement('canvas'); plate2.width = 640; plate2.height = 220; langDraw.push((L) => { const x = plate2.getContext('2d'); x.fillStyle = '#b9703f'; x.fillRect(0, 0, 640, 220); x.fillStyle = '#3a2112'; x.textAlign = 'center'; x.font = '700 64px Georgia, serif'; x.fillText('Abundia', 320, 90); x.font = '28px sans-serif'; x.fillText(L === 'pt' ? 'abundance + dia — um dia cheio de abundância' : 'abundance + dia — a day full of abundance', 320, 150); pp.material.map.needsUpdate = true; });
     const pp = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.31), new THREE.MeshBasicMaterial({ map: tex(plate2), toneMapped: false })); pp.rotation.x = -Math.PI / 2 + 0.5; pp.position.set(tx - 0.2, 0.68, tz + 1.75); scene.add(pp); bbox(tx - 0.65, 0.0, tz + 1.7, tx + 0.25, 0.55, tz + 1.8, M.charInt);
     view('abundia', V(tx, 0.95, tz), V(-0.62, 0.78, 0), { w: 3.0, h: 1.6 }, { sizeP: { w: 2.8, h: 2.8 }, minD: 2.6 }); marker('abundia', 0, V(tx, 1.7, tz));
-    zones.push(zoneOf('abundia'));
+    pushZone('abundia');
   });
   take(snapF, true);
   // ---------- v0.3 COURTYARD GARDEN NURSERY (west half of the courtyard) ----------
   const nursery = place('nursery', () => buildNursery({ scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers }));
-  zones.push(zoneOf('nursery'));
+  pushZone('nursery');
   [-16, -27].forEach((z) => warmPt(-4.2, 3.2, z, 9, 11));
 
   // ---------- 365 DAYS garden room (R6) — walkable site, v0.5.0 ----------
   const snapDays = snap();               // v0.6.2: static stands / pots / tables merge; boards + items stay pickable and untouched
   const days = place('days', () => buildDaysRoom({ scene, M, box, bbox, cyl, colBox, pick, view, marker, langDraw, tex, tickers, std, warm }));
-  zones.push(zoneOf('days'));
+  pushZone('days');
   take(snapDays, true);
 
   const snapG = snap();
@@ -904,7 +901,7 @@ export function buildWorld(renderer) {
     view('workshop', V(18.6, 1.3, -17.2), V(-1, 0, 0), { w: 4.6, h: 2.6 }, { minD: 3.8 }); marker('workshop', 0, V(17.4, 2.1, -17.5));
     [av, hammer, glowPiece, cv, pipe, vice].forEach((o) => o.traverse ? o.traverse((m) => m.isMesh && pick(m, 'workshop', 0)) : 0);
     pickAll(g, 'workshop'); pick(hood, 'workshop', 0);
-    zones.push(zoneOf('workshop'));
+    pushZone('workshop');
     // hammer-and-anvil nudge when the anvil is clicked
     shop.hit = 0; tickers.push((dt) => { if (shop.hit > 0) { shop.hit = Math.max(0, shop.hit - dt); const k = 1 - shop.hit / 2.4; hammer.rotation.z = 0.5 - Math.abs(Math.sin(k * Math.PI * 6)) * 1.1 * (1 - k); } else hammer.rotation.z += (0.5 - hammer.rotation.z) * 0.1; });
   });
@@ -927,12 +924,12 @@ export function buildWorld(renderer) {
     const gravel = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0x8e8a80, { roughness: 1 })); gravel.scale.set(1.8, 0.7, 1.6); gravel.position.set(36, 0.02, -39); scene.add(gravel);
     bbox(33.5, 0.0, -28, 33.7, 1.1, -27.8, M.timberDark); // stake
     view('work', V(31.5, 1.0, -33.5), V(-1, 0, 0.0), { w: 4.2, h: 2.4 }, { minD: 6 }); view('work', V(21.3, 3.95, -32.5), V(1, 0, 0), { w: 3.8, h: 1.4 }, { minD: 5 }); marker('work', 0, V(31.5, 2.7, -33.5));
-    zones.push(zoneOf('work'));
+    pushZone('work');
   });
 
   // ---------- v0.7.3 data-driven pieces (wall panels, placeholders, browser frames, simple furniture) ----------
   const pieceCtx = { scene, M, frame, view, marker, colBox, blobAt, tex, langDraw, rb, pick };
-  for (const r of DATA_ROOMS) if (r.pieces || r.views || r.markers) buildPieces(pieceCtx, r);
+  for (const r of DATA_ROOMS) if (r.pieces || r.views || r.markers) { buildPieces(pieceCtx, r); if (r.pieces) pushZone(r.id); }
 
   // ---------- v0.4 lived-in office details + v0.6.2 light rebalance (same number of lights, placed where people look) ----------
   warmPt(6, 3.2, -28, 10, 12); warmPt(14, 3.7, -19, 12, 15); warmPt(12.5, 3.2, -4.5, 10, 12);

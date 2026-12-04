@@ -11,27 +11,32 @@
   "shell": "plaza-u",
   "rooms": [
     "reception",
+    "idea",
+    "measure",
+    "planning",
     "design",
     "animation",
-    "planning",
-    "websites",
-    "rental",
+    "built",
     "nursery",
     "abundia",
-    "days",
+    "work",
+    "rental",
     "workshop",
-    "work"
+    "websites",
+    "days"
   ],
   "zoneOrder": [
-    "design",
-    "animation",
+    "idea",
+    "measure",
     "planning",
-    "websites",
+    "design",
+    "built",
     "rental",
     "abundia",
     "nursery",
     "days",
     "workshop",
+    "websites",
     "work"
   ]
 }

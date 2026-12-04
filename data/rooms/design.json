@@ -1,35 +1,44 @@
 {
   "id": "design",
   "wing": "west",
-  "slot": "L1",
+  "slot": "L4",
   "box": [
     -21,
     -9,
-    -10,
-    -3
+    -31,
+    -24
   ],
   "color": "#cfe6ff",
   "pose": {
     "x": -11.6,
-    "z": -6.5,
+    "z": -27.5,
     "yaw": 1.5707963267948966
   },
   "title": {
-    "pt": "Desenho de casas e 3D",
-    "en": "House design & 3D"
+    "pt": "Visita virtual 3D e animação",
+    "en": "3D walkthrough & animation"
   },
   "tag": {
-    "pt": "Desenho e 3D",
-    "en": "Design & 3D"
+    "pt": "4 · 3D e animação",
+    "en": "4 · 3D & animation"
   },
   "line": {
-    "pt": "Desenho de casas e visitas virtuais 3D.",
-    "en": "House design and 3D walkthroughs."
+    "pt": "Passo 4: percorra a casa em 3D antes de se construir.",
+    "en": "Step 4: walk the house in 3D before it is built."
   },
   "preset": {
-    "pt": "Desenho e 3D",
-    "en": "Design & 3D"
+    "pt": "3D e animação",
+    "en": "3D & animation"
   },
   "zoneStory": true,
-  "xf": null
+  "xf": {
+    "dx": 0,
+    "dz": -21
+  },
+  "step": "4/5",
+  "miniLabel": [
+    -23.4,
+    4.2,
+    -27.5
+  ]
 }

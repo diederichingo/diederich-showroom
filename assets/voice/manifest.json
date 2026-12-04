@@ -1,5 +1,5 @@
 {
-  "version": "0.7.3",
+  "version": "0.7.4",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -1592,6 +1592,90 @@
       "tom": {
         "en": "assets/voice/tom/en/story-work-06.mp3",
         "pt": "assets/voice/tom/pt/story-work-06.mp3"
+      }
+    },
+    {
+      "id": "room-built-intro",
+      "location": "data/rooms/built.json",
+      "en": "Step five, the built house. What you walked through in three-dimensional is what gets built, from the same measurements.",
+      "pt": "Passo cinco, a casa construída. O que percorreu em tridimensional é o que se constrói, a partir das mesmas medidas.",
+      "files": {
+        "en": "assets/voice/en/room-built-intro.mp3",
+        "pt": "assets/voice/pt/room-built-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-built-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-built-intro.mp3"
+      }
+    },
+    {
+      "id": "journey-arrive-built",
+      "location": "data/rooms/built.json",
+      "en": "Step five of five: the built house.",
+      "pt": "Passo cinco de cinco: a casa construída.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-built.mp3",
+        "pt": "assets/voice/pt/journey-arrive-built.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-built.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-built.mp3"
+      }
+    },
+    {
+      "id": "room-idea-intro",
+      "location": "data/rooms/idea.json",
+      "en": "Step one, the idea. Every project starts with listening: how you want to live, what you already have, and what the land is like.",
+      "pt": "Passo um, a ideia. Cada projeto começa por ouvir: como quer viver, o que já tem e como é o terreno.",
+      "files": {
+        "en": "assets/voice/en/room-idea-intro.mp3",
+        "pt": "assets/voice/pt/room-idea-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-idea-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-idea-intro.mp3"
+      }
+    },
+    {
+      "id": "journey-arrive-idea",
+      "location": "data/rooms/idea.json",
+      "en": "Step one of five: the idea.",
+      "pt": "Passo um de cinco: a ideia.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-idea.mp3",
+        "pt": "assets/voice/pt/journey-arrive-idea.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-idea.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-idea.mp3"
+      }
+    },
+    {
+      "id": "room-measure-intro",
+      "location": "data/rooms/measure.json",
+      "en": "Step two, measuring. I take the measurements on site, so everything after this is built on real numbers.",
+      "pt": "Passo dois, medir. Faço as medições no local, para que tudo o que vem depois assente em números reais.",
+      "files": {
+        "en": "assets/voice/en/room-measure-intro.mp3",
+        "pt": "assets/voice/pt/room-measure-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-measure-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-measure-intro.mp3"
+      }
+    },
+    {
+      "id": "journey-arrive-measure",
+      "location": "data/rooms/measure.json",
+      "en": "Step two of five: measuring.",
+      "pt": "Passo dois de cinco: medir.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-measure.mp3",
+        "pt": "assets/voice/pt/journey-arrive-measure.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-measure.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-measure.mp3"
       }
     },
     {

@@ -1,18 +1,18 @@
 {
   "id": "animation",
   "wing": "west",
-  "slot": "L2",
+  "slot": "L4",
   "box": [
-    -21,
+    -12,
     -9,
-    -17,
-    -10
+    -31,
+    -24
   ],
   "color": "#cfe6ff",
   "pose": {
-    "x": -12.2,
-    "z": -13.5,
-    "yaw": 1.5707963267948966
+    "x": -12.4,
+    "z": -27.5,
+    "yaw": -1.5707963267948966
   },
   "title": {
     "pt": "Animação",
@@ -26,10 +26,13 @@
     "pt": "Imagens em movimento que explicam uma casa.",
     "en": "Moving pictures that explain a house."
   },
-  "preset": {
-    "pt": "Animação",
-    "en": "Animation"
+  "xf": {
+    "rot": 3.141592653589793,
+    "px": -15.225,
+    "pz": -20.5
   },
-  "xf": null,
-  "storyPath": "world"
+  "storyPath": "world",
+  "info": false,
+  "noZone": true,
+  "partOf": "design"
 }

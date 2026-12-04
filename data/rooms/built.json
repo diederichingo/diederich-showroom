@@ -1,0 +1,217 @@
+{
+  "id": "built",
+  "wing": "west",
+  "slot": "L5",
+  "box": [
+    -21,
+    -9,
+    -38,
+    -31
+  ],
+  "color": "#cfe6ff",
+  "step": "5/5",
+  "pose": {
+    "x": -12.2,
+    "z": -34.5,
+    "yaw": 1.5707963267948966
+  },
+  "miniLabel": [
+    -23.4,
+    4.2,
+    -34.5
+  ],
+  "title": {
+    "pt": "A casa construída",
+    "en": "The built house"
+  },
+  "tag": {
+    "pt": "5 · Construída",
+    "en": "5 · Built"
+  },
+  "preset": {
+    "pt": "Construída",
+    "en": "Built house"
+  },
+  "line": {
+    "pt": "Passo 5: a casa real, depois de percorrida em 3D.",
+    "en": "Step 5: the real house, after you walked it in 3D."
+  },
+  "xf": null,
+  "pieces": [
+    {
+      "type": "panel",
+      "painter": "placard",
+      "item": "built",
+      "w": 1.5,
+      "h": 2.0,
+      "pos": [
+        -20.845,
+        1.85,
+        -32.6
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 900,
+      "data": {
+        "pal": "paper",
+        "step": "5",
+        "kicker": {
+          "en": "Step 5 of 5",
+          "pt": "Passo 5 de 5"
+        },
+        "title": {
+          "en": "The built house",
+          "pt": "A casa construída"
+        },
+        "body": {
+          "en": "The last step is the real thing: walls, roof and the rooms you first walked through in 3D. The same model and the same measurements go with the project to the building site.",
+          "pt": "O último passo é a coisa real: paredes, telhado e as divisões que percorreu primeiro em 3D. O mesmo modelo e as mesmas medidas acompanham o projeto até à obra."
+        },
+        "list": null,
+        "titleSize": 0.1,
+        "bodySize": 0.045
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "placeholder",
+      "item": "built",
+      "w": 2.2,
+      "h": 1.4,
+      "pos": [
+        -20.845,
+        2.05,
+        -35.0
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 1024,
+      "data": {
+        "label": {
+          "en": "A finished house",
+          "pt": "Uma casa terminada"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "placeholder",
+      "item": "built",
+      "w": 1.0,
+      "h": 0.75,
+      "pos": [
+        -20.845,
+        2.35,
+        -37.15
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 600,
+      "data": {
+        "label": {
+          "en": "Walls and stone",
+          "pt": "Paredes e pedra"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "placeholder",
+      "item": "built",
+      "w": 1.0,
+      "h": 0.75,
+      "pos": [
+        -20.845,
+        1.45,
+        -37.15
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 600,
+      "data": {
+        "label": {
+          "en": "Inside, finished",
+          "pt": "Interior, terminado"
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "item": "built",
+      "center": [
+        -20.794999999999998,
+        1.85,
+        -34.8
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 5.4,
+        "h": 2.5
+      },
+      "sizeP": {
+        "w": 3.0,
+        "h": 2.8
+      },
+      "minD": 3
+    }
+  ],
+  "markers": [
+    {
+      "item": "built",
+      "pos": [
+        -20.695,
+        3.1,
+        -35.0
+      ]
+    }
+  ],
+  "items": {
+    "built": {
+      "title": {
+        "en": "Step 5 · The built house",
+        "pt": "Passo 5 · A casa construída"
+      },
+      "short": {
+        "en": "The last step is the real house. The 3D model, the drawings and the cut list all come from the same measurements, so what you walked through is what gets built.",
+        "pt": "O último passo é a casa real. O modelo 3D, os desenhos e a lista de corte vêm todos das mesmas medidas, para que o que percorreu seja o que se constrói."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "On this wall",
+            "pt": "Nesta parede"
+          },
+          "b": {
+            "en": [
+              "Photos of finished work will hang here when they are ready. Until then the frames are marked as placeholders: nothing here pretends to be a finished house."
+            ],
+            "pt": [
+              "Aqui vão ficar fotografias de trabalho terminado, quando estiverem prontas. Até lá as molduras estão marcadas como espaços reservados: nada aqui finge ser uma casa terminada."
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    }
+  },
+  "voice": [
+    {
+      "id": "room-built-intro",
+      "intro": "built",
+      "en": "Step five, the built house. What you walked through in 3D is what gets built, from the same measurements.",
+      "pt": "Passo cinco, a casa construída. O que percorreu em 3D é o que se constrói, a partir das mesmas medidas."
+    },
+    {
+      "id": "journey-arrive-built",
+      "arrive": "built",
+      "en": "Step five of five: the built house.",
+      "pt": "Passo cinco de cinco: a casa construída."
+    }
+  ]
+}

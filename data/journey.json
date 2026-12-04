@@ -2,15 +2,15 @@
   "id": "main",
   "note": "Guided journey stops after the reception/info point, in order.",
   "stops": [
-    "design",
-    "animation",
+    "idea",
+    "measure",
     "planning",
-    "websites",
-    "rental",
+    "design",
+    "built",
     "nursery",
-    "abundia",
-    "days",
+    "work",
     "workshop",
-    "work"
+    "websites",
+    "days"
   ]
 }
