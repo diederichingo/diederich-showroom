@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.0';
-import { INFO_ROOMS } from './mini.js?v=0.6.0';
-import * as Art from './art.js?v=0.6.0';
-import { buildWorld } from './world.js?v=0.6.0';
-import { makeComposer } from './look.js?v=0.6.0';
-import { installLOD } from './perf.js?v=0.6.0';
-import { createDesignStory, DUR } from './story.js?v=0.6.0';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.0';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.0';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.0';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.0';
-import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.6.0';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.1';
+import { INFO_ROOMS } from './mini.js?v=0.6.1';
+import * as Art from './art.js?v=0.6.1';
+import { buildWorld } from './world.js?v=0.6.1';
+import { makeComposer } from './look.js?v=0.6.1';
+import { installLOD } from './perf.js?v=0.6.1';
+import { createDesignStory, DUR } from './story.js?v=0.6.1';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.1';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.1';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.1';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.1';
+import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.6.1';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -21,7 +21,7 @@ const canvas = $('gl');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { $('err').classList.remove('hidden'); $('err').textContent = 'WebGL não disponível / WebGL not available.'; throw e; }
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 let quality = qs.get('quality') || localStorage.getItem('ds-quality') || 'smooth';
 // v0.4.2: look sensitivity and walking speed are separate. Old ds-sens (0.75 default)
 // also scaled walk speed and made the joystick feel very slow — reset on prefs version change.
@@ -64,7 +64,8 @@ function detectTier() {
 }
 const TIER = detectTier();
 const TIERS = { high: { maxPR: 2.0, minPR: 1.25, samples: 4, lod: 48 }, mid: { maxPR: 1.5, minPR: 1.0, samples: 2, lod: 36 }, low: { maxPR: 1.15, minPR: 0.8, samples: 0, lod: 28 } };
-const TS = TIERS[TIER];
+// 'presentation' (Settings) forces the high level: sharpest pixel ratio, 4x MSAA, bloom always on, no down-scaling
+let TS = quality === 'presentation' ? TIERS.high : TIERS[TIER];
 let curPR = Math.min(window.devicePixelRatio || 1, TS.maxPR);
 let bloomOff = qs.get('bloom') === '0';
 const ADAPT = qs.get('adapt') !== '0';
@@ -73,7 +74,7 @@ const pixelRatio = () => (quality === 'fast' ? Math.min(window.devicePixelRatio 
 renderer.setPixelRatio(pixelRatio());
 const gov = { n: 0, t: 0, slow: 0, fast: 0 };
 function governFps(rawDt) {
-  if (!ADAPT || quality === 'fast' || document.hidden) return;
+  if (!ADAPT || quality !== 'smooth' || document.hidden) return;
   gov.n++; gov.t += rawDt;
   if (gov.t < 1.5) return;
   const fps = gov.n / gov.t; gov.n = 0; gov.t = 0; gov.lastFps = +fps.toFixed(1);
@@ -598,14 +599,25 @@ function updateChrome() {
   $('btnQuality').setAttribute('aria-label', u.settings);
   $('btnQuality').setAttribute('aria-expanded', !$('settings').classList.contains('hidden'));
   $('setQualityL').textContent = u.quality;
-  $('setQuality').textContent = quality === 'fast' ? u.fast : u.smooth;
+  $('setQuality').textContent = quality === 'fast' ? u.fast : quality === 'presentation' ? (u.presentation || 'Presentation') : u.smooth;
   $('setSensL').textContent = u.sensitivity;
   setSens(sens);
   $('setWalkL').textContent = u.walkSpeed;
   setWalkMul(walkMul);
   $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && S.ui === 'free'));
 }
-function setQuality(q) { quality = q === 'fast' ? 'fast' : 'smooth'; try { localStorage.setItem('ds-quality', quality); } catch (e) { /* ignore */ } if (W.setQuality) W.setQuality(quality); resize(); updateChrome(); }
+let compSamples = null;
+function applyTier() {
+  TS = quality === 'presentation' ? TIERS.high : TIERS[TIER];
+  curPR = Math.min(window.devicePixelRatio || 1, TS.maxPR);
+  if (quality === 'presentation') bloomOff = false;
+  if (lod) lod.setDist(TS.lod);
+  if (quality !== 'fast' && compSamples !== TS.samples) {
+    const want = TS.samples;
+    makeComposer(renderer, W.scene, camera, { samples: want }).then((c) => { if (comp) { comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); } comp = c; compSamples = want; resize(); }).catch((e) => console.warn('bloom off', e.message));
+  }
+}
+function setQuality(q) { quality = ['fast', 'presentation'].includes(q) ? q : 'smooth'; applyTier(); try { localStorage.setItem('ds-quality', quality); } catch (e) { /* ignore */ } if (W.setQuality) W.setQuality(quality); resize(); updateChrome(); }
 function toggleSettings(force) {
   const el = $('settings'); const open = force === true || (force !== false && el.classList.contains('hidden'));
   el.classList.toggle('hidden', !open);
@@ -913,7 +925,7 @@ $('cardBasket').addEventListener('click', () => { if (S.item && isPlant(S.item))
 $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goPreset(b.dataset.k); });
 $('btnMode').addEventListener('click', () => { if (S.ui !== 'free') return; goPreset(S.mode === 'walk' ? 'exterior' : 'reception', S.mode !== 'walk'); });
 $('btnQuality').addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
-$('setQuality').addEventListener('click', (e) => { e.stopPropagation(); setQuality(quality === 'fast' ? 'smooth' : 'fast'); });
+$('setQuality').addEventListener('click', (e) => { e.stopPropagation(); setQuality({ smooth: 'presentation', presentation: 'fast', fast: 'smooth' }[quality] || 'smooth'); });
 $('setSens').addEventListener('input', (e) => setSens((+e.target.value) / 100));
 $('setWalk').addEventListener('input', (e) => setWalkMul((+e.target.value) / 100));
 $('settings').addEventListener('click', (e) => e.stopPropagation());
@@ -1010,8 +1022,8 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { tier: () => ({ tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
+window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))) });
-makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
+compSamples = TS.samples; makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);

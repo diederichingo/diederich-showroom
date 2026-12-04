@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.6.0';
-import * as Look from './look.js?v=0.6.0';
-import { buildNursery } from './nursery.js?v=0.6.0';
-import { buildMiniPlaza } from './mini.js?v=0.6.0';
-import { installDoors } from './doors.js?v=0.6.0';
-import { buildDaysRoom } from './days-room.js?v=0.6.0';
-import { batchStatic } from './perf.js?v=0.6.0';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.0';
+import * as Art from './art.js?v=0.6.1';
+import * as Look from './look.js?v=0.6.1';
+import { buildNursery } from './nursery.js?v=0.6.1';
+import { buildMiniPlaza } from './mini.js?v=0.6.1';
+import { installDoors } from './doors.js?v=0.6.1';
+import { buildDaysRoom } from './days-room.js?v=0.6.1';
+import { batchStatic } from './perf.js?v=0.6.1';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.1';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -37,17 +37,17 @@ function buildPoolGarden(scene, Look, Art, tex, tickers) {
     out.copy(from).lerp(to, s);
   };
   const lights = [], discs = [];
+  const nozIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.025, 0.04, 0.05, 8), new THREE.MeshStandardMaterial({ color: 0x5a6066, metalness: 0.6, roughness: 0.35 }), FNT.length); scene.add(nozIM);
   FNT.forEach((f, i) => {
     const col = FLOW_PAL[i].clone();
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.42, toneMapped: false }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.34, 24), new THREE.MeshBasicMaterial({ color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.2, toneMapped: false }));
     disc.rotation.x = -Math.PI / 2; disc.position.set(f.x, yW + 0.04, f.z); disc.renderOrder = 2; scene.add(disc); discs.push(disc);
     const l = new THREE.PointLight(col, 1.7, 2.3, 1.8); l.position.set(f.x, yW - 0.04, f.z); scene.add(l); lights.push(l);
     // modest nozzle just under the surface
-    const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.05, 8), new THREE.MeshStandardMaterial({ color: 0x5a6066, metalness: 0.6, roughness: 0.35 }));
-    noz.position.set(f.x, yW + 0.01, f.z); scene.add(noz);
+    nozIM.setMatrixAt(i, new THREE.Matrix4().makeTranslation(f.x, yW + 0.01, f.z));   // v0.6.1: one instanced draw for all nozzles
   });
   // particles
-  const ring = 7, per = 14, plume = 36, n = FNT.length * (ring * per + plume);
+  const ring = 7, per = 20, plume = 52, n = FNT.length * (ring * per + plume);
   const aId = new Float32Array(n), aOff = new Float32Array(n), aKind = new Float32Array(n), aX = new Float32Array(n), aZ = new Float32Array(n);
   let i = 0;
   FNT.forEach((f, id) => {
@@ -68,7 +68,7 @@ function buildPoolGarden(scene, Look, Art, tex, tickers) {
 
   // ---- water lilies: instanced pads + white/pink flowers ----
   const padTex = tex(Art.lilyPadTex());
-  const padMat = new THREE.MeshStandardMaterial({ map: padTex, transparent: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, depthWrite: false, emissive: 0x1a3a18, emissiveIntensity: 0.18 });
+  const padMat = new THREE.MeshStandardMaterial({ map: padTex, alphaTest: 0.5, roughness: 0.45, metalness: 0, side: THREE.DoubleSide, emissive: 0x1a3a18, emissiveIntensity: 0.12 });   // v0.6.1: crisp pads, no sort flicker
   const padGeo = new THREE.CircleGeometry(1, 22);
   { const pos = padGeo.attributes.position;
     for (let k = 0; k < pos.count; k++) {
@@ -213,7 +213,7 @@ export function buildWorld(renderer) {
   const tex = (canvas, rep = false) => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
   // interior materials get a soft amber self-light (cheap "warm wash" instead of many lights)
-  const warm = (color, o = {}) => std(color, { emissive: AMBER, emissiveIntensity: 0.075, ...o });
+  const warm = (color, o = {}) => std(color, { emissive: AMBER, emissiveIntensity: 0.1, ...o });
   const mapped = (canvas, o = {}) => { const t = tex(canvas, true); return warm(0xffffff, { map: t, emissiveMap: t, ...o }); };
   // v0.6 static batching: everything added to scene / ext between snap() and take() that never moves gets merged per material
   const batchCand = [];
@@ -222,7 +222,7 @@ export function buildWorld(renderer) {
 
   const M = {
     plaster: warm(0xf0ece4, { roughness: 0.95 }), white: std(0xeef2f5, { roughness: 0.35, metalness: 0.1 }), whiteInt: warm(0xf4f1ea, { roughness: 0.9 }),
-    char: std(0x2c3036, { roughness: 0.55, metalness: 0.4 }), charInt: warm(0x30343a, { roughness: 0.7 }), steel: std(0x8a9096, { roughness: 0.4, metalness: 0.8 }),
+    char: std(0x15171b, { roughness: 0.38, metalness: 0.65 }), charInt: warm(0x30343a, { roughness: 0.7 }), steel: std(0x8a9096, { roughness: 0.4, metalness: 0.8 }),
     copper: std(0xb4693a, { roughness: 0.38, metalness: 0.75 }), timber: warm(0xa8814f, { roughness: 0.7 }), timberLight: warm(0xcfae7c, { roughness: 0.7 }), timberDark: warm(0x6b4a2b),
     oak: mapped(Art.timberTex('#cfae7c', 256, false, 4), { roughness: 0.65 }), concrete: mapped(Art.noiseTex('#6a6e74', 20, 256, 3), { roughness: 0.9 }),
     stone: mapped(Art.noiseTex('#d6d0c4', 14, 256, 2), { roughness: 0.4 }), tile: mapped(Art.noiseTex('#d7ceb4', 14, 256, 4), { roughness: 0.8 }),
@@ -234,14 +234,14 @@ export function buildWorld(renderer) {
     glassDecor: new THREE.MeshBasicMaterial({ map: tex(Art.glassTex(), true), transparent: true, depthWrite: false, side: THREE.DoubleSide }),
     amberPane: new THREE.MeshBasicMaterial({ color: 0xffa955, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
     forge: new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
-    glassFront: new THREE.MeshPhysicalMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.6, envMapIntensity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
+    glassFront: new THREE.MeshPhysicalMaterial({ color: 0x7f93a8, transparent: true, opacity: 0.2, roughness: 0.03, metalness: 0.7, envMapIntensity: 1.0, depthWrite: false, side: THREE.DoubleSide }),
   };
-  M.led.color.set(0xffb25e).multiplyScalar(3.2); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
-  M.white = new THREE.MeshPhysicalMaterial({ color: 0xeef2f5, roughness: 0.4, metalness: 0.1, clearcoat: 0.5, clearcoatRoughness: 0.4 });
+  M.led.color.set(0xffb25e).multiplyScalar(2.8); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
+  M.white = new THREE.MeshPhysicalMaterial({ color: 0xf2f4f6, roughness: 0.35, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.3, emissive: 0xb8c2d2, emissiveIntensity: 0.13 });
   M.glass.map.repeat.set(1, 1); M.glassDecor.map.repeat.set(1, 1);
   { const bt = tex(Look.boxwoodTex(256), true); bt.repeat.set(3, 2); M.boxwood = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.9, color: 0xc8dcb8, emissive: 0x0d2410, emissiveIntensity: 0.4 }); }
   { const ot = tex(Look.oakTex(256), true); M.oakTop = warm(0xffffff, { map: ot, roughness: 0.45, emissiveIntensity: 0.05 }); }
-  M.blob = new THREE.MeshBasicMaterial({ map: tex(Look.blobTex(128)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  M.blob = new THREE.MeshBasicMaterial({ map: tex(Look.blobTex(128)), transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 
   // ---------- geometry helpers ----------
   function boxGeo(w, h, d) {
@@ -319,13 +319,14 @@ export function buildWorld(renderer) {
   // ---------- sky, ground, lights ----------
   const snapA = snap();
   const skyMat = Look.skyMaterial(); const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 48, 24), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-  scene.background = new THREE.Color(0x0c1424); scene.fog = new THREE.Fog(0x26324a, 110, 330);
-  scene.environment = Look.makeEnvironment(renderer); scene.environmentIntensity = 0.55;
-  scene.add(new THREE.HemisphereLight(0xa9bce6, 0x2a2c36, 0.75));
-  const moon = new THREE.DirectionalLight(0xaec0ee, 0.55); moon.position.set(-30, 40, 30); scene.add(moon);
+  // v0.6.1: darker dusk ambience, so the warm LEDs, the lit glass and the white shell carry the picture
+  scene.background = new THREE.Color(0x070c1a); scene.fog = new THREE.Fog(0x161d30, 110, 330);
+  scene.environment = Look.makeEnvironment(renderer); scene.environmentIntensity = 0.4;
+  scene.add(new THREE.HemisphereLight(0x8ea2d8, 0x18191f, 0.34));
+  const moon = new THREE.DirectionalLight(0xaec0ee, 0.32); moon.position.set(-30, 40, 30); scene.add(moon);
   const dusk = new THREE.DirectionalLight(0xffb27a, 0.35); dusk.position.set(-60, 12, -70); scene.add(dusk);
   const warmPt = (x, y, z, i, d = 14) => { const l = new THREE.PointLight(0xffb06a, i, d, 1.6); l.position.set(x, y, z); scene.add(l); return l; };
-  warmPt(0, 2.6, -3.5, 16, 11); const forgeLight = warmPt(20, 1.3, -17.5, 20, 12); forgeLight.color.set(0xff7a22);
+  warmPt(0, 2.6, -3.5, 11, 11); warmPt(-5.2, 3.4, -6.2, 6, 7); warmPt(0, 3.6, 1.2, 5, 7); const forgeLight = warmPt(20, 1.3, -17.5, 20, 12); forgeLight.color.set(0xff7a22);
 
   const poolR = { x0: -2.2, x1: 2.2, z0: -34, z1: -14 };
   const POOLS = [poolR, { x0: -9.5, x1: -3.0, z0: 7.0, z1: 11.8 }, { x0: 3.0, x1: 9.5, z0: 7.0, z1: 11.8 }];
@@ -346,7 +347,7 @@ export function buildWorld(renderer) {
   take(snapA);
   let worldSetFxQuality = () => {};
   const fountainMat = Look.fountainMaterial();
-  { const jets = 12, per = 24, plume = 96, n = 2 * (jets * per + plume);
+  { const jets = 12, per = 34, plume = 150, n = 2 * (jets * per + plume);
     const aJet = new Float32Array(n), aOff = new Float32Array(n), aSide = new Float32Array(n);
     let i = 0;
     for (const side of [-1, 1]) {
@@ -438,7 +439,7 @@ export function buildWorld(renderer) {
     const geo = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     const sweep = (pts, z0, z1, flip) => { const pos = [], idx = []; pts.forEach(([x, y]) => pos.push(x, y, z0, x, y, z1)); for (let i = 0; i < pts.length - 1; i++) { const a = i * 2, b = a + 2; if (flip) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, a + 1, b, b + 1); } return geo(pos, idx); };
     const strip = (A, B, z, flip) => { const pos = [], idx = []; A.forEach(([x, y], i) => pos.push(x, y, z, B[i][0], B[i][1], z)); for (let i = 0; i < A.length - 1; i++) { const a = i * 2, b = a + 2; if (flip) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1); } return geo(pos, idx); };
-    const W1 = new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.22, metalness: 0.12, clearcoat: 0.5, clearcoatRoughness: 0.4, roughness: 0.4, side: THREE.DoubleSide });
+    const W1 = new THREE.MeshPhysicalMaterial({ color: 0xf4f6f8, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.25, roughness: 0.32, emissive: 0xb8c2d2, emissiveIntensity: 0.16, side: THREE.DoubleSide });
     const add = (g, m) => { const me = new THREE.Mesh(g, m); ext.add(me); occluders.push(me); return me; };
     const BN = 0.16, outI = U(OX - BN, OY - BN, OR - BN);
     add(sweep(out, zf - BN, zb + BN, false), W1); add(sweep(inn, zf - 0.02, zb + 0.02, true), M.whiteInt); add(strip(outI, inn, zf, false), W1); add(strip(outI, inn, zb, true), W1);
@@ -459,10 +460,10 @@ export function buildWorld(renderer) {
     // warm lit upper floors seen through the glass
     const lc = document.createElement('canvas'); lc.width = 512; lc.height = 256; { const x = lc.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#5a3a22'); g.addColorStop(0.5, '#c98a4c'); g.addColorStop(1, '#ffcf8a'); x.fillStyle = g; x.fillRect(0, 0, 512, 256);
       x.fillStyle = 'rgba(255,240,210,0.9)'; for (let i = 0; i < 8; i++) x.fillRect(20 + i * 62, 8, 40, 6); x.fillStyle = 'rgba(60,40,25,0.55)'; for (let i = 0; i < 14; i++) { const px = 15 + i * 36 + (i % 3) * 6, h = 60 + (i % 4) * 20; x.fillRect(px, 256 - h, 14 + (i % 2) * 10, h); } }
-    const lm = new THREE.MeshBasicMaterial({ map: tex(lc) }); lm.color.setScalar(0.85);
+    const lm = new THREE.MeshBasicMaterial({ map: tex(lc) }); lm.color.setScalar(0.6);
     [[5.5, 8.0], [8.15, 10.2]].forEach(([y0, y1]) => { const w = 2 * IX - 1; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), lm); m.position.set(0, (y0 + y1) / 2, zb + 0.25); ext.add(m); });
     // arch reveal: golden soffit (ref A) + LED along the arch edge
-    const rev = sweep(arch, zf + 0.02, zf - 1.9, false); const revM = new THREE.MeshStandardMaterial({ color: 0xe2c095, emissive: 0xff9a48, emissiveIntensity: 0.12, roughness: 0.35, metalness: 0.45, side: THREE.DoubleSide }); add(rev, revM);
+    const rev = sweep(arch, zf + 0.02, zf - 1.9, false); const revM = new THREE.MeshStandardMaterial({ color: 0xc9a274, emissive: 0xff9a48, emissiveIntensity: 0.07, roughness: 0.3, metalness: 0.55, side: THREE.DoubleSide }); add(rev, revM);
     { const c = new THREE.CatmullRomCurve3(arch.map(([x, y]) => new THREE.Vector3(x, y, zf + 0.04))); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 160, 0.05, 8, false), M.led)); }
     // ribs in the reveal (golden fins, like the inside of the arch in ref A)
     for (let i = 1; i < 12; i++) { const x = -AX + 2 * AX * i / 12; const y = archY(x); bbox(x - 0.04, y - 0.25, zf - 1.9, x + 0.04, y, zf, revM, ext); }
@@ -478,11 +479,11 @@ export function buildWorld(renderer) {
 
     // facade wash planes (no in-ground fixtures in the basins — those are fountains now)
     const washT = tex(Art.uplightWash());
-    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 0.3 });
+    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 0.12 });
     [-8.0, -4.6, 4.6, 8.0].forEach((x) => { const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 9.4), washM); wash.position.set(x, 4.7, zf + 0.18); wash.rotation.x = -0.08; ext.add(wash); });
     // two real lights: one in each fountain, lighting the spray and washing the facade
     [[-6.25, 9.4], [6.25, 9.4]].forEach(([x, z]) => {
-      const sl = new THREE.SpotLight(0xffc8a0, 4.5, 16, Math.PI / 3.6, 0.6, 1.2); sl.position.set(x, 0.18, z); sl.target.position.set(x, 2.55, z); scene.add(sl, sl.target);
+      const sl = new THREE.SpotLight(0xffc8a0, 3.2, 16, Math.PI / 3.6, 0.6, 1.2); sl.position.set(x, 0.18, z); sl.target.position.set(x, 2.55, z); scene.add(sl, sl.target);
     });
     { const potM = new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.45, metalness: 0.3 }); const leafB = M.boxwood;
       [-3.55, 3.55].forEach((x) => { const z = zf + 1.15; cyl(x, 0.34, z, 0.34, 0.26, 0.68, potM, ext, 40); cyl(x, 0.69, z, 0.36, 0.36, 0.04, potM, ext, 40); cyl(x, 0.67, z, 0.31, 0.31, 0.02, M.soil, ext, 24);
@@ -553,6 +554,11 @@ export function buildWorld(renderer) {
     for (let i = 0; i < 6; i++) { bush(-9 + i * 1.1, 13.2 + (i % 2) * 0.2, 0.45 + (i % 3) * 0.12); bush(3.6 + i * 1.1, 13.2 + (i % 2) * 0.2, 0.45 + (i % 3) * 0.12); } for (let i = 0; i < 6; i++) { bush(-20.5 + i * 1.7, 0.6 + (i % 2) * 0.3, 0.5); bush(12 + i * 1.7, 0.6 + (i % 2) * 0.3, 0.5); }
     for (let i = 0; i < 18; i++) { bush(-8.2 + (i % 2) * 0.5, -12 - i * 1.3, 0.4); bush(8.2 - (i % 2) * 0.5, -12 - i * 1.3, 0.4); }
     for (let i = 0; i < 20; i++) bush(22 + i * 1.2, -41.3 + (i % 2) * 0.3, 0.55);
+    // v0.6.1 courtyard planting beds beside the pool (ground cover is painted by the ground shader), pale stone edging
+    { const freeE = (z) => z > -27.2 && z < -21.8;
+      for (let z = -15.2; z >= -32.9; z -= 1.18) { [-1, 1].forEach((sx) => { if (sx > 0 && freeE(z)) return; bush(sx * (3.12 + ((z * 7) % 2 > 1 ? 0.12 : -0.1)), z, 0.3 + (Math.abs(z * 13) % 3) * 0.06); }); }
+      const edge = (x0, x1, z0, z1) => { bbox(x0, 0, z0, x1, 0.07, z1, M.stone, ext); };
+      [[-3.7, -2.6, -33.4, -14.6], [2.6, 3.7, -33.4, -27.2], [2.6, 3.7, -21.8, -14.6]].forEach(([x0, x1, z0, z1]) => { edge(x0, x1, z0 - 0.05, z0); edge(x0, x1, z1, z1 + 0.05); edge(x0 - 0.05, x0, z0, z1); edge(x1, x1 + 0.05, z0, z1); }); }
     for (let i = 0; i < 10; i++) bush(3.1 + (i % 2) * 0.6, -34.8 + i * 0.1, 0.0001);
     trunk.count = nt; crown.count = nc; shrub.count = ns; ext.add(trunk, crown, shrub); trunk.userData.noMirror = crown.userData.noMirror = true;
     // planted strips (rectangular beds) around the base & along the arch

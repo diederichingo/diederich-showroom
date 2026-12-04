@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.6.0)
+# Aperto Plaza — services showroom (draft v0.6.1)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -91,3 +91,9 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Automatic quality tier in `js/main.js` (`high` desktop / strong phones, `mid` most phones incl. Samsung A16 class, `low` old or software GPUs) + frame-rate governor that moves the pixel ratio inside the tier range (high 1.25–2, mid 1–1.5, low 0.8–1.15) and drops bloom only as a last resort. URL overrides for tests: `tier=high|mid|low`, `adapt=0`, `pr=1.5`, `bloom=0`. `__showroom.tier()` reports tier, pixel ratio, fps, LOD and batch counts.
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
+
+## v0.6.1 — visual polish, stage 2
+- Darker dusk ambience (sky, hemisphere/moon, environment, exposure 0.95), crisp self-lit white shell, dark metal frames, clearer front glass, warmer lit interiors, stronger contact shadows. Bloom is tight around LEDs only (mip weights set in `makeComposer`, threshold 1.1); fountain spray toned so it no longer veils the entrance.
+- Courtyard: dark granite 0.6 m pavers, planting beds beside the pool (ground cover in the ground shader, shrubs + pale stone edging in `world.js`), warm light from the glass wings; new water shader (ripple normals, fresnel sky reflection, warm glints); crisper lily pads (alpha-tested); sharper, sparkling fountain/bubbler spray; smooth nursery plant shapes.
+- Settings > Quality now cycles Smooth (auto) → Presentation (forces the high level: pixel ratio up to 2, 4× MSAA, bloom on, no down-scaling) → Fast. `node tools/v061pres.mjs` checks it.
+- Tests: `node tools/v061.mjs desktop|phone` (adds a courtyard view), `python3 tools/v061compare.py`.

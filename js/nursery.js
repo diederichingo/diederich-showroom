@@ -1,13 +1,13 @@
 // v0.3 courtyard garden nursery: ten display plants along the west side of the courtyard (procedural, low-poly).
 import * as THREE from 'three';
-import { PLANTS, NURSERY } from './plants.js?v=0.6.0';
+import { PLANTS, NURSERY } from './plants.js?v=0.6.1';
 
 export function buildNursery(A) {
   const { scene, M, cyl, box, bbox, pick, view, marker, colBox, langDraw, tex, tickers } = A;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true, emissive: 0x10200f, emissiveIntensity: 0.25, ...o });
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, emissive: 0x10200f, emissiveIntensity: 0.25, ...o });   // v0.6.1: smooth, softer shapes
   const terra = mat(0xb5653a, { roughness: 0.9, flatShading: false, emissive: 0x000000 }), bark = mat(0x5e4a3a, { emissive: 0 });
-  const blob = (g, x, y, z, sx, sy, sz, m, det = 1) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1, det), m); b.position.set(x, y, z); b.scale.set(sx, sy, sz); b.rotation.set(x * 3.1, z * 1.7, 0); g.add(b); return b; };
+  const blob = (g, x, y, z, sx, sy, sz, m, det = 2) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1, Math.max(det, 2)), m); b.position.set(x, y, z); b.scale.set(sx, sy, sz); b.rotation.set(x * 3.1, z * 1.7, 0); g.add(b); return b; };
   const dots = (g, n, r, y0, y1, m, size, seed = 1) => { const geo = new THREE.IcosahedronGeometry(size, 0); const im = new THREE.InstancedMesh(geo, m, n); const d = new THREE.Object3D(); let s = seed;
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * r; d.position.set(Math.cos(a) * rr, y0 + rnd() * (y1 - y0), Math.sin(a) * rr); d.updateMatrix(); im.setMatrixAt(i, d.matrix); } g.add(im); return im; };
   const spikes = (g, n, r, h, m, w = 0.012, tilt = 0.25, seed = 3, y = 0) => { const geo = new THREE.ConeGeometry(w, h, 4); geo.translate(0, h / 2, 0); const im = new THREE.InstancedMesh(geo, m, n); const d = new THREE.Object3D(); let s = seed;

@@ -10,7 +10,7 @@ float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=p*2.03+
 `;
 
 // ---------- sky ----------
-export const SKY = { zen: new THREE.Color(0x0a1436), mid: new THREE.Color(0x2b3a78), hor: new THREE.Color(0x8d84b8), warm: new THREE.Color(0xf0a070), sunDir: new THREE.Vector3(-0.95, 0.0, -0.3).normalize() };
+export const SKY = { zen: new THREE.Color(0x050a20), mid: new THREE.Color(0x18225a), hor: new THREE.Color(0x56558e), warm: new THREE.Color(0xe8905c), sunDir: new THREE.Vector3(-0.95, 0.0, -0.3).normalize() };
 export function skyMaterial(o = {}) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -28,8 +28,8 @@ export function skyMaterial(o = {}) {
         // clouds: soft streaks in a layer
         vec2 uv = d.xz / (y + 0.12) * 1.3 + vec2(uT*0.004, 0.0);
         float cl = smoothstep(0.52, 0.82, fbm(uv*vec2(0.55,1.4)));
-        vec3 cc = mix(vec3(0.20,0.20,0.36), mix(vec3(0.52,0.42,0.56), uWarm*0.95, glow), 0.6 + 0.4*s);
-        c = mix(c, cc, cl * 0.5 * smoothstep(0.02, 0.15, y) * (1.0 - smoothstep(0.55, 0.95, y)));
+        vec3 cc = mix(vec3(0.10,0.11,0.22), mix(vec3(0.34,0.27,0.40), uWarm*0.8, glow), 0.6 + 0.4*s);
+        c = mix(c, cc, cl * 0.45 * smoothstep(0.02, 0.15, y) * (1.0 - smoothstep(0.55, 0.95, y)));
         // stars
         if (uStars > 0.0) { vec3 q = d*260.0; float st = h21(floor(q.xz + q.y*7.0)); c += vec3(0.9,0.95,1.0) * step(0.9982, st) * smoothstep(0.35, 0.75, y) * (1.0 - cl) * uStars * 0.6; }
         return c;
@@ -76,7 +76,7 @@ export function groundMaterial(pave) {
         bool asph = (p.y > 15.6) || (p.x > 19.5 && p.y < -21.0);
         vec3 aAlb = vec3(0.085,0.088,0.095) * (0.85 + 0.3*vn(p*6.0)) * (0.92 + 0.16*h21(floor(p*40.0)));
         // baked dusk light: cool sky fill + warm pools from the lobby, the arch and the basin LEDs
-        vec3 amb = vec3(0.060,0.066,0.090);
+        vec3 amb = vec3(0.030,0.034,0.052);
         vec3 warmC = vec3(1.0,0.62,0.32);
         float fz = p.y - 4.8;
         float spill = (fz > -0.5 ? exp(-max(fz,0.0)/4.2) : 0.0) * (1.0 - smoothstep(9.0, 11.5, abs(p.x)));
@@ -86,7 +86,7 @@ export function groundMaterial(pave) {
         float lamps = 0.0;
         vec2 L[6]; L[0]=vec2(-3.6,19.0); L[1]=vec2(3.6,19.0); L[2]=vec2(-3.6,31.0); L[3]=vec2(3.6,31.0); L[4]=vec2(-19.0,28.0); L[5]=vec2(19.0,28.0);
         for (int i=0;i<6;i++){ vec2 q = p - L[i]; lamps += exp(-dot(q,q)/7.0); }
-        vec3 light = amb + warmC*(spill*0.55 + archP*0.55 + basin*0.75 + lamps*0.35);
+        vec3 light = amb + warmC*(spill*0.26 + archP*0.32 + basin*0.6 + lamps*0.3);
         // contact shade at the foot of the facade and around the basins
         float ao = 1.0;
         if (fz > 0.0 && abs(p.x) < 10.8) ao *= mix(0.55, 1.0, smoothstep(0.0, 1.1, fz));
@@ -95,9 +95,32 @@ export function groundMaterial(pave) {
         stone = mix(stone, stone*0.35, joint);
         vec3 asphalt = aAlb * light * ao;
         vec3 pav = asph ? asphalt : stone;
+        // v0.6.1 courtyard: dark granite 0.6 m pavers, planting beds beside the pool, warm light from the glass wings
+        float ax = abs(p.x);
+        bool court = ax < 9.2 && p.y < -9.8 && p.y > -38.2;
+        float bed = 0.0;
+        if (court) {
+          vec2 cs = p / 0.6; vec2 cf = fract(cs), cid = floor(cs);
+          vec2 ce2 = min(cf, 1.0 - cf) * 0.6; float ced = min(ce2.x, ce2.y);
+          float cj = 1.0 - smoothstep(0.005 - fw*0.5, 0.005 + fw, ced); cj *= 1.0 - smoothstep(0.02, 0.09, fw);
+          vec3 cAlb = mix(vec3(0.20,0.20,0.21), vec3(0.29,0.28,0.27), h21(cid)) * (0.9 + 0.2*vn(p*5.0)) * (0.96 + 0.08*vn(p*17.0));
+          bed = step(2.62, ax) * step(ax, 3.68) * step(-33.4, p.y) * step(p.y, -14.6);
+          if (p.x > 0.0 && p.y > -27.2 && p.y < -21.8) bed = 0.0;              // keep the Abundia stand free
+          float wing = exp(-max(9.0 - ax, 0.0)/2.0);
+          float lob = exp(-max(-10.0 - p.y, 0.0)/2.4);
+          float dpool = max(ax - 2.45, 0.0) + max(max(-34.25 - p.y, p.y + 13.75), 0.0);
+          float poolG = exp(-dpool/0.8);
+          vec3 cl = amb*1.3 + warmC*(wing*0.55 + lob*0.45) + vec3(0.55,0.75,1.0)*poolG*0.14;
+          float cao = mix(0.6, 1.0, smoothstep(0.0, 0.5, dpool)) * mix(0.65, 1.0, smoothstep(0.0, 0.9, 9.0 - ax));
+          vec3 cst = cAlb * cl * cao; cst = mix(cst, cst*0.35, cj);
+          vec3 cover = mix(vec3(0.10,0.17,0.06), vec3(0.16,0.24,0.08), fbm(p*2.6)) * (0.7 + 0.5*vn(p*14.0));
+          vec3 bedC = cover * (amb*1.6 + warmC*(wing*0.45 + poolG*0.25 + lob*0.3)) * cao;
+          pav = mix(cst, bedC, bed);
+        }
         float wet = smoothstep(0.48, 0.62, fbm(p*0.12 + 3.1));             // puddles
         float aStone = mix(0.86, 0.38, wet);                                // lower alpha = more mirror shows through
         if (!asph) aStone = mix(0.9, 0.62, wet);                            // polished stone: soft, not a mirror
+        if (court) aStone = mix(mix(0.93, 0.78, wet), 1.0, bed);
         aStone = 1.0 - uRefl * (1.0 - aStone);                              // uRefl 0.80 = ~20% less reflectivity (v0.4.8)
         // lawn / meadow
         float gn = fbm(p*0.35); vec3 grass = mix(vec3(0.006,0.014,0.008), vec3(0.016,0.03,0.012), gn) * (0.85 + 0.3*h21(floor(p*9.0)));
@@ -122,20 +145,27 @@ export function waterMaterial() {
     vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: NOISE + `
       uniform float uT; uniform vec3 uWarm, uHor; uniform vec4 uRip[2]; varying vec3 vW;
+      float hgt(vec2 p){
+        float h = vn(p*2.2 + vec2(uT*0.35, uT*0.2))*0.6 + vn(p*4.7 - vec2(uT*0.25, -uT*0.4))*0.4;
+        for (int i = 0; i < 2; i++) { float d = length(p - uRip[i].xy); h += uRip[i].z * sin(d * 16.0 - uT * 6.0) * exp(-d * 1.05) * 0.5; }
+        return h;
+      }
       void main(){
-        vec2 p = vW.xz;
-        float r1 = vn(p*2.2 + vec2(uT*0.35, uT*0.2)), r2 = vn(p*4.7 - vec2(uT*0.25, -uT*0.4));
-        float rip = r1*0.6 + r2*0.4;
+        // v0.6.1: proper water: normals from the ripple height, sky reflection with fresnel, warm glints, deep teal body
+        vec2 p = vW.xz; float e = 0.06;
+        float h0 = hgt(p), hx = hgt(p + vec2(e, 0.0)), hz = hgt(p + vec2(0.0, e));
+        vec3 n = normalize(vec3(-(hx - h0) * 0.9, 1.0, -(hz - h0) * 0.9));
+        vec3 V = normalize(cameraPosition - vW);
+        vec3 R = reflect(-V, n);
+        float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
+        vec3 skyR = mix(uHor * 0.45, vec3(0.02,0.03,0.08), smoothstep(0.0, 0.6, R.y));
+        float glintL = pow(max(dot(R, normalize(vec3(0.0, 0.25, 1.0))), 0.0), 90.0) + pow(max(dot(R, normalize(vec3(0.0, 0.3, -1.0))), 0.0), 90.0);
+        vec3 deep = vec3(0.004, 0.02, 0.028);
+        vec3 c = mix(deep, skyR, fres) + uWarm * glintL * 0.9;
         float fRip = 0.0;
-        for (int i = 0; i < 2; i++) {
-          float d = length(p - uRip[i].xy);
-          fRip += uRip[i].z * sin(d * 16.0 - uT * 6.0) * exp(-d * 1.05);
-        }
-        rip = clamp(rip + fRip, -0.4, 1.2);
-        vec3 V = normalize(cameraPosition - vW); float fres = pow(1.0 - max(V.y, 0.0), 3.0);
-        vec3 c = mix(vec3(0.01,0.03,0.06), uHor*0.35, fres*0.6);
-        c += uWarm * (smoothstep(0.72, 0.9, rip) * 0.10 + max(fRip, 0.0) * 0.35);
-        gl_FragColor = vec4(c, 0.24 + fres*0.25 + rip*0.06 + abs(fRip)*0.12);
+        for (int i = 0; i < 2; i++) { float d = length(p - uRip[i].xy); fRip += uRip[i].z * sin(d * 16.0 - uT * 6.0) * exp(-d * 1.05); }
+        c += uWarm * max(fRip, 0.0) * 0.25;
+        gl_FragColor = vec4(c, clamp(0.42 + fres * 0.45 + abs(fRip) * 0.1, 0.0, 0.92));
         #include <colorspace_fragment>
       }`,
   });
@@ -146,7 +176,7 @@ function dropTex() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 64;
   const x = c.getContext('2d');
   const g = x.createRadialGradient(32, 28, 2, 32, 32, 30);
-  g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.3, 'rgba(230,245,255,0.5)'); g.addColorStop(0.65, 'rgba(200,230,255,0.14)'); g.addColorStop(1, 'rgba(180,210,255,0)');
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(240,250,255,0.75)'); g.addColorStop(0.45, 'rgba(210,235,255,0.18)'); g.addColorStop(1, 'rgba(180,210,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -183,16 +213,16 @@ export function fountainMaterial() {
         float dist = max(0.6, -mv.z);
         float puff = (t > 0.82) ? 1.35 : 1.0;
         float keep = (uFast > 0.5 && aOff > 0.52 && aJet >= 0.0) ? 0.0 : 1.0;
-        gl_PointSize = clamp(280.0 / dist, 3.5, 14.0) * puff * (aJet < 0.0 ? 1.15 : 1.0) * (uFast > 0.5 ? 0.8 : 1.0) * keep;
+        gl_PointSize = clamp(210.0 / dist, 2.5, 11.0) * puff * (aJet < 0.0 ? 1.1 : 1.0) * (uFast > 0.5 ? 0.85 : 1.0) * keep;
         vFade = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.86, t);
-        vCol = (aSide < 0.0) ? uCol0 : uCol1;
+        vCol = mix((aSide < 0.0) ? uCol0 : uCol1, vec3(1.0), 0.18 + 0.3 * step(0.8, fract(aOff * 7.31)));
       }`,
     fragmentShader: `
       uniform sampler2D uMap; varying float vFade; varying vec3 vCol;
       void main(){
         vec4 s = texture2D(uMap, gl_PointCoord);
         if (s.a < 0.04) discard;
-        gl_FragColor = vec4(vCol * s.rgb * 1.05, s.a * vFade * 0.5);
+        gl_FragColor = vec4(vCol * s.rgb * 0.9, s.a * vFade * 0.42);
         #include <colorspace_fragment>
       }`,
   });
@@ -228,9 +258,9 @@ export function bubblerMaterial() {
         gl_Position = projectionMatrix * mv;
         float dist = max(0.5, -mv.z);
         int i = int(aId + 0.1);
-        vCol = uCols[i];
+        vCol = mix(uCols[i], vec3(1.0), 0.2 + 0.3 * step(0.75, fract(aOff * 5.17)));
         float keep = (uFast > 0.5 && aOff > 0.48) ? 0.0 : 1.0;
-        gl_PointSize = clamp(200.0 / dist, 2.8, 9.0) * (uFast > 0.5 ? 0.75 : 1.0) * keep;
+        gl_PointSize = clamp(160.0 / dist, 2.2, 7.5) * (uFast > 0.5 ? 0.8 : 1.0) * keep;
         vFade = smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.82, t);
       }`,
     fragmentShader: `
@@ -265,8 +295,11 @@ export async function makeComposer(renderer, scene, camera, o = {}) {
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: o.samples ?? 4 });
   const comp = new EffectComposer(renderer, rt);
   comp.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.6, 0.32, 1.05); comp.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.55, 0.16, 1.1); comp.addPass(bloom);
   comp.addPass(new OutputPass());
+  // v0.6.1: tight glow hugging the LEDs: weight the sharp mips, almost nothing in the wide ones (no veil / haze)
+  bloom.radius = 0; bloom.compositeMaterial.uniforms.bloomRadius.value = 0;
+  bloom.compositeMaterial.uniforms.bloomFactors.value = [1.0, 0.6, 0.22, 0.05, 0.0];
   comp.bloom = bloom;
   return comp;
 }
@@ -306,5 +339,5 @@ export function boxwoodTex(size = 256) {
 // soft contact shadow (AO blob)
 export function blobTex(size = 128) {
   const [c, x] = cnv(size); const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(0.45, 'rgba(0,0,0,0.36)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
+  g.addColorStop(0, 'rgba(0,0,0,0.8)'); g.addColorStop(0.5, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
 }
