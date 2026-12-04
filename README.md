@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.5.0)
+# Aperto Plaza — services showroom (draft v0.5.1)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -60,6 +60,16 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - After the language screen: one smooth 5 s eased forward glide from the landing camera to the start pose, with no zoom-out first and no snap when walking begins.
 - Information point: scaled down about 23% and moved further back into the lobby so there is a clear path from the entrance and room to stand in front of it. Zoom cameras stay at standing eye height (~1.75 m) for people, counters and the model (only a small table, like the Abundia map, leans in a little).
 - In model mode, the bottom “Choose a room” list is gone. Room labels on the miniature are large, high-contrast and billboarded. Tapping a room lifts that block toward you and shows a compact card (name, a short line, “Go there now” / “Walk there”). Tap another room to switch; tap empty space or ✕ to return.
+
+## v0.5.1
+- **Roundhouse project** (no client name, no address, no prices; EN + PT-DRAFT): a lit door in the Design & 3D room (north wall of the room, beside the house platform) with a tap marker. Tap it: card with "Enter the roundhouse" and "Details".
+- "Enter the roundhouse" opens a full-screen viewer (`assets/roundhouse/index.html` in an iframe; "Back to Aperto Plaza" top right, Esc also closes; the showroom stops rendering while it is open). Language follows the showroom (PT/EN, live switch).
+- Viewer controls: drag = turn, wheel / pinch = zoom (about 1.5 m to 48 m), two fingers or right-drag = move, tap a door = open it. Buttons: **Play animation**, **How it's done**, Orbit / Walk inside, Roof off, Structure (colour-coded timber), Sun (season + time of day), Reset view.
+- **Play animation** (~30 s, built from the real model): plinth, posts, beams and braces, roof, walls/windows/doors, furniture go up piece by piece while the camera turns slowly; then the sun crosses the house (06:30 to 20:30, 21 June) and the doors open. Touch the model to stop the camera turning; Stop / Play again button.
+- **How it's done** (4 steps): Measured (plan outline with dimensions: wall 10 m across, roof about 16.5 x 12.4 m, 7 degrees), Designed (structure view), Modelled (roof off, look inside), Brought to life.
+- Source: copy of the published roundhouse walkthrough model (three.js r170, procedural; version "1z20", the one live on its own Pages site), copied read-only into `assets/roundhouse/` (own three.js r170 vendor copy). Names and the exact place were stripped from comments/notes; the sun position is rounded to 40.2 N, 7.2 W (region level). The original technical review tools (clash checker, tape, heights, notes, panels) are not shipped in the UI. Code added for the showroom: `assets/roundhouse/js/embed.js`, `css/embed.css`, a few hooks in `js/app.js` (build gate, tick hook, embed start).
+- A newer working layout exists in the walkthrough team's preview folder; swapping it in later means re-copying `js/app.js`, `js/furnishings.js` and `data/geometry.json` and re-applying the hooks marked "Aperto Plaza".
+- Test: `node tools/v051.mjs desktop|phone` (screenshots in screens/v051/).
 
 ## v0.5.0
 - 365 Days room rebuilt as a walkable 3D of https://echoofcoherence.world/365-days (Option A): hero and live day counter (Day 1 = 11 December 2026; countdown until then), official six-rung Ladder of Freedom and 48% Transformation meter, news wall (This Week, discovery, homestead, season, journal), plan wall with all 13 needs, eight farm-like pillar stations, and a shelf of all 99 tracked items. Every object opens a scrollable panel with the same site text and figures (public snapshot 24 Nov 2026). EN + PT-DRAFT. No prices.

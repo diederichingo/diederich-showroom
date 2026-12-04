@@ -445,3 +445,28 @@ export function lilyPetalTex(kind) {
   x.strokeStyle = inner; x.lineWidth = 2; x.beginPath(); x.moveTo(64, 236); x.quadraticCurveTo(64, 120, 64, 22); x.stroke();
   return c;
 }
+
+
+// v0.5.1: picture inside the roundhouse portal (a round cob wall under a green mono-pitch roof, dusk light)
+export function drawRoundhousePortal(c, title, sub) {
+  const x = c.getContext('2d'), W = c.width, H = c.height;
+  const g = x.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#2c3b66'); g.addColorStop(0.6, '#d98a5e'); g.addColorStop(1, '#f2c78e');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { x.globalAlpha = 0.25 + ((i * 37) % 10) / 14; x.fillRect((i * 97) % W, (i * 53) % 190, 2, 2); } x.globalAlpha = 1;
+  x.fillStyle = '#6d6a5a'; x.beginPath(); x.moveTo(0, 470); x.bezierCurveTo(140, 400, 300, 470, 430, 410); x.lineTo(W, 450); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+  x.fillStyle = '#566342'; x.fillRect(0, 520, W, H - 520);
+  // round wall
+  x.fillStyle = '#d8c8aa'; x.fillRect(150, 400, 270, 150); x.beginPath(); x.ellipse(285, 550, 135, 26, 0, 0, Math.PI); x.fill();
+  x.fillStyle = 'rgba(80,60,40,.18)'; x.fillRect(335, 400, 85, 150); x.beginPath(); x.ellipse(385, 550, 35, 24, 0, 0, Math.PI); x.fill();
+  x.fillStyle = '#ffd27a'; [[180, 448, 52, 62], [248, 448, 52, 62]].forEach((r) => x.fillRect(...r)); x.fillStyle = '#7a4e2c'; x.fillRect(340, 456, 44, 94);
+  x.strokeStyle = '#4a3624'; x.lineWidth = 3; [[180, 448, 52, 62], [248, 448, 52, 62]].forEach((r) => x.strokeRect(...r));
+  // posts + mono-pitch green roof
+  x.fillStyle = '#9a6a3c'; [112, 190, 380, 458].forEach((px) => x.fillRect(px - 6, 392, 12, 190));
+  x.fillStyle = '#3f8f4a'; x.beginPath(); x.moveTo(70, 400); x.lineTo(418, 352); x.lineTo(500, 396); x.lineTo(112, 440); x.closePath(); x.fill();
+  x.fillStyle = '#2d6a37'; x.beginPath(); x.moveTo(70, 400); x.lineTo(112, 440); x.lineTo(112, 452); x.lineTo(70, 412); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(255,210,122,.22)'; x.fillRect(0, 700, W, 160);
+  // title band
+  x.fillStyle = 'rgba(47,50,54,.88)'; x.fillRect(0, H - 150, W, 150);
+  x.fillStyle = '#f0d3b0'; x.textAlign = 'center'; x.font = '700 50px Georgia, serif'; x.fillText(title, W / 2, H - 82);
+  x.fillStyle = '#d9c3a6'; x.font = '600 28px sans-serif'; x.fillText(sub, W / 2, H - 36);
+}

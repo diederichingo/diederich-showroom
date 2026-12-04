@@ -1,6 +1,6 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.5.0';
+import { contactLine } from './config.js?v=0.5.1';
 const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
@@ -202,8 +202,25 @@ export const DESIGN_STORY = [
   { t: 37.0, en: 'And here is the house, ready to walk.', pt: 'E aqui está a casa, pronta a percorrer.' },
 ];
 
+
+// ---------------- v0.5.1: roundhouse project (door in the Design & 3D room). No client name, no address, no prices. ----------------
+ITEMS.roundhouse = {
+  title: L('Roundhouse project', 'Projeto casa redonda'),
+  short: L(`A round house with a wide, sloping roof, planned in Beira Baixa. Step through the door: turn it, zoom it, watch it go up piece by piece, and see how it is done.`,
+    `Uma casa redonda com um telhado amplo e inclinado, planeada na Beira Baixa. Entre pela porta: rode-a, amplie-a, veja-a a crescer peça a peça e perceba como é feita.`),
+  sections: [
+    { k: 'what', h: L('The project', 'O projeto'), b: P(`A round house with a 10 m wall of earth on a timber frame, under a large green mono-pitch roof that stands on its own posts. It is a real design for Beira Baixa, shown here as a 3D model you can turn and walk into. It is a model for presentation, not for construction.`,
+      `Uma casa redonda com uma parede de terra de 10 m sobre estrutura de madeira, sob um grande telhado verde de uma só água, assente em pilares próprios. É um projeto real para a Beira Baixa, mostrado aqui como um modelo 3D que se pode rodar e percorrer. É um modelo para apresentação, não para construção.`) },
+    { k: 'poss', h: L('How it is done', 'Como é feito'), b: UL([`**Measured:** the place and the main sizes are agreed with the client.`, `**Designed:** the sizes become a timber frame, a round wall and a roof.`, `**Modelled:** a full 3D model to scale, with rooms, doors and furniture.`, `**Brought to life:** it goes up piece by piece, the sun crosses it, the doors open.`],
+      [`**Medido:** o local e as medidas principais são combinados com o cliente.`, `**Desenhado:** as medidas tornam-se uma estrutura de madeira, uma parede redonda e um telhado.`, `**Modelado:** um modelo 3D completo, à escala, com divisões, portas e móveis.`, `**Posto a viver:** cresce peça a peça, o sol atravessa-o, as portas abrem-se.`]) },
+  ], visuals: [],
+};
+ROOMS.roundhouse = L('Roundhouse project (Design & 3D)', 'Projeto casa redonda (Desenho e 3D)');
+Object.assign(UI.pt, { rhOpen: 'Entrar na casa redonda', rhDetails: 'Detalhes', rhClose: 'Voltar ao Aperto Plaza', rhLoading: 'A abrir a casa redonda…' });
+Object.assign(UI.en, { rhOpen: 'Enter the roundhouse', rhDetails: 'Details', rhClose: 'Back to Aperto Plaza', rhLoading: 'Opening the roundhouse…' });
+
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.5.0';
+import { PLANTS, NURSERY } from './plants.js?v=0.5.1';
 PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.5.0';
-import * as Look from './look.js?v=0.5.0';
-import { buildNursery } from './nursery.js?v=0.5.0';
-import { buildMiniPlaza } from './mini.js?v=0.5.0';
-import { installDoors } from './doors.js?v=0.5.0';
-import { buildDaysRoom } from './days-room.js?v=0.5.0';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.5.0';
+import * as Art from './art.js?v=0.5.1';
+import * as Look from './look.js?v=0.5.1';
+import { buildNursery } from './nursery.js?v=0.5.1';
+import { buildMiniPlaza } from './mini.js?v=0.5.1';
+import { installDoors } from './doors.js?v=0.5.1';
+import { buildDaysRoom } from './days-room.js?v=0.5.1';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.5.1';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -618,6 +618,16 @@ export function buildWorld(renderer) {
     const bd = box(-19.2, 0.95, -3.7, 0.04, 0.9, 1.3, M.paper); bd.rotation.z = -0.25; box(-19.35, 0.4, -3.7, 0.05, 0.8, 0.05, M.char); colBox(-19.3, -3.7, 0.6, 1.4);
     view('design', V(-16, 1.1, -6.5), V(1, 0, 0), { w: 4.4, h: 2.6 }, { sizeP: { w: 3.6, h: 2.6 }, minD: 3.4 }); marker('design', 0, V(-16, 2.55, -6.5));
     zones.push({ id: 'design', x0: -21, x1: -9, z0: -10, z1: -3, story: true });
+  }
+  // ---------- ROUNDHOUSE portal (v0.5.1): a door in the Design room that opens the roundhouse viewer ----------
+  {
+    const PX = -12.6, PZ = -10 + TZ / 2 + 0.035;
+    const pc = document.createElement('canvas'); pc.width = 560; pc.height = 860; const pt = tex(pc);
+    langDraw.push((L) => { Art.drawRoundhousePortal(pc, L === 'pt' ? 'Projeto casa redonda' : 'Roundhouse project', L === 'pt' ? 'Toque para entrar' : 'Tap to step in'); pt.needsUpdate = true; });
+    frame(pc, 1.3, 2.0, V(PX, 1.17, PZ), 0, 'roundhouse', { mat: M.copper, border: 0.1, tex: pt });
+    bbox(PX - 0.95, 2.36, PZ - 0.04, PX + 0.95, 2.46, PZ + 0.12, M.copper); box(PX, 2.34, PZ + 0.08, 1.7, 0.03, 0.05, M.led);
+    bbox(PX - 1.0, 0, PZ + 0.0, PX + 1.0, 0.04, PZ + 0.45, M.copper);
+    view('roundhouse', V(PX, 1.3, PZ), V(0, 0, 1), { w: 2.0, h: 2.5 }, { sizeP: { w: 1.7, h: 2.5 }, minD: 2.6 }); marker('roundhouse', 0, V(PX, 2.78, PZ + 0.12));
   }
   function houseExt() { return Art.houseExt(); } function houseInt() { return Art.houseInt(); } function housePlan() { return Art.housePlan(); }
 

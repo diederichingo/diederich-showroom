@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1b1916">
+  <title>Roundhouse project · Aperto Plaza</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css?v=0.5.1">
+  <link rel="stylesheet" href="css/embed.css?v=0.5.1">
+</head>
+<body class="embed">
+  <div id="loading">Loading the roundhouse…</div>
+  <canvas id="c"></canvas>
+  <div id="ui">
+    <div id="rhTitle"><b id="rhT1"></b><span id="rhT2"></span></div>
+    <div id="rhCaption" hidden></div>
+    <div id="rhDims"></div>
+
+    <div id="rhDock">
+      <div class="rh-row">
+        <button type="button" id="rhPlay" class="rh-btn primary"></button>
+        <button type="button" id="rhHow" class="rh-btn"></button>
+        <div class="modes" role="group" aria-label="View mode">
+          <button type="button" id="btnOrbit" aria-pressed="true"></button>
+          <button type="button" id="btnWalk" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rh-row">
+        <button type="button" class="rh-btn small" id="btnRoofOff" aria-pressed="false"></button>
+        <button type="button" class="rh-btn small" id="btnStructure" aria-pressed="false"></button>
+        <button type="button" class="rh-btn small" id="btnTime" aria-pressed="false" aria-expanded="false" aria-controls="timeMenu" aria-haspopup="true"></button>
+        <button type="button" class="rh-btn small" id="rhReset"></button>
+      </div>
+    </div>
+
+    <section id="rhCard" hidden aria-live="polite">
+      <div class="rh-step-n" id="rhStepN"></div>
+      <h2 id="rhStepT"></h2>
+      <p id="rhStepP"></p>
+      <div class="rh-cbtns">
+        <button type="button" class="rh-btn" id="rhPrev"></button>
+        <button type="button" class="rh-btn primary" id="rhNext"></button>
+        <button type="button" class="rh-btn" id="rhClose"></button>
+      </div>
+    </section>
+
+    <div id="timeMenu" hidden>
+      <div class="time-row">
+        <span class="time-lab" id="rhSeasonL"></span>
+        <div class="time-seg" role="group">
+          <button type="button" data-season="summer" aria-pressed="true" id="rhSummer"></button>
+          <button type="button" data-season="winter" aria-pressed="false" id="rhWinter"></button>
+        </div>
+      </div>
+      <div class="time-row">
+        <span class="time-lab" id="rhDayL"></span>
+        <div class="time-seg time-seg-4" role="group">
+          <button type="button" data-period="morning" aria-pressed="false" id="rhMorning"></button>
+          <button type="button" data-period="midday" aria-pressed="true" id="rhMidday"></button>
+          <button type="button" data-period="afternoon" aria-pressed="false" id="rhAfternoon"></button>
+          <button type="button" data-period="night" aria-pressed="false" id="rhNight"></button>
+        </div>
+      </div>
+      <div id="timeMenuReadout">Midday Summer</div>
+    </div>
+    <div id="structLegend" hidden>
+      <div class="leg-title" id="rhLegT"></div>
+      <div class="leg-item"><i style="background:#c56a2d"></i><span id="rhL1"></span></div>
+      <div class="leg-item"><i style="background:#e8b63a"></i><span id="rhL2"></span></div>
+      <div class="leg-item"><i style="background:#2a9d8f"></i><span id="rhL3"></span></div>
+      <div class="leg-item"><i style="background:#e76f27"></i><span id="rhL4"></span></div>
+      <div class="leg-item"><i style="background:#d8c56a"></i><span id="rhL5"></span></div>
+      <div class="leg-item"><i style="background:#5b86c7"></i><span id="rhL6"></span></div>
+      <div class="leg-item"><i style="background:#9b6fb8"></i><span id="rhL7"></span></div>
+      <div class="leg-item"><i style="background:#d0d5d8"></i><span id="rhL8"></span></div>
+    </div>
+
+    <div id="hudLabels"></div>
+    <div id="measureHud"></div>
+    <div id="rhHelp"></div>
+    <div id="hint"></div>
+    <div id="joy"><div class="knob"></div></div>
+  </div>
+
+  <!-- elements the walkthrough code looks up by id; kept hidden (technical review tools are not part of the showcase) -->
+  <div id="rhLegacy" hidden>
+    <span id="compassRose"></span>
+    <button type="button" id="btnStand" aria-pressed="true"></button><button type="button" id="btnSit" aria-pressed="false"></button>
+    <button type="button" id="btnQualityFast" aria-pressed="false"></button><button type="button" id="btnQualitySmooth" aria-pressed="false"></button>
+    <button type="button" id="btnClash" aria-pressed="false"></button><button type="button" id="btnHeights" aria-pressed="false"></button><button type="button" id="btnMeasure" aria-pressed="false"></button>
+    <button type="button" id="btnLookJoy" aria-pressed="false"></button><button type="button" id="btnLookDrag" aria-pressed="false"></button>
+    <input type="range" id="lookSensSlider" min="0.2" max="2" step="0.05" value="1"><span id="lookSensVal"></span>
+    <button type="button" id="togglePanel"></button>
+    <aside id="panel" class="hidden">
+      <input id="sunDate" type="date" value="2026-06-21"><input id="sunTime" type="time" value="14:00"><input id="sunSlider" type="range" min="0" max="1439" value="840"><div id="sunReadout"></div>
+      <div id="views"></div><ul id="clashList"></ul><div id="presets"></div><div id="acceptedWrap" hidden><ul id="acceptedList"></ul></div>
+    </aside>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
+      "three/addons/postprocessing/EffectComposer.js": "./vendor/addons/postprocessing/EffectComposer.js",
+      "three/addons/postprocessing/RenderPass.js": "./vendor/addons/postprocessing/RenderPass.js",
+      "three/addons/postprocessing/ShaderPass.js": "./vendor/addons/postprocessing/ShaderPass.js",
+      "three/addons/postprocessing/OutputPass.js": "./vendor/addons/postprocessing/OutputPass.js",
+      "three/addons/shaders/FXAAShader.js": "./vendor/addons/shaders/FXAAShader.js",
+      "three/addons/geometries/RoundedBoxGeometry.js": "./vendor/addons/geometries/RoundedBoxGeometry.js"
+    }
+  }
+  </script>
+  <script type="module" src="js/app.js?v=0.5.1"></script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.5.0';
-import { INFO_ROOMS } from './mini.js?v=0.5.0';
-import * as Art from './art.js?v=0.5.0';
-import { buildWorld } from './world.js?v=0.5.0';
-import { makeComposer } from './look.js?v=0.5.0';
-import { createDesignStory, DUR } from './story.js?v=0.5.0';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.5.0';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.5.0';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.5.0';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.5.0';
-import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.5.0';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.5.1';
+import { INFO_ROOMS } from './mini.js?v=0.5.1';
+import * as Art from './art.js?v=0.5.1';
+import { buildWorld } from './world.js?v=0.5.1';
+import { makeComposer } from './look.js?v=0.5.1';
+import { createDesignStory, DUR } from './story.js?v=0.5.1';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.5.1';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.5.1';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.5.1';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.5.1';
+import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.5.1';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -63,6 +63,7 @@ function resize() {
 }
 
 // ---------------- state ----------------
+let rhOpen = false;   // v0.5.1 roundhouse overlay open
 const S = { lang: qs.get('lang') || localStorage.getItem('ds-lang') || 'pt', mode: 'orbit', ui: 'free', item: null, view: 0, saved: null, panel: null, preset: 'exterior', room: null, zone: null };
 if (!LANGS.some((l) => l.code === S.lang)) S.lang = 'pt';
 const U = () => UI[S.lang] ?? UI.en;
@@ -283,6 +284,14 @@ function cardFill() {
     return;
   }
   $('card').classList.remove('daysCard');
+  if (S.item === 'roundhouse') {
+    const rh = ITEMS.roundhouse;
+    $('cardTitle').textContent = t(rh.title); $('cardText').textContent = t(rh.short);
+    $('cardOpen').textContent = u.rhOpen + '  ›'; $('cardGuide').textContent = u.rhDetails + '  ›';
+    $('cardOpen').classList.remove('hidden'); $('cardGuide').classList.remove('hidden');
+    $('cardBasket').classList.add('hidden'); $('cardStart').classList.add('hidden');
+    return;
+  }
   const it = ITEMS[S.item]; if (!it) return;
   const sel = S.item === 'info' && S.room;
   $('cardTitle').textContent = sel ? t(ROOMS[S.room]) : t(it.title);
@@ -544,6 +553,7 @@ function applyLang() {
   refreshInfoLabels(); if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
   if (S.ui === 'story') showCaption(); startBtn();
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
+  if (typeof rhOpen !== 'undefined' && rhOpen) { rhLabel(); try { $('rhFrame').contentWindow.postMessage({ rh: 'lang', lang: L }, location.origin); } catch (e) { /* ignore */ } }
 }
 function updateChrome() {
   const u = U();
@@ -776,7 +786,7 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (!$('infoMenu').classList.contains('hidden')) { closeInfoUi(); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
+  if (e.key === 'Escape') { if (rhOpen) { closeRoundhouse(); return; } if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (!$('infoMenu').classList.contains('hidden')) { closeInfoUi(); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
   keys[e.code] = true;
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -872,7 +882,7 @@ $('setSens').addEventListener('input', (e) => setSens((+e.target.value) / 100));
 $('setWalk').addEventListener('input', (e) => setWalkMul((+e.target.value) / 100));
 $('settings').addEventListener('click', (e) => e.stopPropagation());
 addEventListener('pointerdown', (e) => { if (!$('settings').classList.contains('hidden') && !e.target.closest('#corner')) toggleSettings(false); });
-$('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'info' && S.room) { teleportTo(S.room); return; } if (S.ui === 'zoom' && S.item === 'days_site') { window.open(LIVE_URL, '_blank', 'noopener'); return; } if (S.ui === 'zoom' && S.item) openPanel(S.item); });
+$('cardOpen').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'roundhouse') { openRoundhouse(); return; } if (S.ui === 'zoom' && S.item === 'info' && S.room) { teleportTo(S.room); return; } if (S.ui === 'zoom' && S.item === 'days_site') { window.open(LIVE_URL, '_blank', 'noopener'); return; } if (S.ui === 'zoom' && S.item) openPanel(S.item); });
 $('cardBack').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'info' && S.room) { selectRoom(null); $('card').classList.add('hidden'); return; } if (S.ui === 'zoom') exitZoom(); });
 $('infoMenuClose').addEventListener('click', () => closeInfoUi());
 $('infoMenuList').addEventListener('click', (e) => {
@@ -881,7 +891,7 @@ $('infoMenuList').addEventListener('click', (e) => {
   const row = e.target.closest('li[data-k]'); if (row) selectRoom(row.dataset.k);
 });
 
-$('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'info' && S.room) { walkToRoom(S.room); return; } if (S.ui === 'zoom' && S.room) startGuide(S.room); });
+$('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'roundhouse') { openPanel('roundhouse'); return; } if (S.ui === 'zoom' && S.item === 'info' && S.room) { walkToRoom(S.room); return; } if (S.ui === 'zoom' && S.room) startGuide(S.room); });
 $('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[S.item]) startStory(S.item); });
 $('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
@@ -907,9 +917,27 @@ fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json(
   if (v.version !== APP_VERSION && !sessionStorage.getItem('ds-reloaded')) { sessionStorage.setItem('ds-reloaded', '1'); location.reload(); }
 }).catch(() => {});
 
+// ---------------- v0.5.1: roundhouse viewer (full-screen overlay, separate page in an iframe) ----------------
+const RH_URL = 'assets/roundhouse/index.html';
+function rhLabel() { const u = U(); $('rhBackLbl').textContent = u.rhClose; $('rhBack').setAttribute('aria-label', u.rhClose); $('rhFrame').title = t(ITEMS.roundhouse.title); }
+function openRoundhouse() {
+  if (rhOpen) return;
+  rhOpen = true; if (S.ui === 'panel') closePanel();
+  rhLabel();
+  $('rhFrame').src = RH_URL + '?lang=' + S.lang + '&v=' + APP_VERSION + (quality === 'fast' ? '&quality=fast' : '');
+  $('rhOverlay').classList.remove('hidden'); document.body.classList.add('rhOpen');
+}
+function closeRoundhouse() {
+  if (!rhOpen) return;
+  rhOpen = false; $('rhOverlay').classList.add('hidden'); $('rhFrame').src = 'about:blank'; document.body.classList.remove('rhOpen');
+}
+$('rhBack').addEventListener('click', closeRoundhouse);
+window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.rh === 'close') closeRoundhouse(); });
+
 // ---------------- loop ----------------
 const clock = new THREE.Clock(); let t0 = 0, zt = 0;
 function frame() {
+  if (rhOpen) { clock.getDelta(); requestAnimationFrame(frame); return; }   // the roundhouse overlay has the GPU
   const dt = Math.min(clock.getDelta(), 0.08); t0 += dt; zt += dt;
   if (W.updateDoors && S.ui !== 'shot') {
     const dests = [];
@@ -945,6 +973,6 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
+window.__showroom = { openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
 makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);
