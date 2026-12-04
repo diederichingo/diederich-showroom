@@ -1,5 +1,5 @@
 {
-  "version": "0.7.5",
+  "version": "0.7.6",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -1623,6 +1623,20 @@
       }
     },
     {
+      "id": "journey-arrive-3d",
+      "location": "data/rooms/design.json",
+      "en": "Step four of five: walk the house in three-dimensional, and watch the animation.",
+      "pt": "Passo quatro de cinco: percorra a casa em tridimensional e veja a animação.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-3d.mp3",
+        "pt": "assets/voice/pt/journey-arrive-3d.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-3d.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-3d.mp3"
+      }
+    },
+    {
       "id": "room-idea-intro",
       "location": "data/rooms/idea.json",
       "en": "Step one, the idea. Every project starts with listening: how you want to live, what you already have, and what the land is like.",
@@ -1735,6 +1749,48 @@
       }
     },
     {
+      "id": "journey-arrive-nature",
+      "location": "data/rooms/nursery.json",
+      "en": "Nature: the nursery, the food-forest edge, water and Abundia.",
+      "pt": "Natureza: o viveiro, a orla da floresta comestível, a água e Abundia.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-nature.mp3",
+        "pt": "assets/voice/pt/journey-arrive-nature.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-nature.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-nature.mp3"
+      }
+    },
+    {
+      "id": "journey-arrive-plans",
+      "location": "data/rooms/planning.json",
+      "en": "Step three of five: the plans, the drawings and the path to a permit.",
+      "pt": "Passo três de cinco: os planos, os desenhos e o caminho até ao licenciamento.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-plans.mp3",
+        "pt": "assets/voice/pt/journey-arrive-plans.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-plans.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-plans.mp3"
+      }
+    },
+    {
+      "id": "finale-01-website",
+      "location": "data/rooms/reception.json",
+      "en": "That was the whole tour. This whole building is a website I made. If you would like one like it, for your house, your land or your work, ask me.",
+      "pt": "Foi a visita completa. Este edifício inteiro é um sítio web que eu fiz. Se quiser um assim, para a sua casa, o seu terreno ou o seu trabalho, pergunte-me.",
+      "files": {
+        "en": "assets/voice/en/finale-01-website.mp3",
+        "pt": "assets/voice/pt/finale-01-website.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/finale-01-website.mp3",
+        "pt": "assets/voice/tom/pt/finale-01-website.mp3"
+      }
+    },
+    {
       "id": "reveal-01-building",
       "location": "data/rooms/websites.json",
       "en": "This building is itself a website I made. Everything you walk through runs in your browser, on a phone or a computer, with nothing to install.",
@@ -1746,6 +1802,20 @@
       "tom": {
         "en": "assets/voice/tom/en/reveal-01-building.mp3",
         "pt": "assets/voice/tom/pt/reveal-01-building.mp3"
+      }
+    },
+    {
+      "id": "journey-arrive-yard",
+      "location": "data/rooms/work.json",
+      "en": "A quick stop in the yard: the digger, and the rental kiosk next to it.",
+      "pt": "Uma paragem rápida no pátio: a escavadora e, ao lado, o quiosque de aluguer.",
+      "files": {
+        "en": "assets/voice/en/journey-arrive-yard.mp3",
+        "pt": "assets/voice/pt/journey-arrive-yard.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-arrive-yard.mp3",
+        "pt": "assets/voice/tom/pt/journey-arrive-yard.mp3"
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "id": "main",
-  "note": "Guided journey stops after the reception/info point, in order.",
+  "note": "Guided journey stops after the reception/info point, in order (Tom 4 Dec): 5 house rooms, nature, a quick yard stop, crafts, websites, 365, then the finale in the lobby.",
   "stops": [
     "idea",
     "measure",
@@ -12,5 +12,14 @@
     "workshop",
     "websites",
     "days"
-  ]
+  ],
+  "finale": {
+    "item": "finale",
+    "room": "reception",
+    "pose": {
+      "x": -5.0,
+      "z": -3.0,
+      "yaw": 0
+    }
+  }
 }

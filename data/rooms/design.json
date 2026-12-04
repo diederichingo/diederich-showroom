@@ -40,5 +40,14 @@
     -23.4,
     4.2,
     -27.5
+  ],
+  "voice": [
+    {
+      "id": "journey-arrive-3d",
+      "arrive": "design",
+      "replace": true,
+      "en": "Step four of five: walk the house in 3D, and watch the animation.",
+      "pt": "Passo quatro de cinco: percorra a casa em 3D e veja a animação."
+    }
   ]
 }

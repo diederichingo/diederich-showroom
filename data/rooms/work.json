@@ -37,5 +37,14 @@
     "en": "Digger work / Yard"
   },
   "xf": null,
-  "storyPath": "world"
+  "storyPath": "world",
+  "voice": [
+    {
+      "id": "journey-arrive-yard",
+      "arrive": "work",
+      "replace": true,
+      "en": "A quick stop in the yard: the digger, and the rental kiosk next to it.",
+      "pt": "Uma paragem rápida no pátio: a escavadora e, ao lado, o quiosque de aluguer."
+    }
+  ]
 }

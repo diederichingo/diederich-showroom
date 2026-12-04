@@ -32,5 +32,14 @@
   },
   "xf": null,
   "storyPath": "world",
-  "step": "3/5"
+  "step": "3/5",
+  "voice": [
+    {
+      "id": "journey-arrive-plans",
+      "arrive": "planning",
+      "replace": true,
+      "en": "Step three of five: the plans, the drawings and the path to a permit.",
+      "pt": "Passo três de cinco: os planos, os desenhos e o caminho até ao licenciamento."
+    }
+  ]
 }

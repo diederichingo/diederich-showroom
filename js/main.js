@@ -1,23 +1,23 @@
 import * as THREE from 'three';
-import { POSES, JOURNEY_STOPS, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.5';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.5';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.5';
-import { INFO_ROOMS } from './mini.js?v=0.7.5';
-import * as Art from './art.js?v=0.7.5';
-import { buildWorld } from './world.js?v=0.7.5';
-import { makeComposer } from './look.js?v=0.7.5';
-import { installLOD } from './perf.js?v=0.7.5';
-import { createDesignStory, DUR } from './story.js?v=0.7.5';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.5';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.5';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.5';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.5';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.5';
-import { createDaysCards } from './days-cards.js?v=0.7.5';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.5';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.5';
-import { storyLine } from './voice-script.js?v=0.7.5';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.5';
+import { POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.6';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.6';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.6';
+import { INFO_ROOMS } from './mini.js?v=0.7.6';
+import * as Art from './art.js?v=0.7.6';
+import { buildWorld } from './world.js?v=0.7.6';
+import { makeComposer } from './look.js?v=0.7.6';
+import { installLOD } from './perf.js?v=0.7.6';
+import { createDesignStory, DUR } from './story.js?v=0.7.6';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.6';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.6';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.6';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.6';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.6';
+import { createDaysCards } from './days-cards.js?v=0.7.6';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.6';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.6';
+import { storyLine } from './voice-script.js?v=0.7.6';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.6';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -814,7 +814,7 @@ function stepGuide(dt) {
 
 
 // ---------------- v0.6.3: guided journey (start → info point → rooms), any manual input pauses it ----------------
-const J = { on: false, paused: false, near: false, nearArmed: true, pickShown: false };
+const J = { on: false, paused: false, near: false, nearArmed: true, pickShown: false, atFinale: false };
 const JOURNEY_ROOMS = JOURNEY_STOPS.filter((k) => k !== 'reception' && PRESETS[k]);   // v0.7: data/journey.json
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 function infoStand() {
@@ -837,18 +837,21 @@ function jLabels() {
 }
 function journeyNextKey() {
   const z = zoneAt(camera.position.x, camera.position.z); const cur = z && JOURNEY_ROOMS.includes(z.id) ? z.id : (JOURNEY_ROOMS.includes(S.preset) ? S.preset : null);
+  if (J.atFinale) return null;
   if (!cur) return JOURNEY_ROOMS[0];
-  const i = JOURNEY_ROOMS.indexOf(cur); return i < JOURNEY_ROOMS.length - 1 ? JOURNEY_ROOMS[i + 1] : null;
+  const i = JOURNEY_ROOMS.indexOf(cur); return i < JOURNEY_ROOMS.length - 1 ? JOURNEY_ROOMS[i + 1] : (JOURNEY_FINALE ? 'finale' : null);   // v0.7.6: last room -> finale in the lobby
 }
 function updateJBar() {
   const show = J.on && S.ui === 'free' && S.mode === 'walk';
   $('jbar').classList.toggle('hidden', !show); if (!show) return;
   const u = U(), nk = journeyNextKey();
-  $('jNext').textContent = nk ? u.jNext + ': ' + t(ROOMS[nk]) + '  ›' : u.jDone + '  ›'; $('jNext').dataset.k = nk || '';
-  $('jbar').querySelector('.jstate').textContent = J.paused ? u.jPaused : u.jOn;
+  $('jNext').textContent = nk ? u.jNext + ': ' + (nk === 'finale' ? u.jFinale : t(ROOMS[nk])) + '  ›' : u.jDone + '  ›'; $('jNext').dataset.k = nk || '';
+  // v0.7.6: "Passo n de 5" while in the house-process wing
+  const z = zoneAt(camera.position.x, camera.position.z), st = z && ROOM_STEP[z.id];
+  $('jbar').querySelector('.jstate').textContent = (J.paused ? u.jPaused : u.jOn) + (st ? ' · ' + u.jStep(...String(st).split('/')) : '');
 }
 function startJourney() {
-  hideJourneyPick(); hideHelp(); J.on = true; J.paused = false;
+  hideJourneyPick(); hideHelp(); J.on = true; J.paused = false; J.atFinale = false;
   if (S.ui === 'zoom') closeCard();
   if (S.ui !== 'free' && S.ui !== 'guide') return;
   if (S.mode !== 'walk') { const H = heroPose(); Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); S.mode = 'walk'; }
@@ -860,10 +863,12 @@ function journeyInfo() {
 }
 function journeyNext() {
   J.on = true; J.paused = false; const nk = journeyNextKey();
-  if (!nk) { journeyInfo(); return; }
+  if (!nk) { J.atFinale = false; journeyInfo(); return; }
+  if (nk === 'finale') { const P = JOURNEY_FINALE.pose; startGuide(JOURNEY_FINALE.room || 'reception', P, () => { J.atFinale = true; updateJBar(); zoomTo(JOURNEY_FINALE.item); }); return; }   // the finale card's intro line speaks (if voice is on)
+  J.atFinale = false;
   startGuide(nk, PRESETS[nk], () => speakJourneyArrive(nk, S.lang));
 }
-function endJourney() { J.on = false; J.paused = false; if (S.ui === 'guide') interruptGuide(); updateJBar(); }
+function endJourney() { J.on = false; J.paused = false; J.atFinale = false; if (S.ui === 'guide') interruptGuide(); updateJBar(); }
 function interruptGuide() {
   if (S.ui !== 'guide' || !G) return; const c = camera.position;
   Object.assign(walk, { x: c.x, z: c.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); stopGuide(); setUI('free');

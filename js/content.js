@@ -1,7 +1,7 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.7.5';
-import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.5';const L = (en, pt) => ({ en, pt });
+import { contactLine } from './config.js?v=0.7.6';
+import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.6';const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
 
@@ -14,7 +14,7 @@ export const UI = {
     guide: 'Leve-me lá', start: 'Começar o processo', soon: 'Começar o processo · em breve', skip: 'Saltar', replay: 'Repetir', pause: 'Pausa', resume: 'Continuar',
     tapRoom: 'Toque numa sala do modelo.', infoChoose: 'Escolha uma sala', infoHint: 'Toque numa sala no modelo.', infoGo: 'Ir agora', infoWalk: 'Ir a pé', presets: { exterior: 'Exterior', ...PRESET_LABEL('pt') },
     // v0.6.3 guided journey + 365 cards (PT-DRAFT, native check)
-    journeyQ: 'Como quer visitar?', journeySub: 'Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.', journeyStart: 'Começar a viagem', journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
+    jFinale: 'Final', jStep: (n, m) => `Passo ${n} de ${m}`, journeyQ: 'Como quer visitar?', journeySub: 'Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.', journeyStart: 'Começar a viagem', journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
     speakOn: 'Ler em voz alta', speakOff: 'Silenciar',   // v0.6.4.1 PT-DRAFT
     flow: ['Modelo 3D da casa', 'Desenhos', 'Lista de corte', 'Materiais'], hourmeter: 'Conta-horas: as horas de aluguer leem-se no conta-horas da máquina.',
   },
@@ -26,14 +26,14 @@ export const UI = {
     guide: 'Guide me', start: 'Start the process', soon: 'Start the process · coming soon', skip: 'Skip', replay: 'Replay', pause: 'Pause', resume: 'Resume',
     tapRoom: 'Tap a room on the model.', infoChoose: 'Choose a room', infoHint: 'Tap a room on the model.', infoGo: 'Go there now', infoWalk: 'Walk there', presets: { exterior: 'Exterior', ...PRESET_LABEL('en') },
     // v0.6.3 guided journey + 365 cards
-    journeyQ: 'How would you like to visit?', journeySub: 'A guided journey through the rooms, or walk freely. You can switch at any time.', journeyStart: 'Start the journey', journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',
+    jFinale: 'Finale', jStep: (n, m) => `Step ${n} of ${m}`, journeyQ: 'How would you like to visit?', journeySub: 'A guided journey through the rooms, or walk freely. You can switch at any time.', journeyStart: 'Start the journey', journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',
     speakOn: 'Read aloud', speakOff: 'Mute',
     flow: ['3D house model', 'Drawings', 'Cut list', 'Materials'], hourmeter: 'Hour meter: hire hours are read from the machine’s hour meter.',
   },
 };
 
 // v0.7: room titles, tags and lines live in data/rooms/*.json (registry); re-exported here under the old names.
-import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.7.5';
+import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.7.6';
 export { ROOMS, ROOM_TAG, ROOM_LINE };
 
 const OFFICIAL = (en, pt) => ({ k: 'official', h: L('Official plans', 'Projetos oficiais'), b: P(en, pt) });
@@ -44,22 +44,22 @@ export const ITEMS = {
   reception: {
     title: L('Reception', 'Receção'),
     short: L(
-      `Welcome. I’m glad you’re here. This is Ingo Diederich’s workshop and office — friends call him Tom. The building itself is a 3D walkthrough, the same kind he makes for a house. The information point will show you the way: offices to one side, the workshop and yard to the other.`,
-      `Bem-vindos. É um gosto tê-los aqui. Esta é a oficina e o escritório de Ingo Diederich — os amigos chamam-lhe Tom. O próprio edifício é uma visita virtual 3D, do mesmo tipo que ele faz para uma casa. O ponto de informação mostra o caminho: os escritórios de um lado, a oficina e o pátio do outro.`),
+      `Welcome. I’m glad you’re here. This is Ingo Diederich’s workshop and office — friends call him Tom. The building itself is a 3D walkthrough, the same kind he makes for a house. The information point will show you the way: the five steps of a house on the left, nature in the courtyard, and my crafts, websites and 365 Days on the right.`,
+      `Bem-vindos. É um gosto tê-los aqui. Esta é a oficina e o escritório de Ingo Diederich — os amigos chamam-lhe Tom. O próprio edifício é uma visita virtual 3D, do mesmo tipo que ele faz para uma casa. O ponto de informação mostra o caminho: os cinco passos de uma casa à esquerda, a natureza no pátio, e os meus ofícios, sítios web e 365 Dias à direita.`),
     sections: [
       { k: 'more', h: L('Welcome', 'Bem-vindos'), b: P(
-        `Walk wherever you like, or tap a room on the information point and it will take you there. In the offices you’ll find design, 3D, animation, planning, websites, and digger hire. Across the courtyard are the homestead room, the metal workshop, and the yard where the machine works. Click a picture or a tool and it comes forward; click again for the full story.`,
-        `Andem por onde quiserem, ou toquem numa sala no ponto de informação e ele leva-vos lá. Nos escritórios encontram o desenho, o 3D, a animação, o planeamento, os sítios web e o aluguer da escavadora. Do outro lado do pátio ficam a sala da autosuficiência, a oficina de metal e o pátio onde a máquina trabalha. Cliquem num quadro ou numa ferramenta e ele aproxima-se; cliquem outra vez para a história completa.`) },
+        `Walk wherever you like, or tap a room on the information point and it will take you there. The west wing follows a house from the idea to measuring, plans, the 3D walkthrough and the built house. The courtyard is nature. Past it are the yard with the digger and the rental kiosk, the crafts hall, my websites and 365 Days. Click a picture or a tool and it comes forward; click again for the full story.`,
+        `Andem por onde quiserem, ou toquem numa sala no ponto de informação e ele leva-vos lá. A ala oeste segue uma casa desde a ideia até à medição, aos planos, à visita 3D e à casa construída. O pátio é natureza. Depois dele ficam o pátio das máquinas com a escavadora e o quiosque de aluguer, a oficina, os meus sítios web e os 365 Dias. Cliquem num quadro ou numa ferramenta e ele aproxima-se; cliquem outra vez para a história completa.`) },
       { k: 'contact', h: L('Contact', 'Contacto'), b: { en: [contactLine('en')], pt: [contactLine('pt')] } },
     ], visuals: [],
   },
   info: {
     title: L('Information point', 'Ponto de informação'),
-    short: L(`This is a miniature of Aperto Plaza. Tap it to open the roofs and choose a room: go there at once, or walk with a guide. Offices on the left, courtyard in the middle, workshop and yard on the right.`,
-      `Esta é uma miniatura do Aperto Plaza. Toquem para abrir os telhados e escolher uma sala: ir agora, ou ir a pé com um guia. Escritórios à esquerda, pátio ao meio, oficina e pátio de trabalho à direita.`),
+    short: L(`This is a miniature of Aperto Plaza. Tap it to open the roofs and choose a room: go there at once, or walk with a guide. The house process on the left, nature in the middle, crafts, websites and 365 Days on the right.`,
+      `Esta é uma miniatura do Aperto Plaza. Toquem para abrir os telhados e escolher uma sala: ir agora, ou ir a pé com um guia. O processo da casa à esquerda, a natureza ao meio, ofícios, sítios web e 365 Dias à direita.`),
     sections: [{ k: 'dir', h: L('Directory', 'Diretório'), b: UL(
-      [`**Offices:** house design and 3D walkthroughs · animation · project planning · websites and Aperto · digger rental (machine only).`, `**Courtyard:** the garden nursery, with plants for abundance, and the Abundia corner, a community map for sharing what the land gives.`, `**Workshop wing:** 365 Days, a journey toward self-sufficiency · metal workshop (welding, blacksmithing, copper, mechanics) · digger work and the yard (earthworks with an operator).`],
-      [`**Escritórios:** desenho de casas e visitas virtuais 3D · animação · planeamento de projeto · sítios web e Aperto · aluguer da escavadora (só a máquina).`, `**Pátio:** o viveiro, com plantas para a abundância, e o canto Abundia, um mapa da comunidade para partilhar o que a terra dá.`, `**Ala da oficina:** 365 Days, um caminho para a autosuficiência · oficina de metal (soldadura, forja, cobre, mecânica) · trabalho com a escavadora e o pátio (movimentação de terras com operador).`]) }], visuals: [],
+      [`**West wing, the house in five steps:** 1 idea · 2 measuring · 3 plans · 4 3D walkthrough and animation · 5 the built house.`, `**Courtyard, nature:** the nursery, the food-forest edge, The Fountain, the Abundia corner and the six questions.`, `**Yard:** digger work (earthworks with an operator) and the rental kiosk (machine only).`, `**East wing:** the metal workshop and my story · websites (this building is one) · 365 Days, a journey toward self-sufficiency.`],
+      [`**Ala oeste, a casa em cinco passos:** 1 ideia · 2 medição · 3 planos · 4 visita 3D e animação · 5 a casa construída.`, `**Pátio, natureza:** o viveiro, a orla da floresta comestível, A Fonte, o canto Abundia e as seis perguntas.`, `**Pátio das máquinas:** trabalho com a escavadora (movimentação de terras com operador) e o quiosque de aluguer (só a máquina).`, `**Ala leste:** a oficina de metal e a minha história · sítios web (este edifício é um) · 365 Days, um caminho para a autosuficiência.`]) }], visuals: [],
   },
   design: {
     title: L('House and project design & 3D walkthroughs', 'Desenho de casas e projetos e visitas virtuais 3D'),
@@ -201,7 +201,7 @@ Object.assign(UI.pt, { rhOpen: 'Entrar na casa redonda', rhDetails: 'Detalhes', 
 Object.assign(UI.en, { rhOpen: 'Enter the roundhouse', rhDetails: 'Details', rhClose: 'Back to Aperto Plaza', rhLoading: 'Opening the roundhouse…' });
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.7.5';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
+import { PLANTS, NURSERY } from './plants.js?v=0.7.6';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };
 Object.assign(UI.pt, {

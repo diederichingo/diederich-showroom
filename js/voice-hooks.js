@@ -2,15 +2,15 @@
 // Looks up texts from voice-data.js. Speaks only when voice is on (opt-in) and armed.
 // Never overlaps the 365 card tour: cards open() should call stopHook(), and room-days
 // is not spoken on walk-in.
-import { hookText, hookLine, ROOM_INTRO_ID, JOURNEY_ARRIVE_ID, PLANT_HOOK_ID, NURSERY_SIGN_ID } from './voice-data.js?v=0.7.5';
-import { speak, stopSpeak, isMuted, isArmed } from './speak.js?v=0.7.5';
-import { HOOK_BY_ID } from './voice-data.js?v=0.7.5';
-import { DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.5';
+import { hookText, hookLine, ROOM_INTRO_ID, JOURNEY_ARRIVE_ID, PLANT_HOOK_ID, NURSERY_SIGN_ID } from './voice-data.js?v=0.7.6';
+import { speak, stopSpeak, isMuted, isArmed } from './speak.js?v=0.7.6';
+import { HOOK_BY_ID } from './voice-data.js?v=0.7.6';
+import { DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.6';
 // v0.7: rooms and pieces bring their own lines (data/rooms/<id>.json "voice"); existing ids are never renamed.
 for (const r of DATA_ROOMS) for (const v of r.voice || []) {
   if (!HOOK_BY_ID[v.id]) HOOK_BY_ID[v.id] = { kind: v.intro ? 'room-intro' : 'journey-arrive', ...v };
   if (v.intro && !ROOM_INTRO_ID[v.intro]) ROOM_INTRO_ID[v.intro] = v.id;
-  if (v.arrive && !JOURNEY_ARRIVE_ID[v.arrive]) JOURNEY_ARRIVE_ID[v.arrive] = v.id;
+  if (v.arrive && (v.replace || !JOURNEY_ARRIVE_ID[v.arrive])) JOURNEY_ARRIVE_ID[v.arrive] = v.id;   // v0.7.6: a data line may take over a stop (the old id stays in the manifest)
 }
 
 let lastId = null;

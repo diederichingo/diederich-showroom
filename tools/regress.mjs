@@ -58,9 +58,11 @@ for (let i = 0; i < 24; i++) {
   await ev(() => __showroom.journeyNext()); await settle();
   await page.waitForTimeout(250);
   const z = await ev(() => { const c = __showroom.camera.position; const q = __showroom.W.zones.find((q) => c.x >= q.x0 && c.x <= q.x1 && c.z >= q.z0 && c.z <= q.z1); return q ? q.id : '(none)'; });
-  res.journey.push({ want: nk, at: z });
+  const fin = nk === 'finale' ? await ev(() => ({ ui: __showroom.S.ui, item: __showroom.S.item })) : null;
+  res.journey.push({ want: nk, at: nk === 'finale' && z === 'reception' ? 'finale' : z, ...(fin ? { fin } : {}) });
 }
 console.log('journey', res.journey.map((j) => j.want + (j.want === j.at ? '' : '!' + j.at)).join(' > '));
+{ const f = res.journey.find((j) => j.want === 'finale'); if (f) check('journey ends at the finale card', f.at === 'finale' && f.fin && f.fin.item === 'finale', JSON.stringify(f)); }
 check('journey reached every stop', res.journey.length > 3 && res.journey.every((j) => j.want === j.at || j.at === '(none)'), JSON.stringify(res.journey));
 await ev(() => __showroom.endJourney());
 

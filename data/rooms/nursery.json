@@ -559,6 +559,13 @@
       "intro": "fountain",
       "en": "My land is traditionally called The Fountain, for its relationship with water. I plan a copper spiral for living water. It is planned, not built yet.",
       "pt": "O meu terreno chama-se tradicionalmente A Fonte, pela sua relação com a água. Planeio uma espiral de cobre para água viva. Está planeada, ainda não construída."
+    },
+    {
+      "id": "journey-arrive-nature",
+      "arrive": "nursery",
+      "replace": true,
+      "en": "Nature: the nursery, the food-forest edge, water and Abundia.",
+      "pt": "Natureza: o viveiro, a orla da floresta comestível, a água e Abundia."
     }
   ]
 }
