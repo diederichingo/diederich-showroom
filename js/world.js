@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.5.1';
-import * as Look from './look.js?v=0.5.1';
-import { buildNursery } from './nursery.js?v=0.5.1';
-import { buildMiniPlaza } from './mini.js?v=0.5.1';
-import { installDoors } from './doors.js?v=0.5.1';
-import { buildDaysRoom } from './days-room.js?v=0.5.1';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.5.1';
+import * as Art from './art.js?v=0.6.0';
+import * as Look from './look.js?v=0.6.0';
+import { buildNursery } from './nursery.js?v=0.6.0';
+import { buildMiniPlaza } from './mini.js?v=0.6.0';
+import { installDoors } from './doors.js?v=0.6.0';
+import { buildDaysRoom } from './days-room.js?v=0.6.0';
+import { batchStatic } from './perf.js?v=0.6.0';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.0';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -196,6 +197,14 @@ function buildPoolGarden(scene, Look, Art, tex, tickers) {
   return { setFast, tick };
 }
 
+// v0.6: rounded box (soft edges catch highlights like the reference) without an extra download
+function roundBox(w, h, d, r, s = 6) {
+  const g = new THREE.BoxGeometry(w, h, d, s, s, s), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+  const ix = w / 2 - r, iy = h / 2 - r, iz = d / 2 - r;
+  const n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(THREE.MathUtils.clamp(v.x, -ix, ix), THREE.MathUtils.clamp(v.y, -iy, iy), THREE.MathUtils.clamp(v.z, -iz, iz)); v.sub(c).normalize(); n.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(r).add(c); p.setXYZ(i, v.x, v.y, v.z); }
+  return g;
+}
 export function buildWorld(renderer) {
   const scene = new THREE.Scene();
   const ext = new THREE.Group(); scene.add(ext);          // exterior things that get a wet-ground reflection
@@ -206,6 +215,10 @@ export function buildWorld(renderer) {
   // interior materials get a soft amber self-light (cheap "warm wash" instead of many lights)
   const warm = (color, o = {}) => std(color, { emissive: AMBER, emissiveIntensity: 0.075, ...o });
   const mapped = (canvas, o = {}) => { const t = tex(canvas, true); return warm(0xffffff, { map: t, emissiveMap: t, ...o }); };
+  // v0.6 static batching: everything added to scene / ext between snap() and take() that never moves gets merged per material
+  const batchCand = [];
+  const snap = () => ({ s: scene.children.length, e: ext.children.length });
+  const take = (a) => { const push = (o) => { if (o.isMesh) batchCand.push(o); else if (o.isGroup && !o.userData.noBatch) o.children.forEach(push); }; scene.children.slice(a.s).forEach(push); ext.children.slice(a.e).forEach(push); };
 
   const M = {
     plaster: warm(0xf0ece4, { roughness: 0.95 }), white: std(0xeef2f5, { roughness: 0.35, metalness: 0.1 }), whiteInt: warm(0xf4f1ea, { roughness: 0.9 }),
@@ -223,9 +236,12 @@ export function buildWorld(renderer) {
     forge: new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
     glassFront: new THREE.MeshPhysicalMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.6, envMapIntensity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
   };
-  M.led.color.set(0xffb25e).multiplyScalar(2.0); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
+  M.led.color.set(0xffb25e).multiplyScalar(3.2); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
   M.white = new THREE.MeshPhysicalMaterial({ color: 0xeef2f5, roughness: 0.4, metalness: 0.1, clearcoat: 0.5, clearcoatRoughness: 0.4 });
   M.glass.map.repeat.set(1, 1); M.glassDecor.map.repeat.set(1, 1);
+  { const bt = tex(Look.boxwoodTex(256), true); bt.repeat.set(3, 2); M.boxwood = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.9, color: 0xc8dcb8, emissive: 0x0d2410, emissiveIntensity: 0.4 }); }
+  { const ot = tex(Look.oakTex(256), true); M.oakTop = warm(0xffffff, { map: ot, roughness: 0.45, emissiveIntensity: 0.05 }); }
+  M.blob = new THREE.MeshBasicMaterial({ map: tex(Look.blobTex(128)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 
   // ---------- geometry helpers ----------
   function boxGeo(w, h, d) {
@@ -271,7 +287,7 @@ export function buildWorld(renderer) {
   const dr = (a, b, hh = 2.6) => ({ a, b, y0: 0, y1: hh });
 
   // path ribbons + slabs (curved organic shell)
-  function rrPath(x0, x1, z0, z1, rs, n = 7) {            // rs: [sw, se, ne, nw] radii; z+ is south
+  function rrPath(x0, x1, z0, z1, rs, n = 14) {            // rs: [sw, se, ne, nw] radii; z+ is south
     const pts = [], arc = (cx, cz, r, a0, a1) => { if (r < 0.01) { pts.push([cx, cz]); return; } for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); } };
     const [sw, se, ne, nw] = rs;                           // angle 0 = +x, 90deg = +z (south)
     arc(x0 + sw, z1 - sw, sw, Math.PI, Math.PI / 2); arc(x1 - se, z1 - se, se, Math.PI / 2, 0); arc(x1 - ne, z0 + ne, ne, 0, -Math.PI / 2); arc(x0 + nw, z0 + nw, nw, -Math.PI / 2, -Math.PI);
@@ -301,6 +317,7 @@ export function buildWorld(renderer) {
   }
 
   // ---------- sky, ground, lights ----------
+  const snapA = snap();
   const skyMat = Look.skyMaterial(); const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 48, 24), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
   scene.background = new THREE.Color(0x0c1424); scene.fog = new THREE.Fog(0x26324a, 110, 330);
   scene.environment = Look.makeEnvironment(renderer); scene.environmentIntensity = 0.55;
@@ -320,7 +337,13 @@ export function buildWorld(renderer) {
   const waterMat = Look.waterMaterial();
   POOLS.forEach((q) => { const isFront = q !== poolR, yW = isFront ? 0.035 : -0.06;
     const w = new THREE.Mesh(new THREE.PlaneGeometry(q.x1 - q.x0, q.z1 - q.z0), waterMat); w.rotation.x = -Math.PI / 2; w.position.set((q.x0 + q.x1) / 2, yW, (q.z0 + q.z1) / 2); w.renderOrder = 1; scene.add(w);
-    if (isFront) { bbox(q.x0 - 0.25, 0, q.z0 - 0.25, q.x1 + 0.25, 0.16, q.z0, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z1, q.x1 + 0.25, 0.16, q.z1 + 0.25, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z0, q.x0, 0.16, q.z1, M.stone, ext); bbox(q.x1, 0, q.z0, q.x1 + 0.25, 0.16, q.z1, M.stone, ext); addCol(q.x0 - 0.25, q.x1 + 0.25, q.z0 - 0.25, q.z1 + 0.25); } });
+    if (isFront) { bbox(q.x0 - 0.25, 0, q.z0 - 0.25, q.x1 + 0.25, 0.16, q.z0, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z1, q.x1 + 0.25, 0.16, q.z1 + 0.25, M.stone, ext); bbox(q.x0 - 0.25, 0, q.z0, q.x0, 0.16, q.z1, M.stone, ext); bbox(q.x1, 0, q.z0, q.x1 + 0.25, 0.16, q.z1, M.stone, ext); addCol(q.x0 - 0.25, q.x1 + 0.25, q.z0 - 0.25, q.z1 + 0.25);
+      const lm = M.ledWarm ??= new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc890).multiplyScalar(3.0) });
+      const o = 0.27, y = 0.03; bbox(q.x0 - o, y - 0.02, q.z1 + o - 0.02, q.x1 + o, y, q.z1 + o, lm, ext); bbox(q.x0 - o, y - 0.02, q.z0 - o, q.x1 + o, y, q.z0 - o + 0.02, lm, ext);
+      bbox(q.x0 - o, y - 0.02, q.z0 - o, q.x0 - o + 0.02, y, q.z1 + o, lm, ext); bbox(q.x1 + o - 0.02, y - 0.02, q.z0 - o, q.x1 + o, y, q.z1 + o, lm, ext);
+      const yi = 0.15, ii = 0.01; bbox(q.x0 + ii, yi - 0.015, q.z0 + ii, q.x1 - ii, yi, q.z0 + ii + 0.015, lm, ext); bbox(q.x0 + ii, yi - 0.015, q.z1 - ii - 0.015, q.x1 - ii, yi, q.z1 - ii, lm, ext);
+      bbox(q.x0 + ii, yi - 0.015, q.z0 + ii, q.x0 + ii + 0.015, yi, q.z1 - ii, lm, ext); bbox(q.x1 - ii - 0.015, yi - 0.015, q.z0 + ii, q.x1 - ii, yi, q.z1 - ii, lm, ext); } });
+  take(snapA);
   let worldSetFxQuality = () => {};
   const fountainMat = Look.fountainMaterial();
   { const jets = 12, per = 24, plume = 96, n = 2 * (jets * per + plume);
@@ -357,17 +380,20 @@ export function buildWorld(renderer) {
     // stash on a local we close over for the world API
     worldSetFxQuality = setFxQuality;
   }
+  const snapB = snap();
   bbox(poolR.x0 - 0.25, 0, poolR.z0 - 0.25, poolR.x1 + 0.25, 0.14, poolR.z0, M.stone, scene); bbox(poolR.x0 - 0.25, 0, poolR.z1, poolR.x1 + 0.25, 0.14, poolR.z1 + 0.25, M.stone, scene);
   bbox(poolR.x0 - 0.25, 0, poolR.z0, poolR.x0, 0.14, poolR.z1, M.stone, scene); bbox(poolR.x1, 0, poolR.z0, poolR.x1 + 0.25, 0.14, poolR.z1, M.stone, scene);
   addCol(poolR.x0 - 0.25, poolR.x1 + 0.25, poolR.z0 - 0.25, poolR.z1 + 0.25);
   const glowT = tex(Art.glowTex());
   { const gt = tex(Art.noiseTex('#8a8372', 22, 256, 0), true); gt.repeat.set(26 / 3, 14 / 3); const gv = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0.55, depthWrite: false })); gv.rotation.x = -Math.PI / 2; gv.position.set(34, 0.014, -35); gv.renderOrder = 2; scene.add(gv); }
-  const glow = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.012, z); m.renderOrder = 2; scene.add(m); };
+  const glowM = new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const glow = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), glowM); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.012, z); m.renderOrder = 2; scene.add(m); };
 
   // ---------- floors (top y=0.02) ----------
   const floor = (x0, x1, z0, z1, mat) => { const m = bbox(x0, -0.25, z0, x1, 0.02, z1, mat); mat.map && mat.map.repeat.set(0.28, 0.28); return m; };
   M.oak.map.repeat.set(0.3, 0.3); M.concrete.map.repeat.set(0.3, 0.3); M.stone.map.repeat.set(0.3, 0.3); M.tile.map.repeat.set(0.3, 0.3);
-  floor(-9, 9, -10, 3, M.stone); floor(-21, -9, -38, -3, M.oak); floor(9, 21, -10, -3, M.tile); floor(9, 21, -38, -10, M.concrete);
+  { M.lobbyFloor = new THREE.MeshStandardMaterial({ map: tex(Look.stoneTileTex(512), true), roughness: 0.5, metalness: 0.0, emissive: AMBER, emissiveIntensity: 0.03, envMapIntensity: 0.8 }); M.lobbyFloor.map.repeat.set(0.8333, 0.8333); bbox(-9, -0.25, -10, 9, 0.02, 3, M.lobbyFloor); }
+  floor(-21, -9, -38, -3, M.oak); floor(9, 21, -10, -3, M.tile); floor(9, 21, -38, -10, M.concrete);
   floor(21, 47, -42, -25, std(0x2a3040, { roughness: 0.4 }));
 
   // ---------- LOBBY (x -9..9, z -10..3, h 5.4) ----------
@@ -401,23 +427,25 @@ export function buildWorld(renderer) {
   const shell = {};
   {
     const zf = 4.8, zb = -2.9, OX = 10.6, OY = 11.2, OR = 5.0, IX = 9.7, IY = 10.3, IR = 4.2, AX = 4.6, AY = 8.0;
-    const U = (hx, hy, r, n = 14) => { const pts = []; for (let i = 0; i <= 6; i++) pts.push([-hx, (hy - r) * i / 6]);
+    const U = (hx, hy, r, n = 30) => { const pts = []; for (let i = 0; i <= 6; i++) pts.push([-hx, (hy - r) * i / 6]);
       for (let i = 1; i <= n; i++) { const a = Math.PI - (Math.PI / 2) * i / n; pts.push([-hx + r + r * Math.cos(a), hy - r + r * Math.sin(a)]); }
       for (let i = 1; i <= 8; i++) pts.push([-hx + r + (2 * hx - 2 * r) * i / 8, hy]);
       for (let i = 1; i <= n; i++) { const a = Math.PI / 2 - (Math.PI / 2) * i / n; pts.push([hx - r + r * Math.cos(a), hy - r + r * Math.sin(a)]); }
       for (let i = 1; i <= 6; i++) pts.push([hx, (hy - r) * (1 - i / 6)]); return pts; };
     const out = U(OX, OY, OR), inn = U(IX, IY, IR);
     const archY = (x) => AY * Math.pow(Math.max(0, 1 - (x / AX) * (x / AX)), 0.62);
-    const arch = []; for (let i = 0; i <= 40; i++) { const x = AX - 2 * AX * i / 40; arch.push([x, archY(x)]); }
+    const arch = []; for (let i = 0; i <= 96; i++) { const x = AX - 2 * AX * i / 96; arch.push([x, archY(x)]); }
     const geo = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     const sweep = (pts, z0, z1, flip) => { const pos = [], idx = []; pts.forEach(([x, y]) => pos.push(x, y, z0, x, y, z1)); for (let i = 0; i < pts.length - 1; i++) { const a = i * 2, b = a + 2; if (flip) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, a + 1, b, b + 1); } return geo(pos, idx); };
     const strip = (A, B, z, flip) => { const pos = [], idx = []; A.forEach(([x, y], i) => pos.push(x, y, z, B[i][0], B[i][1], z)); for (let i = 0; i < A.length - 1; i++) { const a = i * 2, b = a + 2; if (flip) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1); } return geo(pos, idx); };
     const W1 = new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.22, metalness: 0.12, clearcoat: 0.5, clearcoatRoughness: 0.4, roughness: 0.4, side: THREE.DoubleSide });
     const add = (g, m) => { const me = new THREE.Mesh(g, m); ext.add(me); occluders.push(me); return me; };
-    add(sweep(out, zf, zb, false), W1); add(sweep(inn, zf - 0.02, zb + 0.02, true), M.whiteInt); add(strip(out, inn, zf, false), W1); add(strip(out, inn, zb, true), W1);
+    const BN = 0.16, outI = U(OX - BN, OY - BN, OR - BN);
+    add(sweep(out, zf - BN, zb + BN, false), W1); add(sweep(inn, zf - 0.02, zb + 0.02, true), M.whiteInt); add(strip(outI, inn, zf, false), W1); add(strip(outI, inn, zb, true), W1);
+    [zf - BN, zb + BN].forEach((z) => { const c = new THREE.CatmullRomCurve3(outI.map(([x, y]) => new THREE.Vector3(x, y, z)), false, 'centripetal'); add(new THREE.TubeGeometry(c, 240, BN, 10, false), W1); });
     // LED lines just inside the front and back edges, plus a thinner one where the white frame meets the glass
-    const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc07a).multiplyScalar(1.85) });
-    const ledU = (z, r = 0.045, mat = M.led) => { const pts = U(IX - 0.04, IY - 0.04, IR - 0.04).map(([x, y]) => new THREE.Vector3(x, y, z)); const c = new THREE.CatmullRomCurve3(pts); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 160, r, 6, false), mat)); };
+    const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc07a).multiplyScalar(2.6) });
+    const ledU = (z, r = 0.045, mat = M.led) => { const pts = U(IX - 0.04, IY - 0.04, IR - 0.04).map(([x, y]) => new THREE.Vector3(x, y, z)); const c = new THREE.CatmullRomCurve3(pts); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 240, r, 6, false), mat)); };
     ledU(zf - 0.12); ledU(zb + 0.12);
     // curtain glass (inside the U, minus the arch) + vertical fins + floor bands
     const zg = zf - 0.45;
@@ -434,8 +462,8 @@ export function buildWorld(renderer) {
     const lm = new THREE.MeshBasicMaterial({ map: tex(lc) }); lm.color.setScalar(0.85);
     [[5.5, 8.0], [8.15, 10.2]].forEach(([y0, y1]) => { const w = 2 * IX - 1; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), lm); m.position.set(0, (y0 + y1) / 2, zb + 0.25); ext.add(m); });
     // arch reveal: golden soffit (ref A) + LED along the arch edge
-    const rev = sweep(arch, zf + 0.02, zf - 1.9, false); const revM = new THREE.MeshStandardMaterial({ color: 0xe2c095, emissive: 0xff9a48, emissiveIntensity: 0.2, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }); add(rev, revM);
-    { const c = new THREE.CatmullRomCurve3(arch.map(([x, y]) => new THREE.Vector3(x, y, zf + 0.04))); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 80, 0.05, 6, false), M.led)); }
+    const rev = sweep(arch, zf + 0.02, zf - 1.9, false); const revM = new THREE.MeshStandardMaterial({ color: 0xe2c095, emissive: 0xff9a48, emissiveIntensity: 0.12, roughness: 0.35, metalness: 0.45, side: THREE.DoubleSide }); add(rev, revM);
+    { const c = new THREE.CatmullRomCurve3(arch.map(([x, y]) => new THREE.Vector3(x, y, zf + 0.04))); ext.add(new THREE.Mesh(new THREE.TubeGeometry(c, 160, 0.05, 8, false), M.led)); }
     // ribs in the reveal (golden fins, like the inside of the arch in ref A)
     for (let i = 1; i < 12; i++) { const x = -AX + 2 * AX * i / 12; const y = archY(x); bbox(x - 0.04, y - 0.25, zf - 1.9, x + 0.04, y, zf, revM, ext); }
     // colliders: shell feet + curtain at ground level
@@ -450,12 +478,15 @@ export function buildWorld(renderer) {
 
     // facade wash planes (no in-ground fixtures in the basins — those are fountains now)
     const washT = tex(Art.uplightWash());
-    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 0.85 });
+    const washM = new THREE.MeshBasicMaterial({ map: washT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, opacity: 0.3 });
     [-8.0, -4.6, 4.6, 8.0].forEach((x) => { const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 9.4), washM); wash.position.set(x, 4.7, zf + 0.18); wash.rotation.x = -0.08; ext.add(wash); });
     // two real lights: one in each fountain, lighting the spray and washing the facade
     [[-6.25, 9.4], [6.25, 9.4]].forEach(([x, z]) => {
-      const sl = new THREE.SpotLight(0xffc8a0, 8, 16, Math.PI / 3.6, 0.6, 1.2); sl.position.set(x, 0.18, z); sl.target.position.set(x, 2.55, z); scene.add(sl, sl.target);
+      const sl = new THREE.SpotLight(0xffc8a0, 4.5, 16, Math.PI / 3.6, 0.6, 1.2); sl.position.set(x, 0.18, z); sl.target.position.set(x, 2.55, z); scene.add(sl, sl.target);
     });
+    { const potM = new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.45, metalness: 0.3 }); const leafB = M.boxwood;
+      [-3.55, 3.55].forEach((x) => { const z = zf + 1.15; cyl(x, 0.34, z, 0.34, 0.26, 0.68, potM, ext, 40); cyl(x, 0.69, z, 0.36, 0.36, 0.04, potM, ext, 40); cyl(x, 0.67, z, 0.31, 0.31, 0.02, M.soil, ext, 24);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.44, 40, 28), leafB); ball.position.set(x, 1.12, z); ext.add(ball); colBox(x, z, 0.8, 0.8); }); }
     Object.assign(shell, { zf, zb, zg });
   }
   // a softer sail / lens crown over the back half of the lobby (ref C), with amber openings
@@ -501,14 +532,16 @@ export function buildWorld(renderer) {
   wall('z', 47, -42, -25, { h: 1.2, inMat: M.leafDark }); wall('x', -42, 21, 47, { h: 1.2, inMat: M.leafDark }); wall('x', -25, 21, 47, { h: 1.2, inMat: M.leafDark });
   // courtyard north edge: low planter wall with glass balustrade-ish hedge
   wall('x', -38, -9, 9, { h: 0.9, inMat: M.stone, e0: 0, e1: 0 });
+  take(snapB);
   const doorFX = installDoors({ scene, ext, M, box, bbox, addCol });
+  const snapC = snap();
 
   glow(0, -24, 14, 20); glow(30, -33, 18, 12);
 
   // ---------- vegetation ----------
   {
-    const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true, emissive: 0x0e2414, emissiveIntensity: 0.35 });
-    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.15, 2.6, 7), M.bark, 60), crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, 420), shrub = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafM, 260);
+    const leafT = tex(Look.boxwoodTex(256), true); leafT.repeat.set(2, 2); const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, map: leafT, roughness: 0.9, emissive: 0x0e2414, emissiveIntensity: 0.35 });
+    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.15, 2.6, 7), M.bark, 60), crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), leafM, 420), shrub = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), leafM, 260);
     const d = new THREE.Object3D(); let nt = 0, nc = 0, ns = 0; const col = new THREE.Color(); let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const greens = [0x6f8f4e, 0x557a45, 0x7d9a5c, 0x4a6e47, 0x8a9a66];
     const tree = (x, z, s = 1) => { d.position.set(x, 1.3 * s, z); d.scale.set(s, s, s); d.rotation.set(0, 0, (rnd() - 0.5) * 0.12); d.updateMatrix(); trunk.setMatrixAt(nt++, d.matrix);
@@ -521,7 +554,7 @@ export function buildWorld(renderer) {
     for (let i = 0; i < 18; i++) { bush(-8.2 + (i % 2) * 0.5, -12 - i * 1.3, 0.4); bush(8.2 - (i % 2) * 0.5, -12 - i * 1.3, 0.4); }
     for (let i = 0; i < 20; i++) bush(22 + i * 1.2, -41.3 + (i % 2) * 0.3, 0.55);
     for (let i = 0; i < 10; i++) bush(3.1 + (i % 2) * 0.6, -34.8 + i * 0.1, 0.0001);
-    trunk.count = nt; crown.count = nc; shrub.count = ns; ext.add(trunk, crown, shrub);
+    trunk.count = nt; crown.count = nc; shrub.count = ns; ext.add(trunk, crown, shrub); trunk.userData.noMirror = crown.userData.noMirror = true;
     // planted strips (rectangular beds) around the base & along the arch
     [[-16.5, 0.8, 9.5, 1.4], [16.5, 0.8, 9.5, 1.4], [-6.3, 13.2, 6.5, 1.0], [6.3, 13.2, 6.5, 1.0], [-8.2, -24, 0.9, 25], [8.2, -24, 0.9, 25]].forEach(([x, z, w, d2]) => { bbox(x - w / 2, 0, z - d2 / 2, x + w / 2, 0.12, z + d2 / 2, M.soil, ext); colBox(x, z, w, d2); });
   }
@@ -538,9 +571,9 @@ export function buildWorld(renderer) {
     const carCols = [0x3b4a5a, 0xb9bcc0, 0x7a2e2a, 0x24282e, 0xd8d6cf, 0x4c5b46];
     const car = (x, z, rot, c) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
       const body = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.3, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.1 }); const win = new THREE.MeshStandardMaterial({ color: 0x141a22, roughness: 0.1, metalness: 0.6 });
-      const b1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.62, 4.3), body); b1.position.y = 0.62; g.add(b1);
+      const b1 = new THREE.Mesh(roundBox(1.8, 0.62, 4.3, 0.2), body); b1.position.y = 0.62; g.add(b1);
       const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.82, 2.3, 4, 1), win); cab.rotation.y = Math.PI / 4; cab.scale.set(1.25, 0.55 / 2.3 * 1.0, 1); cab.position.set(0, 1.12, -0.25); cab.scale.set(1.1, 0.24, 1.55); g.add(cab);
-      [[-0.82, 1.35], [0.82, 1.35], [-0.82, -1.35], [0.82, -1.35]].forEach(([wx, wz]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 14), M.rubber); w.rotation.z = Math.PI / 2; w.position.set(wx, 0.33, wz); g.add(w); });
+      [[-0.82, 1.35], [0.82, 1.35], [-0.82, -1.35], [0.82, -1.35]].forEach(([wx, wz]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 24), M.rubber); w.rotation.z = Math.PI / 2; w.position.set(wx, 0.33, wz); g.add(w); });
       [[-0.6, 2.16], [0.6, 2.16]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 0.02), M.light); l.position.set(lx, 0.72, lz); g.add(l); });
       [[-0.6, -2.16], [0.6, -2.16]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 0.02), new THREE.MeshBasicMaterial({ color: 0x5a0a0a })); l.position.set(lx, 0.78, lz); g.add(l); });
       colBox(x, z, 2.2, 4.6); };
@@ -556,6 +589,7 @@ export function buildWorld(renderer) {
     park.landing = { pos: V(0.6, 2.0, 37), look: V(0.5, 5.2, 2) };
   }
 
+  take(snapC);
   // ---------- items / views / markers ----------
   const markerTex = tex(Art.markerCanvas());
   const ref = (id) => (items[id] ??= { views: [], frameMats: [], markers: [] });
@@ -571,12 +605,17 @@ export function buildWorld(renderer) {
   const WALLW = -21 + TZ / 2 + 0.035; // x for frames on the office west wall (facing +x)
 
   // ---------- RECEPTION (desk + receptionist) and INFORMATION POINT ----------
+  const snapD = snap();
   const rec = {};
   {
     const dx = -5.2, dz = -7.4;
     const desk = new THREE.Group(); desk.position.set(dx, 0, dz); scene.add(desk);
-    box(0, 0.5, 0, 3.4, 1.0, 0.9, M.white, desk); cyl(-1.7, 0.5, 0, 0.45, 0.45, 1.0, M.white, desk, 24); cyl(1.7, 0.5, 0, 0.45, 0.45, 1.0, M.white, desk, 24);
-    box(0, 1.03, 0, 3.4, 0.05, 1.0, M.timberLight, desk); cyl(-1.7, 1.03, 0, 0.5, 0.5, 0.05, M.timberLight, desk, 24); cyl(1.7, 1.03, 0, 0.5, 0.5, 0.05, M.timberLight, desk, 24);
+    box(0, 0.5, 0, 3.4, 1.0, 0.9, M.white, desk); cyl(-1.7, 0.5, 0, 0.45, 0.45, 1.0, M.white, desk, 48); cyl(1.7, 0.5, 0, 0.45, 0.45, 1.0, M.white, desk, 48);
+    M.oakTop.map.repeat.set(1.2, 0.4); box(0, 1.03, 0, 3.4, 0.05, 1.0, M.oakTop, desk); cyl(-1.7, 1.03, 0, 0.5, 0.5, 0.05, M.oakTop, desk, 48); cyl(1.7, 1.03, 0, 0.5, 0.5, 0.05, M.oakTop, desk, 48);
+    box(0, 0.035, 0.46, 3.2, 0.03, 0.02, M.led, desk);   // toe-kick LED
+    const blob = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), M.blob); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.026, z); m.renderOrder = 1; scene.add(m); return m; };
+    blob(dx, dz, 5.4, 2.2); blob(4.0, -5.55, 3.6, 3.0); blob(-3, 1.4, 0.9, 0.9); blob(6.7, -8.85, 3.6, 1.3);
+    [[-8.2, -9.2], [8.2, -9.2], [-8.2, 2.2], [8.2, 2.2]].forEach(([x, z]) => blob(x, z, 1.4, 1.4));
     box(0, 0.95, 0.5, 3.4, 0.05, 0.03, M.copper, desk);
     const cc = document.createElement('canvas'); cc.width = 1100; cc.height = 120; const cp = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.17), new THREE.MeshBasicMaterial({ map: tex(cc), toneMapped: false })); cp.position.set(0, 0.6, 0.456); desk.add(cp); // quiet contact plate on the desk front
     langDraw.push((L) => { Art.drawContactPlate(cc, contactLine(L)); cp.material.map.needsUpdate = true; });
@@ -601,10 +640,11 @@ export function buildWorld(renderer) {
     rec.nod = 0;
     tickers.push((dt, t) => { head.rotation.y = Math.sin(t * 0.5) * 0.18; torso.scale.y = 1 + Math.sin(t * 1.6) * 0.006; if (rec.nod > 0) { rec.nod = Math.max(0, rec.nod - dt); head.rotation.x = Math.sin((1 - rec.nod / 1.2) * Math.PI * 2) * 0.22; } else head.rotation.x *= 0.9; });
     // plants
-    [[-8.2, -9.2], [8.2, -9.2], [-8.2, 2.2], [8.2, 2.2]].forEach(([x, z]) => { cyl(x, 0.3, z, 0.32, 0.26, 0.6, M.copper); const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 1), M.leaf); p.position.set(x, 1.15, z); scene.add(p); colBox(x, z, 0.7, 0.7); });
+    [[-8.2, -9.2], [8.2, -9.2], [-8.2, 2.2], [8.2, 2.2]].forEach(([x, z]) => { cyl(x, 0.3, z, 0.32, 0.26, 0.6, M.copper, scene, 40); const p = new THREE.Mesh(new THREE.SphereGeometry(0.5, 36, 24), M.boxwood); p.position.set(x, 1.05, z); scene.add(p); colBox(x, z, 0.7, 0.7); });
     box(-3, 0.4, 1.4, 0.4, 0.8, 0.4, M.copper); // waiting bench
     bbox(5.2, 0.38, -9.2, 8.2, 0.44, -8.5, M.timber); bbox(5.4, 0, -9.1, 5.5, 0.38, -8.6, M.char); bbox(7.9, 0, -9.1, 8.0, 0.38, -8.6, M.char); colBox(6.7, -8.85, 3, 0.7);
   }
+  take(snapD);
   // information point is built after makeDigger() so the yard machine can be reused at miniature scale
   let info = { rooms: {}, sheen: () => {} };
 
@@ -782,7 +822,11 @@ export function buildWorld(renderer) {
   }
 
   // reflections: mirror the exterior group under the wet ground
+  scene.updateMatrixWorld(true);
+  const batchInfo = batchStatic(batchCand, { skip: new Set(pickables) });
   const mirror = ext.clone(); mirror.scale.y = -1; scene.add(mirror);
+  // tree crowns stand on the lawn, not on the wet stone: no need to draw their reflection (v0.6)
+  ext.children.forEach((c, i) => { if (c.userData.noMirror) mirror.children[i].visible = false; });
   // colour/emphasis for the sprites of lighting
   const langApply = (L) => langDraw.forEach((f) => f(L));
   const tick = (dt, t) => {
@@ -810,5 +854,5 @@ export function buildWorld(renderer) {
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
     });
   }
-  return { nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

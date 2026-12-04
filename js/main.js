@@ -1,15 +1,16 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.5.1';
-import { INFO_ROOMS } from './mini.js?v=0.5.1';
-import * as Art from './art.js?v=0.5.1';
-import { buildWorld } from './world.js?v=0.5.1';
-import { makeComposer } from './look.js?v=0.5.1';
-import { createDesignStory, DUR } from './story.js?v=0.5.1';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.5.1';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.5.1';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.5.1';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.5.1';
-import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.5.1';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.0';
+import { INFO_ROOMS } from './mini.js?v=0.6.0';
+import * as Art from './art.js?v=0.6.0';
+import { buildWorld } from './world.js?v=0.6.0';
+import { makeComposer } from './look.js?v=0.6.0';
+import { installLOD } from './perf.js?v=0.6.0';
+import { createDesignStory, DUR } from './story.js?v=0.6.0';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.0';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.0';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.0';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.0';
+import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.6.0';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -47,8 +48,43 @@ function setWalkMul(v) {
   if (lab) lab.textContent = walkMul.toFixed(1) + '×';
 }
 
-const pixelRatio = () => Math.min(window.devicePixelRatio || 1, quality === 'fast' ? 1 : 1.5);
+// v0.6.0: automatic quality tier + adaptive resolution. 'high' = desktop / strong phones, 'mid' = most phones
+// (Samsung A16 class), 'low' = old or software GPUs. The frame-rate governor below lowers or raises the
+// pixel ratio inside the tier's range, and only drops bloom as a last resort.
+let gpuName = '';
+function detectTier() {
+  const q = qs.get('tier'); if (['high', 'mid', 'low'].includes(q)) return q;
+  try { const gl = renderer.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); gpuName = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { /* ignore */ }
+  const r = gpuName.toLowerCase(), mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/.test(r)) return 'low';
+  if (!isTouch) return 'high';
+  if (/mali-g(31|51|52|71|72)\b|mali-t|adreno[^0-9]*(3|4|5)\d\d|powervr|ge8\d\d/.test(r) || mem <= 2 || cores <= 2) return 'low';
+  if ((/apple/.test(r) || /adreno[^0-9]*(7[3-9]\d|8\d\d)/.test(r) || /mali-g(710|715|720|725|925)|immortalis|xclipse/.test(r)) && mem >= 6) return 'high';
+  return 'mid';
+}
+const TIER = detectTier();
+const TIERS = { high: { maxPR: 2.0, minPR: 1.25, samples: 4, lod: 48 }, mid: { maxPR: 1.5, minPR: 1.0, samples: 2, lod: 36 }, low: { maxPR: 1.15, minPR: 0.8, samples: 0, lod: 28 } };
+const TS = TIERS[TIER];
+let curPR = Math.min(window.devicePixelRatio || 1, TS.maxPR);
+let bloomOff = qs.get('bloom') === '0';
+const ADAPT = qs.get('adapt') !== '0';
+if (qs.get('pr')) curPR = clampNum(parseFloat(qs.get('pr')), 0.5, 3, curPR);
+const pixelRatio = () => (quality === 'fast' ? Math.min(window.devicePixelRatio || 1, 1) : curPR);
 renderer.setPixelRatio(pixelRatio());
+const gov = { n: 0, t: 0, slow: 0, fast: 0 };
+function governFps(rawDt) {
+  if (!ADAPT || quality === 'fast' || document.hidden) return;
+  gov.n++; gov.t += rawDt;
+  if (gov.t < 1.5) return;
+  const fps = gov.n / gov.t; gov.n = 0; gov.t = 0; gov.lastFps = +fps.toFixed(1);
+  const dpr = window.devicePixelRatio || 1, maxPR = Math.min(dpr, TS.maxPR), minPR = Math.min(dpr, TS.minPR);
+  if (fps < 42) { gov.fast = 0; gov.slow++;
+    if (curPR > minPR + 0.01) { curPR = Math.max(minPR, curPR - 0.125); resize(); }
+    else if (!bloomOff && gov.slow >= 3 && fps < 30) { bloomOff = true; }
+  } else if (fps > 57) { gov.slow = 0; gov.fast++;
+    if (gov.fast >= 3 && curPR < maxPR - 0.01) { curPR = Math.min(maxPR, curPR + 0.125); gov.fast = 0; resize(); }
+  } else { gov.slow = 0; gov.fast = 0; }
+}
 
 const W = buildWorld(renderer);
 const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 500);
@@ -935,10 +971,11 @@ $('rhBack').addEventListener('click', closeRoundhouse);
 window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.rh === 'close') closeRoundhouse(); });
 
 // ---------------- loop ----------------
-const clock = new THREE.Clock(); let t0 = 0, zt = 0;
+const clock = new THREE.Clock(); let t0 = 0, zt = 0; let lod = null;
 function frame() {
   if (rhOpen) { clock.getDelta(); requestAnimationFrame(frame); return; }   // the roundhouse overlay has the GPU
-  const dt = Math.min(clock.getDelta(), 0.08); t0 += dt; zt += dt;
+  const rawDt = clock.getDelta(); governFps(rawDt); const dt = Math.min(rawDt, 0.08); t0 += dt; zt += dt;
+  if (lod) lod.update(camera.position);
   if (W.updateDoors && S.ui !== 'shot') {
     const dests = [];
     if (F && F.p1) dests.push(F.p1);
@@ -954,7 +991,7 @@ function frame() {
   const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
   for (const id in W.items) (W.items[id].markers || []).forEach((s) => { s.visible = show; const d = camera.position.distanceTo(s.position); const sc = s.userData.base * pulse * Math.max(1, d / 9); s.scale.set(sc, sc, 1); });
-  if (comp && quality !== 'fast') comp.render(); else renderer.render(W.scene, camera);
+  if (comp && quality !== 'fast' && !bloomOff) comp.render(); else renderer.render(W.scene, camera);
   requestAnimationFrame(frame);
 }
 
@@ -973,6 +1010,8 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
-makeComposer(renderer, W.scene, camera).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
+window.__showroom = { tier: () => ({ tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
+// v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
+lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))) });
+makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
 requestAnimationFrame(frame);

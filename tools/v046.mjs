@@ -1,15 +1,14 @@
 // v0.4.6: doors, landing glide, info-point room tap, standing zoom, no console errors.
 import { createRequire } from 'module';
 import fs from 'fs';
-const require = createRequire('/var/tmp/sand-playwright-runtime/e475354b50b85e1ccaaee58fec3d0e33/node_modules/');
+const require = createRequire('/usr/local/lib/pnpm/5/.pnpm/playwright-core@1.59.1/node_modules/');
 const { chromium } = require('playwright-core');
-const dir = process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1255/';
-const exe = fs.readdirSync(dir).map(d => `${dir}${d}/chrome-headless-shell`).find(p => fs.existsSync(p));
+const exe = ['/opt/google/chrome/chrome', '/opt/google/chrome-157/chrome', '/usr/bin/google-chrome'].find(p => fs.existsSync(p));
 const HOST = (process.env.URL || 'http://127.0.0.1:8765/index.html').replace(/\?.*$/, '');
-const outd = '/workspace/diederich-showroom/screens/v046/';
+const outd = process.env.OUTD || '/workspace/diederich-showroom/screens/v046/';
 fs.mkdirSync(outd, { recursive: true });
 
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 async function boot(page, url) {
   const logs = [];

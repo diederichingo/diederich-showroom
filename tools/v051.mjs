@@ -4,7 +4,7 @@ import fs from 'fs';
 import { launch, bootShowroom, teleport } from './pw.mjs';
 const vpn = process.argv[2] || 'desktop'; const phone = vpn === 'phone';
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/';
-const outd = '/workspace/diederich-showroom/screens/v051/'; fs.mkdirSync(outd, { recursive: true });
+const outd = process.env.OUTD || '/workspace/diederich-showroom/screens/v051/'; fs.mkdirSync(outd, { recursive: true });
 const b = await launch();
 const ctx = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } });
 const page = await ctx.newPage();

@@ -10,7 +10,7 @@ float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=p*2.03+
 `;
 
 // ---------- sky ----------
-export const SKY = { zen: new THREE.Color(0x0a1734), mid: new THREE.Color(0x1f3c6e), hor: new THREE.Color(0x5d78a6), warm: new THREE.Color(0xd9865a), sunDir: new THREE.Vector3(-0.95, 0.0, -0.3).normalize() };
+export const SKY = { zen: new THREE.Color(0x0a1436), mid: new THREE.Color(0x2b3a78), hor: new THREE.Color(0x8d84b8), warm: new THREE.Color(0xf0a070), sunDir: new THREE.Vector3(-0.95, 0.0, -0.3).normalize() };
 export function skyMaterial(o = {}) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -28,10 +28,10 @@ export function skyMaterial(o = {}) {
         // clouds: soft streaks in a layer
         vec2 uv = d.xz / (y + 0.12) * 1.3 + vec2(uT*0.004, 0.0);
         float cl = smoothstep(0.52, 0.82, fbm(uv*vec2(0.55,1.4)));
-        vec3 cc = mix(vec3(0.16,0.2,0.32), mix(vec3(0.42,0.36,0.44), uWarm*0.9, glow), 0.6 + 0.4*s);
-        c = mix(c, cc, cl * 0.55 * smoothstep(0.02, 0.15, y) * (1.0 - smoothstep(0.55, 0.95, y)));
+        vec3 cc = mix(vec3(0.20,0.20,0.36), mix(vec3(0.52,0.42,0.56), uWarm*0.95, glow), 0.6 + 0.4*s);
+        c = mix(c, cc, cl * 0.5 * smoothstep(0.02, 0.15, y) * (1.0 - smoothstep(0.55, 0.95, y)));
         // stars
-        if (uStars > 0.0) { vec3 q = d*260.0; float st = h21(floor(q.xz + q.y*7.0)); c += vec3(0.9,0.95,1.0) * step(0.9975, st) * smoothstep(0.3, 0.7, y) * (1.0 - cl) * uStars * 0.8; }
+        if (uStars > 0.0) { vec3 q = d*260.0; float st = h21(floor(q.xz + q.y*7.0)); c += vec3(0.9,0.95,1.0) * step(0.9982, st) * smoothstep(0.35, 0.75, y) * (1.0 - cl) * uStars * 0.6; }
         return c;
       }
       void main(){
@@ -61,20 +61,48 @@ export function groundMaterial(pave) {
         vec2 p = vW.xz;
         float d = 1e5; for (int i=0;i<6;i++){ d = min(d, sdRR(p - uP[i].xy, uP[i].zw, 3.0)); }
         float paved = 1.0 - smoothstep(-0.05, 0.05, d);
-        // stone slabs 1.6 x 0.8 m, running bond
-        vec2 s = p / vec2(1.6, 0.8); s.x += 0.5*mod(floor(s.y), 2.0); vec2 f = fract(s), id = floor(s);
-        float joint = 1.0 - smoothstep(0.0, 0.035, min(min(f.x, 1.0-f.x)*1.6, min(f.y, 1.0-f.y)*0.8));
-        float tone = h21(id) * 0.1;
-        vec3 stone = vec3(0.022, 0.026, 0.036) * (1.0 + tone*6.0) + (vn(p*3.0)-0.5)*0.006;
-        stone = mix(stone, vec3(0.006,0.007,0.01), joint*0.85);
+        // v0.6: pale limestone pavers 1.2 x 0.6 m, running bond, anti-aliased joints (no shimmer far away)
+        vec2 s = p / vec2(1.2, 0.6); s.x += 0.5*mod(floor(s.y), 2.0); vec2 f = fract(s), id = floor(s);
+        vec2 e2 = min(f, 1.0 - f) * vec2(1.2, 0.6);                        // metres to the slab edge
+        float ed = min(e2.x, e2.y);
+        float fw = max(fwidth(p.x), fwidth(p.y));
+        float jw = 0.006;
+        float joint = 1.0 - smoothstep(jw - fw*0.5, jw + fw*1.0, ed);
+        joint *= 1.0 - smoothstep(0.02, 0.09, fw);                         // fade joints out where they would alias
+        float tone = h21(id);
+        vec3 alb = mix(vec3(0.50,0.46,0.40), vec3(0.62,0.57,0.50), tone) * (0.94 + 0.12*vn(p*2.3)) * (0.97 + 0.06*vn(p*11.0));
+        float bev = smoothstep(0.0, 0.05, ed);                             // slight edge bevel catches less light
+        // asphalt for the car park and the drive
+        bool asph = (p.y > 15.6) || (p.x > 19.5 && p.y < -21.0);
+        vec3 aAlb = vec3(0.085,0.088,0.095) * (0.85 + 0.3*vn(p*6.0)) * (0.92 + 0.16*h21(floor(p*40.0)));
+        // baked dusk light: cool sky fill + warm pools from the lobby, the arch and the basin LEDs
+        vec3 amb = vec3(0.060,0.066,0.090);
+        vec3 warmC = vec3(1.0,0.62,0.32);
+        float fz = p.y - 4.8;
+        float spill = (fz > -0.5 ? exp(-max(fz,0.0)/4.2) : 0.0) * (1.0 - smoothstep(9.0, 11.5, abs(p.x)));
+        float archP = exp(-length(vec2(p.x*0.75, max(fz,0.0)))/3.2) * step(-0.5, fz);
+        vec2 bq = vec2(abs(p.x) - 6.25, p.y - 9.4); vec2 bd = abs(bq) - vec2(3.5, 2.65); float db = length(max(bd,0.0)) + min(max(bd.x,bd.y),0.0);
+        float basin = exp(-max(db,0.0)/0.55) * step(0.0, db);
+        float lamps = 0.0;
+        vec2 L[6]; L[0]=vec2(-3.6,19.0); L[1]=vec2(3.6,19.0); L[2]=vec2(-3.6,31.0); L[3]=vec2(3.6,31.0); L[4]=vec2(-19.0,28.0); L[5]=vec2(19.0,28.0);
+        for (int i=0;i<6;i++){ vec2 q = p - L[i]; lamps += exp(-dot(q,q)/7.0); }
+        vec3 light = amb + warmC*(spill*0.55 + archP*0.55 + basin*0.75 + lamps*0.35);
+        // contact shade at the foot of the facade and around the basins
+        float ao = 1.0;
+        if (fz > 0.0 && abs(p.x) < 10.8) ao *= mix(0.55, 1.0, smoothstep(0.0, 1.1, fz));
+        ao *= mix(0.7, 1.0, smoothstep(0.0, 0.35, db));
+        vec3 stone = alb * light * ao * mix(0.8, 1.0, bev);
+        stone = mix(stone, stone*0.35, joint);
+        vec3 asphalt = aAlb * light * ao;
+        vec3 pav = asph ? asphalt : stone;
         float wet = smoothstep(0.48, 0.62, fbm(p*0.12 + 3.1));             // puddles
         float aStone = mix(0.86, 0.38, wet);                                // lower alpha = more mirror shows through
-        aStone = 1.0 - uRefl * (1.0 - aStone);                              // uRefl 0.80 = ~20% less wet-stone reflectivity
+        if (!asph) aStone = mix(0.9, 0.62, wet);                            // polished stone: soft, not a mirror
+        aStone = 1.0 - uRefl * (1.0 - aStone);                              // uRefl 0.80 = ~20% less reflectivity (v0.4.8)
         // lawn / meadow
         float gn = fbm(p*0.35); vec3 grass = mix(vec3(0.006,0.014,0.008), vec3(0.016,0.03,0.012), gn) * (0.85 + 0.3*h21(floor(p*9.0)));
-        grass = mix(grass, vec3(0.03,0.05,0.04), smoothstep(-6.0, -40.0, -d) * 0.0);
         float edge = smoothstep(0.0, 0.35, d) * (1.0 - smoothstep(0.35, 0.6, d));    // kerb line
-        vec3 c = mix(grass, stone, paved); c = mix(c, vec3(0.09,0.09,0.1), edge*0.6);
+        vec3 c = mix(grass, pav, paved); c = mix(c, vec3(0.09,0.09,0.1), edge*0.6);
         float a = mix(1.0, aStone, paved);
         float fogF = smoothstep(60.0, 260.0, vDist); c = mix(c, uFog, fogF); a = mix(a, 1.0, fogF);
         gl_FragColor = vec4(c, a);
@@ -164,7 +192,7 @@ export function fountainMaterial() {
       void main(){
         vec4 s = texture2D(uMap, gl_PointCoord);
         if (s.a < 0.04) discard;
-        gl_FragColor = vec4(vCol * s.rgb * 1.15, s.a * vFade * 0.7);
+        gl_FragColor = vec4(vCol * s.rgb * 1.05, s.a * vFade * 0.5);
         #include <colorspace_fragment>
       }`,
   });
@@ -222,22 +250,61 @@ export function makeEnvironment(renderer) {
   s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), skyMaterial({ stars: 0 })));
   const strip = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb46a).multiplyScalar(0.7), side: THREE.DoubleSide });
   [[0, 4, -20, 40, 1.2], [-25, 6, 0, 1.2, 30], [25, 3, 0, 1.2, 30], [0, 8, 22, 30, 0.8]].forEach(([x, y, z, w, d]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), strip); m.position.set(x, y, z); m.lookAt(0, y, 0); if (w < 2) m.rotation.y += 0; s.add(m); });
-  const floorM = new THREE.Mesh(new THREE.CircleGeometry(48, 32), new THREE.MeshBasicMaterial({ color: 0x12161e })); floorM.rotation.x = -Math.PI / 2; floorM.position.y = -1; s.add(floorM);
+  [[0, 1.5, 30, 26, 2.2], [0, 1.2, -30, 26, 1.6]].forEach(([x, y, z, w, d]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc490).multiplyScalar(0.45), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, y, 0); s.add(m); });
+  const floorM = new THREE.Mesh(new THREE.CircleGeometry(48, 32), new THREE.MeshBasicMaterial({ color: 0x2a221c })); floorM.rotation.x = -Math.PI / 2; floorM.position.y = -1; s.add(floorM);
   const pm = new THREE.PMREMGenerator(renderer); const rt = pm.fromScene(s, 0.02); pm.dispose();
   return rt.texture;
 }
 
 // ---------- bloom (Smooth quality only) ----------
-export async function makeComposer(renderer, scene, camera) {
+export async function makeComposer(renderer, scene, camera, o = {}) {
   const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
     import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
     import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: o.samples ?? 4 });
   const comp = new EffectComposer(renderer, rt);
   comp.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.55, 0.55, 0.92); comp.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.6, 0.32, 1.05); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   comp.bloom = bloom;
   return comp;
+}
+
+// ---------- v0.6 small procedural textures (no downloads) ----------
+const cnv = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+let _seed = 1234; const rnd = () => ((_seed = (_seed * 16807) % 2147483647) / 2147483647);
+function noiseLayer(x, w, h, cell, alpha, dark = true) {
+  for (let yy = 0; yy < h; yy += cell) for (let xx = 0; xx < w; xx += cell) { const v = rnd(); x.fillStyle = dark ? `rgba(60,50,40,${v * alpha})` : `rgba(255,250,240,${v * alpha})`; x.fillRect(xx, yy, cell, cell); }
+}
+// polished limestone floor: 2 x 2 large tiles, soft clouds and faint veins, crisp joints
+export function stoneTileTex(size = 512) {
+  _seed = 77; const [c, x] = cnv(size); const t = size / 2;
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+    const tone = 228 + Math.floor(rnd() * 14); x.fillStyle = `rgb(${tone},${tone - 6},${tone - 16})`; x.fillRect(i * t, j * t, t, t);
+    for (let k = 0; k < 26; k++) { const g = x.createRadialGradient(i * t + rnd() * t, j * t + rnd() * t, 0, i * t + rnd() * t, j * t + rnd() * t, 20 + rnd() * 70); const a = 0.04 + rnd() * 0.05; g.addColorStop(0, rnd() < 0.5 ? `rgba(200,186,160,${a})` : `rgba(255,252,244,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(i * t, j * t, t, t); }
+    x.strokeStyle = 'rgba(150,135,112,0.16)'; x.lineWidth = 1.2;
+    for (let v = 0; v < 3; v++) { x.beginPath(); let px = i * t + rnd() * t, py = j * t; x.moveTo(px, py); for (let s2 = 0; s2 < 12; s2++) { px += (rnd() - 0.5) * 30; py += t / 12; x.lineTo(px, py); } x.stroke(); }
+  }
+  x.save(); x.globalAlpha = 1; noiseLayer(x, size, size, 2, 0.05); noiseLayer(x, size, size, 3, 0.04, false); x.restore();
+  x.fillStyle = 'rgba(90,80,66,0.55)'; for (let k = 0; k <= 2; k++) { x.fillRect(k * t - 1, 0, 2, size); x.fillRect(0, k * t - 1, size, 2); }
+  return c;
+}
+// fine oak for counters
+export function oakTex(size = 256) {
+  _seed = 9; const [c, x] = cnv(size); x.fillStyle = '#c99d68'; x.fillRect(0, 0, size, size);
+  for (let i = 0; i < 90; i++) { const y = rnd() * size, a = 0.04 + rnd() * 0.1; x.strokeStyle = rnd() < 0.5 ? `rgba(110,70,35,${a})` : `rgba(235,200,150,${a})`; x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath(); x.moveTo(0, y); for (let s2 = 1; s2 <= 8; s2++) x.lineTo(s2 * size / 8, y + Math.sin(s2 * 0.9 + i) * 2.5); x.stroke(); }
+  noiseLayer(x, size, size, 2, 0.04);
+  return c;
+}
+// clipped boxwood: dense small leaves
+export function boxwoodTex(size = 256) {
+  _seed = 31; const [c, x] = cnv(size); x.fillStyle = '#2f5a2c'; x.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2600; i++) { const px = rnd() * size, py = rnd() * size, r = 1.5 + rnd() * 3.2, l = 30 + rnd() * 40; x.fillStyle = `hsl(${95 + rnd() * 30},${38 + rnd() * 20}%,${l * 0.6}%)`; x.beginPath(); x.ellipse(px, py, r, r * 0.55, rnd() * 3.14, 0, 6.283); x.fill(); }
+  return c;
+}
+// soft contact shadow (AO blob)
+export function blobTex(size = 128) {
+  const [c, x] = cnv(size); const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(0.45, 'rgba(0,0,0,0.36)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
 }

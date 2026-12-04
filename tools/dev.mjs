@@ -1,14 +1,9 @@
 // usage: node tools/dev.mjs <phone|desktop> name:js ... ; each step: "name=expr" runs expr in page (awaited), waits for settle, shoots screens/dev/<vp>_<name>.png
-import { createRequire } from 'module';
-const require = createRequire('/var/tmp/sand-playwright-runtime/e475354b50b85e1ccaaee58fec3d0e33/node_modules/');
-const { chromium } = require('playwright-core');
-import fs from 'fs';
-const dir = process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1255/';
-const exe = fs.readdirSync(dir).map(d => `${dir}${d}/chrome-headless-shell`).find(p => fs.existsSync(p));
+import { launch } from './pw.mjs';
 const vpn = process.argv[2]; const touch = vpn === 'phone';
 const vp = touch ? { width: 390, height: 844 } : { width: 1280, height: 720 };
 const outd = process.env.OUT || '/workspace/diederich-showroom/screens/dev/';
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await launch();
 const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch });
 const page = await ctx.newPage(); const logs = [];
 page.on('console', m => { if (['error', 'warning'].includes(m.type())) logs.push(m.type() + ': ' + m.text()); }); page.on('pageerror', e => logs.push('PAGEERR ' + e.message));

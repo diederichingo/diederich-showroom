@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.5.1)
+# Aperto Plaza — services showroom (draft v0.6.0)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -85,3 +85,9 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 ## v0.4.7
 - Phone model mode: the camera auto-fits the whole miniature plus label margins so every room name stays on screen. Short tags, labels around the plan with leader lines (no stacking). One-finger drag orbits the model, pinch (or wheel) zooms; a small movement threshold keeps tap-to-select.
 - Main entrance: the glass ribbon no longer runs across the doorway. The full arch is a four-leaf sliding door with a lit threshold (no fixed sidelights in the opening); the inner lobby door is the same width. Walking straight from the car park goes through the open doors, not into glass.
+
+## v0.6.0 — visual polish, stage 1 (exterior, forecourt, entrance, reception)
+- `js/perf.js`: static batching (`batchStatic`, merges never-moving meshes per material in `js/world.js` ranges marked with `snap()`/`take()`) and distance LOD for detail groups (`installLOD`, wraps far room groups; the lobby is always kept).
+- Automatic quality tier in `js/main.js` (`high` desktop / strong phones, `mid` most phones incl. Samsung A16 class, `low` old or software GPUs) + frame-rate governor that moves the pixel ratio inside the tier range (high 1.25–2, mid 1–1.5, low 0.8–1.15) and drops bloom only as a last resort. URL overrides for tests: `tier=high|mid|low`, `adapt=0`, `pr=1.5`, `bloom=0`. `__showroom.tier()` reports tier, pixel ratio, fps, LOD and batch counts.
+- Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
+- Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
