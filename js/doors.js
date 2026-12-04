@@ -1,5 +1,6 @@
 // Automatic glass sliding / roller doors. Closed by default; open when the visitor is within ~3 m.
 import * as THREE from 'three';
+import { DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.6.5';
 
 const SENSE = 3.0;
 const OPEN_K = 5.2;
@@ -47,17 +48,19 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   }
 
   function frameOpening(axis, fixed, a0, a1, h, parent) {
+    // Frame only around the opening: jambs + lintel. No transom, no mid-rail, no threshold bar at eye level.
     const mid = (a0 + a1) / 2, span = a1 - a0;
+    const lintel = 0.14, jamb = 0.14;
     if (axis === 'x') {
-      box(mid, h + 0.04, fixed, span + 0.22, 0.16, 0.16, frameM, parent);
-      box(a0 - 0.02, h / 2, fixed, 0.16, h + 0.16, 0.14, frameM, parent);
-      box(a1 + 0.02, h / 2, fixed, 0.16, h + 0.16, 0.14, frameM, parent);
-      box(mid, 0.02, fixed, span + 0.14, 0.04, 0.14, frameM, parent);
+      box(mid, h + lintel / 2, fixed, span + 0.22, lintel, 0.16, frameM, parent);
+      box(a0 - jamb / 2, h / 2, fixed, jamb, h + lintel, 0.14, frameM, parent);
+      box(a1 + jamb / 2, h / 2, fixed, jamb, h + lintel, 0.14, frameM, parent);
+      box(mid, 0.01, fixed, span + 0.1, 0.02, 0.12, frameM, parent);   // flush floor contact, not a visible bar
     } else {
-      box(fixed, h + 0.04, mid, 0.16, 0.16, span + 0.22, frameM, parent);
-      box(fixed, h / 2, a0 - 0.02, 0.14, h + 0.16, 0.16, frameM, parent);
-      box(fixed, h / 2, a1 + 0.02, 0.14, h + 0.16, 0.16, frameM, parent);
-      box(fixed, 0.02, mid, 0.14, 0.04, span + 0.14, frameM, parent);
+      box(fixed, h + lintel / 2, mid, 0.16, lintel, span + 0.22, frameM, parent);
+      box(fixed, h / 2, a0 - jamb / 2, 0.14, h + lintel, jamb, frameM, parent);
+      box(fixed, h / 2, a1 + jamb / 2, 0.14, h + lintel, jamb, frameM, parent);
+      box(fixed, 0.01, mid, 0.12, 0.02, span + 0.1, frameM, parent);
     }
   }
 
@@ -70,7 +73,6 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
       box(0, h - f / 2 - 0.02, 0, paneW, f, 0.08, frameM, leaf);
       box(-paneW / 2 + f / 2, h / 2, 0, f, h - 0.04, 0.08, frameM, leaf);
       box(paneW / 2 - f / 2, h / 2, 0, f, h - 0.04, 0.08, frameM, leaf);
-      box(0, h * 0.42, 0, paneW - 0.02, 0.045, 0.08, frameM, leaf);
       box(side * paneW * 0.22, 1.05, 0, 0.03, 0.36, 0.05, M.copper, leaf);
     } else {
       box(0, h / 2, 0, 0.03, h - 0.14, paneW - 0.08, glassM, leaf);
@@ -78,7 +80,6 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
       box(0, h - f / 2 - 0.02, 0, 0.08, f, paneW, frameM, leaf);
       box(0, h / 2, -paneW / 2 + f / 2, 0.08, h - 0.04, f, frameM, leaf);
       box(0, h / 2, paneW / 2 - f / 2, 0.08, h - 0.04, f, frameM, leaf);
-      box(0, h * 0.42, 0, 0.08, 0.045, paneW - 0.02, frameM, leaf);
       box(0, 1.05, side * paneW * 0.22, 0.05, 0.36, 0.03, M.copper, leaf);
     }
     return leaf;
@@ -88,13 +89,13 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
     const mid = (a0 + a1) / 2, span = a1 - a0;
     frameOpening(axis, fixed, a0, a1, h, parent);
     if (axis === 'x') {
-      box(mid, 0.03, fixed, span + 0.22, 0.06, 0.5, M.stone, parent);
+      box(mid, 0.015, fixed, span + 0.22, 0.03, 0.45, M.stone, parent);
       box(mid, 0.075, fixed + 0.02, span - 0.12, 0.02, 0.1, M.led, parent);
       box(mid, h + 0.015, fixed, span + 0.16, 0.035, 0.07, M.led, parent);
       box(a0 - 0.035, h / 2, fixed, 0.035, h, 0.07, M.led, parent);
       box(a1 + 0.035, h / 2, fixed, 0.035, h, 0.07, M.led, parent);
     } else {
-      box(fixed, 0.03, mid, 0.5, 0.06, span + 0.22, M.stone, parent);
+      box(fixed, 0.015, mid, 0.45, 0.03, span + 0.22, M.stone, parent);
       box(fixed + 0.02, 0.075, mid, 0.1, 0.02, span - 0.12, M.led, parent);
       box(fixed, h + 0.015, mid, 0.07, 0.035, span + 0.16, M.led, parent);
       box(fixed, h / 2, a0 - 0.035, 0.07, h, 0.035, M.led, parent);
@@ -105,7 +106,8 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   function addSlide(spec) {
     const { axis, fixed, a0, a1, h } = spec;
     const n = spec.leaves || 2;
-    const pocket = !!spec.pocket;
+    const pocket = spec.pocket !== false;   // default: leaves fully clear the opening
+    const off = spec.offset ?? (axis === 'x' ? 0.09 : 0.09);
     const parent = spec.parent || scene;
     const mid = (a0 + a1) / 2, span = a1 - a0, leafW = span / n;
     const group = new THREE.Group(); parent.add(group);
@@ -134,13 +136,13 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
       leaves.forEach(({ leaf, side, u0, col }) => {
         const u = u0 + side * slide;
         if (axis === 'x') {
-          leaf.position.set(u, 0, fixed);
+          leaf.position.set(u, 0, fixed + off);
           if (open) setCol(col, 0, 0, 0, 0);
-          else setCol(col, u - half, u + half, fixed - 0.08, fixed + 0.08);
+          else setCol(col, u - half, u + half, fixed + off - 0.08, fixed + off + 0.08);
         } else {
-          leaf.position.set(fixed, 0, u);
+          leaf.position.set(fixed + off, 0, u);
           if (open) setCol(col, 0, 0, 0, 0);
-          else setCol(col, fixed - 0.08, fixed + 0.08, u - half, u + half);
+          else setCol(col, fixed + off - 0.08, fixed + off + 0.08, u - half, u + half);
         }
       });
     };
@@ -181,20 +183,20 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   // Main entrance under the full arch: four leaves that slide into the facade pockets,
   // plus a lit threshold so the doorway is obvious. No fixed sidelights in the opening.
   const zg = 4.42;
-  addSlide({ id: 'entrance', axis: 'x', fixed: zg, a0: -4.15, a1: 4.15, h: 3.6, parent: ext, leaves: 4, pocket: true, portal: true });
+  addSlide({ id: 'entrance', axis: 'x', fixed: zg, a0: -4.15, a1: 4.15, h: DOOR_H_LOBBY, parent: ext, leaves: 4, pocket: true, portal: true });
 
   // Inner vestibule door, same width, slightly in front of the lobby wall so leaves can pocket
-  addSlide({ id: 'lobbyFront', axis: 'x', fixed: 3.16, a0: -4.15, a1: 4.15, h: 3.4, leaves: 4, pocket: true, portal: true });
-  addSlide({ id: 'courtyard', axis: 'x', fixed: -10, a0: -2, a1: 2, h: 3.4 });
-  addSlide({ id: 'officeWing', axis: 'z', fixed: -9, a0: -7.2, a1: -4.8, h: 3.2 });
-  addSlide({ id: 'daysWing', axis: 'z', fixed: 9, a0: -7.2, a1: -4.8, h: 3.2 });
-  [-10, -17, -24, -31].forEach((z, i) => addSlide({ id: 'office' + i, axis: 'x', fixed: z, a0: -13, a1: -11, h: 3.2 }));
-  addSlide({ id: 'rentalCourt', axis: 'z', fixed: -9, a0: -34.5, a1: -32.5, h: 3.2 });
-  addSlide({ id: 'daysShop', axis: 'x', fixed: -10, a0: 13, a1: 16, h: 3.4 });
-  addSlide({ id: 'shopCourt', axis: 'z', fixed: 9, a0: -19.5, a1: -17.5, h: 3.0 });
-  addSlide({ id: 'yardCourt', axis: 'z', fixed: 9, a0: -34, a1: -32, h: 3.0 });
-  addRoller({ id: 'shopYard', axis: 'x', fixed: -28, a0: 12, a1: 18, h: 3.6 });
-  addRoller({ id: 'yardEast', axis: 'z', fixed: 21, a0: -35, a1: -29.5, h: 3.8, parent: ext });
+  addSlide({ id: 'lobbyFront', axis: 'x', fixed: 3.16, a0: -4.15, a1: 4.15, h: DOOR_H_LOBBY, leaves: 4, pocket: true, portal: true });
+  addSlide({ id: 'courtyard', axis: 'x', fixed: -10, a0: -2, a1: 2, h: DOOR_H_LOBBY, pocket: true });
+  addSlide({ id: 'officeWing', axis: 'z', fixed: -9, a0: -7.2, a1: -4.8, h: DOOR_H_LOBBY, pocket: true });
+  addSlide({ id: 'daysWing', axis: 'z', fixed: 9, a0: -7.2, a1: -4.8, h: DOOR_H_LOBBY, pocket: true });
+  [-10, -17, -24, -31].forEach((z, i) => addSlide({ id: 'office' + i, axis: 'x', fixed: z, a0: -13, a1: -11, h: DOOR_H_WING, pocket: true }));
+  addSlide({ id: 'rentalCourt', axis: 'z', fixed: -9, a0: -34.5, a1: -32.5, h: DOOR_H_WING, pocket: true });
+  addSlide({ id: 'daysShop', axis: 'x', fixed: -10, a0: 13, a1: 16, h: DOOR_H_WING, pocket: true });
+  addSlide({ id: 'shopCourt', axis: 'z', fixed: 9, a0: -19.5, a1: -17.5, h: DOOR_H_WING, pocket: true });
+  addSlide({ id: 'yardCourt', axis: 'z', fixed: 9, a0: -34, a1: -32, h: DOOR_H_WING, pocket: true });
+  addRoller({ id: 'shopYard', axis: 'x', fixed: -28, a0: 12, a1: 18, h: DOOR_H_WING });
+  addRoller({ id: 'yardEast', axis: 'z', fixed: 21, a0: -35, a1: -29.5, h: DOOR_H_WING, parent: ext });
 
   function updateDoors(dt, visitor, dests = []) {
     const px = visitor.x, pz = visitor.z;

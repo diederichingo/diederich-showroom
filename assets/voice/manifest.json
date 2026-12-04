@@ -1,5 +1,5 @@
 {
-  "version": "0.6.4",
+  "version": "0.6.5",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -12,6 +12,524 @@
   "replace": "To use Tom's own recording, save it as assets/voice/tom/<lang>/<id>.mp3 (same id). The plaza prefers that path automatically; no code change.",
   "note": "The counter line (d365-card-02-counter) was generated on 4 Dec 2026 ('Starts in 7 days'). Other 365 figures match the public snapshot. Station aim text after the Portuguese status line is the official English aim (the source site has no PT translation).",
   "lines": [
+    {
+      "id": "landing-01-slogan",
+      "location": "Landing screen slogan (also on the façade and the car-park totem)",
+      "en": "A handshake that matters",
+      "pt": "Um aperto de mão que conta",
+      "files": {
+        "en": "assets/voice/en/landing-01-slogan.mp3",
+        "pt": "assets/voice/pt/landing-01-slogan.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/landing-01-slogan.mp3",
+        "pt": "assets/voice/tom/pt/landing-01-slogan.mp3"
+      }
+    },
+    {
+      "id": "landing-02-sub",
+      "location": "UI.landingSub — intended landing subtitle",
+      "en": "A walk through the building: offices, garden nursery, workshop and yard.",
+      "pt": "Uma visita ao edifício: escritórios, viveiro, oficina e pátio.",
+      "files": {
+        "en": "assets/voice/en/landing-02-sub.mp3",
+        "pt": "assets/voice/pt/landing-02-sub.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/landing-02-sub.mp3",
+        "pt": "assets/voice/tom/pt/landing-02-sub.mp3"
+      }
+    },
+    {
+      "id": "room-reception-intro",
+      "location": "Reception zoom-card short (tap the desk / receptionist)",
+      "en": "Welcome. I’m glad you’re here. This is Ingo Diederich’s workshop and office — friends call him Tom. The building itself is a three-dimensional walkthrough, the same kind he makes for a house. The information point will show you the way: offices to one side, the workshop and yard to the other.",
+      "pt": "Bem-vindos. É um gosto tê-los aqui. Esta é a oficina e o escritório de Ingo Diederich — os amigos chamam-lhe Tom. O próprio edifício é uma visita virtual tridimensional, do mesmo tipo que ele faz para uma casa. O ponto de informação mostra o caminho: os escritórios de um lado, a oficina e o pátio do outro.",
+      "files": {
+        "en": "assets/voice/en/room-reception-intro.mp3",
+        "pt": "assets/voice/pt/room-reception-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-reception-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-reception-intro.mp3"
+      }
+    },
+    {
+      "id": "journey-01-question",
+      "location": "After language choice: “How would you like to visit?” heading",
+      "en": "How would you like to visit?",
+      "pt": "Como quer visitar?",
+      "files": {
+        "en": "assets/voice/en/journey-01-question.mp3",
+        "pt": "assets/voice/pt/journey-01-question.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-01-question.mp3",
+        "pt": "assets/voice/tom/pt/journey-01-question.mp3"
+      }
+    },
+    {
+      "id": "journey-02-subtitle",
+      "location": "Journey picker subtitle",
+      "en": "A guided journey through the rooms, or walk freely. You can switch at any time.",
+      "pt": "Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.",
+      "files": {
+        "en": "assets/voice/en/journey-02-subtitle.mp3",
+        "pt": "assets/voice/pt/journey-02-subtitle.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-02-subtitle.mp3",
+        "pt": "assets/voice/tom/pt/journey-02-subtitle.mp3"
+      }
+    },
+    {
+      "id": "journey-03-info",
+      "location": "Information-point zoom-card short. Journey start glides here and opens the model (js/main.js:836–838).",
+      "en": "This is a miniature of Aperto Plaza. Tap it to open the roofs and choose a room: go there at once, or walk with a guide. Offices on the left, courtyard in the middle, workshop and yard on the right.",
+      "pt": "Esta é uma miniatura do Aperto Plaza. Toquem para abrir os telhados e escolher uma sala: ir agora, ou ir a pé com um guia. Escritórios à esquerda, pátio ao meio, oficina e pátio de trabalho à direita.",
+      "files": {
+        "en": "assets/voice/en/journey-03-info.mp3",
+        "pt": "assets/voice/pt/journey-03-info.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-03-info.mp3",
+        "pt": "assets/voice/tom/pt/journey-03-info.mp3"
+      }
+    },
+    {
+      "id": "journey-04-design",
+      "location": "Guided journey next-room stop “design” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.design.",
+      "en": "House design and three-dimensional walkthroughs.",
+      "pt": "Desenho de casas e visitas virtuais tridimensional.",
+      "files": {
+        "en": "assets/voice/en/journey-04-design.mp3",
+        "pt": "assets/voice/pt/journey-04-design.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-04-design.mp3",
+        "pt": "assets/voice/tom/pt/journey-04-design.mp3"
+      }
+    },
+    {
+      "id": "journey-05-animation",
+      "location": "Guided journey next-room stop “animation” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.animation.",
+      "en": "Moving pictures that explain a house.",
+      "pt": "Imagens em movimento que explicam uma casa.",
+      "files": {
+        "en": "assets/voice/en/journey-05-animation.mp3",
+        "pt": "assets/voice/pt/journey-05-animation.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-05-animation.mp3",
+        "pt": "assets/voice/tom/pt/journey-05-animation.mp3"
+      }
+    },
+    {
+      "id": "journey-06-planning",
+      "location": "Guided journey next-room stop “planning” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.planning.",
+      "en": "Drawings, licences and the path to a building permit.",
+      "pt": "Desenhos, licenças e o caminho até ao licenciamento.",
+      "files": {
+        "en": "assets/voice/en/journey-06-planning.mp3",
+        "pt": "assets/voice/pt/journey-06-planning.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-06-planning.mp3",
+        "pt": "assets/voice/tom/pt/journey-06-planning.mp3"
+      }
+    },
+    {
+      "id": "journey-07-websites",
+      "location": "Guided journey next-room stop “websites” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.websites.",
+      "en": "Sites and the Aperto platform.",
+      "pt": "Sítios web e a plataforma Aperto.",
+      "files": {
+        "en": "assets/voice/en/journey-07-websites.mp3",
+        "pt": "assets/voice/pt/journey-07-websites.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-07-websites.mp3",
+        "pt": "assets/voice/tom/pt/journey-07-websites.mp3"
+      }
+    },
+    {
+      "id": "journey-08-rental",
+      "location": "Guided journey next-room stop “rental” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.rental.",
+      "en": "Hire the digger for a day or a job.",
+      "pt": "Aluguer da escavadora para um dia ou uma obra.",
+      "files": {
+        "en": "assets/voice/en/journey-08-rental.mp3",
+        "pt": "assets/voice/pt/journey-08-rental.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-08-rental.mp3",
+        "pt": "assets/voice/tom/pt/journey-08-rental.mp3"
+      }
+    },
+    {
+      "id": "journey-09-nursery",
+      "location": "Guided journey next-room stop “nursery” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.nursery.",
+      "en": "Young plants in the courtyard garden.",
+      "pt": "Plantas jovens no jardim do pátio.",
+      "files": {
+        "en": "assets/voice/en/journey-09-nursery.mp3",
+        "pt": "assets/voice/pt/journey-09-nursery.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-09-nursery.mp3",
+        "pt": "assets/voice/tom/pt/journey-09-nursery.mp3"
+      }
+    },
+    {
+      "id": "journey-10-abundia",
+      "location": "Guided journey next-room stop “abundia” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.abundia.",
+      "en": "A table-map of the land and the homestead idea.",
+      "pt": "Um mapa da terra e da ideia de autosuficiência.",
+      "files": {
+        "en": "assets/voice/en/journey-10-abundia.mp3",
+        "pt": "assets/voice/pt/journey-10-abundia.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-10-abundia.mp3",
+        "pt": "assets/voice/tom/pt/journey-10-abundia.mp3"
+      }
+    },
+    {
+      "id": "journey-11-days",
+      "location": "Guided journey next-room stop “days” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.days.",
+      "en": "A year of food, water and simple living.",
+      "pt": "Um ano de comida, água e vida simples.",
+      "files": {
+        "en": "assets/voice/en/journey-11-days.mp3",
+        "pt": "assets/voice/pt/journey-11-days.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-11-days.mp3",
+        "pt": "assets/voice/tom/pt/journey-11-days.mp3"
+      }
+    },
+    {
+      "id": "journey-12-workshop",
+      "location": "Guided journey next-room stop “workshop” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.workshop.",
+      "en": "Metal work, repairs and making things.",
+      "pt": "Trabalho em metal, reparações e fabrico.",
+      "files": {
+        "en": "assets/voice/en/journey-12-workshop.mp3",
+        "pt": "assets/voice/pt/journey-12-workshop.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-12-workshop.mp3",
+        "pt": "assets/voice/tom/pt/journey-12-workshop.mp3"
+      }
+    },
+    {
+      "id": "journey-13-work",
+      "location": "Guided journey next-room stop “work” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.work.",
+      "en": "The digger at work in the yard.",
+      "pt": "A escavadora a trabalhar no pátio.",
+      "files": {
+        "en": "assets/voice/en/journey-13-work.mp3",
+        "pt": "assets/voice/pt/journey-13-work.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/journey-13-work.mp3",
+        "pt": "assets/voice/tom/pt/journey-13-work.mp3"
+      }
+    },
+    {
+      "id": "room-design-intro",
+      "location": "House design office zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "I design the project with the client, then build a full three-dimensional model and a walkthrough you can open on a phone or a computer. You walk the rooms, check the light and the sizes, and agree the design before anyone builds.",
+      "pt": "Desenho o projeto com o cliente e depois construo um modelo tridimensional completo e uma visita virtual, que se abre no telemóvel ou no computador. Percorre-se as divisões, vê-se a luz e as medidas, e acorda-se o desenho antes de se começar a construir.",
+      "files": {
+        "en": "assets/voice/en/room-design-intro.mp3",
+        "pt": "assets/voice/pt/room-design-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-design-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-design-intro.mp3"
+      }
+    },
+    {
+      "id": "room-animation-intro",
+      "location": "Animation room zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "I also make short three-dimensional animations: a house turning in the light, a walk through the rooms, or a simple film of a site. It is a way to feel the project when you cannot be there.",
+      "pt": "Também faço animações tridimensional curtas: uma casa a girar na luz, um percurso pelas divisões, ou um pequeno filme de um terreno. É uma forma de sentir o projeto quando não se pode estar lá.",
+      "files": {
+        "en": "assets/voice/en/room-animation-intro.mp3",
+        "pt": "assets/voice/pt/room-animation-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-animation-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-animation-intro.mp3"
+      }
+    },
+    {
+      "id": "room-planning-intro",
+      "location": "Project planning zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "I plan the project all the way through: detailed drawings, a cut list, and lists of materials and tools. The client, the carpenter and the architect can work from the same numbers.",
+      "pt": "Planeio o projeto de ponta a ponta: desenhos pormenorizados, lista de corte e listas de materiais e ferramentas. O cliente, o carpinteiro e o arquiteto podem trabalhar a partir dos mesmos números.",
+      "files": {
+        "en": "assets/voice/en/room-planning-intro.mp3",
+        "pt": "assets/voice/pt/room-planning-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-planning-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-planning-intro.mp3"
+      }
+    },
+    {
+      "id": "room-websites-intro",
+      "location": "Websites & Aperto zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "I design and build websites and web apps. Aperto is my platform for verified professional trades — a place to find people who actually trained for the work.",
+      "pt": "Desenho e construo sítios e aplicações web. Aperto é a minha plataforma para ofícios profissionais verificados — um sítio para encontrar pessoas que realmente se formaram para o trabalho.",
+      "files": {
+        "en": "assets/voice/en/room-websites-intro.mp3",
+        "pt": "assets/voice/pt/room-websites-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-websites-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-websites-intro.mp3"
+      }
+    },
+    {
+      "id": "room-rental-intro",
+      "location": "Digger rental desk zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "You can hire the mini-digger and operate it yourself. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.",
+      "pt": "Pode alugar-se a mini-escavadora e operá-la. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga.",
+      "files": {
+        "en": "assets/voice/en/room-rental-intro.mp3",
+        "pt": "assets/voice/pt/room-rental-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-rental-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-rental-intro.mp3"
+      }
+    },
+    {
+      "id": "room-abundia-intro",
+      "location": "Abundia courtyard zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "Abundia is my contribution to the community: a map for sharing what the land gives. Abundance and dia — a day full of abundance that we create together, every day.",
+      "pt": "A Abundia é a minha contribuição para a comunidade: um mapa para partilhar o que a terra dá. Abundance e dia — um dia cheio de abundância que criamos juntos, todos os dias.",
+      "files": {
+        "en": "assets/voice/en/room-abundia-intro.mp3",
+        "pt": "assets/voice/pt/room-abundia-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-abundia-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-abundia-intro.mp3"
+      }
+    },
+    {
+      "id": "room-days-intro",
+      "location": "365 Days room zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "three hundred and sixty-five Days to Freedom and Abundance is my homestead journey, here as a walkable room with the same content as the website: the day counter, the Ladder of Freedom, the eight journeys, every tracked item, this week’s news, and the needs list. Day by day, the dependence fades away.",
+      "pt": "trezentos e sessenta e cinco Days to Freedom and Abundance é a minha jornada na quinta, aqui numa sala onde se anda, com o mesmo conteúdo do sítio: o contador dos dias, a Escada da Liberdade, as oito jornadas, todos os itens acompanhados, as notícias da semana e a lista de necessidades. Dia após dia, a dependência desvanece-se.",
+      "files": {
+        "en": "assets/voice/en/room-days-intro.mp3",
+        "pt": "assets/voice/pt/room-days-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-days-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-days-intro.mp3"
+      }
+    },
+    {
+      "id": "room-workshop-intro",
+      "location": "Metal workshop zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "A full workshop: welding, metalwork, blacksmithing, copper and mechanics. I trained as a welder and a coppersmith, and I have worked on machines all my life. What is designed in the office can also be made by hand here.",
+      "pt": "Uma oficina completa: soldadura, metalurgia, forja, cobre e mecânica. Formei-me como soldador e latoeiro de cobre, e trabalho em máquinas há toda a vida. O que se desenha no escritório também se pode fazer à mão aqui.",
+      "files": {
+        "en": "assets/voice/en/room-workshop-intro.mp3",
+        "pt": "assets/voice/pt/room-workshop-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-workshop-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-workshop-intro.mp3"
+      }
+    },
+    {
+      "id": "room-work-intro",
+      "location": "Digger work / yard zoom-card short (tap a hotspot / after “go there now”)",
+      "en": "Here the digger works: earthworks and site preparation, with me on the machine. Trenches, access, gardens, moving soil, gravel or rubble, and getting a plot ready.",
+      "pt": "Aqui a escavadora trabalha: movimentação de terras e preparação de terreno, comigo à máquina. Valas, acessos, jardins, movimentação de terra, gravilha ou entulho, e preparação de um lote.",
+      "files": {
+        "en": "assets/voice/en/room-work-intro.mp3",
+        "pt": "assets/voice/pt/room-work-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-work-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-work-intro.mp3"
+      }
+    },
+    {
+      "id": "room-nursery-intro",
+      "location": "Nursery zoom / room short (NURSERY.short). There is no ITEMS.nursery and no process story.",
+      "en": "Plants chosen and grown by a trained gardener for your homestead. Tap a plant to see it closer.",
+      "pt": "Plantas escolhidas e criadas com formação em jardinagem, para a sua quinta. Toque numa planta para a ver de perto.",
+      "files": {
+        "en": "assets/voice/en/room-nursery-intro.mp3",
+        "pt": "assets/voice/pt/room-nursery-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-nursery-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-nursery-intro.mp3"
+      }
+    },
+    {
+      "id": "nursery-sign",
+      "location": "Courtyard nursery sign tagline (under “Garden nursery” / “Viveiro”)",
+      "en": "Plants for abundance",
+      "pt": "Plantas para a abundância",
+      "files": {
+        "en": "assets/voice/en/nursery-sign.mp3",
+        "pt": "assets/voice/pt/nursery-sign.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-sign.mp3",
+        "pt": "assets/voice/tom/pt/nursery-sign.mp3"
+      }
+    },
+    {
+      "id": "nursery-olive",
+      "location": "Nursery plant zoom-card short, item `plant_olive` (name stake: Olive tree / Oliveira)",
+      "en": "The tree of this landscape. Silver leaves, olives in autumn, and it lives for centuries.",
+      "pt": "A árvore desta paisagem. Folhas prateadas, azeitonas no outono, e vive séculos.",
+      "files": {
+        "en": "assets/voice/en/nursery-olive.mp3",
+        "pt": "assets/voice/pt/nursery-olive.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-olive.mp3",
+        "pt": "assets/voice/tom/pt/nursery-olive.mp3"
+      }
+    },
+    {
+      "id": "nursery-lavender",
+      "location": "Nursery plant zoom-card short, item `plant_lavender` (name stake: Lavender (rosmaninho) / Rosmaninho (lavanda))",
+      "en": "Wild lavender of the Beira hills: purple flowers in spring, loved by bees.",
+      "pt": "A lavanda brava dos montes da Beira: flores roxas na primavera, adorada pelas abelhas.",
+      "files": {
+        "en": "assets/voice/en/nursery-lavender.mp3",
+        "pt": "assets/voice/pt/nursery-lavender.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-lavender.mp3",
+        "pt": "assets/voice/tom/pt/nursery-lavender.mp3"
+      }
+    },
+    {
+      "id": "nursery-fig",
+      "location": "Nursery plant zoom-card short, item `plant_fig` (name stake: Fig tree / Figueira)",
+      "en": "Big leaves, deep shade and sweet figs at the end of summer.",
+      "pt": "Folhas grandes, sombra fresca e figos doces no fim do verão.",
+      "files": {
+        "en": "assets/voice/en/nursery-fig.mp3",
+        "pt": "assets/voice/pt/nursery-fig.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-fig.mp3",
+        "pt": "assets/voice/tom/pt/nursery-fig.mp3"
+      }
+    },
+    {
+      "id": "nursery-rosemary",
+      "location": "Nursery plant zoom-card short, item `plant_rosemary` (name stake: Rosemary / Alecrim)",
+      "en": "The kitchen herb that also makes a tough, evergreen hedge.",
+      "pt": "A erva da cozinha que também faz uma sebe resistente e sempre verde.",
+      "files": {
+        "en": "assets/voice/en/nursery-rosemary.mp3",
+        "pt": "assets/voice/pt/nursery-rosemary.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-rosemary.mp3",
+        "pt": "assets/voice/tom/pt/nursery-rosemary.mp3"
+      }
+    },
+    {
+      "id": "nursery-pomegranate",
+      "location": "Nursery plant zoom-card short, item `plant_pomegranate` (name stake: Pomegranate / Romãzeira)",
+      "en": "Red flowers in early summer, then red fruit full of seeds in autumn.",
+      "pt": "Flores vermelhas no início do verão e, no outono, romãs cheias de bagos.",
+      "files": {
+        "en": "assets/voice/en/nursery-pomegranate.mp3",
+        "pt": "assets/voice/pt/nursery-pomegranate.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-pomegranate.mp3",
+        "pt": "assets/voice/tom/pt/nursery-pomegranate.mp3"
+      }
+    },
+    {
+      "id": "nursery-thyme",
+      "location": "Nursery plant zoom-card short, item `plant_thyme` (name stake: Thyme (bela-luz) / Tomilho (bela-luz))",
+      "en": "A small native thyme with a fresh, lemony scent. Good for the kitchen and for bees.",
+      "pt": "Um tomilho nativo, pequeno, de cheiro fresco a limão. Bom para a cozinha e para as abelhas.",
+      "files": {
+        "en": "assets/voice/en/nursery-thyme.mp3",
+        "pt": "assets/voice/pt/nursery-thyme.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-thyme.mp3",
+        "pt": "assets/voice/tom/pt/nursery-thyme.mp3"
+      }
+    },
+    {
+      "id": "nursery-loquat",
+      "location": "Nursery plant zoom-card short, item `plant_loquat` (name stake: Loquat / Nespereira)",
+      "en": "Evergreen, big leathery leaves, and the first fresh fruit of spring.",
+      "pt": "Sempre verde, de folhas grandes e coriáceas, e a primeira fruta fresca da primavera.",
+      "files": {
+        "en": "assets/voice/en/nursery-loquat.mp3",
+        "pt": "assets/voice/pt/nursery-loquat.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-loquat.mp3",
+        "pt": "assets/voice/tom/pt/nursery-loquat.mp3"
+      }
+    },
+    {
+      "id": "nursery-yarrow",
+      "location": "Nursery plant zoom-card short, item `plant_yarrow` (name stake: Yarrow / Milefólio (mil-folhas))",
+      "en": "Feathery leaves and flat flower heads that bring in the useful insects.",
+      "pt": "Folhas rendilhadas e flores em prato que atraem os insetos úteis.",
+      "files": {
+        "en": "assets/voice/en/nursery-yarrow.mp3",
+        "pt": "assets/voice/pt/nursery-yarrow.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-yarrow.mp3",
+        "pt": "assets/voice/tom/pt/nursery-yarrow.mp3"
+      }
+    },
+    {
+      "id": "nursery-bamboo",
+      "location": "Nursery plant zoom-card short, item `plant_bamboo` (name stake: Bamboo / Bambu)",
+      "en": "Fast green screens and canes for the garden. We suggest clumping kinds.",
+      "pt": "Ecrãs verdes rápidos e canas para a horta. Sugerimos variedades que não alastram.",
+      "files": {
+        "en": "assets/voice/en/nursery-bamboo.mp3",
+        "pt": "assets/voice/pt/nursery-bamboo.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-bamboo.mp3",
+        "pt": "assets/voice/tom/pt/nursery-bamboo.mp3"
+      }
+    },
+    {
+      "id": "nursery-lemongrass",
+      "location": "Nursery plant zoom-card short, item `plant_lemongrass` (name stake: Lemongrass / Erva-príncipe)",
+      "en": "A fountain of fresh, lemon-scented leaves for tea and cooking.",
+      "pt": "Uma fonte de folhas frescas a cheirar a limão, para chá e cozinha.",
+      "files": {
+        "en": "assets/voice/en/nursery-lemongrass.mp3",
+        "pt": "assets/voice/pt/nursery-lemongrass.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nursery-lemongrass.mp3",
+        "pt": "assets/voice/tom/pt/nursery-lemongrass.mp3"
+      }
+    },
     {
       "id": "d365-card-01-hero",
       "location": "365 Days room · swipe-card tour · hero lintel",

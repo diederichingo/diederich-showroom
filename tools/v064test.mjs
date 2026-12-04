@@ -57,13 +57,12 @@ check('speaker toggle on cards', await ev(() => !!document.querySelector('#daysC
 check('cards invite Read aloud when muted', await ev(() => /Read aloud|Ler em voz alta/.test(document.querySelector('#daysCards .dcSpeak').textContent)));
 check('settings has the same voice toggle', await ev(() => { const b = document.getElementById('setSpeak'); return !!(b && /Read aloud|Ler em voz alta/.test(b.textContent)); }));
 
-const man = await ev(async () => { const r = await fetch('assets/voice/manifest.json?v=0.6.4.2'); const j = await r.json(); return { ok: r.ok, n: j.lines.length, id: j.lines[0].id, tom: j.lines[0].tom.pt }; });
-check('voice manifest 75 lines', man.ok && man.n === 75 && man.id === 'd365-card-01-hero' && /voice\/tom\/pt\//.test(man.tom), JSON.stringify(man));
-const mp3 = await ev(async () => { const r = await fetch('assets/voice/pt/d365-card-01-hero.mp3?v=0.6.4.2'); return { ok: r.ok, len: +(r.headers.get('content-length') || 0) }; });
+const man = await ev(async () => { const r = await fetch('assets/voice/manifest.json?v=0.6.5'); const j = await r.json(); return { ok: r.ok, n: j.lines.length, id: j.lines[0].id, tom: j.lines[0].tom.pt }; });
+check('voice manifest served', man.ok && man.n >= 75 && /voice\/tom\/pt\//.test(man.tom), JSON.stringify(man));
+const mp3 = await ev(async () => { const r = await fetch('assets/voice/pt/d365-card-01-hero.mp3?v=0.6.5'); return { ok: r.ok, len: +(r.headers.get('content-length') || 0) }; });
 check('interim PT mp3 served', mp3.ok && mp3.len > 1000, JSON.stringify(mp3));
 const dirty = await ev(async () => {
-  const r = await fetch('assets/voice/manifest.json?v=0.6.4.2');
-  const j = await r.json();
+  const r = await fetch('assets/voice/manifest.json?v=0.6.5');  const j = await r.json();
   const re = /[\$\{\}<>]|`|\.c\b|\bpx\b|(?:class|style)\s*=|https?:\/\/|\$\{|[A-Z]\.[A-Za-z]/;
   return j.lines.filter((L) => re.test(L.en) || re.test(L.pt)).map((L) => L.id);
 });

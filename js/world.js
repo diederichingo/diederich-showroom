@@ -1,13 +1,12 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.6.4.2';
-import * as Look from './look.js?v=0.6.4.2';
-import { buildNursery } from './nursery.js?v=0.6.4.2';
-import { buildMiniPlaza } from './mini.js?v=0.6.4.2';
-import { installDoors } from './doors.js?v=0.6.4.2';
-import { buildDaysRoom } from './days-room.js?v=0.6.4.2';
-import { batchStatic } from './perf.js?v=0.6.4.2';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.4.2';
-
+import * as Art from './art.js?v=0.6.5';
+import * as Look from './look.js?v=0.6.5';
+import { buildNursery } from './nursery.js?v=0.6.5';
+import { buildMiniPlaza } from './mini.js?v=0.6.5';
+import { installDoors } from './doors.js?v=0.6.5';
+import { buildDaysRoom } from './days-room.js?v=0.6.5';
+import { batchStatic } from './perf.js?v=0.6.5';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.6.5';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -417,29 +416,49 @@ export function buildWorld(renderer) {
   bbox(-21, -0.25, -38, -9, 0.02, -3, M.oakFloor); floor(9, 21, -10, -3, M.tile); bbox(9, -0.25, -38, 21, 0.02, -10, M.shopFloor);
   bbox(21, -0.25, -42, 47, 0.02, -25, M.gravel);
 
-  // ---------- LOBBY (x -9..9, z -10..3, h 5.4) ----------
-  const lobbyBack = [gl(-9, -2, 0, HL, 2.2), dr(-2, 2, 3.4), gl(2, 9, 0, HL, 2.2)];
-  wall('x', 3, -7, 7, { h: HL, gaps: [gl(-7, -4.15, 0, HL, 2.2), dr(-4.15, 4.15, 3.6), gl(4.15, 7, 0, HL, 2.2)] });
-  wall('x', -10, -9, 9, { h: HL, gaps: lobbyBack });
-  wall('z', -9, -10, -3, { h: HL, gaps: [dr(-7.2, -4.8, 3.2)] });
-  wall('z', 9, -10, -3, { h: HL, gaps: [dr(-7.2, -4.8, 3.2)] });
-  wall('z', -9, -3, 1, { h: HL, gaps: [gl(-3, 1, 0, HL, 2.0)] }); wall('z', 9, -3, 1, { h: HL, gaps: [gl(-3, 1, 0, HL, 2.0)] });
-  { const lp = rrPath(-9, 9, -10, 3, [R, R, 0, 0]);
-    const doors = [{ x0: -4.2, x1: 4.2, z: 3, tol: 0.55 }, { x0: -2.1, x1: 2.1, z: -10, tol: 0.4 }];
-    const crosses = (p, q, d) => {
-      const z0 = Math.min(p[1], q[1]), z1 = Math.max(p[1], q[1]);
-      if (z1 < d.z - d.tol || z0 > d.z + d.tol) return false;
-      return Math.max(p[0], q[0]) > d.x0 && Math.min(p[0], q[0]) < d.x1;
-    };
-    const skip = (p, q) => doors.some((d) => crosses(p, q, d));
+
+  // Walk-through openings the interior glass ribbons must not cover (plan, metres).
+  // Kept as data so a later layout engine can feed the same list.
+  const PORTAL_GAPS = [
+    { id: 'lobbyFront', x0: -4.2, x1: 4.2, z0: 3, z1: 3, tol: 0.55 },
+    { id: 'courtyard', x0: -2.1, x1: 2.1, z0: -10, z1: -10, tol: 0.45 },
+    { id: 'officeWing', x0: -9, x1: -9, z0: -7.2, z1: -4.8, tol: 0.3 },
+    { id: 'daysWing', x0: 9, x1: 9, z0: -7.2, z1: -4.8, tol: 0.3 },
+    { id: 'rentalCourt', x0: -9, x1: -9, z0: -34.5, z1: -32.5, tol: 0.3 },
+    { id: 'daysShop', x0: 13, x1: 16, z0: -10, z1: -10, tol: 0.3 },
+    { id: 'shopCourt', x0: 9, x1: 9, z0: -19.5, z1: -17.5, tol: 0.3 },
+    { id: 'yardCourt', x0: 9, x1: 9, z0: -34, z1: -32, tol: 0.3 },
+    { id: 'shopYard', x0: 12, x1: 18, z0: -28, z1: -28, tol: 0.3 },
+    { id: 'yardEast', x0: 21, x1: 21, z0: -35, z1: -29.5, tol: 0.3 },
+  ];
+  function segHitsPortal(p, q, gaps = PORTAL_GAPS) {
+    const x0 = Math.min(p[0], q[0]), x1 = Math.max(p[0], q[0]);
+    const z0 = Math.min(p[1], q[1]), z1 = Math.max(p[1], q[1]);
+    return gaps.some((d) => x1 >= d.x0 - d.tol && x0 <= d.x1 + d.tol && z1 >= d.z0 - d.tol && z0 <= d.z1 + d.tol);
+  }
+  // Draw a glass (or other) ribbon, broken wherever it would cross a walk-through portal.
+  function ribbonSkipDoors(pts, y0, y1, mat, o = {}, closed = false) {
+    const n = pts.length; if (n < 2) return;
     let run = [];
-    const flush = () => { if (run.length >= 2) ribbon(run, 0.02, HL, M.glass, { open: true }); run = []; };
-    for (let i = 0; i < lp.length; i++) {
-      const p = lp[i], q = lp[(i + 1) % lp.length];
-      if (skip(p, q)) { if (run.length) run.push(p); flush(); }
+    const flush = () => { if (run.length >= 2) ribbon(run, y0, y1, mat, { ...o, open: true }); run = []; };
+    const last = closed ? n : n - 1;
+    for (let i = 0; i < last; i++) {
+      const p = pts[i], q = pts[(i + 1) % n];
+      if (segHitsPortal(p, q)) { if (run.length) run.push(p); flush(); }
       else { if (!run.length) run.push(p); run.push(q); }
     }
     flush();
+  }
+
+  // ---------- LOBBY (x -9..9, z -10..3, h 5.4) ----------
+  const lobbyBack = [gl(-9, -2, 0, HL, 2.2), dr(-2, 2, DOOR_H_LOBBY), gl(2, 9, 0, HL, 2.2)];
+  wall('x', 3, -7, 7, { h: HL, gaps: [gl(-7, -4.15, 0, HL, 2.2), dr(-4.15, 4.15, DOOR_H_LOBBY), gl(4.15, 7, 0, HL, 2.2)] });
+  wall('x', -10, -9, 9, { h: HL, gaps: lobbyBack });
+  wall('z', -9, -10, -3, { h: HL, gaps: [dr(-7.2, -4.8, DOOR_H_LOBBY)] });
+  wall('z', 9, -10, -3, { h: HL, gaps: [dr(-7.2, -4.8, DOOR_H_LOBBY)] });
+  wall('z', -9, -3, 1, { h: HL, gaps: [gl(-3, 1, 0, HL, 2.0)] }); wall('z', 9, -3, 1, { h: HL, gaps: [gl(-3, 1, 0, HL, 2.0)] });
+  { const lp = rrPath(-9, 9, -10, 3, [R, R, 0, 0]);
+    ribbonSkipDoors(lp, 0.02, HL, M.glass, {}, true);
     plate(rrPath(-9.3, 9.3, -10.3, 3.3, [R + 0.3, R + 0.3, 0.3, 0.3]), HL);
     [[-9, 3, -1, 1], [9, 3, 1, 1]].forEach(([cx, cz, sx, sz]) => { addCol(cx - sx * 0.6 - 0.5, cx - sx * 0.6 + 0.5, cz - 0.9, cz); }); }
   // ceiling glow panels & lobby stuff
@@ -525,9 +544,9 @@ export function buildWorld(renderer) {
   wall('z', -21, -36, -5, { h: HW, ext: '-x', exMat: M.white, inMat: M.plasterW, gaps: [gl(-36, -5, 2.9, HW, 3)] });
   wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)], glassPush: -0.06 });
   wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 2.9, HW, 3)] });
-  wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, 3.2), gl(-32.5, -10, 0, HW, 2.0)] });
-  roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, 3.2), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
-  { const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]); ribbon(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
+  wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, DOOR_H_WING), gl(-32.5, -10, 0, HW, 2.0)] });
+  roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, DOOR_H_WING), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
+  { const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]); ribbonSkipDoors(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
     [[-21, -3], [-21, -38], [-9, -38]].forEach(([cx, cz]) => addCol(cx + (cx < -15 ? 0 : -1.0), cx + (cx < -15 ? 1.0 : 0), cz + (cz < -20 ? 0 : -1.0), cz + (cz < -20 ? 1.0 : 0)));
     plate(rrPath(-21.3, -8.7, -38.3, -2.7, [R + 0.3, 0.2, R + 0.3, R + 0.3]), HW);
     // two stacked, slightly shifted decorative storeys (ref B), warm light inside
@@ -546,13 +565,13 @@ export function buildWorld(renderer) {
   for (let z = -4.6; z > -37; z -= 2.3) washAt(-21 + TZ / 2 + 0.006, 2.86, z, Math.PI / 2, 2.0, 2.5);
 
   // ---------- WORKSHOP WING (x 9..21, z -3..-38) ----------
-  wall('z', 21, -36, -5, { h: HW, ext: '+x', exMat: M.char, inMat: M.brick, gaps: [gl(-10, -5, 0, HW, 2.4), gl(-27.9, -10.1, 3.2, HW, 3), dr(-35, -29.5, 3.8)] });
+  wall('z', 21, -36, -5, { h: HW, ext: '+x', exMat: M.char, inMat: M.brick, gaps: [gl(-10, -5, 0, HW, 2.4), gl(-27.9, -10.1, 3.2, HW, 3), dr(-35, -29.5, DOOR_H_WING)] });
   wall('x', -3, 9, 19, { h: HW, gaps: [gl(9, 19, 0, HW, 2.5)], glassPush: -0.06 });
   wall('x', -38, 11.5, 19, { h: HW, ext: '-z', exMat: M.char, inMat: M.brick, gaps: [gl(11.5, 19, 3.2, HW, 3)] });
-  wall('z', 9, -36, -10, { h: HW, ext: '-x', exMat: M.char, inMat: M.brick, gaps: [dr(-19.5, -17.5, 3.0), dr(-34, -32, 3.0), gl(-27.9, -21, 3.2, HW, 3)] });
-  wall('x', -10, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, ext: '+z', exMat: M.plaster, gaps: [dr(13, 16, 3.4)] });
-  wall('x', -28, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, gaps: [dr(12, 18, 3.6)] });
-  { const op = rrPath(9, 21, -38, -3, [0, R, R, R]); ribbon(op.filter((p) => !(p[0] < 9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
+  wall('z', 9, -36, -10, { h: HW, ext: '-x', exMat: M.char, inMat: M.brick, gaps: [dr(-19.5, -17.5, DOOR_H_WING), dr(-34, -32, DOOR_H_WING), gl(-27.9, -21, 3.2, HW, 3)] });
+  wall('x', -10, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, ext: '+z', exMat: M.plaster, gaps: [dr(13, 16, DOOR_H_WING)] });
+  wall('x', -28, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, gaps: [dr(12, 18, DOOR_H_WING)] });
+  { const op = rrPath(9, 21, -38, -3, [0, R, R, R]); ribbonSkipDoors(op.filter((p) => !(p[0] < 9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
     [[21, -3], [21, -38], [9, -38]].forEach(([cx, cz]) => addCol(cx + (cx > 15 ? -1.0 : 0), cx + (cx > 15 ? 0 : 1.0), cz + (cz < -20 ? 0 : -1.0), cz + (cz < -20 ? 1.0 : 0)));
     plate(rrPath(8.7, 21.3, -38.3, -2.7, [0.2, R + 0.3, R + 0.3, R + 0.3]), HW);
     [[HW + 0.34, 7.1, -0.9, 0.5], [7.1 + 0.34, 9.8, 0.7, 0.0]].forEach(([yb, yt, dx, dz]) => { const p = rrPath(9.4 + dx * 0.5, 20.6 + dx * 0.5, -37 + dz, -3.4 + dz, [1.2, R, R, R]); ribbon(p, yb, yt, M.glassDecor); slab(p, yb + 0.02, yb + 0.05, M.amberPane, M.amberPane); plate(rrPath(9.1 + dx * 0.5, 20.9 + dx * 0.5, -37.3 + dz, -3.1 + dz, [1.5, R + 0.3, R + 0.3, R + 0.3]), yt); }); }

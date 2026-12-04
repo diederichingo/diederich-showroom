@@ -1,4 +1,4 @@
-# Aperto Plaza — services showroom (draft v0.6.4.2)
+# Aperto Plaza — services showroom (draft v0.6.5)
 
 Static site, no build step. three.js r170 from unpkg via an import map. Local only — not published.
 
@@ -91,6 +91,11 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Automatic quality tier in `js/main.js` (`high` desktop / strong phones, `mid` most phones incl. Samsung A16 class, `low` old or software GPUs) + frame-rate governor that moves the pixel ratio inside the tier range (high 1.25–2, mid 1–1.5, low 0.8–1.15) and drops bloom only as a last resort. URL overrides for tests: `tier=high|mid|low`, `adapt=0`, `pr=1.5`, `bloom=0`. `__showroom.tier()` reports tier, pixel ratio, fps, LOD and batch counts.
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
+
+## v0.6.5 — clear door portals and helper narration
+
+- Room doors (including the 365 Days door) are full-height walk-through portals: the wall cut sits just under the soffit, leaves pocket fully aside, and mid-rails are gone, so the opening no longer reads as a window. First-person walk-through shots are under `screens/v065/`.
+- The 37 helper narration IDs (landing, journey question, information point, room-entry intros, nursery sign and plant clicks) live in `js/voice-data.js` and play through the existing player (Tom's file first, then interim). Voice stays off until you opt in; room intros do not overlap the 365 card tour. All new lines go through the sanitizer.
 
 ## v0.6.4.2 — temporary Tom overview recording
 

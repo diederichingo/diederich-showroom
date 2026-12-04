@@ -10,5 +10,11 @@ export const PHONE = '+351 939 082 393';
 export const EMAIL = 'info@echoofcoherence.world';
 export const AREA = { en: 'Beira Interior, Aldeia de João Pires, Penamacor', pt: 'Beira Interior, Aldeia de João Pires, Penamacor' };
 export const NIF = '304071374';
-export const APP_VERSION = '0.6.4.2';
+export const APP_VERSION = '0.6.5';
+// Door openings sit just under the storey soffit so they read as walk-through portals, not windows.
+export const STOREY_HW = 4.4;
+export const STOREY_HL = 5.4;
+export const DOOR_HEAD = 0.18;
+export const DOOR_H_LOBBY = STOREY_HL - DOOR_HEAD;
+export const DOOR_H_WING = STOREY_HW - DOOR_HEAD;
 export const contactLine = (lang) => `${OWNER} · ${AREA[lang]} · NIF ${NIF} · Tel. ${PHONE} · ${EMAIL}`;

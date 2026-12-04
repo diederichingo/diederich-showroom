@@ -1,21 +1,21 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.4.2';
-import { INFO_ROOMS } from './mini.js?v=0.6.4.2';
-import * as Art from './art.js?v=0.6.4.2';
-import { buildWorld } from './world.js?v=0.6.4.2';
-import { makeComposer } from './look.js?v=0.6.4.2';
-import { installLOD } from './perf.js?v=0.6.4.2';
-import { createDesignStory, DUR } from './story.js?v=0.6.4.2';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.4.2';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.4.2';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.4.2';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.4.2';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.6.4.2';
-import { createDaysCards } from './days-cards.js?v=0.6.4.2';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.6.4.2';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.6.4.2';
-import { storyLine } from './voice-script.js?v=0.6.4.2';
-
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.5';
+import { INFO_ROOMS } from './mini.js?v=0.6.5';
+import * as Art from './art.js?v=0.6.5';
+import { buildWorld } from './world.js?v=0.6.5';
+import { makeComposer } from './look.js?v=0.6.5';
+import { installLOD } from './perf.js?v=0.6.5';
+import { createDesignStory, DUR } from './story.js?v=0.6.5';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.5';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.5';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.5';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.5';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.6.5';
+import { createDaysCards } from './days-cards.js?v=0.6.5';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.6.5';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.6.5';
+import { storyLine } from './voice-script.js?v=0.6.5';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.6.5';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -355,9 +355,12 @@ function zoomTo(id, vi = 0) {
   S.item = id; S.view = vi; if (id !== 'info') selectRoom(null);
   if (id === 'info') {
     openInfo();
+    speakHook('journey-03-info', S.lang);
   } else {
     closeInfoUi();
     cardFill(); $('card').classList.remove('hidden');
+    if (String(id).startsWith('plant_')) speakPlantHook(id, S.lang);
+    else speakRoomIntro(id === 'nursery' ? 'nursery' : id, S.lang, { ui: 'zoom' });
   }
   let amt;
   if (id === 'info' && W.info) { amt = W.info.openAmt; W.info.openAmt = 1; }
@@ -555,6 +558,7 @@ function showLanding() {
     <div class="lq">${LANGS.map((l) => esc((UI[l.code] ?? UI.en).welcomeQ)).join(' · ')}</div><div class="lbtns">${LANGS.map((l) => `<button data-l="${l.code}" class="primary">${esc(l.label)}</button>`).join('')}</div>
     <div class="lsub">${esc(OWNER)}</div></div>`;
   el.classList.remove('hidden'); document.body.classList.add('landing'); S.ui = 'landing';
+  speakHookQueue(['landing-01-slogan', 'landing-02-sub'], S.lang || 'pt');
   const p = landingPose(0); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix();
 }
 function chooseLang(code) {
@@ -576,7 +580,7 @@ function chooseLang(code) {
   };
   S.ui = 'flying';
 }
-$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) chooseLang(b.dataset.l); });
+$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { armSpeak(); chooseLang(b.dataset.l); } });
 
 // ---------------- language ----------------
 function applyLang() {
@@ -823,8 +827,9 @@ function infoStand() {
 function showJourneyPick() {
   const el = $('journeyPick'); jLabels(); el.classList.remove('hidden'); document.body.classList.add('journeyPick'); J.pickShown = true;
   void el.offsetWidth; setTimeout(() => el.classList.add('show'), 30);
+  speakHookQueue(['journey-01-question', 'journey-02-subtitle'], S.lang);
 }
-function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; }
+function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; stopHook(); }
 function jLabels() {
   const u = U();
   $('journeyPick').querySelector('.jq').textContent = u.journeyQ; $('journeyPick').querySelector('.js').textContent = u.journeySub;
@@ -859,7 +864,7 @@ function journeyInfo() {
 function journeyNext() {
   J.on = true; J.paused = false; const nk = journeyNextKey();
   if (!nk) { journeyInfo(); return; }
-  startGuide(nk);
+  startGuide(nk, PRESETS[nk], () => speakJourneyArrive(nk, S.lang));
 }
 function endJourney() { J.on = false; J.paused = false; if (S.ui === 'guide') interruptGuide(); updateJBar(); }
 function interruptGuide() {
@@ -895,8 +900,17 @@ function openDaysSite(id, el) {
 }
 function closeDaysSite() { return daysSite.close(); }
 
-function openCards(at = 0, fromUser = false) { if (S.ui !== 'free') return false; walk.vx = 0; walk.vz = 0; joy = null; if (fromUser) armSpeak(); return cards.open(at); }
+function openCards(at = 0, fromUser = false) { if (S.ui !== 'free') return false; walk.vx = 0; walk.vz = 0; joy = null; if (fromUser) armSpeak(); stopHook(); return cards.open(at); }
 function closeCards() { if (S.ui === 'panel') closePanel(); return cards.close(); }
+let lastHookZone = null;
+function tickRoomHook(z) {
+  const id = z && z.id;
+  if (id === lastHookZone) return;
+  lastHookZone = id || null;
+  if (!id || S.ui !== 'free' || S.mode !== 'walk') return;
+  if (id === 'nursery') { speakNurserySign(S.lang); return; }
+  speakRoomIntro(id, S.lang, { ui: S.ui, cardsOpen: cards && cards.state && cards.state().open, journeyOn: J.on });
+}
 function cardsTick(z) {
   const inDays = !!(z && z.id === 'days' && S.ui === 'free' && S.mode === 'walk');
   $('btnCards').classList.toggle('hidden', !inDays);
@@ -1198,7 +1212,7 @@ function frame() {
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
-  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
+  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; tickRoomHook(z); }
   W.tick(dt, t0);
   const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
@@ -1222,7 +1236,7 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
+window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))) });
 compSamples = TS.samples; makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));

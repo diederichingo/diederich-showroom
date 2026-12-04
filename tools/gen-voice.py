@@ -12,8 +12,11 @@ CONC = 4
 def dump_lines():
     js = """
 import { VOICE_LINES, VOICE_META } from './js/voice-script.js';
+import { HOOK_LINES } from './js/voice-data.js';
 import { sanitizeSpeak, isSpeakUnsafe } from './js/voice-sanitize.js';
-const lines = VOICE_LINES.map((L) => {
+const seen = new Set();
+const all = [...HOOK_LINES, ...VOICE_LINES].filter((L) => { if (seen.has(L.id)) return false; seen.add(L.id); return true; });
+const lines = all.map((L) => {
   const en = sanitizeSpeak(L.en, 'en');
   const pt = sanitizeSpeak(L.pt, 'pt');
   const bad = [['en', en], ['pt', pt]].filter(([, t]) => isSpeakUnsafe(t));
@@ -25,7 +28,7 @@ process.stdout.write(JSON.stringify({ meta: VOICE_META, lines }));
     r = subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
-        sys.exit("failed to dump voice-script.js")
+        sys.exit("failed to dump voice lines")
     return json.loads(r.stdout)
 
 async def synth(edge_tts, text, voice, raw_path):
@@ -91,7 +94,7 @@ async def main():
     await asyncio.gather(*[one(j) for j in jobs])
 
     manifest = {
-        "version": "0.6.4",
+        "version": "0.6.5",
         "engine": "edge-tts",
         "voices": VOICES,
         "rate": RATE,
