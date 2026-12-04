@@ -1,6 +1,6 @@
 // v0.5.0 365 Days room: walkable 3D of the live site. Data from js/days-data.js (public snapshot).
 import * as THREE from 'three';
-import { SNAPSHOT, UI, PILLAR_ORDER, STATUS_COL, dayPillText, journeyState, catLabel, stLabel, pillarCounts, journeyByCategory, itemsIn } from './days-data.js?v=0.6.2';
+import { SNAPSHOT, UI, PILLAR_ORDER, STATUS_COL, dayPillText, journeyState, catLabel, stLabel, pillarCounts, journeyByCategory, itemsIn } from './days-data.js?v=0.6.3';
 
 const NAVY = 0x102536, GOLD = 0xb3944f, PAPER = 0xeee5cd, INK = 0x283025;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -20,7 +20,7 @@ function wrap(x, text, cx, y, maxW, lineH, maxLines = 8) {
 
 export function buildDaysRoom(A) {
   const { scene, M, box, bbox, cyl, colBox, pick, view, marker, langDraw, tex, tickers, std, warm } = A;
-  const days = { boards: {}, tick: () => {} };
+  const days = { boards: {}, list: [], tick: () => {} };
   const paperM = warm(PAPER, { roughness: 0.85 });
   const navyM = std(NAVY, { roughness: 0.6 });
   const goldM = std(GOLD, { roughness: 0.45, metalness: 0.35, emissive: GOLD, emissiveIntensity: 0.12 });
@@ -43,6 +43,7 @@ export function buildDaysRoom(A) {
     const nrm = V(Math.sin(rotY), 0, Math.cos(rotY));
     look(id, pos.clone().add(V(0, 0, 0)), nrm, w, h, Math.max(1.5, w * 0.7));
     days.boards[id] = { c, mat };
+    days.list.push({ id, c, g, w, h });   // v0.6.3: swipe cards fly from here
     return g;
   }
 

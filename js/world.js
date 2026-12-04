@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.6.2';
-import * as Look from './look.js?v=0.6.2';
-import { buildNursery } from './nursery.js?v=0.6.2';
-import { buildMiniPlaza } from './mini.js?v=0.6.2';
-import { installDoors } from './doors.js?v=0.6.2';
-import { buildDaysRoom } from './days-room.js?v=0.6.2';
-import { batchStatic } from './perf.js?v=0.6.2';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.2';
+import * as Art from './art.js?v=0.6.3';
+import * as Look from './look.js?v=0.6.3';
+import { buildNursery } from './nursery.js?v=0.6.3';
+import { buildMiniPlaza } from './mini.js?v=0.6.3';
+import { installDoors } from './doors.js?v=0.6.3';
+import { buildDaysRoom } from './days-room.js?v=0.6.3';
+import { batchStatic } from './perf.js?v=0.6.3';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.3';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

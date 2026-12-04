@@ -1,16 +1,17 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.2';
-import { INFO_ROOMS } from './mini.js?v=0.6.2';
-import * as Art from './art.js?v=0.6.2';
-import { buildWorld } from './world.js?v=0.6.2';
-import { makeComposer } from './look.js?v=0.6.2';
-import { installLOD } from './perf.js?v=0.6.2';
-import { createDesignStory, DUR } from './story.js?v=0.6.2';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.2';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.2';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.2';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.2';
-import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.6.2';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.3';
+import { INFO_ROOMS } from './mini.js?v=0.6.3';
+import * as Art from './art.js?v=0.6.3';
+import { buildWorld } from './world.js?v=0.6.3';
+import { makeComposer } from './look.js?v=0.6.3';
+import { installLOD } from './perf.js?v=0.6.3';
+import { createDesignStory, DUR } from './story.js?v=0.6.3';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.3';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.3';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.3';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.3';
+import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.6.3';
+import { createDaysCards } from './days-cards.js?v=0.6.3';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -193,7 +194,7 @@ function stepFlight(dt) {
 
 // ---------------- presets / modes ----------------
 function setUI(u) { S.ui = u; document.body.classList.toggle('zoom', u === 'zoom'); document.body.classList.toggle('panel', u === 'panel'); document.body.classList.toggle('story', u === 'story'); updateChrome(); }
-function closeCard() { $('card').classList.add('hidden'); closeInfoUi(); S.item = null; S.room = null; S.saved = null; document.body.classList.remove('zoom', 'infoZoom'); selectRoom(null); }
+function closeCard() { if (typeof J !== 'undefined') J.near = false; $('card').classList.add('hidden'); closeInfoUi(); S.item = null; S.room = null; S.saved = null; document.body.classList.remove('zoom', 'infoZoom'); selectRoom(null); }
 function goPreset(key, arrive) {
   if (S.ui === 'panel' || S.ui === 'story') return;
   if (S.ui === 'guide') stopGuide();
@@ -398,7 +399,7 @@ function openInfo() {
   W.info.open = true;
   refreshInfoLabels();
   document.body.classList.add('infoOpen');
-  if (!S.room) $('card').classList.add('hidden');
+  if (!S.room) { if (J.on || J.near) { cardFill(); $('cardText').textContent = U().infoPick; $('card').classList.remove('hidden'); } else $('card').classList.add('hidden'); }
   else { cardFill(); $('card').classList.remove('hidden'); }
 }
 function closeInfoUi() {
@@ -480,7 +481,7 @@ function renderPanel() {
   $('panelClose').textContent = '✕  ' + (UI[L] ?? UI.en).close; $('panel').scrollTop = 0;
 }
 function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classList.remove('hidden'); setUI('panel'); hideHelp(); }
-function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(S.item ? 'zoom' : 'free'); }
+function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(cards && cards.isOpen() ? 'cards' : S.item ? 'zoom' : 'free'); }
 
 // ---------------- v0.3 basket (nursery plants; a request, not a purchase; no prices) ----------------
 const isPlant = (id) => !!id && String(id).startsWith('plant_');
@@ -567,10 +568,10 @@ function chooseLang(code) {
       camera.quaternion.copy(walkQuat(H.yaw, H.pitch));
       camera.fov = walkFov; camera.updateProjectionMatrix();
       S.mode = 'walk'; setUI('free');
+      showJourneyPick();
     },
   };
   S.ui = 'flying';
-  setTimeout(showHelp, 5200);
 }
 $('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) chooseLang(b.dataset.l); });
 
@@ -589,6 +590,7 @@ function applyLang() {
   updateChrome();
   refreshInfoLabels(); if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
   if (S.ui === 'story') showCaption(); startBtn();
+  if (typeof jLabels === 'function') jLabels(); if (typeof cards !== 'undefined' && cards) cards.setLang();
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
   if (typeof rhOpen !== 'undefined' && rhOpen) { rhLabel(); try { $('rhFrame').contentWindow.postMessage({ rh: 'lang', lang: L }, location.origin); } catch (e) { /* ignore */ } }
 }
@@ -691,8 +693,8 @@ function findPath(ax, az, bx, bz) {
   const free = (a, b) => { const n = Math.ceil(a.distanceTo(b) / (c * 0.5)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (blocked[idx(p.x, p.z)]) return false; } return true; };
   const out = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !free(pts[i], pts[j])) j--; out.push(pts[j]); i = j; } return out;
 }
-function startGuide(room) {
-  const P = PRESETS[room]; if (!P) return; F = null; const from = S.saved ? S.saved.pos : camera.position;
+function startGuide(room, P = PRESETS[room], onDone = null) {
+  if (!P) return; F = null; const from = S.saved ? S.saved.pos : camera.position;
   const route = findPath(from.x, from.z, P.x, P.z); if (!route) return;
   S.preset = room; markPreset(); closeCard(); route[0].set(from.x, 0, from.z); route.push(new THREE.Vector3(P.x, 0, P.z));
   const len = []; let tot = 0; for (let i = 1; i < route.length; i++) { tot += route[i].distanceTo(route[i - 1]); len.push(tot); }
@@ -701,7 +703,7 @@ function startGuide(room) {
   const g = new THREE.CircleGeometry(0.07, 14); g.rotateX(-Math.PI / 2); trail = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffb25e, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }), n); trail.frustumCulled = false;
   const m4 = new THREE.Matrix4(); for (let k = 0; k < n; k++) { const d = ((k + 1) / (n + 0.5)) * tot; let s = 0; while (s < len.length - 1 && len[s] < d) s++; const a = route[s], b = route[s + 1], l0 = s ? len[s - 1] : 0, p = a.clone().lerp(b, (d - l0) / Math.max(1e-6, len[s] - l0)); m4.setPosition(p.x, 0.035, p.z); trail.setMatrixAt(k, m4); }
   W.scene.add(trail);
-  G = { route, len, tot, d: 0, yaw: camera.rotation.y, from: camera.position.clone(), yaw0: walk.yaw, P, fade: 0 };
+  G = { route, len, tot, d: 0, yaw: camera.rotation.y, from: camera.position.clone(), yaw0: walk.yaw, P, fade: 0, onDone };
   walk.yaw = G.yaw0; S.mode = 'walk'; setUI('guide'); document.body.classList.add('guiding');
 }
 function stopGuide() { G = null; document.body.classList.remove('guiding'); if (trail) { W.scene.remove(trail); trail = null; } }
@@ -714,8 +716,100 @@ function stepGuide(dt) {
   let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-5 * dt));
   const bob = Math.sin(G.d * 5.5) * 0.015; camera.position.set(p.x, EYE + bob, p.z); camera.quaternion.copy(walkQuat(G.yaw, 0)); if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
   if (trail) trail.material.opacity = 0.9 * (1 - Math.min(1, Math.max(0, (G.d - G.tot + 6) / 6)) * 0.0);
-  if (fin) { Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); G = null; document.body.classList.remove('guiding'); setUI('free'); const tr = trail; setTimeout(() => { if (tr && tr.parent) { W.scene.remove(tr); } }, 4000); }
+  if (fin) { Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); const done = G.onDone; G = null; document.body.classList.remove('guiding'); setUI('free'); const tr = trail; setTimeout(() => { if (tr && tr.parent) { W.scene.remove(tr); } }, 4000); if (done) done(); }
 }
+
+// ---------------- v0.6.3: guided journey (start → info point → rooms), any manual input pauses it ----------------
+const J = { on: false, paused: false, near: false, nearArmed: true, pickShown: false };
+const JOURNEY_ROOMS = INFO_ROOMS.filter((k) => k !== 'reception' && PRESETS[k]);
+const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+function infoStand() {
+  const c = W.info && W.info.viewClosed ? W.info.viewClosed.center : new THREE.Vector3(4, 1.15, -5.55);
+  const x = c.x + 0.25, z = c.z + 2.35; return { x, z, yaw: Math.atan2(-(c.x - x), -(c.z - z)), cx: c.x, cz: c.z };
+}
+function showJourneyPick() {
+  const el = $('journeyPick'); jLabels(); el.classList.remove('hidden'); document.body.classList.add('journeyPick'); J.pickShown = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+}
+function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; }
+function jLabels() {
+  const u = U();
+  $('journeyPick').querySelector('.jq').textContent = u.journeyQ; $('journeyPick').querySelector('.js').textContent = u.journeySub;
+  $('jStart').textContent = '▶  ' + u.journeyStart; $('jFree').textContent = u.journeyFree;
+  $('btnCards').textContent = '🂠  ' + u.cards365;
+  $('jInfo').textContent = '⌂  ' + u.jInfo; $('jEnd').setAttribute('aria-label', u.jEnd); $('jEnd').title = u.jEnd;
+  updateJBar();
+}
+function journeyNextKey() {
+  const z = zoneAt(camera.position.x, camera.position.z); const cur = z && JOURNEY_ROOMS.includes(z.id) ? z.id : (JOURNEY_ROOMS.includes(S.preset) ? S.preset : null);
+  if (!cur) return JOURNEY_ROOMS[0];
+  const i = JOURNEY_ROOMS.indexOf(cur); return i < JOURNEY_ROOMS.length - 1 ? JOURNEY_ROOMS[i + 1] : null;
+}
+function updateJBar() {
+  const show = J.on && S.ui === 'free' && S.mode === 'walk';
+  $('jbar').classList.toggle('hidden', !show); if (!show) return;
+  const u = U(), nk = journeyNextKey();
+  $('jNext').textContent = nk ? u.jNext + ': ' + t(ROOMS[nk]) + '  ›' : u.jDone + '  ›'; $('jNext').dataset.k = nk || '';
+  $('jbar').querySelector('.jstate').textContent = J.paused ? u.jPaused : u.jOn;
+}
+function startJourney() {
+  hideJourneyPick(); hideHelp(); J.on = true; J.paused = false;
+  if (S.ui === 'zoom') closeCard();
+  if (S.ui !== 'free' && S.ui !== 'guide') return;
+  if (S.mode !== 'walk') { const H = heroPose(); Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); S.mode = 'walk'; }
+  journeyInfo();
+}
+function journeyInfo() {
+  J.on = true; J.paused = false; const P = infoStand(); const c = camera.position;
+  const go = () => startGuide('reception', P, () => { J.nearArmed = false; zoomTo('info'); });
+  if (findPath(c.x, c.z, P.x, P.z)) { go(); return; }
+  // outside the walk grid (car park): glide up to the entrance first, then walk in along the path
+  const E = new THREE.Vector3(0, EYE, 15.5), look1 = new THREE.Vector3(0, EYE - 0.1, 5);
+  F = { p0: c.clone(), q0: camera.quaternion.clone(), f0: camera.fov, p1: E.clone(), q1: lookQuat(E, look1), f1: walkFov, look0: c.clone().add(new THREE.Vector3(0, 0, -12)).setY(EYE + 1.2), look1, t: 0, dur: 3.2, t0: performance.now(),
+    cb: () => { Object.assign(walk, { x: E.x, z: E.z, yaw: 0, yawT: 0, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); setUI('free'); if (J.on) go(); } };
+  S.ui = 'flying';
+}
+function journeyNext() {
+  J.on = true; J.paused = false; const nk = journeyNextKey();
+  if (!nk) { journeyInfo(); return; }
+  startGuide(nk);
+}
+function endJourney() { J.on = false; J.paused = false; if (S.ui === 'guide') interruptGuide(); updateJBar(); }
+function interruptGuide() {
+  if (S.ui !== 'guide' || !G) return; const c = camera.position;
+  Object.assign(walk, { x: c.x, z: c.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); stopGuide(); setUI('free');
+  if (J.on) J.paused = true; updateJBar();
+}
+// walking up to the model on your own pops the same room prompt (once per approach)
+function checkInfoNear() {
+  if (!W.info || S.mode !== 'walk') return;
+  const P = infoStand(), dx = P.cx - camera.position.x, dz = P.cz - camera.position.z, d = Math.hypot(dx, dz);
+  if (d > 3.8) { J.nearArmed = true; return; }
+  if (S.ui !== 'free' || !J.nearArmed || d > 2.3) return;
+  const fx = -Math.sin(walk.yaw), fz = -Math.cos(walk.yaw); if ((fx * dx + fz * dz) / Math.max(d, 1e-3) < 0.35) return;
+  J.nearArmed = false; J.near = true; zoomTo('info');
+}
+$('jStart').addEventListener('click', startJourney);
+$('jFree').addEventListener('click', () => { hideJourneyPick(); J.on = false; showHelp(); });
+$('jInfo').addEventListener('click', () => { if (S.ui === 'free') journeyInfo(); });
+$('jNext').addEventListener('click', () => { if (S.ui === 'free') journeyNext(); });
+$('jEnd').addEventListener('click', endJourney);
+
+// ---------------- v0.6.3: 365 Days swipe cards ----------------
+let cardsDwell = 0;
+const cards = createDaysCards({ W, camera, lang: () => S.lang, isTouch, onDeep: (id) => openPanel(id), onState: (on) => { if (on) { hideHelp(); setUI('cards'); } else if (S.ui === 'cards') setUI('free'); } });
+function openCards(at = 0) { if (S.ui !== 'free') return false; walk.vx = 0; walk.vz = 0; joy = null; return cards.open(at); }
+function closeCards() { if (S.ui === 'panel') closePanel(); return cards.close(); }
+function cardsTick(z) {
+  const inDays = !!(z && z.id === 'days' && S.ui === 'free' && S.mode === 'walk');
+  $('btnCards').classList.toggle('hidden', !inDays);
+  if (!inDays) { cardsDwell = 0; return; }
+  cardsDwell += 0.25;
+  let seen = false; try { seen = sessionStorage.getItem('ds-cards365') === '1'; } catch (e) { /* ignore */ }
+  if (!seen && !qs.has('nocards') && cardsDwell >= 1.0) { try { sessionStorage.setItem('ds-cards365', '1'); } catch (e) { /* ignore */ } openCards(0); }
+}
+$('btnCards').addEventListener('click', () => openCards(0));
+canvas.addEventListener('pointerdown', () => { if (J.pickShown) { hideJourneyPick(); J.on = false; } });
 
 // ---------------- picking ----------------
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
@@ -744,7 +838,7 @@ function setHover(id) {
 }
 function onTap(x, y) {
   if (S.ui === 'story' || S.ui === 'flying' || S.ui === 'panel') return;
-  if (S.ui === 'guide') { const c = camera.position; Object.assign(walk, { x: c.x, z: c.z, yaw: G.yaw, yawT: G.yaw, vx: 0, vz: 0 }); stopGuide(); setUI('free'); return; }
+  if (S.ui === 'guide') { interruptGuide(); return; }
   const hit = pickAt(x, y);
   if (S.ui === 'free') { if (hit) zoomTo(hit.item, hit.view); return; }
   if (S.ui === 'zoom') {
@@ -834,6 +928,8 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
+  if (S.ui === 'cards') { if (cards.key(e)) e.preventDefault(); return; }
+  if (S.ui === 'guide' && MOVE_KEYS.has(e.code)) interruptGuide();
   if (e.key === 'Escape') { if (rhOpen) { closeRoundhouse(); return; } if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (!$('infoMenu').classList.contains('hidden')) { closeInfoUi(); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
   keys[e.code] = true;
 });
@@ -997,8 +1093,9 @@ function frame() {
   if (S.ui === 'zoom' && S.item === 'info') applyInfoCam();
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
+  if (S.ui === 'guide' && (joy || [...ptrs.values()].some((p) => p.moved > 14))) interruptGuide();
   else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
-  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
+  if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && z.id === 'animation') || S.item === 'animation'; }
   W.tick(dt, t0);
   const show = S.ui === 'free' || S.ui === 'guide' || (S.ui === 'flying' && !S.item);
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
@@ -1022,7 +1119,7 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId };
+window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))) });
 compSamples = TS.samples; makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
