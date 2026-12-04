@@ -1,0 +1,21 @@
+// live smoke test for v0.5.1: node tools/v051live.mjs desktop|phone  (BASE defaults to the Pages URL)
+import fs from 'fs';
+import { launch, bootShowroom } from './pw.mjs';
+process.env.BASE ||= 'https://diederichingo.github.io/diederich-showroom/';
+const vpn = process.argv[2] || 'desktop', phone = vpn === 'phone';
+const outd = '/workspace/diederich-showroom/screens/v051/'; fs.mkdirSync(outd, { recursive: true });
+const b = await launch();
+const ctx = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } });
+const page = await ctx.newPage();
+const logs = await bootShowroom(page, 'lang=en&quality=fast');
+const ver = await page.evaluate(() => document.getElementById('badge').textContent);
+await page.evaluate(() => __showroom.zoomTo('roundhouse')); await page.waitForFunction(() => __showroom.S.ui === 'zoom', null, { timeout: 60000 });
+await page.waitForTimeout(1200); await page.screenshot({ path: `${outd}live_${vpn}_1_card.png` });
+await page.click('#cardOpen');
+await page.waitForFunction(() => { const f = document.getElementById('rhFrame'); return f && f.contentWindow && f.contentWindow.__rhEmbed; }, null, { timeout: 120000 });
+await page.waitForTimeout(2000); await page.screenshot({ path: `${outd}live_${vpn}_2_viewer.png` });
+const fr = page.frames().find((f) => /roundhouse/.test(f.url()));
+await fr.evaluate(() => __rhEmbed.play()); await fr.evaluate(() => __rhEmbed.seek(9.5)); await page.waitForTimeout(1500); await page.screenshot({ path: `${outd}live_${vpn}_3_animation.png` });
+await fr.evaluate(() => __rhEmbed.openStep(1)); await page.waitForTimeout(1800); await page.screenshot({ path: `${outd}live_${vpn}_4_step_designed.png` });
+console.log(JSON.stringify({ badge: ver, stages: await fr.evaluate(() => __rhEmbed.stages()), step: await fr.evaluate(() => __rhEmbed.state().step) }), logs.length ? logs.slice(0, 10) : 'no console errors');
+await b.close();
