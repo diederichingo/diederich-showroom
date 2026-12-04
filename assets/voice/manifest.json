@@ -1648,7 +1648,8 @@
       "tom": {
         "en": "assets/voice/tom/en/room-hall-intro.mp3",
         "pt": "assets/voice/tom/pt/room-hall-intro.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "journey-arrive-hall",
@@ -1662,13 +1663,14 @@
       "tom": {
         "en": "assets/voice/tom/en/journey-arrive-hall.mp3",
         "pt": "assets/voice/tom/pt/journey-arrive-hall.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "rh-step-1-measure",
       "location": "data/rooms/hall.json",
-      "en": "Step one · Measuring. The measures are taken on site, or from the client's existing technical drawings, which I analyse and build from.",
-      "pt": "Passo um · Medir. As medidas tiram-se no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo.",
+      "en": "I start by measuring. Sometimes on the land itself, sometimes from drawings the client already has.",
+      "pt": "Começo por medir. Às vezes no próprio terreno, às vezes a partir de desenhos que o cliente já tem.",
       "files": {
         "en": "assets/voice/en/rh-step-1-measure.mp3",
         "pt": "assets/voice/pt/rh-step-1-measure.mp3"
@@ -1676,13 +1678,14 @@
       "tom": {
         "en": "assets/voice/tom/en/rh-step-1-measure.mp3",
         "pt": "assets/voice/tom/pt/rh-step-1-measure.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "rh-step-2-circle",
       "location": "data/rooms/hall.json",
-      "en": "Step two · Marking the circle. A string from the centre peg draws the five-metre radius on the ground.",
-      "pt": "Passo dois · Marcar o círculo. Um fio preso à estaca do centro desenha no chão o raio de cinco metros.",
+      "en": "From the centre, a line marks the circle on the ground.",
+      "pt": "A partir do centro, uma linha marca o círculo no chão.",
       "files": {
         "en": "assets/voice/en/rh-step-2-circle.mp3",
         "pt": "assets/voice/pt/rh-step-2-circle.mp3"
@@ -1690,13 +1693,14 @@
       "tom": {
         "en": "assets/voice/tom/en/rh-step-2-circle.mp3",
         "pt": "assets/voice/tom/pt/rh-step-2-circle.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "rh-step-3-foundation",
       "location": "data/rooms/hall.json",
-      "en": "Step three · Foundation. A plinth all the way round, and a footing under every post.",
-      "pt": "Passo três · Fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste.",
+      "en": "Then the foundation rises. A plinth all the way round, and a footing under every post.",
+      "pt": "Depois sobe a fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste.",
       "files": {
         "en": "assets/voice/en/rh-step-3-foundation.mp3",
         "pt": "assets/voice/pt/rh-step-3-foundation.mp3"
@@ -1704,13 +1708,14 @@
       "tom": {
         "en": "assets/voice/tom/en/rh-step-3-foundation.mp3",
         "pt": "assets/voice/tom/pt/rh-step-3-foundation.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "rh-step-4-frames",
       "location": "data/rooms/hall.json",
-      "en": "Step four · Wood frames and posts. Nine posts carry the beams, and a timber frame follows the circle.",
-      "pt": "Passo quatro · Estrutura de madeira e postes. Nove postes seguram as vigas, e uma estrutura de madeira segue o círculo.",
+      "en": "The posts go up, one after another, and the frame finds its shape.",
+      "pt": "Os postes erguem-se, um a um, e a estrutura encontra a sua forma.",
       "files": {
         "en": "assets/voice/en/rh-step-4-frames.mp3",
         "pt": "assets/voice/pt/rh-step-4-frames.mp3"
@@ -1718,13 +1723,14 @@
       "tom": {
         "en": "assets/voice/tom/en/rh-step-4-frames.mp3",
         "pt": "assets/voice/tom/pt/rh-step-4-frames.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "rh-step-5-roof",
       "location": "data/rooms/hall.json",
-      "en": "Step five · The roof. One gentle slope of seven degrees, on purlins over the beams.",
-      "pt": "Passo cinco · O telhado. Uma só água, suave, de sete graus, sobre madres apoiadas nas vigas.",
+      "en": "The walls close the house, and the windows and the door find their place — still open to the sky.",
+      "pt": "As paredes fecham a casa, e as janelas e a porta encontram o seu lugar — ainda aberta ao céu.",
       "files": {
         "en": "assets/voice/en/rh-step-5-roof.mp3",
         "pt": "assets/voice/pt/rh-step-5-roof.mp3"
@@ -1732,13 +1738,14 @@
       "tom": {
         "en": "assets/voice/tom/en/rh-step-5-roof.mp3",
         "pt": "assets/voice/tom/pt/rh-step-5-roof.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "rh-step-6-finished",
       "location": "data/rooms/hall.json",
-      "en": "Step six · The finished house. At the drafting table you can walk inside it in three-dimensional.",
-      "pt": "Passo seis · A casa acabada. Na mesa de desenho pode entrar nela em tridimensional.",
+      "en": "And last, the roof slides on. The house is finished. At the table, you can walk inside.",
+      "pt": "E só no fim o telhado encosta. A casa está acabada. Na mesa de desenho, pode entrar lá dentro.",
       "files": {
         "en": "assets/voice/en/rh-step-6-finished.mp3",
         "pt": "assets/voice/pt/rh-step-6-finished.mp3"
@@ -1746,7 +1753,8 @@
       "tom": {
         "en": "assets/voice/tom/en/rh-step-6-finished.mp3",
         "pt": "assets/voice/tom/pt/rh-step-6-finished.mp3"
-      }
+      },
+      "rate": "-15%"
     },
     {
       "id": "room-idea-intro",
@@ -1944,5 +1952,6 @@
         "pt": "assets/voice/tom/pt/story-01-corner.mp3"
       }
     }
-  ]
+  ],
+  "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate."
 }

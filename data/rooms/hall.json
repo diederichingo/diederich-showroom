@@ -40,38 +40,68 @@
     {
       "t": 0.6,
       "id": "rh-step-1-measure",
-      "en": "Step 1 · Measuring. The measures are taken on site, or from the client's existing technical drawings, which I analyse and build from.",
-      "pt": "Passo 1 · Medir. As medidas tiram-se no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo."
+      "draftPT": true,
+      "en": "I start by measuring. Sometimes on the land itself, sometimes from drawings the client already has.",
+      "pt": "Começo por medir. Às vezes no próprio terreno, às vezes a partir de desenhos que o cliente já tem.",
+      "audioSec": {
+        "en": 8.9,
+        "pt": 7.66
+      }
     },
     {
-      "t": 7.6,
+      "t": 8.2,
       "id": "rh-step-2-circle",
-      "en": "Step 2 · Marking the circle. A string from the centre peg draws the five-metre radius on the ground.",
-      "pt": "Passo 2 · Marcar o círculo. Um fio preso à estaca do centro desenha no chão o raio de cinco metros."
+      "draftPT": true,
+      "en": "From the centre, a line marks the circle on the ground.",
+      "pt": "A partir do centro, uma linha marca o círculo no chão.",
+      "audioSec": {
+        "en": 4.66,
+        "pt": 4.1
+      }
     },
     {
-      "t": 14.6,
+      "t": 15.4,
       "id": "rh-step-3-foundation",
-      "en": "Step 3 · Foundation. A plinth all the way round, and a footing under every post.",
-      "pt": "Passo 3 · Fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste."
+      "draftPT": true,
+      "en": "Then the foundation rises. A plinth all the way round, and a footing under every post.",
+      "pt": "Depois sobe a fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste.",
+      "audioSec": {
+        "en": 7.78,
+        "pt": 7.3
+      }
     },
     {
-      "t": 21.6,
+      "t": 23.0,
       "id": "rh-step-4-frames",
-      "en": "Step 4 · Wood frames and posts. Nine posts carry the beams, and a timber frame follows the circle.",
-      "pt": "Passo 4 · Estrutura de madeira e postes. Nove postes seguram as vigas, e uma estrutura de madeira segue o círculo."
+      "draftPT": true,
+      "en": "The posts go up, one after another, and the frame finds its shape.",
+      "pt": "Os postes erguem-se, um a um, e a estrutura encontra a sua forma.",
+      "audioSec": {
+        "en": 5.62,
+        "pt": 5.21
+      }
     },
     {
-      "t": 28.6,
+      "t": 31.8,
       "id": "rh-step-5-roof",
-      "en": "Step 5 · The roof. One gentle slope of seven degrees, on purlins over the beams.",
-      "pt": "Passo 5 · O telhado. Uma só água, suave, de sete graus, sobre madres apoiadas nas vigas."
+      "draftPT": true,
+      "en": "The walls close the house, and the windows and the door find their place — still open to the sky.",
+      "pt": "As paredes fecham a casa, e as janelas e a porta encontram o seu lugar — ainda aberta ao céu.",
+      "audioSec": {
+        "en": 7.32,
+        "pt": 6.7
+      }
     },
     {
-      "t": 35.6,
+      "t": 40.2,
       "id": "rh-step-6-finished",
-      "en": "Step 6 · The finished house. At the drafting table you can walk inside it in 3D.",
-      "pt": "Passo 6 · A casa acabada. Na mesa de desenho pode entrar nela em 3D."
+      "draftPT": true,
+      "en": "And last, the roof slides on. The house is finished. At the table, you can walk inside.",
+      "pt": "E só no fim o telhado encosta. A casa está acabada. Na mesa de desenho, pode entrar lá dentro.",
+      "audioSec": {
+        "en": 9.46,
+        "pt": 8.81
+      }
     }
   ],
   "items": {
@@ -136,33 +166,33 @@
     },
     {
       "id": "rh-step-1-measure",
-      "en": "Step 1 · Measuring. The measures are taken on site, or from the client's existing technical drawings, which I analyse and build from.",
-      "pt": "Passo 1 · Medir. As medidas tiram-se no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo."
+      "en": "I start by measuring. Sometimes on the land itself, sometimes from drawings the client already has.",
+      "pt": "Começo por medir. Às vezes no próprio terreno, às vezes a partir de desenhos que o cliente já tem."
     },
     {
       "id": "rh-step-2-circle",
-      "en": "Step 2 · Marking the circle. A string from the centre peg draws the five-metre radius on the ground.",
-      "pt": "Passo 2 · Marcar o círculo. Um fio preso à estaca do centro desenha no chão o raio de cinco metros."
+      "en": "From the centre, a line marks the circle on the ground.",
+      "pt": "A partir do centro, uma linha marca o círculo no chão."
     },
     {
       "id": "rh-step-3-foundation",
-      "en": "Step 3 · Foundation. A plinth all the way round, and a footing under every post.",
-      "pt": "Passo 3 · Fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste."
+      "en": "Then the foundation rises. A plinth all the way round, and a footing under every post.",
+      "pt": "Depois sobe a fundação. Um soco a toda a volta, e uma sapata debaixo de cada poste."
     },
     {
       "id": "rh-step-4-frames",
-      "en": "Step 4 · Wood frames and posts. Nine posts carry the beams, and a timber frame follows the circle.",
-      "pt": "Passo 4 · Estrutura de madeira e postes. Nove postes seguram as vigas, e uma estrutura de madeira segue o círculo."
+      "en": "The posts go up, one after another, and the frame finds its shape.",
+      "pt": "Os postes erguem-se, um a um, e a estrutura encontra a sua forma."
     },
     {
       "id": "rh-step-5-roof",
-      "en": "Step 5 · The roof. One gentle slope of seven degrees, on purlins over the beams.",
-      "pt": "Passo 5 · O telhado. Uma só água, suave, de sete graus, sobre madres apoiadas nas vigas."
+      "en": "The walls close the house, and the windows and the door find their place — still open to the sky.",
+      "pt": "As paredes fecham a casa, e as janelas e a porta encontram o seu lugar — ainda aberta ao céu."
     },
     {
       "id": "rh-step-6-finished",
-      "en": "Step 6 · The finished house. At the drafting table you can walk inside it in 3D.",
-      "pt": "Passo 6 · A casa acabada. Na mesa de desenho pode entrar nela em 3D."
+      "en": "And last, the roof slides on. The house is finished. At the table, you can walk inside.",
+      "pt": "E só no fim o telhado encosta. A casa está acabada. Na mesa de desenho, pode entrar lá dentro."
     }
   ]
 }

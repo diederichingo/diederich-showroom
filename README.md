@@ -92,6 +92,17 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.9 — hall polish (Tom, 4 Dec)
+- **One tap** on the drafting-table drawing opens the roundhouse viewer directly. A small **Details** button in the hall still opens the existing card.
+- The three stills of the invented rectangular house are gone from the west wall.
+- Header brand line is now **Ingo Diederich** (no "(Tom)").
+- The floor model uses the same members as the viewer (`assets/roundhouse/data/geometry.json`, sources left read-only). Assembly is a continuous, staggered, eased movie in the same spirit as the viewer's play animation, with measuring and the circle first, then foundation, posts and frames, the ring beam, rafters, walls, windows and door, and **the roof last**. Phone draw calls stay in budget (instance posts/braces, merge static groups).
+- Story captions sit in a compact frosted-glass panel (top-left on desktop, a top band under the header on the phone). The control bar stays small at the bottom. The camera is a slow orbit with the model in the clear middle/lower frame. ‹ › scrub smoothly.
+- Six warmer narration lines (ids unchanged). PT is PT-DRAFT. Interim audio at −15%. Step length follows the audio plus a short beat, or fixed comfortable timings when voice is off.
+- The sheet on the drafting table is a high-res plan + east elevation, lit and tilted toward the walkway.
+- The info-point **model** already groups rooms by wing. A grouped list (House process / Nature / Tom / Yard) is in the code; the side-sheet itself has been off since v0.5.0 (choice lives on the model).
+
+
 ## v0.7.8 — the west wing is one house-process hall (Tom, 4 Dec)
 - The five small rooms are now **one open hall** (partitions and their doors removed; mini-map too). Chip **House process / Processo da casa**.
 - On the floor the **Roundhouse project builds itself** in six steps, sizes from `assets/roundhouse/data/geometry.json`: 1 measuring (a tape measure rolls out, the site is pegged), 2 marking the circle (string from the centre peg), 3 foundation (plinth ring + post footings), 4 wood frames and posts, 5 roof (7° mono-pitch on purlins), 6 finished house. "▶ Start the process" plays it; the story bar has **‹ ›** to step back/forward; each step has a caption and a voice id (`rh-step-1-measure` … `rh-step-6-finished`, interim audio). The old invented rectangular self-building house and its platform are gone. Code: `js/rooms/roundhouse-build.js`; captions in `data/rooms/hall.json` → `story`.

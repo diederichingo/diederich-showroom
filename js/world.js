@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.8';
-import { buildPieces } from './rooms/builders.js?v=0.7.8';
-import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.8';
-import * as Art from './art.js?v=0.7.8';
-import * as Look from './look.js?v=0.7.8';
-import { buildNursery } from './nursery.js?v=0.7.8';
-import { buildMiniPlaza } from './mini.js?v=0.7.8';
-import { installDoors } from './doors.js?v=0.7.8';
-import { buildDaysRoom } from './days-room.js?v=0.7.8';
-import { createRoundhouseHall } from './rooms/roundhouse-build.js?v=0.7.8';
-import { batchStatic } from './perf.js?v=0.7.8';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.8';
+import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.9';
+import { buildPieces } from './rooms/builders.js?v=0.7.9';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.9';
+import * as Art from './art.js?v=0.7.9';
+import * as Look from './look.js?v=0.7.9';
+import { buildNursery } from './nursery.js?v=0.7.9';
+import { buildMiniPlaza } from './mini.js?v=0.7.9';
+import { installDoors } from './doors.js?v=0.7.9';
+import { buildDaysRoom } from './days-room.js?v=0.7.9';
+import { createRoundhouseHall } from './rooms/roundhouse-build.js?v=0.7.9';
+import { batchStatic } from './perf.js?v=0.7.9';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.9';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -743,7 +743,7 @@ export function buildWorld(renderer) {
   const houseAnchor = new THREE.Group(); houseAnchor.position.set(-16, 0.02, -6.5); houseAnchor.rotation.y = Math.PI / 2; scene.add(houseAnchor);
   {
     // v0.7.8: the old platform for the invented rectangular house is gone (the roundhouse builds itself in the hall)
-    [[-4.5, houseExt], [-6.5, houseInt], [-8.5, housePlan]].forEach(([z, fn], i) => frame(fn(), 1.5, 1.05, V(WALLW, 1.85, z), Math.PI / 2, 'design', { mat: M.copper }));
+    // v0.7.9: the three stills of the invented rectangular house are gone from this wall
     // sample shelf + drawing board
     rb(-20.9, 0.7, -9.7, -20.3, 0.76, -8.9, M.oakTop, 0.02); rb(-20.85, 0, -9.65, -20.35, 0.7, -8.95, M.whiteInt, 0.03); rb(-20.7, 0.76, -9.45, -20.5, 0.94, -9.15, M.stone, 0.02); rb(-20.7, 0.76, -9.63, -20.5, 0.94, -9.48, M.timberLight, 0.02); colBox(-20.6, -9.3, 0.7, 0.9); blobAt(-20.6, -9.3, 1.1, 1.3);
     const bd = rb(-19.22, 0.5, -4.35, -19.18, 1.4, -3.05, M.paper, 0.015); bd.rotation.z = -0.25; rb(-19.375, 0, -3.725, -19.325, 0.8, -3.675, M.char, 0.02); colBox(-19.3, -3.7, 0.6, 1.4); blobAt(-19.3, -3.7, 0.9, 1.6);
@@ -753,7 +753,6 @@ export function buildWorld(renderer) {
   // v0.7.8: the roundhouse portal is replaced by the drafting table in the hall (js/rooms/roundhouse-build.js)
   return houseAnchor;
   });
-  function houseExt() { return Art.houseExt(); } function houseInt() { return Art.houseInt(); } function housePlan() { return Art.housePlan(); }
 
   // ---------- ANIMATION room (R2): looping screen + storyboards ----------
   const anim = {};

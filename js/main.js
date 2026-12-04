@@ -1,22 +1,22 @@
 import * as THREE from 'three';
-import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.8';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.8';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.8';
-import { INFO_ROOMS } from './mini.js?v=0.7.8';
-import * as Art from './art.js?v=0.7.8';
-import { buildWorld } from './world.js?v=0.7.8';
-import { makeComposer } from './look.js?v=0.7.8';
-import { installLOD } from './perf.js?v=0.7.8';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.8';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.8';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.8';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.8';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.8';
-import { createDaysCards } from './days-cards.js?v=0.7.8';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.8';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.8';
-import { storyLine } from './voice-script.js?v=0.7.8';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.8';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.7.9';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.9';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.9';
+import { INFO_ROOMS } from './mini.js?v=0.7.9';
+import * as Art from './art.js?v=0.7.9';
+import { buildWorld } from './world.js?v=0.7.9';
+import { makeComposer } from './look.js?v=0.7.9';
+import { installLOD } from './perf.js?v=0.7.9';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.9';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.9';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.9';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.9';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.9';
+import { createDaysCards } from './days-cards.js?v=0.7.9';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.9';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.9';
+import { storyLine } from './voice-script.js?v=0.7.9';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.9';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -384,10 +384,16 @@ function fillInfoMenu() {
   $('infoMenuTitle').textContent = u.infoChoose;
   $('infoMenuHint').textContent = u.infoHint;
   $('infoMenuClose').setAttribute('aria-label', u.close);
-  el.innerHTML = INFO_ROOMS.filter((k) => PRESETS[k] && ROOMS[k]).map((k) => {
-    const on = S.room === k ? ' on' : '';
-    return `<li class="im-room${on}" data-k="${k}"><b>${esc(t(ROOMS[k]))}</b><div class="im-acts"><button type="button" data-go="${k}">${esc(u.infoGo)}</button><button type="button" data-walk="${k}">${esc(u.infoWalk)}</button></div></li>`;
-  }).join('');
+  const groups = [
+    { id: 'west', en: 'House process', pt: 'Processo da casa' },
+    { id: 'middle', en: 'Nature', pt: 'Natureza' },
+    { id: 'east', en: 'Tom', pt: 'Tom' },
+    { id: 'yard', en: 'Yard', pt: 'Pátio das máquinas' },
+    { id: 'lobby', en: 'Welcome', pt: 'Bem-vindos' },
+  ];
+  const rooms = INFO_ROOMS.filter((k) => PRESETS[k] && ROOMS[k]);
+  const row = (k) => { const on = S.room === k ? ' on' : ''; return `<li class="im-room${on}" data-k="${k}"><b>${esc(t(ROOMS[k]))}</b><div class="im-acts"><button type="button" data-go="${k}">${esc(u.infoGo)}</button><button type="button" data-walk="${k}">${esc(u.infoWalk)}</button></div></li>`; };
+  el.innerHTML = groups.map((g) => { const ks = rooms.filter((k) => (ROOM_WING[k] || 'lobby') === g.id); return ks.length ? `<li class="im-wing">${esc(g[S.lang] || g.en)}</li>` + ks.map(row).join('') : ''; }).join('');
 }
 function openInfo() {
   if (!W.info) return;
@@ -579,7 +585,7 @@ function applyLang() {
   if (!$('lang').children.length) $('lang').innerHTML = LANGS.map((l) => `<button data-l="${l.code}">${l.code.toUpperCase()}</button>`).join('');
   document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === L));
   updateBasketBtn();
-  $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · ' + OWNER + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');
+  $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · Ingo Diederich · ' + (L === 'pt' ? 'rascunho' : 'draft');   // v0.7.9: name on the walls, no '(Tom)'
   document.title = BUILDING_NAME + ' — ' + u.brand;
   $('presets').innerHTML = Object.keys(PRESETS).filter((k) => u.presets[k]).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
   $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a> · <a href="${textURL(L)}">${L === 'pt' ? 'Versão em texto' : 'Text version'}</a>`;
@@ -667,6 +673,7 @@ function showCaption() {
   const c = capNow(); const txt = c ? (c[S.lang] || c.en || '') : '';
   const changed = $('caption').textContent !== txt;
   $('caption').textContent = txt; $('caption').classList.toggle('hidden', !txt);
+  $('caption').classList.toggle('ptdraft', !!(txt && S.lang === 'pt' && c && c.draftPT !== false));
   $('sPause').textContent = SP.paused ? U().resume : U().pause;
   labelSpeak();
   if (S.ui !== 'story') return;
@@ -681,8 +688,8 @@ function showCaption() {
 function startBtn() {
   const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
   const id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
-  b.classList.toggle('hidden', !id); if (!id) return; const ok = !!STORIES[id];
-  b.textContent = ok ? '▶  ' + u.start : u.soon; b.classList.toggle('disabled', !ok); b.dataset.id = id;
+  b.classList.toggle('hidden', !id); if (id) { const ok = !!STORIES[id]; b.textContent = ok ? '▶  ' + u.start : u.soon; b.classList.toggle('disabled', !ok); b.dataset.id = id; }
+  const d = $('btnRhDetails'); if (d) { const show = !!(z && z.id === 'hall'); d.classList.toggle('hidden', !show); if (show) d.textContent = u.rhDetails; }
 }
 function startStory(id) {
   if (!STORIES[id] || (S.ui !== 'free' && S.ui !== 'zoom')) return;
@@ -690,7 +697,10 @@ function startStory(id) {
   const was = S.ui === 'zoom' && S.saved ? S.saved : { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   SP.saved = { pos: was.pos.clone(), quat: was.quat.clone(), fov: was.fov }; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   if (S.ui === 'zoom') closeCard();
-  F = null; SP.T = 0; SP.paused = false; SP.cur = id; hideHelp(); setUI('story'); showCaption(); curS().apply(0.001);
+  F = null; SP.T = 0; SP.paused = false; SP.scrub = null; SP.cur = id;
+  const cs0 = STORIES[id];
+  if (cs0 && typeof cs0.setTiming === 'function') cs0.setTiming({ voice: !isMuted() && hasSpeech(), lang: S.lang, caps: cs0.caps });
+  hideHelp(); setUI('story'); showCaption(); curS().apply(0.001);
   for (const k in W.items) (W.items[k].markers || []).forEach((s) => { s.visible = false; });
 }
 function endStory(skip) {
@@ -698,7 +708,12 @@ function endStory(skip) {
   const s = SP.saved; fly(s.pos, s.quat, s.fov, skip ? 0.9 : 0.5, () => { setUI('free'); camera.fov = s.fov; camera.updateProjectionMatrix(); });
 }
 function stepStory(dt) {
-  if (!SP.paused) SP.T += dt;
+  if (SP.scrub) {
+    SP.scrub.t += dt;
+    const k = sm(Math.min(1, SP.scrub.t / (SP.scrub.dur || 0.85)));
+    SP.T = SP.scrub.from + (SP.scrub.to - SP.scrub.from) * k;
+    if (k >= 1) { SP.T = SP.scrub.to; SP.scrub = null; $('caption').textContent = ''; showCaption(); }
+  } else if (!SP.paused) SP.T += dt;
   const cs = curS(), D = cs.dur;
   if (SP.T >= D) { endStory(false); return; }
   const T = SP.T; cs.apply(T);
@@ -942,7 +957,7 @@ function pickAt(cx, cy) {
     const occ = ray.intersectObjects(W.occluders, false);
     if (occ.length && occ[0].distance < h.distance - 0.02) return null;
   }
-  return { item: h.object.userData.item, view: h.object.userData.view, room: h.object.userData.room };
+  return { item: h.object.userData.item, view: h.object.userData.view, room: h.object.userData.room, openRh: !!h.object.userData.openRh };
 }
 let hoverItem = null;
 function setHover(id) {
@@ -954,7 +969,7 @@ function onTap(x, y) {
   if (S.ui === 'story' || S.ui === 'flying' || S.ui === 'panel') return;
   if (S.ui === 'guide') { interruptGuide(); return; }
   const hit = pickAt(x, y);
-  if (S.ui === 'free') { if (hit) zoomTo(hit.item, hit.view); return; }
+  if (S.ui === 'free') { if (hit && hit.openRh) { openRoundhouse(); return; } if (hit) zoomTo(hit.item, hit.view); return; }   // v0.7.9: one tap on the drawing opens the viewer
   if (S.ui === 'zoom') {
     if (S.item === 'info') {
       if (hit && hit.item === 'info' && hit.room) {
@@ -969,6 +984,7 @@ function onTap(x, y) {
       else exitZoom();
       return;
     }
+    if (hit && hit.openRh) { openRoundhouse(); return; }
     if (hit && hit.item === S.item) openPanel(S.item);
     else if (hit) zoomTo(hit.item, hit.view);
     else exitZoom();
@@ -1153,6 +1169,7 @@ $('infoMenuList').addEventListener('click', (e) => {
 $('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'roundhouse') { openPanel('roundhouse'); return; } if (S.ui === 'zoom' && S.item === 'info' && S.room) { walkToRoom(S.room); return; } if (S.ui === 'zoom' && S.room) startGuide(S.room); });
 $('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[S.item]) startStory(S.item); });
 $('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
+$('btnRhDetails').addEventListener('click', () => { if (S.ui === 'free') zoomTo('roundhouse'); });   // v0.7.9: Details card, secondary to the one-tap viewer
 $('setSpeak').addEventListener('click', (e) => { e.stopPropagation(); $('sSpeak').click(); });
 $('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); labelSetSpeak(); if (S.ui === 'story' && on && !SP.paused) { const c = capNow(); const caps = curS().caps || []; const line = storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
 onSpeakChange(() => { labelSpeak(); labelSetSpeak(); });
@@ -1163,7 +1180,9 @@ function storyStep(dir) {
   if (S.ui !== 'story') return; const caps = curS().caps || []; if (!caps.length) return;
   let i = -1; caps.forEach((c, k) => { if (SP.T >= c.t - 0.05) i = k; });
   const j = Math.max(0, Math.min(caps.length - 1, i + dir)); if (dir > 0 && i === caps.length - 1) { endStory(true); return; }
-  SP.T = caps[j].t + 0.01; SP.paused = false; stopSpeak(); $('caption').textContent = ''; showCaption();
+  const target = caps[j].t + 0.01;
+  SP.scrub = { from: SP.T, to: target, t: 0, dur: Math.min(1.15, 0.35 + Math.abs(target - SP.T) * 0.12) };
+  SP.paused = false; stopSpeak();
 }
 $('sBack').addEventListener('click', () => storyStep(-1)); $('sNext').addEventListener('click', () => storyStep(1));
 $('sReplay').addEventListener('click', () => { if (S.ui === 'story') { SP.T = 0; SP.paused = false; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov }; showCaption(); } });

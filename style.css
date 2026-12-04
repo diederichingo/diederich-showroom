@@ -73,10 +73,16 @@ body.portrait #foot,body.zoom #foot,body.panel #foot,body.story #foot{display:no
 .primary.disabled,.start.disabled{background:#8a8d91;color:#e4e4e4;opacity:.85}
 .start{position:fixed;right:12px;top:calc(104px + var(--safe-t));z-index:6;border:0;background:var(--cu);color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 3px 14px rgba(0,0,0,.4)}
 @media (max-width:600px){.start{top:auto;right:50%;transform:translateX(50%);bottom:calc(168px + var(--safe-b));white-space:nowrap}}
-#caption{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + var(--safe-b));max-width:min(88vw,640px);background:rgba(28,30,34,.84);color:#fff;font:600 19px/1.3 Georgia,serif;padding:12px 20px;border-radius:14px;text-align:center;z-index:8;pointer-events:none}
-#storybar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--safe-b));gap:8px;z-index:9}
+#caption{position:fixed;left:16px;top:calc(64px + var(--safe-t));bottom:auto;right:auto;transform:none;max-width:min(420px,42vw);background:rgba(28,30,34,.60);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f7f3ea;font:500 14px/1.35 system-ui,sans-serif;padding:8px 12px;border-radius:12px;text-align:left;z-index:8;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#caption.ptdraft::after{content:"PT-DRAFT";display:block;margin-top:4px;font:700 9px/1 system-ui,sans-serif;letter-spacing:.08em;opacity:.7}
+#storybar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));gap:6px;z-index:9}
+#storybar .pill{padding:7px 11px;font-size:12px}
 body.story #storybar{display:flex}
-body.story #top,body.story #corner,body.story #joy,body.story #btnStart{display:none!important}
+body.story #top{display:block}
+body.story #presets,body.story #basketBtn{display:none!important}
+body.story #corner,body.story #joy,body.story #btnStart,body.story #btnRhDetails{display:none!important}
+body.story #badge{display:none!important}
+@media (max-width:899px){#caption{left:10px;right:10px;top:calc(58px + var(--safe-t));max-width:none;font:500 13px/1.35 system-ui,sans-serif;padding:8px 12px;border-radius:12px}}
 body.guiding #presets{opacity:.5}
 /* ---- v0.3: basket, nursery, landing ---- */
 .basket{pointer-events:auto;margin-left:auto;display:flex;align-items:center;gap:6px;border:0;background:rgba(247,244,237,.94);color:var(--ch);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);position:relative}
@@ -108,7 +114,7 @@ pre.summary{white-space:pre-wrap;background:#f1ece0;border-radius:10px;padding:1
 .lq{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:12px}
 .lbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.lbtns .primary{width:auto;min-width:150px;padding:14px 22px;font-size:17px}
 .lsub{margin-top:16px;font-size:13px;opacity:.7}
-body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,body.landing #joy,body.landing #help,body.landing #btnStart{display:none!important}
+body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,body.landing #joy,body.landing #help,body.landing #btnStart,body.landing #btnRhDetails{display:none!important}
 
 /* information-point room menu + teleport fade */
 #fade{position:fixed;inset:0;background:#161410;z-index:60;pointer-events:none;opacity:0;transition:opacity .38s ease;display:block}
@@ -187,7 +193,7 @@ body.landing #top,body.landing #corner,body.landing #foot,body.landing #badge,bo
 #journeyPick .jbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #journeyPick .jbtns button{min-height:48px;padding:13px 20px;font-size:16px;border-radius:14px;width:auto;flex:1 1 200px;max-width:260px}
 #journeyPick .ghost{border:1.5px solid rgba(255,255,255,.85);background:rgba(20,22,28,.35);color:#fff;font-weight:600}
-body.journeyPick #joy,body.journeyPick #corner,body.journeyPick #help,body.journeyPick #btnStart,body.journeyPick #btnCards,body.journeyPick #foot{display:none!important}
+body.journeyPick #joy,body.journeyPick #corner,body.journeyPick #help,body.journeyPick #btnStart,body.journeyPick #btnRhDetails,body.journeyPick #btnCards,body.journeyPick #foot{display:none!important}
 #jbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(44px + var(--safe-b));z-index:7;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;max-width:calc(100vw - 24px)}
 #jbar.hidden{display:none}
 #jbar button{pointer-events:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -236,7 +242,7 @@ body.story #btnCards,body.landing #btnCards,body.cards #btnCards,body.zoom #btnC
 #daysCards .dcHint{position:absolute;left:0;right:0;bottom:calc(62px + var(--safe-b));text-align:center;color:rgba(255,255,255,.85);font-size:12px;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #daysCards.out .dcArrow,#daysCards.out .dcBar,#daysCards.out .dcHint{opacity:0;transition:opacity .3s}
 @media (max-width:600px){#daysCards .dcArrow{top:auto;bottom:calc(84px + var(--safe-b));transform:none;width:46px;height:46px;font-size:26px}#daysCards .dcPrev{left:14px}#daysCards .dcNext{right:14px}#daysCards .dcCap{font-size:15px;top:calc(60px + var(--safe-t));padding:9px 14px}#daysCards .dcHint{bottom:calc(98px + var(--safe-b));padding:0 70px}}
-body.cards #corner,body.cards #joy,body.cards #btnStart,body.cards #card,body.cards #help,body.cards #foot,body.cards #badge,body.cards #presets{display:none!important}
+body.cards #corner,body.cards #joy,body.cards #btnStart,body.cards #btnRhDetails,body.cards #card,body.cards #help,body.cards #foot,body.cards #badge,body.cards #presets{display:none!important}
 #daysCards .dcClose{white-space:nowrap}
 @media (max-width:600px){#daysCards .dcBar{gap:8px}#daysCards .dcDots{gap:4px;max-width:58vw}#daysCards .dcDots i{width:6px;height:6px}}
 #daysCards .dcHint,#daysCards .dcCap{pointer-events:none}
@@ -357,7 +363,7 @@ mix-blend-mode:multiply}
 .dsLink{border:0;background:none;color:var(--ds-terra);font-weight:600;cursor:pointer;padding:0}
 #panel .daysSiteBtn,.daysSiteBtn{display:inline-block;margin-top:14px;border:0;background:var(--ds-terra,#b56a3c);color:#faf4e6;font:700 15px/1 Montserrat,system-ui,sans-serif;padding:12px 18px;border-radius:999px;cursor:pointer;box-shadow:0 3px 12px rgba(80,40,10,.16)}
 .daysSite{margin:12px 0 4px}
-body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,body.daysSiteOpen #btnCards,body.daysSiteOpen #jbar,body.daysSiteOpen #daysCards,body.daysSiteOpen #panelWrap{display:none!important}
+body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,body.daysSiteOpen #btnRhDetails,body.daysSiteOpen #btnCards,body.daysSiteOpen #jbar,body.daysSiteOpen #daysCards,body.daysSiteOpen #panelWrap{display:none!important}
 
 /* speaker toggle */
 #daysCards .dcSpeak, #sSpeak, #setSpeak{min-width:52px;font-size:14px;font-weight:700;white-space:nowrap;background:#b56a3c;color:#faf4e6}
@@ -366,5 +372,9 @@ body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,bod
 a.textlink{color:#a4532a;font-weight:600}
 /* v0.7.8: step back / forward buttons; on phones the story bar wraps onto two rows */
 #storybar #sBack,#storybar #sNext{min-width:44px;font-weight:700}
-@media (max-width:560px){#storybar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 24px);gap:6px}#storybar .pill{padding-left:12px;padding-right:12px}}
-@media (max-width:560px){body.story #caption{bottom:calc(128px + var(--safe-b))}}
+@media (max-width:560px){#storybar{flex-wrap:nowrap;justify-content:center;width:auto;max-width:calc(100vw - 16px);gap:5px}#storybar .pill{padding:6px 9px;font-size:11px}}
+
+/* v0.7.9 */
+#btnRhDetails{font-size:13px;padding:8px 14px;font-weight:600;background:rgba(247,244,237,.94);color:#3a3228;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#infoMenuList li.im-wing{display:block;border-top:0;padding:14px 6px 4px;font:700 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a5a32}
+#infoMenuList li.im-wing:first-child{padding-top:4px}
