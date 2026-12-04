@@ -364,3 +364,7 @@ body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,bod
 #daysCards .dcSpeak.on,#sSpeak.on,#setSpeak.on{background:#efe0c4;color:#2c2418;box-shadow:0 0 0 2px #d2a45a}
 #storybar #sSpeak{order:-1}
 a.textlink{color:#a4532a;font-weight:600}
+/* v0.7.8: step back / forward buttons; on phones the story bar wraps onto two rows */
+#storybar #sBack,#storybar #sNext{min-width:44px;font-weight:700}
+@media (max-width:560px){#storybar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 24px);gap:6px}#storybar .pill{padding-left:12px;padding-right:12px}}
+@media (max-width:560px){body.story #caption{bottom:calc(128px + var(--safe-b))}}

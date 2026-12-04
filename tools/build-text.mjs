@@ -14,7 +14,7 @@ const item = (id, L, lvl = 3) => { const it = ITEMS[id]; if (!it) return ''; con
   return `<section id="${id}"><h${lvl}>${md(T(it.title, L))}</h${lvl}>\n<p class="lead">${md(T(it.short, L))}</p>\n${secs.map((s) => `<h4>${md(T(s.h, L))}</h4>\n${blocks(s.b && (s.b[L] || s.b.en))}`).join('\n')}</section>`; };
 const PARTS = [
   { h: { en: 'Welcome', pt: 'Bem-vindos' }, ids: ['reception', 'info'] },
-  { h: { en: 'West wing · a house in five steps', pt: 'Ala oeste · uma casa em cinco passos' }, ids: ['idea', 'measure', 'planning', 'design', 'animation', 'roundhouse', 'built'] },
+  { h: { en: 'West wing · the house-process hall', pt: 'Ala oeste · a sala do processo da casa' }, ids: ['hall', 'idea', 'measure', 'roundhouse', 'planning', 'design', 'animation', 'built'] },
   { h: { en: 'Courtyard · nature', pt: 'Pátio · natureza' }, ids: ['nature', 'nursery', 'questions', 'forest', 'fountain', 'abundia'] },
   { h: { en: 'Yard', pt: 'Pátio das máquinas' }, ids: ['work', 'rental'] },
   { h: { en: 'East wing · crafts, websites and 365 Days', pt: 'Ala leste · ofícios, sítios web e 365 Dias' }, ids: ['workshop', 'story', 'websites', 'reveal', 'days'] },

@@ -21,3 +21,5 @@ Base: v0.6.6 e5a2e6f. Plan: /workspace/christina-showroom/layout-v07-plan.md (§
 - v0.7.5 live: 38/38 both.
 - v0.7.6: finale (journey.json finale + reception banner), jbar step, arrive overrides (voice-hooks replace flag), directory text. 39/39 local both; phone reception 316.
 - v0.7.7: text version (tools/build-text.mjs -> text/*.html), footer + finale + noscript links. 39/39 local both.
+- v0.7.7 live: 39/39 both (phone needed a rerun: screenshot timeout).
+- v0.7.8: open hall (LW slot, hall.json), roundhouse-build.js, drafting table, journey hall-first, storybar back/next. Draw calls phone hall 145 / reception 301; desktop hall 459. 32/32 local both (fewer presets now).

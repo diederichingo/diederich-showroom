@@ -775,6 +775,7 @@ export function buildWorld(renderer) {
     pushZone('planning');
   });
   // ---------- v0.7.8 HOUSE-PROCESS HALL: self-building roundhouse + drafting table ----------
+  pushZone('hall');
   const rhHall = createRoundhouseHall(null, { scene, M, pick, tex, langDraw, colBox, blobAt, center: [-15.3, -21.6], scale: 0.34, table: [-12.7, -13.0, 0] });
   { const n = new THREE.Vector3(0, Math.sin(0.65), Math.cos(0.65)); const c = new THREE.Vector3(-12.7, 0.93, -13.12);
     view('roundhouse', c, n, { w: 1.6, h: 1.15 }, { sizeP: { w: 1.4, h: 1.6 }, minD: 1.6 }); marker('roundhouse', 0, new THREE.Vector3(-12.05, 1.75, -13.4)); }
