@@ -1,17 +1,19 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.3';
-import { INFO_ROOMS } from './mini.js?v=0.6.3';
-import * as Art from './art.js?v=0.6.3';
-import { buildWorld } from './world.js?v=0.6.3';
-import { makeComposer } from './look.js?v=0.6.3';
-import { installLOD } from './perf.js?v=0.6.3';
-import { createDesignStory, DUR } from './story.js?v=0.6.3';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.3';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.3';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.3';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.3';
-import { isDaysId, daysCard, daysPanelHTML, LIVE_URL } from './days-data.js?v=0.6.3';
-import { createDaysCards } from './days-cards.js?v=0.6.3';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.6.4';
+import { INFO_ROOMS } from './mini.js?v=0.6.4';
+import * as Art from './art.js?v=0.6.4';
+import { buildWorld } from './world.js?v=0.6.4';
+import { makeComposer } from './look.js?v=0.6.4';
+import { installLOD } from './perf.js?v=0.6.4';
+import { createDesignStory, DUR } from './story.js?v=0.6.4';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.6.4';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.6.4';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.6.4';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine } from './config.js?v=0.6.4';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.6.4';
+import { createDaysCards } from './days-cards.js?v=0.6.4';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.6.4';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange } from './speak.js?v=0.6.4';
 
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -89,7 +91,7 @@ function governFps(rawDt) {
 }
 
 const W = buildWorld(renderer);
-const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 500);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.2, 500);
 let walkFov = 65;
 let comp = null;
 function resize() {
@@ -481,7 +483,7 @@ function renderPanel() {
   $('panelClose').textContent = '✕  ' + (UI[L] ?? UI.en).close; $('panel').scrollTop = 0;
 }
 function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classList.remove('hidden'); setUI('panel'); hideHelp(); }
-function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(cards && cards.isOpen() ? 'cards' : S.item ? 'zoom' : 'free'); }
+function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(cards && cards.isOpen() ? 'cards' : S.item ? 'zoom' : 'free'); if (cards && cards.isOpen()) cards.speakCard(); }
 
 // ---------------- v0.3 basket (nursery plants; a request, not a purchase; no prices) ----------------
 const isPlant = (id) => !!id && String(id).startsWith('plant_');
@@ -586,11 +588,11 @@ function applyLang() {
   $('presets').innerHTML = Object.keys(PRESETS).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
   $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a>`;
   W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
-  $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause;
+  $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause; labelSpeak();
   updateChrome();
   refreshInfoLabels(); if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
   if (S.ui === 'story') showCaption(); startBtn();
-  if (typeof jLabels === 'function') jLabels(); if (typeof cards !== 'undefined' && cards) cards.setLang();
+  if (typeof jLabels === 'function') jLabels(); if (typeof cards !== 'undefined' && cards) cards.setLang(); if (typeof daysSite !== 'undefined' && daysSite) daysSite.setLang();
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
   if (typeof rhOpen !== 'undefined' && rhOpen) { rhLabel(); try { $('rhFrame').contentWindow.postMessage({ rh: 'lang', lang: L }, location.origin); } catch (e) { /* ignore */ } }
 }
@@ -637,7 +639,24 @@ const STORIES = { design: story, animation: createAnimationStory(W), planning: c
 const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };
-function showCaption() { const c = capNow(); $('caption').textContent = c ? c[S.lang] : ''; $('caption').classList.toggle('hidden', !c); $('sPause').textContent = SP.paused ? U().resume : U().pause; }
+function labelSpeak() {
+  const b = $('sSpeak'); if (!b) return;
+  const u = U(), on = !isMuted() && hasSpeech();
+  b.textContent = (on ? '🔊  ' : '🔇  ') + (on ? u.speakOff : u.speakOn);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? u.speakOff : u.speakOn);
+  b.classList.toggle('on', on);
+}
+function showCaption() {
+  const c = capNow(); const txt = c ? (c[S.lang] || c.en || '') : '';
+  const changed = $('caption').textContent !== txt;
+  $('caption').textContent = txt; $('caption').classList.toggle('hidden', !txt);
+  $('sPause').textContent = SP.paused ? U().resume : U().pause;
+  labelSpeak();
+  if (S.ui !== 'story') return;
+  if (SP.paused) { pauseSpeak(); return; }
+  if (changed) speak(txt, S.lang); else resumeSpeak();
+}
 function startBtn() {
   const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
   const id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
@@ -646,6 +665,7 @@ function startBtn() {
 }
 function startStory(id) {
   if (!STORIES[id] || (S.ui !== 'free' && S.ui !== 'zoom')) return;
+  armSpeak();
   const was = S.ui === 'zoom' && S.saved ? S.saved : { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   SP.saved = { pos: was.pos.clone(), quat: was.quat.clone(), fov: was.fov }; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   if (S.ui === 'zoom') closeCard();
@@ -653,7 +673,7 @@ function startStory(id) {
   for (const k in W.items) (W.items[k].markers || []).forEach((s) => { s.visible = false; });
 }
 function endStory(skip) {
-  const cs = curS(); cs.apply(cs.dur); cs.end && cs.end(); SP.cur = null; $('caption').classList.add('hidden');
+  stopSpeak(); const cs = curS(); cs.apply(cs.dur); cs.end && cs.end(); SP.cur = null; $('caption').classList.add('hidden');
   const s = SP.saved; fly(s.pos, s.quat, s.fov, skip ? 0.9 : 0.5, () => { setUI('free'); camera.fov = s.fov; camera.updateProjectionMatrix(); });
 }
 function stepStory(dt) {
@@ -693,31 +713,85 @@ function findPath(ax, az, bx, bz) {
   const free = (a, b) => { const n = Math.ceil(a.distanceTo(b) / (c * 0.5)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (blocked[idx(p.x, p.z)]) return false; } return true; };
   const out = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !free(pts[i], pts[j])) j--; out.push(pts[j]); i = j; } return out;
 }
+
+function softenRoute(route, r = 0.55) {
+  if (route.length < 3) return route.map((p) => p.clone());
+  const out = [route[0].clone()];
+  for (let i = 1; i < route.length - 1; i++) {
+    const a = route[i - 1], b = route[i], c = route[i + 1];
+    const d0 = a.distanceTo(b), d1 = b.distanceTo(c);
+    const cut = Math.min(r, d0 * 0.4, d1 * 0.4);
+    if (cut > 0.1) { out.push(b.clone().lerp(a, cut / d0)); out.push(b.clone()); out.push(b.clone().lerp(c, cut / d1)); }
+    else out.push(b.clone());
+  }
+  out.push(route[route.length - 1].clone());
+  return out;
+}
+function makeCarpet(route) {
+  const pts = [];
+  for (const p of route) { const v = p.clone().setY(0); if (!pts.length || pts[pts.length - 1].distanceTo(v) > 0.06) pts.push(v); }
+  if (pts.length < 2) return null;
+  if (pts.length === 2) {
+    const tot = pts[0].distanceTo(pts[1]);
+    return { tot, at(d) { const u = tot < 1e-6 ? 1 : THREE.MathUtils.clamp(d / tot, 0, 1); const p = pts[0].clone().lerp(pts[1], u); const t = pts[1].clone().sub(pts[0]); if (t.lengthSq() > 1e-8) t.normalize(); else t.set(0, 0, -1); return { p, t }; } };
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.25);
+  curve.arcLengthDivisions = Math.max(80, Math.ceil(curve.getLength() * 10));
+  const tot = curve.getLength();
+  return { tot, at(d) { const u = THREE.MathUtils.clamp(d / Math.max(tot, 1e-6), 0, 1); return { p: curve.getPointAt(u), t: curve.getTangentAt(u) }; } };
+}
+function carpetSpeed(d, tot, cruise = 2.35) {
+  const ain = Math.min(2.8, tot * 0.22), aout = Math.min(3.2, tot * 0.22);
+  if (d <= 0) return cruise * 0.08;
+  if (d < ain) { const t = d / ain, e = t * t * (3 - 2 * t); return cruise * (0.08 + 0.92 * e); }
+  if (d > tot - aout) { const t = THREE.MathUtils.clamp((tot - d) / aout, 0, 1), e = t * t * (3 - 2 * t); return cruise * Math.max(0.06, e); }
+  return cruise;
+}
 function startGuide(room, P = PRESETS[room], onDone = null) {
-  if (!P) return; F = null; const from = S.saved ? S.saved.pos : camera.position;
-  const route = findPath(from.x, from.z, P.x, P.z); if (!route) return;
-  S.preset = room; markPreset(); closeCard(); route[0].set(from.x, 0, from.z); route.push(new THREE.Vector3(P.x, 0, P.z));
-  const len = []; let tot = 0; for (let i = 1; i < route.length; i++) { tot += route[i].distanceTo(route[i - 1]); len.push(tot); }
-  // trail on the floor
-  const n = Math.max(2, Math.floor(tot / 0.55)); if (trail) { W.scene.remove(trail); trail.geometry.dispose(); }
-  const g = new THREE.CircleGeometry(0.07, 14); g.rotateX(-Math.PI / 2); trail = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffb25e, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }), n); trail.frustumCulled = false;
-  const m4 = new THREE.Matrix4(); for (let k = 0; k < n; k++) { const d = ((k + 1) / (n + 0.5)) * tot; let s = 0; while (s < len.length - 1 && len[s] < d) s++; const a = route[s], b = route[s + 1], l0 = s ? len[s - 1] : 0, p = a.clone().lerp(b, (d - l0) / Math.max(1e-6, len[s] - l0)); m4.setPosition(p.x, 0.035, p.z); trail.setMatrixAt(k, m4); }
+  if (!P) return; F = null;
+  const from = S.saved ? S.saved.pos : camera.position;
+  let route = findPath(from.x, from.z, P.x, P.z);
+  if (!route) {
+    const rest = findPath(0, 15.5, P.x, P.z); if (!rest) return;
+    route = [new THREE.Vector3(from.x, 0, from.z), new THREE.Vector3(0, 0, 15.5), ...rest];
+  }
+  route = route.map((p) => p.clone()); route[0].set(from.x, 0, from.z); route.push(new THREE.Vector3(P.x, 0, P.z));
+  const carpet = makeCarpet(softenRoute(route)); if (!carpet || carpet.tot < 0.05) return;
+  S.preset = room; markPreset(); closeCard();
+  const tot = carpet.tot, n = Math.max(2, Math.floor(tot / 0.55));
+  if (trail) { W.scene.remove(trail); trail.geometry.dispose(); }
+  const g = new THREE.CircleGeometry(0.07, 14); g.rotateX(-Math.PI / 2);
+  trail = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffb25e, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }), n);
+  trail.frustumCulled = false;
+  const m4 = new THREE.Matrix4();
+  for (let k = 0; k < n; k++) { const p = carpet.at(((k + 1) / (n + 0.5)) * tot).p; m4.setPosition(p.x, 0.035, p.z); trail.setMatrixAt(k, m4); }
   W.scene.add(trail);
-  G = { route, len, tot, d: 0, yaw: camera.rotation.y, from: camera.position.clone(), yaw0: walk.yaw, P, fade: 0, onDone };
-  walk.yaw = G.yaw0; S.mode = 'walk'; setUI('guide'); document.body.classList.add('guiding');
+  let yaw0 = walk.yaw;
+  if (S.mode !== 'walk') { const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); yaw0 = e.y; }
+  G = { carpet, tot, d: 0, yaw: yaw0, yaw0, P, onDone };
+  walk.yaw = yaw0; S.mode = 'walk'; setUI('guide'); document.body.classList.add('guiding');
 }
 function stopGuide() { G = null; document.body.classList.remove('guiding'); if (trail) { W.scene.remove(trail); trail = null; } }
 function stepGuide(dt) {
-  if (!G) return; G.d = Math.min(G.tot, G.d + dt * 2.7); let s = 0; while (s < G.len.length - 1 && G.len[s] < G.d) s++;
-  const l0 = s ? G.len[s - 1] : 0, a = G.route[s], b = G.route[s + 1], u = (G.d - l0) / Math.max(1e-6, G.len[s] - l0), p = a.clone().lerp(b, u);
-  // look ahead
-  const la = Math.min(G.tot, G.d + 1.4); let s2 = 0; while (s2 < G.len.length - 1 && G.len[s2] < la) s2++; const q0 = s2 ? G.len[s2 - 1] : 0, A = G.route[s2], B = G.route[s2 + 1], pp = A.clone().lerp(B, (la - q0) / Math.max(1e-6, G.len[s2] - q0));
-  const fin = G.d >= G.tot; let ty = fin ? G.P.yaw : Math.atan2(-(pp.x - p.x), -(pp.z - p.z));
-  let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-5 * dt));
-  const bob = Math.sin(G.d * 5.5) * 0.015; camera.position.set(p.x, EYE + bob, p.z); camera.quaternion.copy(walkQuat(G.yaw, 0)); if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
-  if (trail) trail.material.opacity = 0.9 * (1 - Math.min(1, Math.max(0, (G.d - G.tot + 6) / 6)) * 0.0);
-  if (fin) { Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); const done = G.onDone; G = null; document.body.classList.remove('guiding'); setUI('free'); const tr = trail; setTimeout(() => { if (tr && tr.parent) { W.scene.remove(tr); } }, 4000); if (done) done(); }
+  if (!G || !G.carpet) return;
+  G.d = Math.min(G.tot, G.d + dt * carpetSpeed(G.d, G.tot));
+  const cur = G.carpet.at(G.d), ahead = G.carpet.at(Math.min(G.tot, G.d + 1.6));
+  const fin = G.d >= G.tot - 0.002;
+  const endBlend = THREE.MathUtils.smoothstep(G.d, G.tot - Math.min(2.6, G.tot * 0.2), G.tot);
+  let ty = Math.atan2(-ahead.t.x, -ahead.t.z);
+  if (endBlend > 0) { let dy = G.P.yaw - ty; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); ty += dy * endBlend; }
+  let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-4.2 * dt));
+  camera.position.set(cur.p.x, EYE, cur.p.z); camera.quaternion.copy(walkQuat(G.yaw, 0));
+  if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
+  if (fin) {
+    Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+    camera.position.set(G.P.x, EYE, G.P.z); camera.quaternion.copy(walkQuat(G.yaw, 0));
+    const done = G.onDone; G = null; document.body.classList.remove('guiding'); setUI('free');
+    const tr = trail; setTimeout(() => { if (tr && tr.parent) W.scene.remove(tr); }, 4000);
+    if (done) done();
+  }
 }
+
 
 // ---------------- v0.6.3: guided journey (start → info point → rooms), any manual input pauses it ----------------
 const J = { on: false, paused: false, near: false, nearArmed: true, pickShown: false };
@@ -760,14 +834,8 @@ function startJourney() {
   journeyInfo();
 }
 function journeyInfo() {
-  J.on = true; J.paused = false; const P = infoStand(); const c = camera.position;
-  const go = () => startGuide('reception', P, () => { J.nearArmed = false; zoomTo('info'); });
-  if (findPath(c.x, c.z, P.x, P.z)) { go(); return; }
-  // outside the walk grid (car park): glide up to the entrance first, then walk in along the path
-  const E = new THREE.Vector3(0, EYE, 15.5), look1 = new THREE.Vector3(0, EYE - 0.1, 5);
-  F = { p0: c.clone(), q0: camera.quaternion.clone(), f0: camera.fov, p1: E.clone(), q1: lookQuat(E, look1), f1: walkFov, look0: c.clone().add(new THREE.Vector3(0, 0, -12)).setY(EYE + 1.2), look1, t: 0, dur: 3.2, t0: performance.now(),
-    cb: () => { Object.assign(walk, { x: E.x, z: E.z, yaw: 0, yawT: 0, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); setUI('free'); if (J.on) go(); } };
-  S.ui = 'flying';
+  J.on = true; J.paused = false;
+  startGuide('reception', infoStand(), () => { J.nearArmed = false; zoomTo('info'); });
 }
 function journeyNext() {
   J.on = true; J.paused = false; const nk = journeyNextKey();
@@ -798,7 +866,17 @@ $('jEnd').addEventListener('click', endJourney);
 // ---------------- v0.6.3: 365 Days swipe cards ----------------
 let cardsDwell = 0;
 const cards = createDaysCards({ W, camera, lang: () => S.lang, isTouch, onDeep: (id) => openPanel(id), onState: (on) => { if (on) { hideHelp(); setUI('cards'); } else if (S.ui === 'cards') setUI('free'); } });
-function openCards(at = 0) { if (S.ui !== 'free') return false; walk.vx = 0; walk.vz = 0; joy = null; return cards.open(at); }
+const daysSite = createDaysSite({ lang: () => S.lang, onClose: () => {
+  if (S.panelFromSite) { S.panelFromSite = false; $('panelWrap').classList.remove('hidden'); setUI('panel'); }
+} });
+function openDaysSite(id, el) {
+  stopSpeak();
+  if (S.ui === 'panel') { S.panelFromSite = true; $('panelWrap').classList.add('hidden'); }
+  daysSite.open(id, el);
+}
+function closeDaysSite() { return daysSite.close(); }
+
+function openCards(at = 0, fromUser = false) { if (S.ui !== 'free') return false; walk.vx = 0; walk.vz = 0; joy = null; if (fromUser) armSpeak(); return cards.open(at); }
 function closeCards() { if (S.ui === 'panel') closePanel(); return cards.close(); }
 function cardsTick(z) {
   const inDays = !!(z && z.id === 'days' && S.ui === 'free' && S.mode === 'walk');
@@ -808,7 +886,7 @@ function cardsTick(z) {
   let seen = false; try { seen = sessionStorage.getItem('ds-cards365') === '1'; } catch (e) { /* ignore */ }
   if (!seen && !qs.has('nocards') && cardsDwell >= 1.0) { try { sessionStorage.setItem('ds-cards365', '1'); } catch (e) { /* ignore */ } openCards(0); }
 }
-$('btnCards').addEventListener('click', () => openCards(0));
+$('btnCards').addEventListener('click', () => openCards(0, true));
 canvas.addEventListener('pointerdown', () => { if (J.pickShown) { hideJourneyPick(); J.on = false; } });
 
 // ---------------- picking ----------------
@@ -928,6 +1006,7 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
+  if (daysSite && daysSite.isOpen()) { if (daysSite.key(e)) e.preventDefault(); return; }
   if (S.ui === 'cards') { if (cards.key(e)) e.preventDefault(); return; }
   if (S.ui === 'guide' && MOVE_KEYS.has(e.code)) interruptGuide();
   if (e.key === 'Escape') { if (rhOpen) { closeRoundhouse(); return; } if (!$('settings').classList.contains('hidden')) { toggleSettings(false); return; } if (!$('infoMenu').classList.contains('hidden')) { closeInfoUi(); return; } if (S.ui === 'panel') closePanel(); else if (S.ui === 'zoom') exitZoom(); else if (S.ui === 'story') $('sSkip').click(); return; }
@@ -1038,12 +1117,16 @@ $('infoMenuList').addEventListener('click', (e) => {
 $('cardGuide').addEventListener('click', () => { if (S.ui === 'zoom' && S.item === 'roundhouse') { openPanel('roundhouse'); return; } if (S.ui === 'zoom' && S.item === 'info' && S.room) { walkToRoom(S.room); return; } if (S.ui === 'zoom' && S.room) startGuide(S.room); });
 $('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[S.item]) startStory(S.item); });
 $('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
+$('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); if (S.ui === 'story' && on && !SP.paused) speak($('caption').textContent, S.lang); if (S.ui === 'cards' && on) cards.speakCard(); });
+onSpeakChange(() => { labelSpeak(); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
 $('sReplay').addEventListener('click', () => { if (S.ui === 'story') { SP.T = 0; SP.paused = false; SP.from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov }; showCaption(); } });
 $('sPause').addEventListener('click', () => { SP.paused = !SP.paused; showCaption(); });
 $('panelClose').addEventListener('click', closePanel);
 $('panelBody').addEventListener('click', (e) => {
+  const siteBtn = e.target.closest('[data-days-site]');
+  if (siteBtn) { e.preventDefault(); openDaysSite(siteBtn.getAttribute('data-days-site'), siteBtn); return; }
   const b = e.target.closest('[data-days-open]');
   if (!b) return;
   e.preventDefault();
@@ -1119,7 +1202,7 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
+window.__showroom = { comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))) });
 compSamples = TS.samples; makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));

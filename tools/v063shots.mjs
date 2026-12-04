@@ -47,12 +47,12 @@ for (const v of VIEWS) {
     await page.evaluate(() => { if (__showroom.S.ui !== 'cards') __showroom.openCards(); });
     await page.waitForTimeout(2600);
     await page.screenshot({ path: `${OUT}/${TAG}_${v}_6_days_cards.png` });
-    await page.evaluate(() => __showroom.cardsGo(1)); await page.waitForTimeout(900);
+    await page.evaluate(() => __showroom.cardsGo(1)); await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT}/${TAG}_${v}_7_days_cards_next.png` });
     await page.evaluate(() => __showroom.cardsOpenDeep()); await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/${TAG}_${v}_8_deep_panel.png` });
     await page.evaluate(() => __showroom.closePanel()); await page.waitForTimeout(600);
-    await page.evaluate(() => __showroom.closeCards()); await page.waitForTimeout(150);
+    await page.evaluate(() => __showroom.closeCards()); await page.waitForTimeout(+(process.env.RET_MS || 700));
     await page.screenshot({ path: `${OUT}/${TAG}_${v}_9_cards_returning.png` });
     await page.waitForTimeout(1600);
   } else {

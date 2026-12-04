@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.6.3';
-import * as Look from './look.js?v=0.6.3';
-import { buildNursery } from './nursery.js?v=0.6.3';
-import { buildMiniPlaza } from './mini.js?v=0.6.3';
-import { installDoors } from './doors.js?v=0.6.3';
-import { buildDaysRoom } from './days-room.js?v=0.6.3';
-import { batchStatic } from './perf.js?v=0.6.3';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.3';
+import * as Art from './art.js?v=0.6.4';
+import * as Look from './look.js?v=0.6.4';
+import { buildNursery } from './nursery.js?v=0.6.4';
+import { buildMiniPlaza } from './mini.js?v=0.6.4';
+import { installDoors } from './doors.js?v=0.6.4';
+import { buildDaysRoom } from './days-room.js?v=0.6.4';
+import { batchStatic } from './perf.js?v=0.6.4';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine } from './config.js?v=0.6.4';
 
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -230,11 +230,11 @@ export function buildWorld(renderer) {
     orange: warm(0xe0701c, { roughness: 0.55 }), rubber: warm(0x1d1f21, { roughness: 0.95 }), paper: warm(0xf6f3ea, { roughness: 1 }), fabric: warm(0x6f7568, { roughness: 1 }),
     suit: warm(0x2c3340, { roughness: 0.9 }), skin: warm(0xd9a77e, { roughness: 0.8 }), hair: warm(0x3a2a20, { roughness: 0.9 }), shirt: warm(0xf4f4f4),
     light: new THREE.MeshBasicMaterial({ color: 0xfff2dc }), led: new THREE.MeshBasicMaterial({ color: 0xffb25e }),
-    glass: new THREE.MeshStandardMaterial({ map: tex(Art.glassTex(), true), transparent: true, color: 0xffffff, roughness: 0.05, metalness: 0.2, depthWrite: false, side: THREE.DoubleSide }),
-    glassDecor: new THREE.MeshBasicMaterial({ map: tex(Art.glassTex(), true), transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({ map: tex(Art.glassTex(), true), transparent: true, color: 0xffffff, roughness: 0.05, metalness: 0.2, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+    glassDecor: new THREE.MeshBasicMaterial({ map: tex(Art.glassTex(), true), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
     amberPane: new THREE.MeshBasicMaterial({ color: 0xffa955, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
     forge: new THREE.MeshBasicMaterial({ color: 0xff7a1a }),
-    glassFront: new THREE.MeshPhysicalMaterial({ color: 0x7f93a8, transparent: true, opacity: 0.2, roughness: 0.03, metalness: 0.7, envMapIntensity: 1.0, depthWrite: false, side: THREE.DoubleSide }),
+    glassFront: new THREE.MeshPhysicalMaterial({ color: 0x7f93a8, transparent: true, opacity: 0.2, roughness: 0.03, metalness: 0.7, envMapIntensity: 1.0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
   };
   M.led.color.set(0xffb25e).multiplyScalar(2.8); M.light.color.set(0xfff2dc).multiplyScalar(0.85);
   M.white = new THREE.MeshPhysicalMaterial({ color: 0xf2f4f6, roughness: 0.35, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.3, emissive: 0xb8c2d2, emissiveIntensity: 0.13 });
@@ -289,7 +289,8 @@ export function buildWorld(renderer) {
       seg(g.a, g.b, 0, y0, y0 > 0.1 || g.glass); seg(g.a, g.b, y1, h, false);
       if (g.glass) {
         const gw = g.b - g.a, gh = y1 - y0; const m = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), M.glass); m.renderOrder = 2;
-        if (axis === 'x') m.position.set((g.a + g.b) / 2, (y0 + y1) / 2, fixed); else { m.rotation.y = Math.PI / 2; m.position.set(fixed, (y0 + y1) / 2, (g.a + g.b) / 2); }
+        const push = o.glassPush ?? ({ '+x': -0.06, '-x': 0.06, '+z': -0.06, '-z': 0.06 }[o.ext] ?? 0);
+        if (axis === 'x') m.position.set((g.a + g.b) / 2, (y0 + y1) / 2, fixed + push); else { m.rotation.y = Math.PI / 2; m.position.set(fixed + push, (y0 + y1) / 2, (g.a + g.b) / 2); }
         parent.add(m); if (axis === 'x') addCol(g.a, g.b, fixed - 0.03, fixed + 0.03); else addCol(fixed - 0.03, fixed + 0.03, g.a, g.b);
         const f = 0.06, n = Math.max(1, Math.round(gw / (g.mull ?? 2.0))), fm = o.frameMat ?? M.char;
         const bar = (u, y, w, hh) => (axis === 'x' ? box(u, y, fixed, w, hh, 0.08, fm, parent) : box(fixed, y, u, 0.08, hh, w, fm, parent));
@@ -522,7 +523,7 @@ export function buildWorld(renderer) {
   const roomZ = [[-3, -10], [-10, -17], [-17, -24], [-24, -31], [-31, -38]];
   // outer shell: solid west wall with a high glass band, glass fronts and courtyard sides
   wall('z', -21, -36, -5, { h: HW, ext: '-x', exMat: M.white, inMat: M.plasterW, gaps: [gl(-36, -5, 2.9, HW, 3)] });
-  wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)] });
+  wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)], glassPush: -0.06 });
   wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 2.9, HW, 3)] });
   wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, 3.2), gl(-32.5, -10, 0, HW, 2.0)] });
   roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, 3.2), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
@@ -546,7 +547,7 @@ export function buildWorld(renderer) {
 
   // ---------- WORKSHOP WING (x 9..21, z -3..-38) ----------
   wall('z', 21, -36, -5, { h: HW, ext: '+x', exMat: M.char, inMat: M.brick, gaps: [gl(-10, -5, 0, HW, 2.4), gl(-27.9, -10.1, 3.2, HW, 3), dr(-35, -29.5, 3.8)] });
-  wall('x', -3, 9, 19, { h: HW, gaps: [gl(9, 19, 0, HW, 2.5)] });
+  wall('x', -3, 9, 19, { h: HW, gaps: [gl(9, 19, 0, HW, 2.5)], glassPush: -0.06 });
   wall('x', -38, 11.5, 19, { h: HW, ext: '-z', exMat: M.char, inMat: M.brick, gaps: [gl(11.5, 19, 3.2, HW, 3)] });
   wall('z', 9, -36, -10, { h: HW, ext: '-x', exMat: M.char, inMat: M.brick, gaps: [dr(-19.5, -17.5, 3.0), dr(-34, -32, 3.0), gl(-27.9, -21, 3.2, HW, 3)] });
   wall('x', -10, 9, 21, { h: HW, e0: 0, e1: 0, inMat: M.brick, ext: '+z', exMat: M.plaster, gaps: [dr(13, 16, 3.4)] });

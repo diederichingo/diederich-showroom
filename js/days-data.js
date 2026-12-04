@@ -51,6 +51,7 @@ export const UI = {
   viewAll: L('View all items', 'Ver todos os itens'),
   readAll: L('Read all', 'Ler tudo'),
   openSite: L('Open the live 365 Days site', 'Abrir o sítio 365 Days'),
+  seeSite: L('See it on the 365 Days website', 'Ver no site 365 Dias'),   // v0.6.4 PT-DRAFT
   openNeeds: L('Open Resources & Exchange', 'Abrir Recursos e troca'),
   snapshot: L(SNAPSHOT_NOTE_EN, SNAPSHOT_NOTE_PT),
   now: L('Now', 'Agora'),
@@ -181,6 +182,21 @@ export function parseDaysId(id) {
   return { kind: 'room', key: 'room' };
 }
 
+// Live Echo of Coherence 365 Days pages (verified 2026-12-04). The site only
+// auto-opens hub panels for #weekly, #journeys and #journal; other hashes scroll
+// to on-page anchors. Per-item / per-pillar / per-need deep-links do not exist,
+// so those fall back to the closest section.
+export function daysSiteURL(id) {
+  const { kind } = parseDaysId(id);
+  if (kind === 'ladder') return LIVE_URL + '#freedom-ladder';
+  if (kind === 'week' || kind === 'news') return LIVE_URL + '#weekly';
+  if (kind === 'journal') return LIVE_URL + '#journal';
+  if (kind === 'pillar') return LIVE_URL + '#journeys';
+  if (kind === 'overview' || kind === 'status' || kind === 'item') return LIVE_URL + '#transformation-overview';
+  if (kind === 'plan' || kind === 'need') return NEEDS_URL + '#land-needs';
+  return LIVE_URL + '#top';   // hero, counter, room, site
+}
+
 export function daysCard(id, lang) {
   const { kind, key } = parseDaysId(id);
   const open = tx(UI.readAll, lang);
@@ -213,6 +229,9 @@ export function daysCard(id, lang) {
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export function daysSiteBtn(id, lang) {
+  return `<p class="daysSite"><button type="button" class="daysSiteBtn" data-days-site="${esc(id)}">${esc(tx(UI.seeSite, lang))}</button></p>`;
+}
 const p = (s) => `<p>${esc(s)}</p>`;
 const h3 = (s) => `<h3>${esc(s)}</h3>`;
 const link = (id, label) => `<button type="button" class="daysLink" data-days-open="${esc(id)}">${esc(label)}</button>`;
@@ -224,7 +243,7 @@ function itemListHTML(list, lang) {
   return `<ul class="daysItems">${list.map((it) => `<li>${link('days_item_' + it.i, it.name)} ${badge(it.status, lang)}${it.source ? `<small>${esc(it.source)}</small>` : ''}</li>`).join('')}</ul>`;
 }
 
-export function daysPanelHTML(id, lang) {
+function daysPanelBody(id, lang) {
   const { kind, key } = parseDaysId(id);
   const c = SNAPSHOT.counts, jn = SNAPSHOT.journey;
   const head = (title, kicker) => `<header class="daysHead"><p class="daysKicker">${esc(kicker || tx(UI.section, lang))}</p><h2>${esc(title)}</h2></header>`;
@@ -234,7 +253,7 @@ export function daysPanelHTML(id, lang) {
       + p(tx(UI.hero, lang)) + p(tx(UI.sub, lang))
       + `<p class="daysPill">${esc(dayPillText(lang))}</p>` + p(tx(UI.day1line, lang)) + p(tx(UI.motto, lang))
       + p(tx(UI.gateway, lang)) + p(tx(UI.siteInvite, lang))
-      + aExt(LIVE_URL, tx(UI.openSite, lang)) + note(lang);
+      + note(lang);
   }
   if (kind === 'ladder') {
     const rungs = UI.rungs.map((r, i) => `<li class="${i === 5 ? 'on' : ''}">${esc(tx(r, lang))}${i === 5 ? ' ←' : ''}</li>`).join('');
@@ -254,7 +273,7 @@ export function daysPanelHTML(id, lang) {
   if (kind === 'news' && key === 'discovery') return head(tx(UI.discovery, lang), tx(UI.thisWeek, lang)) + p(SNAPSHOT.currentDiscovery) + p(tx(UI.feedSack, lang)) + note(lang) + p(link('days_week', tx(UI.thisWeek, lang)));
   if (kind === 'news' && key === 'homestead') return head(tx(UI.homestead, lang), tx(UI.thisWeek, lang)) + p(SNAPSHOT.week.homestead) + note(lang);
   if (kind === 'news' && key === 'season') return head(tx(UI.season, lang), tx(UI.thisWeek, lang)) + p(SNAPSHOT.week.season) + note(lang);
-  if (kind === 'journal') return head(tx(UI.journal, lang)) + h3(tx(UI.journalH, lang)) + p(tx(UI.journalB, lang)) + p(tx(UI.journalShare, lang)) + aExt(LIVE_URL + '#journal', tx(UI.openSite, lang));
+  if (kind === 'journal') return head(tx(UI.journal, lang)) + h3(tx(UI.journalH, lang)) + p(tx(UI.journalB, lang)) + p(tx(UI.journalShare, lang));
   if (kind === 'overview' || kind === 'status') {
     const filter = kind === 'status' ? key : 'all';
     const list = filter === 'all' ? SNAPSHOT.items.map((it, i) => ({ ...it, i }))
@@ -284,7 +303,7 @@ export function daysPanelHTML(id, lang) {
         <p><b>${esc(tx(UI.next, lang))}.</b> ${esc(j.next || '')}</p>
         <p><b>${esc(tx(UI.aim, lang))}.</b> ${esc(j.aim || '')}</p></article>`;
     }).join('');
-    return head(tx(UI.plan, lang), tx(UI.resources, lang)) + paths + h3(tx(UI.resources, lang)) + `<ul class="daysItems">${needs}</ul>` + aExt(NEEDS_URL, tx(UI.openNeeds, lang)) + note(lang);
+    return head(tx(UI.plan, lang), tx(UI.resources, lang)) + paths + h3(tx(UI.resources, lang)) + `<ul class="daysItems">${needs}</ul>` + note(lang);
   }
   if (kind === 'need') {
     const n = SNAPSHOT.needs[key]; if (!n) return head('—');
@@ -292,7 +311,7 @@ export function daysPanelHTML(id, lang) {
       + h3(tx(UI.group, lang)) + p(n.group)
       + (n.priority ? h3(tx(UI.priority, lang)) + p(n.priority) : '')
       + p(n.description) + (n.responsePrompt ? p(n.responsePrompt) : '')
-      + p(link('days_plan', tx(UI.plan, lang))) + aExt(NEEDS_URL, tx(UI.openNeeds, lang));
+      + p(link('days_plan', tx(UI.plan, lang)));
   }
   if (kind === 'pillar') {
     const j = journeyByCategory(key); if (!j) return head(catLabel(key, lang));
@@ -313,5 +332,10 @@ export function daysPanelHTML(id, lang) {
       + p(link('days_pillar_' + (it.category === 'Skills & Creation' ? 'Skills' : it.category), catLabel(it.category, lang)))
       + p(link('days_overview', tx(UI.viewAll, lang))) + note(lang);
   }
-  return head(tx(UI.title, lang)) + aExt(LIVE_URL, tx(UI.openSite, lang));
+  return head(tx(UI.title, lang));
 }
+
+export function daysPanelHTML(id, lang) {
+  return daysPanelBody(id, lang) + daysSiteBtn(id, lang);
+}
+

@@ -2,7 +2,8 @@
 // readable, swipeable cards (DOM overlay synced to the 3D positions: crisp text, no extra draw calls).
 // EN = source, PT = PT-DRAFT (native check). No prices.
 import * as THREE from 'three';
-import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.3';
+import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.6.4';
+import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech } from './speak.js?v=0.6.4';
 
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
@@ -25,6 +26,8 @@ const T = {
   close: L('Back to the room', 'Voltar à sala'), hint: L('Swipe · tap a card to read more', 'Deslize · toque num cartão para ler mais'),
   hintDesk: L('Drag, use ← → or the arrows · click a card to read more', 'Arraste, use ← → ou as setas · clique num cartão para ler mais'),
   prev: L('Previous card', 'Cartão anterior'), next: L('Next card', 'Cartão seguinte'), play: L('Play', 'Reproduzir'), pause: L('Pause', 'Pausa'),
+  speakOn: L('Listen', 'Ouvir'), speakOff: L('Mute', 'Silenciar'),   // PT-DRAFT
+  speakHint: L('Tap the speaker to hear the tour', 'Toque no altifalante para ouvir a visita'),   // PT-DRAFT
 };
 const ORDER = ['days_hero', 'days_counter', 'days_overview', 'days_ladder', 'days_week', 'days_discovery', 'days_homestead', 'days_season', 'days_journal', 'days_plan', ...PILLAR_ORDER.map((k) => 'days_pillar_' + k), 'days_site'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,7 +37,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   const root = document.createElement('div'); root.id = 'daysCards'; root.className = 'hidden'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
   root.innerHTML = `<div class="dcDim"></div><div class="dcCap" aria-live="polite"></div><div class="dcStage"></div>
     <button class="dcArrow dcPrev" type="button">‹</button><button class="dcArrow dcNext" type="button">›</button>
-    <div class="dcBar"><button class="dcPlay pill" type="button"></button><div class="dcDots"></div><button class="dcClose pill" type="button"></button></div><div class="dcHint"></div>`;
+    <div class="dcBar"><button class="dcSpeak pill" type="button"></button><button class="dcPlay pill" type="button"></button><div class="dcDots"></div><button class="dcClose pill" type="button"></button></div><div class="dcHint"></div>`;
   document.body.appendChild(root);
   const stage = root.querySelector('.dcStage'), cap = root.querySelector('.dcCap'), dots = root.querySelector('.dcDots');
   const st = { open: false, busy: false, f: 0, cur: 0, cards: [], auto: false, timer: 0, drag: null, hidden: [] };
@@ -75,8 +78,33 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   function labels() {
     root.querySelector('.dcClose').textContent = '✕  ' + tx(T.close);
     root.querySelector('.dcPrev').setAttribute('aria-label', tx(T.prev)); root.querySelector('.dcNext').setAttribute('aria-label', tx(T.next));
-    root.querySelector('.dcHint').textContent = tx(isTouch ? T.hint : T.hintDesk);
+    const listen = hasSpeech() && !isMuted() && !isArmed();
+    root.querySelector('.dcHint').textContent = listen ? tx(T.speakHint) + ' · ' + tx(isTouch ? T.hint : T.hintDesk) : tx(isTouch ? T.hint : T.hintDesk);
     root.querySelector('.dcPlay').textContent = st.auto ? '❚❚' : '▶'; root.querySelector('.dcPlay').setAttribute('aria-label', tx(st.auto ? T.pause : T.play));
+    const sp = root.querySelector('.dcSpeak'); const on = !isMuted() && hasSpeech();
+    sp.textContent = on ? '🔊' : '🔇';
+    sp.setAttribute('aria-label', tx(on ? T.speakOff : T.speakOn));
+    sp.setAttribute('aria-pressed', on ? 'true' : 'false');
+    sp.classList.toggle('on', on);
+    sp.title = tx(on ? T.speakOff : T.speakOn);
+  }
+  function narrText() {
+    const k = st.cards[st.cur]; if (!k) return '';
+    const n = NARR[k.id]; return n ? tx(n()) : (daysCard(k.id, lang()).short.split('. ')[0] || '');
+  }
+  function scheduleAuto() {
+    clearTimeout(st.timer); st.timer = 0;
+    if (!st.auto || !st.open) return;
+    st.timer = setTimeout(() => {
+      if (!st.open || !st.auto || st.busy || document.body.classList.contains('panel')) return;
+      if (st.cur >= st.cards.length - 1) { stopAuto(); return; }
+      go(st.cur + 1, false);
+    }, 5600);
+  }
+  function speakCard() {
+    const txt = narrText();
+    const started = speak(txt, lang(), { onend: () => { if (st.auto && st.open) setTimeout(() => { if (st.auto && st.open) { if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); } }, 700); } });
+    if (st.auto && !started) scheduleAuto();
   }
   const cardW = () => Math.round(Math.min(innerWidth * 0.8, 380, (innerHeight - 190) * 0.78));
   const center = () => ({ x: innerWidth / 2, y: Math.round(innerHeight * (innerWidth < 600 ? 0.5 : 0.52)) });
@@ -101,13 +129,12 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
     root.querySelector('.dcPrev').disabled = st.cur <= 0; root.querySelector('.dcNext').disabled = st.cur >= st.cards.length - 1;
   }
   function narr() {
-    const k = st.cards[st.cur]; if (!k) return;
-    const n = NARR[k.id]; const txt = n ? tx(n()) : (daysCard(k.id, lang()).short.split('. ')[0]);
+    const txt = narrText();
     if (cap.textContent !== txt) { cap.classList.remove('in'); void cap.offsetWidth; cap.textContent = txt; cap.classList.add('in'); }
   }
   function go(i, user = true) {
-    if (!st.open) return; if (user) stopAuto();
-    st.cur = THREE.MathUtils.clamp(Math.round(i), 0, st.cards.length - 1); st.f = st.cur; layout(true); narr();
+    if (!st.open) return; if (user) { armSpeak(); stopAuto(); }
+    st.cur = THREE.MathUtils.clamp(Math.round(i), 0, st.cards.length - 1); st.f = st.cur; layout(true); narr(); speakCard();
   }
   // the 3D plate's on-screen rectangle (start / end of the fly)
   function screenRect(k) {
@@ -152,19 +179,19 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   function layout0() { dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === st.cur)); }
   function close() {
     if (!st.open || st.busy) return false;
-    stopAuto(); st.busy = true; root.classList.remove('in'); root.classList.add('out');
+    stopAuto(); stopSpeak(); st.busy = true; root.classList.remove('in'); root.classList.add('out');
     st.cards.forEach((k, i) => { const s = wallT(k); const dl = Math.min(Math.abs(i - st.cur), 6) * 45; k.el.classList.add('fly'); k.el.style.visibility = 'visible'; k.el.style.transition = `transform .8s cubic-bezier(.5,0,.3,1) ${dl}ms, opacity .5s ease ${dl + 300}ms`; k.el.style.transform = s.t; k.el.style.opacity = s.op ? 1 : 0; });
     setTimeout(() => { setPlates(true); }, 1050);
     setTimeout(() => { root.classList.add('hidden'); root.classList.remove('out'); stage.innerHTML = ''; st.open = false; st.busy = false; document.body.classList.remove('cards'); onState && onState(false); }, 1150);
     return true;
   }
   // narration auto-play: a gentle tour through the cards until the visitor takes over
-  function startAuto() { stopAuto(); st.auto = true; labels(); st.timer = setInterval(() => { if (!st.open || st.busy || document.body.classList.contains('panel')) return; if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); }, 5600); }
-  function stopAuto() { st.auto = false; clearInterval(st.timer); st.timer = 0; labels(); }
+  function startAuto() { stopAuto(); st.auto = true; labels(); speakCard(); }
+  function stopAuto() { st.auto = false; clearTimeout(st.timer); st.timer = 0; labels(); }
 
   // input: swipe / mouse drag / tap
   stage.addEventListener('pointerdown', (e) => {
-    if (!st.open || st.busy) return; e.preventDefault();
+    if (!st.open || st.busy) return; e.preventDefault(); armSpeak();
     st.drag = { card: e.target.closest('.dcCard'), id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now(), f0: st.f, moved: 0, vx: 0, lt: performance.now(), lx: e.clientX };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
@@ -186,24 +213,27 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
     go(Math.round(st.f + fling));
   };
   stage.addEventListener('pointerup', (e) => endDrag(e, false)); stage.addEventListener('pointercancel', (e) => endDrag(e, true));
-  root.querySelector('.dcPrev').addEventListener('click', () => go(st.cur - 1));
-  root.querySelector('.dcNext').addEventListener('click', () => go(st.cur + 1));
+  root.querySelector('.dcPrev').addEventListener('click', () => { armSpeak(); go(st.cur - 1); });
+  root.querySelector('.dcNext').addEventListener('click', () => { armSpeak(); go(st.cur + 1); });
   root.querySelector('.dcClose').addEventListener('click', () => close());
-  root.querySelector('.dcPlay').addEventListener('click', () => { if (st.auto) stopAuto(); else { if (st.cur >= st.cards.length - 1) go(0, false); startAuto(); } });
+  root.querySelector('.dcPlay').addEventListener('click', () => { armSpeak(); if (st.auto) { stopAuto(); stopSpeak(); } else { if (st.cur >= st.cards.length - 1) go(0, false); startAuto(); } });
+  root.querySelector('.dcSpeak').addEventListener('click', (e) => { e.stopPropagation(); const on = toggleSpeak(); labels(); if (on) speakCard(); });
   root.querySelector('.dcDim').addEventListener('click', () => close());
   dots.addEventListener('click', (e) => { const i = e.target.closest('i'); if (i) go(+i.dataset.i); });
-  function deep() { const k = st.cards[st.cur]; if (!k) return; stopAuto(); onDeep && onDeep(k.id); }
+  function deep() { const k = st.cards[st.cur]; if (!k) return; armSpeak(); stopAuto(); stopSpeak(); onDeep && onDeep(k.id); }
   function key(e) {
     if (!st.open) return false;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { go(st.cur + 1); return true; }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { go(st.cur - 1); return true; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { armSpeak(); go(st.cur + 1); return true; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { armSpeak(); go(st.cur - 1); return true; }
     if (e.key === 'Enter' || e.key === ' ') { deep(); return true; }
     if (e.key === 'Escape') { close(); return true; }
     return false;
   }
   addEventListener('resize', () => { if (st.open && !st.busy) layout(false); });
+  onSpeakChange(() => { if (st.open) labels(); });
   return {
-    open, close, go, key, deep, isOpen: () => st.open, state: () => ({ open: st.open, busy: st.busy, cur: st.cur, n: st.cards.length, id: st.cards[st.cur] && st.cards[st.cur].id, auto: st.auto }),
-    setLang() { if (!st.open) return; const cur = st.cur; build(); st.cur = cur; st.f = cur; layout(false); narr(); },
+    open, close, go, key, deep, isOpen: () => st.open, narrText, speakCard,
+    state: () => ({ open: st.open, busy: st.busy, cur: st.cur, n: st.cards.length, id: st.cards[st.cur] && st.cards[st.cur].id, auto: st.auto, narr: narrText() }),
+    setLang() { if (!st.open) return; stopSpeak(); const cur = st.cur; build(); st.cur = cur; st.f = cur; layout(false); narr(); labels(); speakCard(); },
   };
 }

@@ -1,6 +1,6 @@
 // v0.5.0 365 Days room: walkable 3D of the live site. Data from js/days-data.js (public snapshot).
 import * as THREE from 'three';
-import { SNAPSHOT, UI, PILLAR_ORDER, STATUS_COL, dayPillText, journeyState, catLabel, stLabel, pillarCounts, journeyByCategory, itemsIn } from './days-data.js?v=0.6.3';
+import { SNAPSHOT, UI, PILLAR_ORDER, STATUS_COL, dayPillText, journeyState, catLabel, stLabel, pillarCounts, journeyByCategory, itemsIn } from './days-data.js?v=0.6.4';
 
 const NAVY = 0x102536, GOLD = 0xb3944f, PAPER = 0xeee5cd, INK = 0x283025;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -34,10 +34,10 @@ export function buildDaysRoom(A) {
   // ---------- typography boards ----------
   function board(id, w, h, px, py, drawer, pos, rotY, frameMat = copper) {
     const c = canvas(Math.round(px), Math.round(py));
-    const mat = new THREE.MeshBasicMaterial({ map: tex(c), toneMapped: false });
+    const mat = new THREE.MeshBasicMaterial({ map: tex(c), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const g = new THREE.Group(); g.position.copy(pos); g.rotation.y = rotY; scene.add(g);
     const f = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.05), frameMat.clone()); g.add(f);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); pl.position.z = 0.028; g.add(pl);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); pl.position.z = 0.045; g.add(pl);
     tag(pl, id, 0); tag(f, id, 0);
     langDraw.push((L) => { drawer(ctx2d(c), c, L); mat.map.needsUpdate = true; });
     const nrm = V(Math.sin(rotY), 0, Math.cos(rotY));
@@ -57,7 +57,7 @@ export function buildDaysRoom(A) {
 
   // ---------- HERO lintel above the west door (x=9, z≈-6) ----------
   {
-    const pos = V(9.16, 3.55, -6.0);
+    const pos = V(9.28, 3.82, -6.0);
     board('days_hero', 3.6, 1.15, 1400, 460, (x, c, L) => {
       paintPaper(x, c);
       x.fillStyle = '#102536'; x.textAlign = 'center';
@@ -90,7 +90,7 @@ export function buildDaysRoom(A) {
       paintPaper(x, c);
       x.fillStyle = '#283025'; x.textAlign = 'center'; x.font = fontSerif(28, '500');
       wrap(x, L === 'pt' ? UI.gateway.pt : UI.gateway.en, 320, 160, 560, 42, 5);
-    }, V(9.16, 1.55, -3.95), Math.PI / 2, goldM);
+    }, V(9.28, 1.55, -3.95), Math.PI / 2, goldM);
   }
 
   // live day counter plaque, north of the door (eye height)
@@ -108,7 +108,7 @@ export function buildDaysRoom(A) {
     x.font = fontSans(22);
     x.fillText(L === 'pt' ? 'Dia 1 · 11 de dezembro de 2026' : 'Day 1 · 11 December 2026', 400, 440);
     x.fillText(L === 'pt' ? 'de 365' : 'of 365', 400, 510);
-  }, V(9.16, 1.7, -8.15), Math.PI / 2, navyM);
+  }, V(9.28, 1.7, -8.15), Math.PI / 2, navyM);
   days.counter = days.boards.days_counter;
   days.lang = 'en';
   const redrawCounter = (L) => { days.lang = L; days._pill = ''; };
@@ -124,7 +124,7 @@ export function buildDaysRoom(A) {
 
   // ---------- LADDER + METER on north wall, west of workshop door ----------
   {
-    const z = -9.86, x0 = 9.55;
+    const z = -9.72, x0 = 9.55;
     // slim timber posts beside the official ladder board (rungs are painted on the board, not in front of the text)
     bbox(x0 - 0.02, 0.15, z - 0.05, x0 + 0.06, 3.55, z + 0.02, timber);
     bbox(x0 + 1.34, 0.15, z - 0.05, x0 + 1.42, 3.55, z + 0.02, timber);
@@ -174,7 +174,7 @@ export function buildDaysRoom(A) {
   }
 
   // ---------- NEWS + JOURNAL + PLAN on the south wall (z≈-3.14) ----------
-  const zS = -3.14;
+  const zS = -3.28;
   board('days_week', 1.7, 1.35, 900, 720, (x, c, L) => {
     paintPaper(x, c);
     x.fillStyle = '#b3944f'; x.textAlign = 'center'; x.font = fontSans(22, '600');

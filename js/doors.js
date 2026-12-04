@@ -49,15 +49,15 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   function frameOpening(axis, fixed, a0, a1, h, parent) {
     const mid = (a0 + a1) / 2, span = a1 - a0;
     if (axis === 'x') {
-      box(mid, h + 0.06, fixed, span + 0.18, 0.12, 0.16, frameM, parent);
-      box(a0 - 0.05, h / 2, fixed, 0.1, h + 0.12, 0.14, frameM, parent);
-      box(a1 + 0.05, h / 2, fixed, 0.1, h + 0.12, 0.14, frameM, parent);
-      box(mid, 0.02, fixed, span + 0.1, 0.04, 0.14, frameM, parent);
+      box(mid, h + 0.04, fixed, span + 0.22, 0.16, 0.16, frameM, parent);
+      box(a0 - 0.02, h / 2, fixed, 0.16, h + 0.16, 0.14, frameM, parent);
+      box(a1 + 0.02, h / 2, fixed, 0.16, h + 0.16, 0.14, frameM, parent);
+      box(mid, 0.02, fixed, span + 0.14, 0.04, 0.14, frameM, parent);
     } else {
-      box(fixed, h + 0.06, mid, 0.16, 0.12, span + 0.18, frameM, parent);
-      box(fixed, h / 2, a0 - 0.05, 0.14, h + 0.12, 0.1, frameM, parent);
-      box(fixed, h / 2, a1 + 0.05, 0.14, h + 0.12, 0.1, frameM, parent);
-      box(fixed, 0.02, mid, 0.14, 0.04, span + 0.1, frameM, parent);
+      box(fixed, h + 0.04, mid, 0.16, 0.16, span + 0.22, frameM, parent);
+      box(fixed, h / 2, a0 - 0.02, 0.14, h + 0.16, 0.16, frameM, parent);
+      box(fixed, h / 2, a1 + 0.02, 0.14, h + 0.16, 0.16, frameM, parent);
+      box(fixed, 0.02, mid, 0.14, 0.04, span + 0.14, frameM, parent);
     }
   }
 
