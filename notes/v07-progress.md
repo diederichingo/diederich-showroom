@@ -12,3 +12,4 @@ Base: v0.6.6 e5a2e6f. Plan: /workspace/christina-showroom/layout-v07-plan.md (§
 
 ## Stage log
 - v0.7.0: regress/lint/bump tools, baselines tools/baseline/regress-v070-{desktop,phone}.json (phone reception 333, nursery 238). 365 date fixed.
+- v0.7.1: registry/adapter/data files; text identical; draw calls identical.

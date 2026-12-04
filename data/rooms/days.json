@@ -1,0 +1,34 @@
+{
+  "id": "days",
+  "wing": "east",
+  "slot": "R1",
+  "box": [
+    9,
+    21,
+    -10,
+    -3
+  ],
+  "color": "#68c27a",
+  "pose": {
+    "x": 12.5,
+    "z": -6.5,
+    "yaw": -1.5707963267948966
+  },
+  "title": {
+    "pt": "365 Days",
+    "en": "365 Days"
+  },
+  "tag": {
+    "pt": "365 Days",
+    "en": "365 Days"
+  },
+  "line": {
+    "pt": "Um ano de comida, água e vida simples.",
+    "en": "A year of food, water and simple living."
+  },
+  "preset": {
+    "pt": "365 Days",
+    "en": "365 Days"
+  },
+  "xf": null
+}

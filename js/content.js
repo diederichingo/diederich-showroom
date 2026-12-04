@@ -1,6 +1,7 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.7.0';const L = (en, pt) => ({ en, pt });
+import { contactLine } from './config.js?v=0.7.1';
+import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.1';const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
 
@@ -11,7 +12,7 @@ export const UI = {
     helpTouch: 'Segure o manípulo para andar e virar; no ecrã, deslize e mantenha para continuar a olhar. Toque no ponto de informação; numa sala, comece o processo.',
     walk: 'Andar', orbit: 'Orbitar', smooth: 'Suave', fast: 'Rápido', presentation: 'Apresentação', quality: 'Qualidade', settings: 'Definições', sensitivity: 'Sensibilidade', walkSpeed: 'Velocidade a pé',
     guide: 'Leve-me lá', start: 'Começar o processo', soon: 'Começar o processo · em breve', skip: 'Saltar', replay: 'Repetir', pause: 'Pausa', resume: 'Continuar',
-    tapRoom: 'Toque numa sala do modelo.', infoChoose: 'Escolha uma sala', infoHint: 'Toque numa sala no modelo.', infoGo: 'Ir agora', infoWalk: 'Ir a pé', presets: { exterior: 'Exterior', reception: 'Receção', design: 'Desenho e 3D', animation: 'Animação', planning: 'Planeamento', websites: 'Sítios web', rental: 'Aluguer', abundia: 'Abundia', days: '365 Days', workshop: 'Oficina', work: 'Escavadora / Pátio' },
+    tapRoom: 'Toque numa sala do modelo.', infoChoose: 'Escolha uma sala', infoHint: 'Toque numa sala no modelo.', infoGo: 'Ir agora', infoWalk: 'Ir a pé', presets: { exterior: 'Exterior', ...PRESET_LABEL('pt') },
     // v0.6.3 guided journey + 365 cards (PT-DRAFT, native check)
     journeyQ: 'Como quer visitar?', journeySub: 'Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.', journeyStart: 'Começar a viagem', journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
     speakOn: 'Ler em voz alta', speakOff: 'Silenciar',   // v0.6.4.1 PT-DRAFT
@@ -23,7 +24,7 @@ export const UI = {
     helpTouch: 'Hold the stick to walk and turn; on the screen, slide and hold to keep looking. Tap the information point; in a room, start the process.',
     walk: 'Walk', orbit: 'Orbit', smooth: 'Smooth', fast: 'Fast', presentation: 'Presentation', quality: 'Quality', settings: 'Settings', sensitivity: 'Sensitivity', walkSpeed: 'Walking speed',
     guide: 'Guide me', start: 'Start the process', soon: 'Start the process · coming soon', skip: 'Skip', replay: 'Replay', pause: 'Pause', resume: 'Resume',
-    tapRoom: 'Tap a room on the model.', infoChoose: 'Choose a room', infoHint: 'Tap a room on the model.', infoGo: 'Go there now', infoWalk: 'Walk there', presets: { exterior: 'Exterior', reception: 'Reception', design: 'Design & 3D', animation: 'Animation', planning: 'Planning', websites: 'Websites', rental: 'Digger rental', abundia: 'Abundia', days: '365 Days', workshop: 'Workshop', work: 'Digger work / Yard' },
+    tapRoom: 'Tap a room on the model.', infoChoose: 'Choose a room', infoHint: 'Tap a room on the model.', infoGo: 'Go there now', infoWalk: 'Walk there', presets: { exterior: 'Exterior', ...PRESET_LABEL('en') },
     // v0.6.3 guided journey + 365 cards
     journeyQ: 'How would you like to visit?', journeySub: 'A guided journey through the rooms, or walk freely. You can switch at any time.', journeyStart: 'Start the journey', journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',
     speakOn: 'Read aloud', speakOff: 'Mute',
@@ -31,36 +32,9 @@ export const UI = {
   },
 };
 
-// rooms shown on the information point (id = preset key)
-export const ROOMS = {
-  design: L('House design & 3D', 'Desenho de casas e 3D'), animation: L('Animation', 'Animação'), planning: L('Project planning', 'Planeamento de projeto'),
-  websites: L('Websites & Aperto', 'Sítios web e Aperto'), rental: L('Digger rental desk', 'Balcão de aluguer da escavadora'), abundia: L('Abundia (courtyard)', 'Abundia (pátio)'),
-  days: L('365 Days', '365 Days'), workshop: L('Metal workshop', 'Oficina de metal'), work: L('Digger work & yard', 'Escavadora e pátio de trabalho'), reception: L('Reception', 'Receção'),
-};
-
-// Short tags for the miniature labels (the card still uses ROOMS)
-export const ROOM_TAG = {
-  reception: L('Reception', 'Receção'), design: L('Design & 3D', 'Desenho e 3D'), animation: L('Animation', 'Animação'),
-  planning: L('Planning', 'Planeamento'), websites: L('Websites', 'Sítios web'), rental: L('Rental', 'Aluguer'),
-  nursery: L('Nursery', 'Viveiro'), abundia: L('Abundia', 'Abundia'), days: L('365 Days', '365 Days'),
-  workshop: L('Workshop', 'Oficina'), work: L('Yard', 'Pátio'),
-};
-
-
-export const ROOM_LINE = {
-  reception: L('Welcome desk and the way into Aperto Plaza.', 'A receção e a entrada do Aperto Plaza.'),
-  design: L('House design and 3D walkthroughs.', 'Desenho de casas e visitas virtuais 3D.'),
-  animation: L('Moving pictures that explain a house.', 'Imagens em movimento que explicam uma casa.'),
-  planning: L('Drawings, licences and the path to a building permit.', 'Desenhos, licenças e o caminho até ao licenciamento.'),
-  websites: L('Sites and the Aperto platform.', 'Sítios web e a plataforma Aperto.'),
-  rental: L('Hire the digger for a day or a job.', 'Aluguer da escavadora para um dia ou uma obra.'),
-  nursery: L('Young plants in the courtyard garden.', 'Plantas jovens no jardim do pátio.'),
-  abundia: L('A table-map of the land and the homestead idea.', 'Um mapa da terra e da ideia de autosuficiência.'),
-  days: L('A year of food, water and simple living.', 'Um ano de comida, água e vida simples.'),
-  workshop: L('Metal work, repairs and making things.', 'Trabalho em metal, reparações e fabrico.'),
-  work: L('The digger at work in the yard.', 'A escavadora a trabalhar no pátio.'),
-};
-
+// v0.7: room titles, tags and lines live in data/rooms/*.json (registry); re-exported here under the old names.
+import { ROOMS, ROOM_TAG, ROOM_LINE } from './engine/adapter-legacy.js?v=0.7.1';
+export { ROOMS, ROOM_TAG, ROOM_LINE };
 
 const OFFICIAL = (en, pt) => ({ k: 'official', h: L('Official plans', 'Projetos oficiais'), b: P(en, pt) });
 const what = (en, pt) => ({ k: 'what', h: L('What I do', 'O que faço'), b: P(en, pt) });
@@ -225,7 +199,7 @@ Object.assign(UI.pt, { rhOpen: 'Entrar na casa redonda', rhDetails: 'Detalhes', 
 Object.assign(UI.en, { rhOpen: 'Enter the roundhouse', rhDetails: 'Details', rhClose: 'Back to Aperto Plaza', rhLoading: 'Opening the roundhouse…' });
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.7.0';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
+import { PLANTS, NURSERY } from './plants.js?v=0.7.1';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };
 Object.assign(UI.pt, {

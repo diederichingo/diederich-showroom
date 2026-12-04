@@ -1,0 +1,34 @@
+{
+  "id": "reception",
+  "wing": "lobby",
+  "slot": "LOBBY",
+  "box": [
+    -9,
+    9,
+    -10,
+    3
+  ],
+  "color": "#ffd9a8",
+  "pose": {
+    "x": -1.5,
+    "z": 0.2,
+    "yaw": 0.35
+  },
+  "title": {
+    "pt": "Receção",
+    "en": "Reception"
+  },
+  "tag": {
+    "pt": "Receção",
+    "en": "Reception"
+  },
+  "line": {
+    "pt": "A receção e a entrada do Aperto Plaza.",
+    "en": "Welcome desk and the way into Aperto Plaza."
+  },
+  "preset": {
+    "pt": "Receção",
+    "en": "Reception"
+  },
+  "xf": null
+}

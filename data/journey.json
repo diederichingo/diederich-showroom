@@ -1,0 +1,16 @@
+{
+  "id": "main",
+  "note": "Guided journey stops after the reception/info point, in order.",
+  "stops": [
+    "design",
+    "animation",
+    "planning",
+    "websites",
+    "rental",
+    "nursery",
+    "abundia",
+    "days",
+    "workshop",
+    "work"
+  ]
+}

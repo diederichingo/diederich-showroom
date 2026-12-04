@@ -1,0 +1,34 @@
+{
+  "id": "planning",
+  "wing": "west",
+  "slot": "L3",
+  "box": [
+    -21,
+    -9,
+    -24,
+    -17
+  ],
+  "color": "#cfe6ff",
+  "pose": {
+    "x": -12.2,
+    "z": -20.5,
+    "yaw": 1.5707963267948966
+  },
+  "title": {
+    "pt": "Planeamento de projeto",
+    "en": "Project planning"
+  },
+  "tag": {
+    "pt": "Planeamento",
+    "en": "Planning"
+  },
+  "line": {
+    "pt": "Desenhos, licenças e o caminho até ao licenciamento.",
+    "en": "Drawings, licences and the path to a building permit."
+  },
+  "preset": {
+    "pt": "Planeamento",
+    "en": "Planning"
+  },
+  "xf": null
+}

@@ -92,6 +92,11 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.1 — room registry (no visible change)
+- A room's identity now lives in one file: `data/rooms/<id>.json` (wing, slot, rectangle, colour, pose, title/tag/line/preset label in PT + EN). `data/site.json` (room order), `data/shell/plaza-u.json` (slot rectangles), `data/journey.json` (guided stops).
+- `node tools/build-data.mjs` merges them into `data/site.bundle.json`, which `js/engine/registry.js` loads once. `js/engine/adapter-legacy.js` gives the old names (`ROOMS`, `ROOM_TAG`, `ROOM_LINE`, `PRESETS`, `INFO_ROOMS`, zones) to `content.js`, `mini.js`, `main.js` and `world.js`.
+- Checked: text dump identical to v0.7.0, draw calls identical, all regression checks pass.
+
 ## v0.7.0 — safety net for the new layout (no visible change)
 - `tools/regress.mjs`: every preset (desktop + phone, `PHONE=1`), journey start→finish, 365 cards swipe/deep/site, voice opt-in toggle, roundhouse, basket reload, PT/EN, journey pick box. Writes draw calls per preset to `tools/baseline/regress-<tag>-<vp>.json` and a text dump; `BASELINE=` checks the +5 % draw-call budget.
 - `tools/lint-data.mjs`: no prices, never the roundhouse client's name, no old name, PT present and unique ids in `data/rooms/`.

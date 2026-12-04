@@ -1,0 +1,40 @@
+{
+  "id": "work",
+  "wing": "yard",
+  "slot": "Y",
+  "box": [
+    21,
+    47,
+    -42,
+    -28
+  ],
+  "zone": [
+    9,
+    47,
+    -42,
+    -28
+  ],
+  "color": "#e0701c",
+  "pose": {
+    "x": 20,
+    "z": -32,
+    "yaw": -1.5707963267948966
+  },
+  "title": {
+    "pt": "Escavadora e pátio de trabalho",
+    "en": "Digger work & yard"
+  },
+  "tag": {
+    "pt": "Pátio",
+    "en": "Yard"
+  },
+  "line": {
+    "pt": "A escavadora a trabalhar no pátio.",
+    "en": "The digger at work in the yard."
+  },
+  "preset": {
+    "pt": "Escavadora / Pátio",
+    "en": "Digger work / Yard"
+  },
+  "xf": null
+}

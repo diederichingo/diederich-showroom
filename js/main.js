@@ -1,21 +1,22 @@
 import * as THREE from 'three';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.0';
-import { INFO_ROOMS } from './mini.js?v=0.7.0';
-import * as Art from './art.js?v=0.7.0';
-import { buildWorld } from './world.js?v=0.7.0';
-import { makeComposer } from './look.js?v=0.7.0';
-import { installLOD } from './perf.js?v=0.7.0';
-import { createDesignStory, DUR } from './story.js?v=0.7.0';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.0';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.0';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.0';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.0';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.0';
-import { createDaysCards } from './days-cards.js?v=0.7.0';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.0';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.0';
-import { storyLine } from './voice-script.js?v=0.7.0';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.0';
+import { POSES, JOURNEY_STOPS } from './engine/adapter-legacy.js?v=0.7.1';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.1';
+import { INFO_ROOMS } from './mini.js?v=0.7.1';
+import * as Art from './art.js?v=0.7.1';
+import { buildWorld } from './world.js?v=0.7.1';
+import { makeComposer } from './look.js?v=0.7.1';
+import { installLOD } from './perf.js?v=0.7.1';
+import { createDesignStory, DUR } from './story.js?v=0.7.1';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.1';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.1';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.1';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.1';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.1';
+import { createDaysCards } from './days-cards.js?v=0.7.1';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.1';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.1';
+import { storyLine } from './voice-script.js?v=0.7.1';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.1';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -110,20 +111,7 @@ if (!LANGS.some((l) => l.code === S.lang)) S.lang = 'pt';
 const U = () => UI[S.lang] ?? UI.en;
 const orbit = { az: 0.35, el: 0.3, r: 78, tx: 12, ty: 2, tz: -14, vaz: 0, vel: 0, vr: 0 };
 const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 };
-const PRESETS = {
-  exterior: null,
-  reception: { x: -1.5, z: 0.2, yaw: 0.35 },
-  design: { x: -11.6, z: -6.5, yaw: Math.PI / 2 },
-  animation: { x: -12.2, z: -13.5, yaw: Math.PI / 2 },
-  planning: { x: -12.2, z: -20.5, yaw: Math.PI / 2 },
-  websites: { x: -12.2, z: -27.5, yaw: Math.PI / 2 },
-  rental: { x: -12.2, z: -34.5, yaw: Math.PI / 2 },
-  nursery: { x: -2.4, z: -10.9, yaw: 0.3 },
-  abundia: { x: 3.4, z: -24.5, yaw: -Math.PI / 2 },
-  days: { x: 12.5, z: -6.5, yaw: -Math.PI / 2 },
-  workshop: { x: 12.5, z: -19, yaw: -Math.PI / 2 },
-  work: { x: 20, z: -32, yaw: -Math.PI / 2 },
-};
+const PRESETS = { exterior: null, ...POSES };   // v0.7: poses from data/rooms/*.json
 // Hero arrival after language choice (and when switching from orbit to walk):
 // far enough back that the whole facade, "Aperto Plaza" and the tagline stay readable on a 390x844 phone and on desktop.
 function lookYawPitch(pos, look) {
@@ -818,7 +806,7 @@ function stepGuide(dt) {
 
 // ---------------- v0.6.3: guided journey (start → info point → rooms), any manual input pauses it ----------------
 const J = { on: false, paused: false, near: false, nearArmed: true, pickShown: false };
-const JOURNEY_ROOMS = INFO_ROOMS.filter((k) => k !== 'reception' && PRESETS[k]);
+const JOURNEY_ROOMS = JOURNEY_STOPS.filter((k) => k !== 'reception' && PRESETS[k]);   // v0.7: data/journey.json
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 function infoStand() {
   const c = W.info && W.info.viewClosed ? W.info.viewClosed.center : new THREE.Vector3(4, 1.15, -5.55);

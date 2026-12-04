@@ -1,0 +1,34 @@
+{
+  "id": "workshop",
+  "wing": "east",
+  "slot": "R2",
+  "box": [
+    9,
+    21,
+    -28,
+    -10
+  ],
+  "color": "#ffa24a",
+  "pose": {
+    "x": 12.5,
+    "z": -19,
+    "yaw": -1.5707963267948966
+  },
+  "title": {
+    "pt": "Oficina de metal",
+    "en": "Metal workshop"
+  },
+  "tag": {
+    "pt": "Oficina",
+    "en": "Workshop"
+  },
+  "line": {
+    "pt": "Trabalho em metal, reparações e fabrico.",
+    "en": "Metal work, repairs and making things."
+  },
+  "preset": {
+    "pt": "Oficina",
+    "en": "Workshop"
+  },
+  "xf": null
+}

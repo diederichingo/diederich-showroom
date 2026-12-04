@@ -4,26 +4,10 @@ import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const HW = 4.4, HL = 5.4, R = 2.5;
-const ROOM_KEYS = ['reception', 'design', 'animation', 'planning', 'websites', 'rental', 'nursery', 'abundia', 'days', 'workshop', 'work'];
-const ROOM_BOX = {
-  reception: [-9, 9, -10, 3],
-  design: [-21, -9, -10, -3],
-  animation: [-21, -9, -17, -10],
-  planning: [-21, -9, -24, -17],
-  websites: [-21, -9, -31, -24],
-  rental: [-21, -9, -38, -31],
-  nursery: [-9, -2.6, -38, -10],
-  abundia: [2.6, 9, -38, -10],
-  days: [9, 21, -10, -3],
-  workshop: [9, 21, -28, -10],
-  work: [21, 47, -42, -28],
-};
-const ROOM_COL = {
-  reception: 0xffd9a8, design: 0xcfe6ff, animation: 0xcfe6ff, planning: 0xcfe6ff, websites: 0xcfe6ff, rental: 0xcfe6ff,
-  nursery: 0x7fcf6a, abundia: 0x4e8fd0, days: 0x68c27a, workshop: 0xffa24a, work: 0xe0701c,
-};
-
-export const INFO_ROOMS = ROOM_KEYS;
+// v0.7: room list, rectangles and colours come from the registry (data/rooms/*.json)
+import { INFO_ROOMS, ROOM_BOX, ROOM_COL } from './engine/adapter-legacy.js?v=0.7.1';
+const ROOM_KEYS = INFO_ROOMS.filter((k) => ROOM_BOX[k]);
+export { INFO_ROOMS };
 
 export function buildMiniPlaza(A) {
   const { M, Art, tex, box, bbox, cyl, rrPath, makeDigger, BUILDING_NAME, SLOGAN, pick, langDraw } = A;

@@ -1,0 +1,34 @@
+{
+  "id": "abundia",
+  "wing": "middle",
+  "slot": "ME",
+  "box": [
+    2.6,
+    9,
+    -38,
+    -10
+  ],
+  "color": "#4e8fd0",
+  "pose": {
+    "x": 3.4,
+    "z": -24.5,
+    "yaw": -1.5707963267948966
+  },
+  "title": {
+    "pt": "Canto Abundia (pátio)",
+    "en": "Abundia corner (courtyard)"
+  },
+  "tag": {
+    "pt": "Abundia",
+    "en": "Abundia"
+  },
+  "line": {
+    "pt": "Um mapa da terra e da ideia de autosuficiência.",
+    "en": "A table-map of the land and the homestead idea."
+  },
+  "preset": {
+    "pt": "Abundia",
+    "en": "Abundia"
+  },
+  "xf": null
+}

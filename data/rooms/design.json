@@ -1,0 +1,35 @@
+{
+  "id": "design",
+  "wing": "west",
+  "slot": "L1",
+  "box": [
+    -21,
+    -9,
+    -10,
+    -3
+  ],
+  "color": "#cfe6ff",
+  "pose": {
+    "x": -11.6,
+    "z": -6.5,
+    "yaw": 1.5707963267948966
+  },
+  "title": {
+    "pt": "Desenho de casas e 3D",
+    "en": "House design & 3D"
+  },
+  "tag": {
+    "pt": "Desenho e 3D",
+    "en": "Design & 3D"
+  },
+  "line": {
+    "pt": "Desenho de casas e visitas virtuais 3D.",
+    "en": "House design and 3D walkthroughs."
+  },
+  "preset": {
+    "pt": "Desenho e 3D",
+    "en": "Design & 3D"
+  },
+  "zoneStory": true,
+  "xf": null
+}

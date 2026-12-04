@@ -1,0 +1,37 @@
+{
+  "id": "aperto-plaza",
+  "name": "Aperto Plaza",
+  "owner": "Ingo Diederich",
+  "langs": [
+    "pt",
+    "en"
+  ],
+  "defaultLang": "pt",
+  "public": false,
+  "shell": "plaza-u",
+  "rooms": [
+    "reception",
+    "design",
+    "animation",
+    "planning",
+    "websites",
+    "rental",
+    "nursery",
+    "abundia",
+    "days",
+    "workshop",
+    "work"
+  ],
+  "zoneOrder": [
+    "design",
+    "animation",
+    "planning",
+    "websites",
+    "rental",
+    "abundia",
+    "nursery",
+    "days",
+    "workshop",
+    "work"
+  ]
+}

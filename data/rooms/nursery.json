@@ -1,0 +1,34 @@
+{
+  "id": "nursery",
+  "wing": "middle",
+  "slot": "MW",
+  "box": [
+    -9,
+    -2.6,
+    -38,
+    -10
+  ],
+  "color": "#7fcf6a",
+  "pose": {
+    "x": -2.4,
+    "z": -10.9,
+    "yaw": 0.3
+  },
+  "title": {
+    "pt": "Viveiro (pátio)",
+    "en": "Garden nursery (courtyard)"
+  },
+  "tag": {
+    "pt": "Viveiro",
+    "en": "Nursery"
+  },
+  "line": {
+    "pt": "Plantas jovens no jardim do pátio.",
+    "en": "Young plants in the courtyard garden."
+  },
+  "preset": {
+    "pt": "Viveiro",
+    "en": "Nursery"
+  },
+  "xf": null
+}
