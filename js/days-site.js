@@ -1,7 +1,7 @@
 // v0.6.4 — in-plaza 365 Days pages. Content is taken from the live Echo of Coherence
 // 365 site (text, figures, lists, photographs) and redesigned in a warm, earthy plaza style.
 // EN = source facts from the site / public snapshot. PT chrome is PT-DRAFT (native check). No prices.
-import { SNAPSHOT, UI as DU, daysCard, parseDaysId, dayPillText, stLabel, catLabel, journeyByCategory, itemsIn, itemsByStatus, PILLAR_ORDER, STATUS_COL, LIVE_URL, NEEDS_URL } from './days-data.js?v=0.7.6';
+import { SNAPSHOT, UI as DU, daysCard, parseDaysId, dayPillText, stLabel, catLabel, journeyByCategory, itemsIn, itemsByStatus, PILLAR_ORDER, STATUS_COL, LIVE_URL, NEEDS_URL } from './days-data.js?v=0.7.7';
 const L = (en, pt) => ({ en, pt });
 const A = (name) => 'assets/365/' + name;
 const GROUPS = ['Seeds & Plants', 'Animals & Feed', 'Tools & Machinery', 'Materials & Spare Parts', 'Water & Energy', 'Skills & Knowledge'];

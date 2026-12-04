@@ -1,23 +1,23 @@
 import * as THREE from 'three';
-import { POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.6';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.6';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.6';
-import { INFO_ROOMS } from './mini.js?v=0.7.6';
-import * as Art from './art.js?v=0.7.6';
-import { buildWorld } from './world.js?v=0.7.6';
-import { makeComposer } from './look.js?v=0.7.6';
-import { installLOD } from './perf.js?v=0.7.6';
-import { createDesignStory, DUR } from './story.js?v=0.7.6';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.6';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.6';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.6';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.6';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.6';
-import { createDaysCards } from './days-cards.js?v=0.7.6';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.6';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.6';
-import { storyLine } from './voice-script.js?v=0.7.6';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.6';
+import { POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP } from './engine/adapter-legacy.js?v=0.7.7';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.7';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.7';
+import { INFO_ROOMS } from './mini.js?v=0.7.7';
+import * as Art from './art.js?v=0.7.7';
+import { buildWorld } from './world.js?v=0.7.7';
+import { makeComposer } from './look.js?v=0.7.7';
+import { installLOD } from './perf.js?v=0.7.7';
+import { createDesignStory, DUR } from './story.js?v=0.7.7';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.7';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.7';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.7';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.7';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.7';
+import { createDaysCards } from './days-cards.js?v=0.7.7';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.7';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.7';
+import { storyLine } from './voice-script.js?v=0.7.7';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.7';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -443,9 +443,11 @@ function walkToRoom(room) {
 // ---------------- panels ----------------
 const imgCache = {};
 const visSrc = (k) => (imgCache[k] ??= Art[k]().toDataURL('image/jpeg', 0.82));
+const textURL = (L) => (L === 'pt' ? 'text/index.html' : 'text/en.html');   // v0.7.7 text version
 function blocksHTML(blocks) {
   return blocks.map((b) => {
     if (typeof b === 'string') return `<p>${md(b)}</p>`;
+    if (b.textLink) return `<p><a class="textlink" href="${textURL(S.lang)}">${md(b.textLink)}</a></p>`;
     if (b.ul) return `<ul>${b.ul.map((x) => `<li>${md(x)}</li>`).join('')}</ul>`;
     if (b.ol) return `<ol>${b.ol.map((x) => `<li>${md(x)}</li>`).join('')}</ol>`;
     if (b.h) return `<h3>${md(b.h)}</h3>`;
@@ -581,7 +583,7 @@ function applyLang() {
   $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · ' + OWNER + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');
   document.title = BUILDING_NAME + ' — ' + u.brand;
   $('presets').innerHTML = Object.keys(PRESETS).filter((k) => u.presets[k]).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
-  $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a>`;
+  $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a> · <a href="${textURL(L)}">${L === 'pt' ? 'Versão em texto' : 'Text version'}</a>`;
   W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
   $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause; labelSpeak();
   updateChrome();

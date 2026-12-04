@@ -363,3 +363,4 @@ body.daysSiteOpen #corner,body.daysSiteOpen #joy,body.daysSiteOpen #btnStart,bod
 #daysCards .dcSpeak, #sSpeak, #setSpeak{min-width:52px;font-size:14px;font-weight:700;white-space:nowrap;background:#b56a3c;color:#faf4e6}
 #daysCards .dcSpeak.on,#sSpeak.on,#setSpeak.on{background:#efe0c4;color:#2c2418;box-shadow:0 0 0 2px #d2a45a}
 #storybar #sSpeak{order:-1}
+a.textlink{color:#a4532a;font-weight:600}

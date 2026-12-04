@@ -92,6 +92,10 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.7 — text version
+- `text/index.html` (PT) and `text/en.html` (EN): the whole Plaza as one plain page in journey order (welcome, west wing, courtyard, yard, east wing, finale), built from the same data by `node tools/build-text.mjs` (re-run after content changes). `noindex,nofollow`, no prices.
+- Links: footer "Versão em texto / Text version", a section with the link in the finale card, and a `<noscript>` message in `index.html`.
+
 ## v0.7.6 — the new journey order and the finale
 - Journey (Tom, 4 Dec): reception → 1 Idea → 2 Measuring → 3 Plans → 4 3D & animation → 5 Built → Nature → a quick yard stop (digger + rental kiosk) → Workshop & story → Websites → 365 Days → **Finale**.
 - **Finale** in the lobby: a hanging board over the reception desk, *"Este edifício inteiro é um sítio web / This whole building is a website."*, and a card listing what you walked through + "A website like this? Ask me." Voice `finale-01-website`.

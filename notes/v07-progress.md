@@ -20,3 +20,4 @@ Base: v0.6.6 e5a2e6f. Plan: /workspace/christina-showroom/layout-v07-plan.md (§
 - v0.7.5: nature signs in nursery.json (sign, questions, forest, fountain, 5 trees + 4 shrubs). phone reception 314, nursery 220; desktop nursery 706. 38/38 local both.
 - v0.7.5 live: 38/38 both.
 - v0.7.6: finale (journey.json finale + reception banner), jbar step, arrive overrides (voice-hooks replace flag), directory text. 39/39 local both; phone reception 316.
+- v0.7.7: text version (tools/build-text.mjs -> text/*.html), footer + finale + noscript links. 39/39 local both.

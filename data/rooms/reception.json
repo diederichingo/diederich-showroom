@@ -57,8 +57,8 @@
           "pt": "Este edifício inteiro é um sítio web."
         },
         "sub": {
-          "en": "Want one like it? Ask me.",
-          "pt": "Quer um assim? Pergunte-me."
+          "en": "Want one like it? Ask me.  ·  Text version in the card",
+          "pt": "Quer um assim? Pergunte-me.  ·  Versão em texto no cartão"
         }
       }
     }
@@ -149,6 +149,27 @@
             ],
             "pt": [
               "Para a sua casa, o seu terreno ou o seu trabalho: pergunte-me. O contacto está no fundo do ecrã."
+            ]
+          }
+        },
+        {
+          "k": "text",
+          "h": {
+            "en": "Text version",
+            "pt": "Versão em texto"
+          },
+          "b": {
+            "en": [
+              "The whole Plaza as one plain page, in the order of the journey: for screen readers, slow connections or printing.",
+              {
+                "textLink": "Open the text version ›"
+              }
+            ],
+            "pt": [
+              "A Plaza inteira numa página simples, pela ordem da visita: para leitores de ecrã, ligações lentas ou para imprimir.",
+              {
+                "textLink": "Abrir a versão em texto ›"
+              }
             ]
           }
         }
