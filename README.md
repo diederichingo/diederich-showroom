@@ -92,6 +92,12 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.9.1 — hall wall drawings and model display
+- The old “PLANTA · PLAN” of a rectangular *Casa Exemplo*, and the matching cut-list and materials sheets, are replaced on the hall wall by a circle plan, an east elevation and a frame diagram of the Roundhouse project.
+- The looping animation screen and the four storyboards on the same wall now show the roundhouse (7° roof), not a gable house.
+- Voice and text that pointed visitors to “the table” for the 3D dive now say **the drawing board** / **a prancheta de desenho** (voice id `rh-step-6-finished` unchanged).
+- The empty oak table by The idea board, along the glass, is now a look-only architectural model: a small landscape with forest, grass, a path, and the finished roundhouse (roof and solar panels), softly lit, slowly turning. A tap zooms to the label *Como vai ficar* / *How it will look* and does not open the viewer.
+
 ## v0.7.9 — hall polish (Tom, 4 Dec)
 - **One tap** on the drafting-table drawing opens the roundhouse viewer directly. A small **Details** button in the hall still opens the existing card.
 - The three stills of the invented rectangular house are gone from the west wall.

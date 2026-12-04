@@ -1,22 +1,22 @@
 import * as THREE from 'three';
-import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.7.9';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.9';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.9';
-import { INFO_ROOMS } from './mini.js?v=0.7.9';
-import * as Art from './art.js?v=0.7.9';
-import { buildWorld } from './world.js?v=0.7.9';
-import { makeComposer } from './look.js?v=0.7.9';
-import { installLOD } from './perf.js?v=0.7.9';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.9';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.9';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.9';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.9';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.9';
-import { createDaysCards } from './days-cards.js?v=0.7.9';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.9';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.9';
-import { storyLine } from './voice-script.js?v=0.7.9';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.9';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.7.9.1';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.9.1';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.9.1';
+import { INFO_ROOMS } from './mini.js?v=0.7.9.1';
+import * as Art from './art.js?v=0.7.9.1';
+import { buildWorld } from './world.js?v=0.7.9.1';
+import { makeComposer } from './look.js?v=0.7.9.1';
+import { installLOD } from './perf.js?v=0.7.9.1';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.9.1';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.9.1';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.9.1';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.9.1';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.9.1';
+import { createDaysCards } from './days-cards.js?v=0.7.9.1';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.9.1';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak } from './speak.js?v=0.7.9.1';
+import { storyLine } from './voice-script.js?v=0.7.9.1';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.9.1';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -275,7 +275,7 @@ function zoomPose(id, vi = 0) {
   let d = Math.max((size.w * (portrait ? 1.12 : 1.32)) / (2 * Math.tan(hf / 2)), (size.h * (portrait ? 1.7 : 1.4)) / (2 * Math.tan(vf / 2)));
   d = Math.max(d, v.minD ?? 1.4);
   const ZOOM_EYE = 1.75;
-  const tableTop = id === 'abundia';
+  const tableTop = id === 'abundia' || id === 'maquette';
   const horiz = new THREE.Vector3(v.normal.x, 0, v.normal.z);
   if (horiz.lengthSq() < 1e-6) horiz.set(0, 0, 1);
   horiz.normalize();
@@ -318,6 +318,13 @@ function cardFill() {
     $('cardTitle').textContent = t(rh.title); $('cardText').textContent = t(rh.short);
     $('cardOpen').textContent = u.rhOpen + '  ›'; $('cardGuide').textContent = u.rhDetails + '  ›';
     $('cardOpen').classList.remove('hidden'); $('cardGuide').classList.remove('hidden');
+    $('cardBasket').classList.add('hidden'); $('cardStart').classList.add('hidden');
+    return;
+  }
+  if (S.item === 'maquette') {
+    const mq = ITEMS.maquette;
+    $('cardTitle').textContent = t(mq.title); $('cardText').textContent = t(mq.short);
+    $('cardOpen').classList.add('hidden'); $('cardGuide').classList.add('hidden');
     $('cardBasket').classList.add('hidden'); $('cardStart').classList.add('hidden');
     return;
   }
@@ -1173,7 +1180,7 @@ $('btnRhDetails').addEventListener('click', () => { if (S.ui === 'free') zoomTo(
 $('setSpeak').addEventListener('click', (e) => { e.stopPropagation(); $('sSpeak').click(); });
 $('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); labelSetSpeak(); if (S.ui === 'story' && on && !SP.paused) { const c = capNow(); const caps = curS().caps || []; const line = storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
 onSpeakChange(() => { labelSpeak(); labelSetSpeak(); });
-$('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
+$('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && S.item === 'maquette') return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
 // v0.7.8: step back / forward through a story's captions
 function storyStep(dir) {

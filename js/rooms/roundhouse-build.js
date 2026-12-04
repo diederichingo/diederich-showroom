@@ -466,3 +466,211 @@ export function createRoundhouseHall(W, o) {
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: (v) => { timing.dur = v; } });
   return api;
 }
+
+// v0.7.9.1: look-only architectural model on the empty oak table by The idea board
+// (tabletop from idea.json: centre -16.3, -6.5, y 0.76). Tap zooms to a label; it does not open the viewer.
+export function createRoundhouseMaquette(W, o) {
+  const { scene, M, pick, view, marker, blobAt, tickers } = o;
+  const TX = -16.3, TZ = -6.5, TY = 0.76;
+  const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
+  const v3 = new THREE.Vector3(), n3 = new THREE.Matrix3();
+  function merge(meshes, material) {
+    const parts = []; let n = 0;
+    for (const mesh of meshes) {
+      mesh.updateMatrix();
+      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+      if (!g.attributes.normal) g.computeVertexNormals();
+      parts.push({ g, m: mesh.matrix.clone() }); n += g.attributes.position.count;
+    }
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let k = 0;
+    for (const p of parts) {
+      n3.getNormalMatrix(p.m);
+      const pa = p.g.attributes.position, na = p.g.attributes.normal;
+      for (let i = 0; i < pa.count; i++) {
+        v3.fromBufferAttribute(pa, i).applyMatrix4(p.m); P[k * 3] = v3.x; P[k * 3 + 1] = v3.y; P[k * 3 + 2] = v3.z;
+        v3.fromBufferAttribute(na, i).applyMatrix3(n3).normalize(); N[k * 3] = v3.x; N[k * 3 + 1] = v3.y; N[k * 3 + 2] = v3.z; k++;
+      }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.computeBoundingSphere();
+    return new THREE.Mesh(geo, material);
+  }
+
+  const root = new THREE.Group(); root.position.set(TX, TY, TZ); root.userData.noBatch = true; scene.add(root);
+
+  // shallow oak tray on the existing table
+  const trayM = M.oakTop || mat(0x8a6239, { roughness: 0.55 });
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.036, 1.28), trayM); tray.position.y = 0.018; root.add(tray);
+  const rimBits = [];
+  [[0, 0.028, -0.63, 1.86, 0.02, 0.022], [0, 0.028, 0.63, 1.86, 0.02, 0.022], [-0.92, 0.028, 0, 0.022, 0.02, 1.28], [0.92, 0.028, 0, 0.022, 0.02, 1.28]].forEach(([x, y, z, w, h, d]) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.char || mat(0x3a2a1c)); m.position.set(x, y, z); rimBits.push(m);
+  });
+  root.add(merge(rimBits, M.char || mat(0x3a2a1c)));
+
+  const spin = new THREE.Group(); spin.position.y = 0.036; root.add(spin);
+
+  const grassM = mat(0x5c8a46, { roughness: 0.95, emissive: 0x1a3314, emissiveIntensity: 0.18 });
+  const soilM = mat(0x6a5338, { roughness: 1 });
+  const earth = new THREE.Mesh(new THREE.CylinderGeometry(0.90, 0.94, 0.05, 28), soilM);
+  earth.scale.set(0.98, 1, 0.66); earth.position.y = 0.025; spin.add(earth);
+  const grass = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.90, 0.018, 28), grassM);
+  grass.scale.set(0.98, 1, 0.66); grass.position.y = 0.052; spin.add(grass);
+  // a slightly higher meadow patch under the trees
+  const meadow = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.40, 0.016, 16), mat(0x4e7a3c, { roughness: 1, emissive: 0x14280e, emissiveIntensity: 0.2 }));
+  meadow.position.set(-0.42, 0.058, -0.08); meadow.scale.set(1.15, 1, 0.8); spin.add(meadow);
+
+  const pathM = mat(0x9a8060, { roughness: 1 });
+  const path = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.01, 0.09), pathM);
+  path.position.set(0.38, 0.056, 0.10); path.rotation.y = -0.32; spin.add(path);
+  const path2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.01, 0.08), pathM);
+  path2.position.set(0.08, 0.056, 0.02); path2.rotation.y = 0.4; spin.add(path2);
+
+  // finished-state house, scaled from the same geometry.json members
+  const S = 0.050;
+  const mm = (v) => (v / 1000) * S, Y0 = 0.055;
+  const H = (hx, hy) => [mm(hx), mm(-hy)];
+  const pitch = Math.atan(G.tan);
+  const R = mm(G.R);
+  const house = new THREE.Group();
+  house.position.set(-0.06, 0, 0.02);
+  house.rotation.y = Math.PI / 2; // door faces the glass / walkway (+x)
+  spin.add(house);
+
+  const stoneM = mat(0xb9ad98, { roughness: 0.9 });
+  const ph = mm(G.plinth.h);
+  const rOut = R + mm(G.plinth.w / 2), rIn = R - mm(G.plinth.w / 2);
+  const plinthBits = [];
+  plinthBits.push(new THREE.Mesh(new THREE.CylinderGeometry(rOut, rOut, ph, 32, 1, true), stoneM));
+  plinthBits.push(new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn, ph, 32, 1, true), stoneM));
+  { const top = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 32), stoneM); top.rotation.x = -Math.PI / 2; top.position.y = ph / 2; plinthBits.push(top);
+    const bot = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 32), stoneM); bot.rotation.x = Math.PI / 2; bot.position.y = -ph / 2; plinthBits.push(bot); }
+  const plinth = merge(plinthBits, stoneM); plinth.position.y = Y0 + ph / 2; house.add(plinth);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(Math.max(0.01, rIn - 0.002), 24), mat(0x6b5340));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = Y0 + 0.002; house.add(floor);
+  const allPosts = [...G.posts, ...G.ext, ...G.util];
+  const padBits = allPosts.map(([hx, hy]) => { const [lx, lz] = H(hx, hy); const m = new THREE.Mesh(new THREE.BoxGeometry(mm(600), mm(250), mm(600)), stoneM); m.position.set(lx, Y0 + mm(125), lz); return m; });
+  house.add(merge(padBits, stoneM));
+
+  const woodM = mat(0x8b5a32, { roughness: 0.8 });
+  const woodBits = [];
+  const pw = Math.max(mm(200), 0.008);
+  allPosts.forEach(([hx, hy, top]) => {
+    const [lx, lz] = H(hx, hy); const h = mm(top + 200);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(pw, h, pw), woodM); m.position.set(lx, Y0 + h / 2, lz); woodBits.push(m);
+  });
+  const soleH = mm(150);
+  { const sole = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(75), R + mm(75), soleH, 24, 1, true), woodM); sole.position.y = Y0 + ph + soleH / 2; woodBits.push(sole);
+    const soleIn = new THREE.Mesh(new THREE.CylinderGeometry(R - mm(75), R - mm(75), soleH, 24, 1, true), woodM); soleIn.position.y = Y0 + ph + soleH / 2; woodBits.push(soleIn);
+    const soleTop = new THREE.Mesh(new THREE.RingGeometry(R - mm(75), R + mm(75), 24), woodM); soleTop.rotation.x = -Math.PI / 2; soleTop.position.y = Y0 + ph + soleH; woodBits.push(soleTop); }
+  const headH = mm(100);
+  { const head = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(75), R + mm(75), headH, 24, 1, true), woodM); head.position.y = Y0 + mm(G.head) - headH / 2; woodBits.push(head);
+    const headIn = new THREE.Mesh(new THREE.CylinderGeometry(R - mm(75), R - mm(75), headH, 24, 1, true), woodM); headIn.position.y = Y0 + mm(G.head) - headH / 2; woodBits.push(headIn);
+    const headTop = new THREE.Mesh(new THREE.RingGeometry(R - mm(75), R + mm(75), 24), woodM); headTop.rotation.x = -Math.PI / 2; headTop.position.y = Y0 + mm(G.head); woodBits.push(headTop); }
+  G.beamXs.forEach((bx) => {
+    const span = mm(G.roof.y1 - G.roof.y0), len = span / Math.cos(pitch);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(mm(200), 0.008), Math.max(mm(240), 0.01), len), woodM);
+    const [lx] = H(bx, 0); mesh.position.set(lx, Y0 + mm(soffitAt(0)) + mm(120), 0); mesh.rotation.x = pitch; woodBits.push(mesh);
+  });
+  G.purlinYs.forEach((py) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(mm(G.roof.x1 - G.roof.x0), Math.max(mm(200), 0.008), Math.max(mm(150), 0.007)), woodM);
+    const [, lz] = H(0, py);
+    mesh.position.set(mm((G.roof.x0 + G.roof.x1) / 2), Y0 + mm(soffitAt(py)) + mm(240 + 100), lz); woodBits.push(mesh);
+  });
+  const braceLen = mm(1400), braceSec = Math.max(mm(100), 0.006);
+  G.braces.forEach(([hx, hy, dir, side]) => {
+    const [lx, lz] = H(hx, hy);
+    const alongX = dir === 'EW' ? side : 0, alongY = dir === 'NS' ? side : 0;
+    const [dx, dz] = H(alongX, alongY);
+    const lenH = Math.hypot(dx, dz) || 1;
+    const ux = dx / lenH, uz = dz / lenH;
+    const midH = braceLen / Math.SQRT2 / 2;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(braceSec, braceLen, braceSec), woodM);
+    m.position.set(lx + ux * midH, Y0 + mm(soffitAt(hy)) - midH, lz + uz * midH);
+    m.rotation.x = alongY ? side * Math.PI / 4 : 0;
+    m.rotation.z = alongX ? -side * Math.PI / 4 : 0;
+    woodBits.push(m);
+  });
+  house.add(merge(woodBits, woodM));
+
+  const cobM = mat(0xe2cfac, { side: THREE.DoubleSide, roughness: 0.95, emissive: 0x4a3620, emissiveIntensity: 0.35 });
+  const wallH = mm(G.head - G.plinth.h);
+  const doorHalf = (1900 / 2) / 5000;
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, wallH, 32, 1, true, doorHalf, Math.PI * 2 - 2 * doorHalf), cobM);
+  wall.position.y = Y0 + ph + wallH / 2; house.add(wall);
+  const glassM = mat(0x1d2a38, { roughness: 0.2, metalness: 0.3, emissive: 0x6b4a22, emissiveIntensity: 0.45 });
+  const winA = [-0.9, -0.3, 0.5, 1.9, 2.6, 3.6, 4.4];
+  const winBits = winA.map((a) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(mm(80), 0.006), mm(1900), mm(1000)), glassM);
+    m.position.set(Math.cos(a) * (R + 0.003), Y0 + mm(580 + 950), -Math.sin(a) * (R + 0.003)); m.rotation.y = a; return m;
+  });
+  house.add(merge(winBits, glassM));
+  const door = new THREE.Mesh(new THREE.BoxGeometry(Math.max(mm(80), 0.006), mm(2490), mm(1900)), mat(0x6b4426));
+  const da = -Math.PI / 2;
+  door.position.set(Math.cos(da) * (R + 0.004), Y0 + mm(400 + 1245), -Math.sin(da) * (R + 0.004)); door.rotation.y = da; house.add(door);
+
+  const roofM = mat(0x4a8a52, { roughness: 0.55, emissive: 0x1a3318, emissiveIntensity: 0.15 });
+  const roofUnder = mat(0x6b5340);
+  const rw = mm(G.roof.x1 - G.roof.x0), rd = mm(G.roof.y1 - G.roof.y0) / Math.cos(pitch);
+  const roofY = Y0 + mm(soffitAt(0)) + mm(240 + 200 + 90);
+  const roofX = mm((G.roof.x0 + G.roof.x1) / 2);
+  const roofTop = new THREE.Mesh(new THREE.BoxGeometry(rw, Math.max(mm(180), 0.01), rd), roofM);
+  roofTop.rotation.x = pitch; roofTop.position.set(roofX, roofY, 0); house.add(roofTop);
+  const roofSoft = new THREE.Mesh(new THREE.BoxGeometry(rw - mm(200), mm(20), rd - mm(200)), roofUnder);
+  roofSoft.rotation.x = pitch; roofSoft.position.set(roofX, roofY - mm(100), 0); house.add(roofSoft);
+
+  // solar panels on the 7° roof
+  const panelM = mat(0x1a2744, { metalness: 0.65, roughness: 0.22, emissive: 0x0a1530, emissiveIntensity: 0.25 });
+  const panelBits = [];
+  const lift = mm(180) / 2 + mm(22);
+  // 2x2 array on the lower (south) half of the mono-pitch roof
+  [[-2800, -4200], [800, -4200], [-2800, -2400], [800, -2400]].forEach(([hx, hy]) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(mm(3000), mm(28), mm(1400)), panelM);
+    const [lx, lz] = H(hx, hy);
+    const y = Y0 + mm(soffitAt(hy)) + mm(240 + 200 + 90) + lift * Math.cos(pitch);
+    m.position.set(lx, y, lz); m.rotation.x = pitch; panelBits.push(m);
+  });
+  house.add(merge(panelBits, panelM));
+
+  // low-poly forest (two instanced meshes: trunks + crowns)
+  const trees = [
+    [-0.52, -0.28, 0.85], [-0.62, -0.10, 1.05], [-0.48, 0.08, 0.72],
+    [-0.70, 0.02, 0.95], [-0.38, -0.22, 0.60], [-0.58, 0.22, 0.80],
+    [-0.30, 0.16, 0.55], [-0.74, -0.18, 0.70], [-0.44, 0.32, 0.48],
+    [-0.66, 0.30, 0.62], [-0.36, -0.36, 0.50], [-0.80, 0.12, 0.88]
+  ];
+  const trunkIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.018, 0.16, 6), M.bark || mat(0x5b4636), trees.length);
+  const crownIM = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.20, 6), M.leafDark || mat(0x2f6b46, { roughness: 1, emissive: 0x10301c, emissiveIntensity: 0.4 }), trees.length);
+  const m4 = new THREE.Matrix4(), qid = new THREE.Quaternion(), vp = new THREE.Vector3(), vs = new THREE.Vector3();
+  trees.forEach(([x, z, s], i) => {
+    const th = 0.16 * s;
+    m4.compose(vp.set(x, 0.055 + th / 2, z), qid.identity(), vs.set(s, s, s)); trunkIM.setMatrixAt(i, m4);
+    m4.compose(vp.set(x, 0.055 + th + 0.09 * s, z), qid.identity(), vs.set(s, s, s)); crownIM.setMatrixAt(i, m4);
+  });
+  trunkIM.instanceMatrix.needsUpdate = true; crownIM.instanceMatrix.needsUpdate = true;
+  spin.add(trunkIM, crownIM);
+
+  // display lamp on the table (fixed, not spinning) + soft spotlight
+  // lamp on the wall / lobby corner, so a zoom from the glass does not look through the shade
+  const arm = new THREE.Group(); arm.position.set(-0.78, 0, 0.50); root.add(arm);
+  const dark = M.char || mat(0x3a2a1c);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.42, 8), dark); post.position.y = 0.21; arm.add(post);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.46, 8), dark); boom.rotation.z = -Math.PI / 2.3; boom.position.set(0.18, 0.44, -0.08); arm.add(boom);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.11, 12, 1, true), M.orange || mat(0xc46835, { side: THREE.DoubleSide }));
+  shade.position.set(0.36, 0.36, -0.14); shade.rotation.x = 0.55; shade.rotation.z = -0.35; arm.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), M.light || mat(0xfff1d0, { emissive: 0xfff1d0, emissiveIntensity: 1 }));
+  bulb.position.set(0.34, 0.33, -0.12); arm.add(bulb);
+  const spot = new THREE.SpotLight(0xfff0d2, 2.0, 3.4, 0.62, 0.55, 1);
+  spot.position.set(0.34, 0.38, -0.12); arm.add(spot);
+  spot.target.position.set(0.78, 0.12, -0.50); arm.add(spot.target);
+
+  if (tickers) tickers.push((dt, t) => {
+    spin.rotation.y += dt * 0.10;
+    spot.intensity = 1.75 + 0.35 * Math.sin((t || 0) * 0.65);
+  });
+
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.85, 1.28), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 0.42; root.add(hit); pick(hit, 'maquette', 0);
+  view('maquette', new THREE.Vector3(TX, TY + 0.22, TZ), new THREE.Vector3(1, 0.22, 0.12), { w: 1.9, h: 0.9 }, { minD: 2.35 });
+  // no i-marker: zoom sits close, and a distance-scaled sprite would cover the model
+  blobAt(TX, TZ, 2.4, 1.9);
+  return { root, spin };
+}

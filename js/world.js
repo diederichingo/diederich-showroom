@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.9';
-import { buildPieces } from './rooms/builders.js?v=0.7.9';
-import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.9';
-import * as Art from './art.js?v=0.7.9';
-import * as Look from './look.js?v=0.7.9';
-import { buildNursery } from './nursery.js?v=0.7.9';
-import { buildMiniPlaza } from './mini.js?v=0.7.9';
-import { installDoors } from './doors.js?v=0.7.9';
-import { buildDaysRoom } from './days-room.js?v=0.7.9';
-import { createRoundhouseHall } from './rooms/roundhouse-build.js?v=0.7.9';
-import { batchStatic } from './perf.js?v=0.7.9';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.9';
+import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.7.9.1';
+import { buildPieces } from './rooms/builders.js?v=0.7.9.1';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.7.9.1';
+import * as Art from './art.js?v=0.7.9.1';
+import * as Look from './look.js?v=0.7.9.1';
+import { buildNursery } from './nursery.js?v=0.7.9.1';
+import { buildMiniPlaza } from './mini.js?v=0.7.9.1';
+import { installDoors } from './doors.js?v=0.7.9.1';
+import { buildDaysRoom } from './days-room.js?v=0.7.9.1';
+import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.7.9.1';
+import { batchStatic } from './perf.js?v=0.7.9.1';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.9.1';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -941,6 +941,8 @@ export function buildWorld(renderer) {
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
     });
   }
+  // v0.7.9.1: architectural model display on the empty table by The idea board (look only)
+  createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
   // v0.6.2 contact shadows in the yard and under the 365 Days stations (their content stays untouched)
   blobAt(31.5, -33.5, 4.2, 4.2); blobAt(40, -30, 1.6, 5.4); blobAt(26, -38, 7.6, 5.6); blobAt(36, -39, 4.2, 3.6);
   [[10.45, -4.25], [12.85, -4.2], [15.35, -4.28], [19.45, -7.85], [19.5, -5.5], [18.9, -8.9], [17.15, -8.75], [11.2, -8.55], [12.35, -8.55]].forEach(([x, z]) => blobAt(x, z, 1.5, 1.3));

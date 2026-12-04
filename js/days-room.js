@@ -1,6 +1,6 @@
 // v0.5.0 365 Days room: walkable 3D of the live site. Data from js/days-data.js (public snapshot).
 import * as THREE from 'three';
-import { SNAPSHOT, UI, PILLAR_ORDER, STATUS_COL, dayPillText, journeyState, catLabel, stLabel, pillarCounts, journeyByCategory, itemsIn } from './days-data.js?v=0.7.9';
+import { SNAPSHOT, UI, PILLAR_ORDER, STATUS_COL, dayPillText, journeyState, catLabel, stLabel, pillarCounts, journeyByCategory, itemsIn } from './days-data.js?v=0.7.9.1';
 const NAVY = 0x102536, GOLD = 0xb3944f, PAPER = 0xeee5cd, INK = 0x283025;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 

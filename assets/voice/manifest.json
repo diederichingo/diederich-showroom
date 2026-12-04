@@ -1,5 +1,5 @@
 {
-  "version": "0.7.8",
+  "version": "0.7.9.1",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -1744,8 +1744,8 @@
     {
       "id": "rh-step-6-finished",
       "location": "data/rooms/hall.json",
-      "en": "And last, the roof slides on. The house is finished. At the table, you can walk inside.",
-      "pt": "E só no fim o telhado encosta. A casa está acabada. Na mesa de desenho, pode entrar lá dentro.",
+      "en": "And last, the roof slides on. The house is finished. At the drawing board, you can walk inside.",
+      "pt": "E só no fim o telhado encosta. A casa está acabada. Na prancheta de desenho, pode entrar lá dentro.",
       "files": {
         "en": "assets/voice/en/rh-step-6-finished.mp3",
         "pt": "assets/voice/pt/rh-step-6-finished.mp3"

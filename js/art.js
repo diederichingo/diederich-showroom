@@ -83,19 +83,85 @@ function sheetBase(title) {
   x.strokeStyle = '#444'; x.lineWidth = 4; x.strokeRect(24, 24, 852, 1152);
   x.fillStyle = CHAR; x.font = '700 54px sans-serif'; x.fillText(title, 56, 104);
   x.fillStyle = COPPER; x.fillRect(56, 124, 220, 6);
-  x.fillStyle = '#777'; x.font = '24px sans-serif'; x.fillText('Casa Exemplo (fictícia) · generic sample', 56, 1148);
+  x.fillStyle = '#777'; x.font = '24px sans-serif'; x.fillText('Projeto casa redonda · Roundhouse project', 56, 1148);
   return [c, x];
 }
+// Same members as assets/roundhouse/data/geometry.json (mm, +x east, +y north). Anonymous project.
+const RH = {
+  R: 5000, plinth: 400, head: 2655,
+  posts: [[-5000, -6000], [5000, -6000], [-5000, 6000], [5000, 6000], [0, -5000], [5000, 0], [0, 5000], [-5000, 0], [0, 0]],
+  ext: [[9000, -6000], [9000, 0], [9000, 6000]],
+  beamXs: [-5000, 0, 5000, 9000],
+  roof: { x0: -6000, x1: 10500, y0: -6200, y1: 6200 }, tan: 0.1227845609029046,
+};
+const soffit = (y) => 2127.215 + (y + 6000) * RH.tan;
 export function sheetPlan() {
   const [c, x] = sheetBase('PLANTA · PLAN');
-  x.strokeStyle = '#333'; x.lineWidth = 8; x.strokeRect(100, 220, 700, 520); x.lineWidth = 4;
-  x.beginPath(); x.moveTo(420, 220); x.lineTo(420, 480); x.moveTo(100, 480); x.lineTo(420, 480); x.moveTo(420, 600); x.lineTo(800, 600); x.stroke();
-  x.fillStyle = '#fff'; x.fillRect(220, 214, 120, 14); x.fillRect(580, 734, 140, 14);
-  x.fillStyle = '#333'; x.font = '28px sans-serif'; x.fillText('Sala 6.80 × 4.20', 160, 360); x.fillText('Quarto', 470, 350); x.fillText('Cozinha', 130, 560); x.fillText('WC', 470, 680);
-  x.strokeStyle = '#b4693a'; x.lineWidth = 3; x.beginPath(); x.moveTo(100, 790); x.lineTo(800, 790); x.moveTo(100, 780); x.lineTo(100, 800); x.moveTo(800, 780); x.lineTo(800, 800); x.stroke();
-  x.fillStyle = '#b4693a'; x.fillText('7 000', 410, 830);
-  x.strokeStyle = '#999'; x.lineWidth = 2; x.setLineDash([10, 8]); x.strokeRect(100, 900, 700, 200); x.setLineDash([]); x.fillStyle = '#777'; x.fillText('Alçado / Elevation', 120, 960);
-  x.fillStyle = '#ddd'; x.fillRect(140, 1010, 620, 70); x.beginPath(); x.moveTo(110, 1010); x.lineTo(450, 940); x.lineTo(790, 1010); x.fillStyle = '#c9c0ad'; x.fill();
+  const cx = 450, cy = 620, s = 620 / 16500;
+  const P = (hx, hy) => [cx + hx * s, cy - hy * s];
+  x.setLineDash([10, 7]); x.strokeStyle = '#7a8494'; x.lineWidth = 2;
+  const [ax, ay] = P(RH.roof.x0, RH.roof.y1), [bx, by] = P(RH.roof.x1, RH.roof.y0);
+  x.strokeRect(ax, ay, bx - ax, by - ay);
+  RH.beamXs.forEach((bxm) => { const [p, q] = P(bxm, RH.roof.y1), [, r] = P(bxm, RH.roof.y0); x.beginPath(); x.moveTo(p, q); x.lineTo(p, r); x.stroke(); });
+  x.setLineDash([]);
+  x.strokeStyle = '#8a8373'; x.lineWidth = Math.max(8, RH.plinth * s); x.beginPath(); x.arc(cx, cy, RH.R * s, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = CHAR; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, RH.R * s, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = CHAR; const pw = 10;
+  [...RH.posts, ...RH.ext].forEach(([hx, hy]) => { const [p, q] = P(hx, hy); x.fillRect(p - pw / 2, q - pw / 2, pw, pw); });
+  x.strokeStyle = COPPER; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + RH.R * s, cy); x.stroke();
+  x.fillStyle = COPPER; x.beginPath(); x.arc(cx, cy, 4, 0, Math.PI * 2); x.fill();
+  x.fillStyle = CHAR; x.font = '600 26px sans-serif'; x.fillText('Parede redonda · Round wall', cx - 80, cy + RH.R * s + 48);
+  x.strokeStyle = CHAR; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(120, 220); x.lineTo(120, 170); x.stroke();
+  x.beginPath(); x.moveTo(112, 182); x.lineTo(120, 170); x.lineTo(128, 182); x.stroke();
+  x.font = '700 26px sans-serif'; x.textAlign = 'center'; x.fillText('N', 120, 162); x.textAlign = 'left';
+  return c;
+}
+export function sheetCut() {
+  const [c, x] = sheetBase('ALÇADO · ELEVATION');
+  const e0 = 80, gy = 980, es = 740 / 12400;
+  const E = (hy, z) => [e0 + (hy + 6200) * es, gy - z * es];
+  x.fillStyle = CHAR; x.font = '600 28px sans-serif'; x.fillText('Alçado nascente · East elevation', 56, 200);
+  x.strokeStyle = CHAR; x.lineWidth = 2; x.beginPath(); x.moveTo(e0 - 10, gy); x.lineTo(e0 + 12400 * es + 10, gy); x.stroke();
+  x.fillStyle = '#c9c0ad';
+  { const [p, q] = E(-RH.R, RH.plinth), [r] = E(RH.R, 0); x.fillRect(p, q, r - p, RH.plinth * es); x.strokeStyle = CHAR; x.lineWidth = 1.5; x.strokeRect(p, q, r - p, RH.plinth * es); }
+  x.fillStyle = 'rgba(210, 186, 150, 0.9)';
+  { const [p, q] = E(-RH.R, RH.head), [r, t] = E(RH.R, RH.plinth); x.fillRect(p, q, r - p, t - q); x.strokeStyle = CHAR; x.strokeRect(p, q, r - p, t - q); }
+  x.strokeStyle = CHAR; x.lineWidth = 4;
+  [[-6000, 2127], [-5000, 2250], [0, 3044], [5000, 3478], [6000, 3601]].forEach(([hy, z]) => {
+    const [p, q] = E(hy, z), [, r] = E(hy, 0); x.beginPath(); x.moveTo(p, q); x.lineTo(p, r); x.stroke();
+  });
+  x.lineWidth = 5; x.beginPath();
+  { const [p, q] = E(-6200, 2127 - 60), [r, t] = E(6200, 3601 + 80); x.moveTo(p, q); x.lineTo(r, t); }
+  x.stroke();
+  x.fillStyle = 'rgba(70, 130, 80, 0.4)';
+  x.beginPath();
+  { const [p, q] = E(-6200, 2127 - 60), [r, t] = E(6200, 3601 + 80); x.moveTo(p, q); x.lineTo(r, t); x.lineTo(r, t - 16); x.lineTo(p, q - 16); }
+  x.closePath(); x.fill();
+  x.fillStyle = CHAR; x.font = '600 26px sans-serif';
+  x.fillText('7°', E(200, 3300)[0], E(200, 3300)[1] - 12);
+  return c;
+}
+export function sheetMat() {
+  const [c, x] = sheetBase('ESTRUTURA · FRAME');
+  x.fillStyle = CHAR; x.font = '600 26px sans-serif';
+  x.fillText('Postes, vigas e madres · Posts, beams and purlins', 56, 200);
+  const cx = 450, cy = 640, s = 560 / 16500;
+  const P = (hx, hy) => [cx + hx * s, cy - hy * s];
+  x.strokeStyle = '#c9c0ad'; x.lineWidth = 10; x.beginPath(); x.arc(cx, cy, RH.R * s, 0, Math.PI * 2); x.stroke();
+  x.setLineDash([8, 6]); x.strokeStyle = '#7a8494'; x.lineWidth = 2;
+  const [ax, ay] = P(RH.roof.x0, RH.roof.y1), [bx, by] = P(RH.roof.x1, RH.roof.y0);
+  x.strokeRect(ax, ay, bx - ax, by - ay); x.setLineDash([]);
+  x.strokeStyle = COPPER; x.lineWidth = 5;
+  RH.beamXs.forEach((bxm) => { const [p, q] = P(bxm, RH.roof.y1), [, r] = P(bxm, RH.roof.y0); x.beginPath(); x.moveTo(p, q); x.lineTo(p, r); x.stroke(); });
+  x.fillStyle = CHAR;
+  [...RH.posts, ...RH.ext].forEach(([hx, hy]) => { const [p, q] = P(hx, hy); x.fillRect(p - 7, q - 7, 14, 14); });
+  const legend = [['#2f3236', 'Postes · Posts'], [COPPER, 'Vigas · Beams'], ['#7a8494', 'Cobertura · Roof outline']];
+  legend.forEach((row, i) => {
+    const y = 1020 + i * 36;
+    x.fillStyle = row[0]; x.fillRect(56, y - 16, 28, 16);
+    x.fillStyle = CHAR; x.font = '500 24px sans-serif'; x.fillText(row[1], 100, y);
+  });
   return c;
 }
 function table(x, rows, y0, cols, rowH) {
@@ -105,17 +171,6 @@ function table(x, rows, y0, cols, rowH) {
     x.fillStyle = i === 0 ? CHAR : '#333'; r.forEach((cell, j) => { x.font = (i === 0 ? '700 ' : '') + '28px sans-serif'; x.fillText(cell, cols[j], y); });
   });
 }
-export function sheetCut() {
-  const [c, x] = sheetBase('LISTA DE CORTE · CUT LIST');
-  table(x, [['Marca', 'Secção', 'Comp.', 'Qtd'], ['P-01', '140×140', '2 900', '4'], ['V-01', '80×200', '4 200', '6'], ['V-02', '80×200', '3 600', '4'], ['T-01', '60×140', '3 000', '12'], ['T-02', '60×140', '2 400', '12'], ['C-01', '50×100', '2 200', '8'], ['R-01', '40×60', '3 000', '22'], ['R-02', '40×60', '1 800', '14']], 210, [76, 250, 520, 720], 86);
-  return c;
-}
-export function sheetMat() {
-  const [c, x] = sheetBase('MATERIAIS · MATERIALS');
-  table(x, [['Item', 'Qtd', 'Un.'], ['Pinho tratado', '3.4', 'm³'], ['Parafusos inox 6×120', '320', 'un'], ['Cantoneiras', '48', 'un'], ['Telha', '186', 'm²'], ['Isolamento 120', '110', 'm²'], ['Tela de sub-telha', '124', 'm²'], ['Cola de pavimento', '12', 'kg'], ['Betão C20', '4.5', 'm³']], 210, [76, 560, 720], 86);
-  return c;
-}
-
 export function diggerPic() {
   const [c, x] = mk(1280, 900);
   const g = x.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, '#9ec2de'); g.addColorStop(1, '#eaf0e0'); x.fillStyle = g; x.fillRect(0, 0, 1280, 900);
@@ -309,8 +364,28 @@ export function plainSign(text, sub, bg = '#2b2e31', fg = '#e7c9a8') {
 }
 export function storyboard(i) {
   const [c, x] = mk(640, 400); const g = x.createLinearGradient(0, 0, 0, 400); const pal = [['#7fb2e0', '#e8f1f8'], ['#e8a265', '#f6dcae'], ['#27345a', '#d98a5e'], ['#0e1428', '#2c3558']][i % 4]; g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]); x.fillStyle = g; x.fillRect(0, 0, 640, 400);
-  x.fillStyle = '#3d4b3a'; x.fillRect(0, 300, 640, 100); x.save(); x.translate(120 + i * 30, 170); x.scale(1.05, 1.05); x.fillStyle = '#ddd5c4'; x.fillRect(0, 40, 300, 90); x.fillStyle = '#5a4636'; x.beginPath(); x.moveTo(-15, 40); x.lineTo(150, -20); x.lineTo(315, 40); x.fill(); x.fillStyle = i > 1 ? '#ffd27a' : '#9fb4c4'; [30, 130, 230].forEach((wx) => x.fillRect(wx, 62, 44, 42)); x.restore();
+  x.fillStyle = '#3d4b3a'; x.fillRect(0, 300, 640, 100);
+  x.save(); x.translate(200, 210); x.scale(1.15, 1.15);
+  drawRhIcon(x, i);
+  x.restore();
   x.strokeStyle = '#fff'; x.lineWidth = 5; x.strokeRect(6, 6, 628, 388); x.fillStyle = '#fff'; x.font = '600 28px sans-serif'; x.fillText('Shot ' + (i + 1), 24, 44); return c;
+}
+function drawRhIcon(x, stage) {
+  // 7° mono-pitch roof over a round wall; stage 0 pad, 1 posts, 2 walls open, 3 roof on
+  x.strokeStyle = '#6b5340'; x.lineWidth = 10; x.beginPath(); x.ellipse(0, 40, 120, 36, 0, 0, Math.PI * 2); x.stroke();
+  if (stage >= 1) {
+    x.fillStyle = '#8b5a32';
+    [[-90, 20], [90, 20], [-70, -10], [110, -10], [0, 40], [40, 8], [-40, 8]].forEach(([px, pz]) => { x.fillRect(px - 5, pz - 70, 10, 70); });
+  }
+  if (stage >= 2) {
+    x.fillStyle = 'rgba(226, 207, 172, 0.92)'; x.beginPath(); x.ellipse(0, 10, 100, 30, 0, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(0, -55, 100, 28, 0, 0, Math.PI * 2); x.fill();
+    x.fillRect(-100, -55, 200, 65);
+    x.fillStyle = '#1d2a38'; [-60, -10, 50].forEach((wx) => x.fillRect(wx, -30, 22, 28));
+  }
+  if (stage >= 3) {
+    x.fillStyle = '#4a8a52'; x.beginPath(); x.moveTo(-140, 8); x.lineTo(160, -70); x.lineTo(160, -54); x.lineTo(-140, 24); x.closePath(); x.fill();
+  }
 }
 export function sketchTex(kind) {
   const [c, x] = mk(256, 256); x.fillStyle = '#fbf8ef'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#46536a'; x.lineWidth = 3; x.lineCap = 'round';
@@ -343,7 +418,7 @@ export function pavingTex() {
   const id = x.getImageData(0, 0, 256, 256); for (let i = 0; i < id.data.length; i += 4) { const n = (Math.random() - 0.5) * 14; id.data[i] += n; id.data[i + 1] += n; id.data[i + 2] += n; } x.putImageData(id, 0, 0);
   x.strokeStyle = 'rgba(8,12,20,.55)'; x.lineWidth = 3; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(256, i * 64); x.stroke(); x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, 256); x.stroke(); } return c;
 }
-// looping animation shown on the Animation-room screen (fictional house, light slides day -> night)
+// looping animation on the hall wall: the Roundhouse project, light slides day -> night
 export function drawAnimFrame(c, t) {
   const x = c.getContext('2d'), W = c.width, H = c.height, ph = (t % 14) / 14; // 0..1
   const d = Math.max(0, Math.min(1, ph < 0.5 ? ph * 2 : 2 - ph * 2)); // 0 day -> 1 night -> 0
@@ -352,9 +427,18 @@ export function drawAnimFrame(c, t) {
   const g = x.createLinearGradient(0, 0, 0, H * 0.7); g.addColorStop(0, top); g.addColorStop(1, bot); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = `rgb(${mix(90, 24, d)},${mix(120, 34, d)},${mix(80, 30, d)})`; x.fillRect(0, H * 0.68, W, H * 0.32);
   const sx = W * (0.1 + ph * 0.8), sy = H * (0.55 - Math.sin(ph * Math.PI) * 0.45); x.fillStyle = d < 0.7 ? '#ffe9a8' : '#dfe6ff'; x.beginPath(); x.arc(sx, sy, 26, 0, 7); x.fill();
-  const orbit = Math.sin(t * 0.5) * 0.18; x.save(); x.translate(W * (0.5 + orbit * 0.4), H * 0.55); const sc = 1 + orbit * 0.5; x.scale(sc, sc);
-  x.fillStyle = `rgb(${mix(225, 90, d)},${mix(218, 85, d)},${mix(200, 90, d)})`; x.fillRect(-150, 0, 300, 100); x.fillStyle = `rgb(${mix(95, 40, d)},${mix(72, 34, d)},${mix(55, 30, d)})`; x.beginPath(); x.moveTo(-170, 0); x.lineTo(0, -70); x.lineTo(170, 0); x.fill();
-  x.fillStyle = d > 0.35 ? '#ffd27a' : '#9fb4c4'; [-110, -20, 70].forEach((wx) => x.fillRect(wx, 28, 44, 44)); x.restore();
+  const orbit = Math.sin(t * 0.5) * 0.18; x.save(); x.translate(W * (0.5 + orbit * 0.4), H * 0.58); const sc = 1 + orbit * 0.45; x.scale(sc, sc);
+  // round wall + 7° roof (not the old rectangular gable house)
+  x.fillStyle = `rgb(${mix(180, 80, d)},${mix(160, 70, d)},${mix(130, 60, d)})`;
+  x.beginPath(); x.ellipse(0, 20, 130, 40, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = `rgb(${mix(226, 140, d)},${mix(207, 125, d)},${mix(172, 110, d)})`;
+  x.beginPath(); x.ellipse(0, -70, 120, 36, 0, 0, Math.PI * 2); x.fill();
+  x.fillRect(-120, -70, 240, 90);
+  x.fillStyle = d > 0.35 ? '#ffd27a' : '#1d2a38';
+  [-70, -10, 60].forEach((wx) => x.fillRect(wx, -40, 28, 36));
+  x.fillStyle = `rgb(${mix(74, 30, d)},${mix(138, 70, d)},${mix(82, 40, d)})`;
+  x.beginPath(); x.moveTo(-170, 10); x.lineTo(190, -95); x.lineTo(190, -78); x.lineTo(-170, 26); x.closePath(); x.fill();
+  x.restore();
 }
 // v0.3 facade sign: name (never translated) and slogan, light lettering for the dusk glass
 export function drawFacadeSign(c, name, slogan) {

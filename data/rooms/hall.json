@@ -96,11 +96,11 @@
       "t": 40.2,
       "id": "rh-step-6-finished",
       "draftPT": true,
-      "en": "And last, the roof slides on. The house is finished. At the table, you can walk inside.",
-      "pt": "E só no fim o telhado encosta. A casa está acabada. Na mesa de desenho, pode entrar lá dentro.",
+      "en": "And last, the roof slides on. The house is finished. At the drawing board, you can walk inside.",
+      "pt": "E só no fim o telhado encosta. A casa está acabada. Na prancheta de desenho, pode entrar lá dentro.",
       "audioSec": {
-        "en": 9.46,
-        "pt": 8.81
+        "en": 9.91,
+        "pt": 8.93
       }
     }
   ],
@@ -127,7 +127,7 @@
                 "ul": [
                   "**The idea**: the first wall, where every project starts.",
                   "**Measuring**: on site, or from the client's existing technical drawings.",
-                  "**The drafting table**: the Roundhouse project, a project I'm working on now. Tap the drawing to walk inside it in 3D.",
+                  "**The drawing board**: the Roundhouse project, a project I'm working on now. Tap the drawing to walk inside it in 3D.",
                   "**Plans and 3D**: drawings, still views and the animation on the walls.",
                   "**The built house**: the last wall, with photos to come."
                 ]
@@ -138,7 +138,7 @@
                 "ul": [
                   "**A ideia**: a primeira parede, onde cada projeto começa.",
                   "**Medir**: no terreno, ou a partir dos desenhos técnicos que o cliente já tem.",
-                  "**A mesa de desenho**: o Projeto casa redonda, um projeto em curso. Toque no desenho para entrar nele em 3D.",
+                  "**A prancheta de desenho**: o Projeto casa redonda, um projeto em curso. Toque no desenho para entrar nele em 3D.",
                   "**Planos e 3D**: desenhos, imagens e a animação nas paredes.",
                   "**A casa construída**: a última parede, com fotografias em breve."
                 ]
@@ -147,6 +147,18 @@
           }
         }
       ],
+      "visuals": []
+    },
+    "maquette": {
+      "title": {
+        "en": "How it will look",
+        "pt": "Como vai ficar"
+      },
+      "short": {
+        "en": "A model of the finished Roundhouse project in its landscape.",
+        "pt": "Uma maquete do Projeto casa redonda acabado, na sua paisagem."
+      },
+      "sections": [],
       "visuals": []
     }
   },
@@ -191,8 +203,8 @@
     },
     {
       "id": "rh-step-6-finished",
-      "en": "And last, the roof slides on. The house is finished. At the table, you can walk inside.",
-      "pt": "E só no fim o telhado encosta. A casa está acabada. Na mesa de desenho, pode entrar lá dentro."
+      "en": "And last, the roof slides on. The house is finished. At the drawing board, you can walk inside.",
+      "pt": "E só no fim o telhado encosta. A casa está acabada. Na prancheta de desenho, pode entrar lá dentro."
     }
   ]
 }
