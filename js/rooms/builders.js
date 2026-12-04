@@ -1,7 +1,7 @@
 // v0.7 data-driven room pieces. A room's "pieces" in data/rooms/<id>.json become wall panels, labelled photo placeholders,
 // browser frames and simple furniture, with no room-specific JavaScript. Coordinates are world metres (x, y, z).
 import * as THREE from 'three';
-import { PAINTERS } from './art2.js?v=0.7.4';
+import { PAINTERS } from './art2.js?v=0.7.5';
 const MATS = { copper: 'copper', timber: 'timberDark', char: 'charInt', steel: 'steel', oak: 'oakTop', white: 'whiteInt', stone: 'stone', paper: 'paper', light: 'timberLight' };
 export function buildPieces(ctx, room) {
   const { scene, M, frame, view, marker, colBox, blobAt, tex, langDraw, rb } = ctx; const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -26,6 +26,12 @@ export function buildPieces(ctx, room) {
       if (p.col) colBox((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0); if (p.blob) blobAt((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) * 1.3, (z1 - z0) * 1.3);
     } else if (p.type === 'plant') {
       const g = new THREE.Group(); g.position.set(p.pos[0], 0, p.pos[2]); scene.add(g); const s = p.s || 1;
+      if (p.tree) {   // v0.7.5: planted in the ground (food-forest edge): trunk + one or two crowns, no pot
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * s, 0.1 * s, 1.4 * s, 7), M.bark || M.timberDark); tr.position.y = 0.7 * s; g.add(tr);
+        const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75 * s, 1), M.leafDark || M.leaf); cr.position.y = 1.75 * s; cr.scale.set(1, 0.85, 1); cr.rotation.y = p.pos[0]; g.add(cr);
+        colBox(p.pos[0], p.pos[2], 0.4 * s, 0.4 * s); blobAt(p.pos[0], p.pos[2], 1.6 * s, 1.6 * s); continue;
+      }
+      if (p.shrub) { const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4 * s, 1), M.boxwood || M.leaf); cr.position.y = 0.3 * s; cr.scale.set(1.2, 0.8, 1.2); g.add(cr); blobAt(p.pos[0], p.pos[2], 1.0 * s, 1.0 * s); continue; }
       const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.22 * s, 0.5 * s, 16), M.copper); pot.position.y = 0.25 * s; g.add(pot);
       const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45 * s, 1), M.leaf || M.boxwood); crown.position.y = 0.85 * s; crown.scale.y = 1.25; g.add(crown);
       colBox(p.pos[0], p.pos[2], 0.6 * s, 0.6 * s); blobAt(p.pos[0], p.pos[2], 0.9 * s, 0.9 * s);

@@ -1,5 +1,5 @@
 {
-  "version": "0.7.4",
+  "version": "0.7.5",
   "engine": "edge-tts",
   "voices": {
     "pt": "pt-PT-DuarteNeural",
@@ -1676,6 +1676,62 @@
       "tom": {
         "en": "assets/voice/tom/en/journey-arrive-measure.mp3",
         "pt": "assets/voice/tom/pt/journey-arrive-measure.mp3"
+      }
+    },
+    {
+      "id": "nature-01-sign",
+      "location": "data/rooms/nursery.json",
+      "en": "The middle of the building is nature: the nursery, the edge of a food forest, water and Abundia.",
+      "pt": "O meio do edifício é natureza: o viveiro, a orla de uma floresta comestível, a água e Abundia.",
+      "files": {
+        "en": "assets/voice/en/nature-01-sign.mp3",
+        "pt": "assets/voice/pt/nature-01-sign.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nature-01-sign.mp3",
+        "pt": "assets/voice/tom/pt/nature-01-sign.mp3"
+      }
+    },
+    {
+      "id": "nature-02-questions",
+      "location": "data/rooms/nursery.json",
+      "en": "Six questions before I buy anything. Can I grow this? Can I make it? Can I repair it? Can I preserve it? Can I find it locally? Can I exchange it with someone?",
+      "pt": "Seis perguntas antes de comprar seja o que for. Posso cultivar isto? Posso fazê-lo? Posso repará-lo? Posso conservá-lo? Posso encontrá-lo cá perto? Posso trocá-lo com alguém?",
+      "files": {
+        "en": "assets/voice/en/nature-02-questions.mp3",
+        "pt": "assets/voice/pt/nature-02-questions.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nature-02-questions.mp3",
+        "pt": "assets/voice/tom/pt/nature-02-questions.mp3"
+      }
+    },
+    {
+      "id": "nature-03-forest",
+      "location": "data/rooms/nursery.json",
+      "en": "The edge of a food forest: tall trees, fruit trees and useful plants below, so more can be harvested nearby.",
+      "pt": "A orla de uma floresta comestível: árvores altas, árvores de fruto e plantas úteis por baixo, para se colher mais perto de casa.",
+      "files": {
+        "en": "assets/voice/en/nature-03-forest.mp3",
+        "pt": "assets/voice/pt/nature-03-forest.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nature-03-forest.mp3",
+        "pt": "assets/voice/tom/pt/nature-03-forest.mp3"
+      }
+    },
+    {
+      "id": "nature-04-fountain",
+      "location": "data/rooms/nursery.json",
+      "en": "My land is traditionally called The Fountain, for its relationship with water. I plan a copper spiral for living water. It is planned, not built yet.",
+      "pt": "O meu terreno chama-se tradicionalmente A Fonte, pela sua relação com a água. Planeio uma espiral de cobre para água viva. Está planeada, ainda não construída.",
+      "files": {
+        "en": "assets/voice/en/nature-04-fountain.mp3",
+        "pt": "assets/voice/pt/nature-04-fountain.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/nature-04-fountain.mp3",
+        "pt": "assets/voice/tom/pt/nature-04-fountain.mp3"
       }
     },
     {

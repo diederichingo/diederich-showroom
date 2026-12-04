@@ -80,6 +80,7 @@ export function banner(c, d, L) {
   x.fillStyle = P.bg; x.fillRect(0, 0, W, H); x.fillStyle = P.acc; x.fillRect(0, H - H * 0.06, W, H * 0.06);
   x.textAlign = 'center'; x.fillStyle = P.fg; const t = T(d.title, L); const s = fitFont(x, t, W * 0.92, Math.round(H * 0.42), 12, SERIF, '600'); x.fillText(t, W / 2, d.sub ? H * 0.5 : H * 0.62);
   if (d.sub) { x.fillStyle = P.mute; fitFont(x, T(d.sub, L), W * 0.9, Math.round(H * 0.19), 10, SANS, '500'); x.fillText(T(d.sub, L), W / 2, H * 0.8); }
+  if (L === 'pt' && d.draftPT) { x.fillStyle = P.mute; x.font = `500 ${Math.round(H * 0.07)}px ${SANS}`; x.textAlign = 'right'; x.fillText('PT-DRAFT', W - H * 0.08, H * 0.86); x.textAlign = 'left'; }
 }
 
 // A vertical timeline (story corner): items {when, what}.
@@ -98,4 +99,23 @@ export function composite(c, d, L) {
     const px = Math.round(W * p.x), py = Math.round(H * p.y); x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(px + 6, py + 8, sc.width, sc.height); x.drawImage(sc, px, py);
   }
 }
-export const PAINTERS = { placard, placeholder, browser, banner, timeline, composite };
+// v0.7.5 question wall: a headline and numbered questions in a grid (d.cols columns).
+export function questions(c, d, L) {
+  const x = c.getContext('2d'), W = c.width, H = c.height, P = PAL[d.pal || 'land'], pad = Math.round(W * 0.05);
+  x.fillStyle = P.bg; x.fillRect(0, 0, W, H); x.strokeStyle = P.line; x.lineWidth = Math.max(3, W * 0.004); x.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  if (d.kicker) { x.fillStyle = P.acc; x.font = `700 ${Math.round(H * 0.045)}px ${SANS}`; x.fillText(T(d.kicker, L).toUpperCase(), W / 2, pad + H * 0.05); }
+  if (d.title) { x.fillStyle = P.fg; fitFont(x, T(d.title, L), W - pad * 2, Math.round(H * 0.1), 14, SERIF, '600'); x.fillText(T(d.title, L), W / 2, pad + H * 0.17); }
+  const qs = d.items || [], cols = d.cols || 2, rows = Math.ceil(qs.length / cols), top = pad + H * 0.25, bot = H - pad - H * (d.foot ? 0.1 : 0.02);
+  const cw = (W - pad * 2) / cols, rh = (bot - top) / rows;
+  qs.forEach((q, i) => {
+    const cx = pad + cw * (i % cols), cy = top + rh * Math.floor(i / cols), r = Math.min(rh * 0.26, cw * 0.08);
+    x.fillStyle = P.acc; x.beginPath(); x.arc(cx + r * 1.6, cy + rh / 2, r, 0, Math.PI * 2); x.fill();
+    x.fillStyle = P.bg; x.font = `700 ${Math.round(r * 1.1)}px ${SANS}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx + r * 1.6, cy + rh / 2 + r * 0.05);
+    x.fillStyle = P.fg; x.textAlign = 'left'; const tx = T(q, L); fitFont(x, tx, cw - r * 3.6, Math.round(rh * 0.36), 12, SERIF, '600'); x.fillText(tx, cx + r * 3.1, cy + rh / 2);
+    x.textBaseline = 'alphabetic';
+  });
+  if (d.foot) { x.fillStyle = P.mute; x.textAlign = 'center'; fitFont(x, T(d.foot, L), W - pad * 2, Math.round(H * 0.045), 10, SERIF, 'italic 500'); x.fillText(T(d.foot, L), W / 2, H - pad * 0.95); }
+  if (L === 'pt' && d.draftPT !== false) { x.fillStyle = P.mute; x.font = `500 ${Math.round(H * 0.025)}px ${SANS}`; x.textAlign = 'right'; x.fillText('PT-DRAFT', W - pad * 0.6, H - pad * 0.5); x.textAlign = 'left'; }
+}
+export const PAINTERS = { placard, placeholder, browser, banner, timeline, composite, questions };

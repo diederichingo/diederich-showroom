@@ -2,10 +2,10 @@
 // readable, swipeable cards (DOM overlay synced to the 3D positions: crisp text, no extra draw calls).
 // EN = source, PT = PT-DRAFT (native check). No prices.
 import * as THREE from 'three';
-import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.7.4';
-import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.7.4';
-import { CARD_BY_BOARD } from './voice-script.js?v=0.7.4';
-import { FOLLOW_CARD, FOLLOW_LINKS, FOLLOW_ICONS } from './follow-links.js?v=0.7.4';
+import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.7.5';
+import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.7.5';
+import { CARD_BY_BOARD } from './voice-script.js?v=0.7.5';
+import { FOLLOW_CARD, FOLLOW_LINKS, FOLLOW_ICONS } from './follow-links.js?v=0.7.5';
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
 // Narration shown above the cards while they come in, in the "Start the process" caption style.

@@ -15,20 +15,550 @@
     "yaw": 0.3
   },
   "title": {
-    "pt": "Viveiro (pátio)",
-    "en": "Garden nursery (courtyard)"
+    "en": "Nature: nursery, food forest and water",
+    "pt": "Natureza: viveiro, floresta comestível e água"
   },
   "tag": {
-    "pt": "Viveiro",
-    "en": "Nursery"
+    "pt": "Natureza",
+    "en": "Nature"
   },
   "line": {
-    "pt": "Plantas jovens no jardim do pátio.",
-    "en": "Young plants in the courtyard garden."
+    "en": "The middle of the building is nature: young plants, the food-forest edge, water and Abundia.",
+    "pt": "O meio do edifício é natureza: plantas jovens, a orla da floresta comestível, água e Abundia."
   },
   "preset": {
-    "pt": "Viveiro",
-    "en": "Nursery"
+    "pt": "Natureza",
+    "en": "Nature"
   },
-  "xf": null
+  "xf": null,
+  "pieces": [
+    {
+      "type": "panel",
+      "painter": "banner",
+      "item": "nature",
+      "w": 2.2,
+      "h": 0.52,
+      "pos": [
+        0,
+        0.78,
+        -13.3
+      ],
+      "rotY": 0,
+      "frame": "char",
+      "border": 0.04,
+      "px": 1600,
+      "stand": true,
+      "data": {
+        "pal": "land",
+        "draftPT": true,
+        "title": {
+          "en": "Nature",
+          "pt": "Natureza"
+        },
+        "sub": {
+          "en": "Nursery · food-forest edge · water · Abundia",
+          "pt": "Viveiro · orla da floresta comestível · água · Abundia"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "questions",
+      "item": "questions",
+      "w": 3.4,
+      "h": 1.9,
+      "pos": [
+        0,
+        1.5,
+        -36.7
+      ],
+      "rotY": 0,
+      "frame": "char",
+      "border": 0.05,
+      "px": 2048,
+      "stand": true,
+      "data": {
+        "pal": "land",
+        "cols": 2,
+        "kicker": {
+          "en": "Before I buy anything",
+          "pt": "Antes de comprar seja o que for"
+        },
+        "title": {
+          "en": "Six questions",
+          "pt": "Seis perguntas"
+        },
+        "items": [
+          {
+            "en": "Can I grow this?",
+            "pt": "Posso cultivar isto?"
+          },
+          {
+            "en": "Can I make it?",
+            "pt": "Posso fazê-lo?"
+          },
+          {
+            "en": "Can I repair it?",
+            "pt": "Posso repará-lo?"
+          },
+          {
+            "en": "Can I preserve it?",
+            "pt": "Posso conservá-lo?"
+          },
+          {
+            "en": "Can I find it locally?",
+            "pt": "Posso encontrá-lo cá perto?"
+          },
+          {
+            "en": "Can I exchange it with someone?",
+            "pt": "Posso trocá-lo com alguém?"
+          }
+        ],
+        "foot": {
+          "en": "From my 365 Days checklist",
+          "pt": "Da minha lista dos 365 Dias"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "placard",
+      "item": "forest",
+      "w": 1.15,
+      "h": 0.85,
+      "pos": [
+        4.75,
+        1.05,
+        -36.3
+      ],
+      "rotY": 0,
+      "frame": "char",
+      "border": 0.04,
+      "px": 900,
+      "stand": true,
+      "data": {
+        "pal": "land",
+        "kicker": {
+          "en": "Food-forest edge",
+          "pt": "Orla da floresta comestível"
+        },
+        "title": {
+          "en": "Harvest nearby",
+          "pt": "Colher perto de casa"
+        },
+        "titleSize": 0.09,
+        "bodySize": 0.05,
+        "body": {
+          "en": "Layers of useful plants: holm oak, olive, fig and pomegranate over comfrey, St John's wort and cardoon.",
+          "pt": "Camadas de plantas úteis: azinheira, oliveira, figueira e romãzeira sobre consolda, hipericão e cardo."
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "placard",
+      "item": "fountain",
+      "w": 1.0,
+      "h": 0.78,
+      "pos": [
+        -2.78,
+        1.05,
+        -22.5
+      ],
+      "rotY": -1.5707963267948966,
+      "frame": "copper",
+      "border": 0.04,
+      "px": 900,
+      "stand": true,
+      "data": {
+        "pal": "night",
+        "kicker": {
+          "en": "Water",
+          "pt": "Água"
+        },
+        "title": {
+          "en": "The Fountain",
+          "pt": "A Fonte"
+        },
+        "titleSize": 0.1,
+        "bodySize": 0.05,
+        "body": {
+          "en": "My land is traditionally called “The Fountain”, for its relationship with water. Planned: a copper spiral for living water.",
+          "pt": "O meu terreno chama-se tradicionalmente “A Fonte”, pela sua relação com a água. Planeado: uma espiral de cobre para água viva."
+        }
+      }
+    },
+    {
+      "type": "plant",
+      "tree": true,
+      "pos": [
+        -8.0,
+        0,
+        -37.2
+      ],
+      "s": 1.25
+    },
+    {
+      "type": "plant",
+      "tree": true,
+      "pos": [
+        -3.4,
+        0,
+        -37.2
+      ],
+      "s": 1.0
+    },
+    {
+      "type": "plant",
+      "tree": true,
+      "pos": [
+        3.4,
+        0,
+        -37.2
+      ],
+      "s": 1.0
+    },
+    {
+      "type": "plant",
+      "tree": true,
+      "pos": [
+        6.0,
+        0,
+        -37.2
+      ],
+      "s": 1.3
+    },
+    {
+      "type": "plant",
+      "tree": true,
+      "pos": [
+        8.2,
+        0,
+        -37.2
+      ],
+      "s": 1.0
+    },
+    {
+      "type": "plant",
+      "shrub": true,
+      "pos": [
+        -6.9,
+        0,
+        -36.6
+      ],
+      "s": 1.0
+    },
+    {
+      "type": "plant",
+      "shrub": true,
+      "pos": [
+        -4.5,
+        0,
+        -36.6
+      ],
+      "s": 1.0
+    },
+    {
+      "type": "plant",
+      "shrub": true,
+      "pos": [
+        7.1,
+        0,
+        -36.6
+      ],
+      "s": 1.0
+    },
+    {
+      "type": "plant",
+      "shrub": true,
+      "pos": [
+        2.6,
+        0,
+        -36.6
+      ],
+      "s": 0.9
+    }
+  ],
+  "views": [
+    {
+      "item": "nature",
+      "center": [
+        0,
+        0.78,
+        -13.27
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "size": {
+        "w": 2.6,
+        "h": 1.0
+      },
+      "sizeP": {
+        "w": 2.8,
+        "h": 2.2
+      },
+      "minD": 2.2
+    },
+    {
+      "item": "questions",
+      "center": [
+        0,
+        1.5,
+        -36.67
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "size": {
+        "w": 3.8,
+        "h": 2.3
+      },
+      "sizeP": {
+        "w": 3.6,
+        "h": 3.6
+      },
+      "minD": 2.8
+    },
+    {
+      "item": "forest",
+      "center": [
+        4.75,
+        1.4,
+        -36.27
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "size": {
+        "w": 3.6,
+        "h": 2.6
+      },
+      "sizeP": {
+        "w": 2.4,
+        "h": 3.0
+      },
+      "minD": 2.4
+    },
+    {
+      "item": "fountain",
+      "center": [
+        -2.81,
+        1.05,
+        -22.5
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 1.4,
+        "h": 1.1
+      },
+      "sizeP": {
+        "w": 1.3,
+        "h": 1.6
+      },
+      "minD": 1.6
+    }
+  ],
+  "markers": [
+    {
+      "item": "questions",
+      "pos": [
+        1.85,
+        2.6,
+        -36.65
+      ]
+    },
+    {
+      "item": "forest",
+      "pos": [
+        5.35,
+        1.62,
+        -36.25
+      ]
+    },
+    {
+      "item": "fountain",
+      "pos": [
+        -2.8,
+        1.62,
+        -22.0
+      ]
+    }
+  ],
+  "items": {
+    "nature": {
+      "title": {
+        "en": "Nature in the middle",
+        "pt": "Natureza ao centro"
+      },
+      "short": {
+        "en": "The courtyard is the nature part of the Plaza: the nursery of young plants, the edge of a food forest, water and Abundia. The aim, as in my 365 Days: a layered landscape in which what is needed can increasingly be harvested nearby.",
+        "pt": "O pátio é a parte de natureza da Plaza: o viveiro de plantas jovens, a orla de uma floresta comestível, água e Abundia. O objetivo, como nos meus 365 Dias: uma paisagem em camadas onde o que é preciso se pode colher cada vez mais perto."
+      },
+      "sections": [
+        {
+          "k": "poss",
+          "h": {
+            "en": "In this courtyard",
+            "pt": "Neste pátio"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "**Nursery**: young plants along the west side.",
+                  "**Six questions**: at the end of the pool.",
+                  "**The Fountain**: water, and the copper spiral I plan for it.",
+                  "**Abundia**: the map table on the east side."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "**Viveiro**: plantas jovens do lado oeste.",
+                  "**Seis perguntas**: ao fundo do lago.",
+                  "**A Fonte**: a água, e a espiral de cobre que planeio para ela.",
+                  "**Abundia**: a mesa-mapa do lado leste."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    },
+    "questions": {
+      "title": {
+        "en": "Six questions",
+        "pt": "Seis perguntas"
+      },
+      "short": {
+        "en": "Before I buy something, I ask: Can I grow this? Can I make it? Can I repair it? Can I preserve it? Can I find it locally? Can I exchange it with someone?",
+        "pt": "Antes de comprar alguma coisa, pergunto: Posso cultivar isto? Posso fazê-lo? Posso repará-lo? Posso conservá-lo? Posso encontrá-lo cá perto? Posso trocá-lo com alguém?"
+      },
+      "sections": [
+        {
+          "k": "why",
+          "h": {
+            "en": "Why",
+            "pt": "Porquê"
+          },
+          "b": {
+            "en": [
+              "We buy instead of grow. Replace instead of repair. Consume instead of create. These six questions are my checklist from the 365 Days journey."
+            ],
+            "pt": [
+              "Compramos em vez de cultivar. Substituímos em vez de reparar. Consumimos em vez de criar. Estas seis perguntas são a minha lista do caminho dos 365 Dias."
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    },
+    "forest": {
+      "title": {
+        "en": "Food-forest edge",
+        "pt": "Orla da floresta comestível"
+      },
+      "short": {
+        "en": "A food forest grows in layers: tall trees, smaller fruit trees, and useful plants below. On my land these include holm oak, olive, fig, pomegranate, comfrey, St John's wort and cardoon.",
+        "pt": "Uma floresta comestível cresce em camadas: árvores altas, árvores de fruto mais pequenas e plantas úteis por baixo. No meu terreno incluem azinheira, oliveira, figueira, romãzeira, consolda, hipericão e cardo."
+      },
+      "sections": [
+        {
+          "k": "uses",
+          "h": {
+            "en": "What they give",
+            "pt": "O que dão"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "Holm oak acorns can be processed for food and flour.",
+                  "Comfrey for a skin cream.",
+                  "Cardoon flowers as a rennet for cheese."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "As bolotas da azinheira podem ser transformadas em alimento e farinha.",
+                  "Consolda para um creme de pele.",
+                  "Flores de cardo como coalho para queijo."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    },
+    "fountain": {
+      "title": {
+        "en": "The Fountain",
+        "pt": "A Fonte"
+      },
+      "short": {
+        "en": "My land in Central Portugal is traditionally called “The Fountain”, reflecting its relationship with water. A planned project: a copper spiral for living water, where coppersmithing meets water.",
+        "pt": "O meu terreno no centro de Portugal chama-se tradicionalmente “A Fonte”, pela sua relação com a água. Um projeto planeado: uma espiral de cobre para água viva, onde o trabalho do cobre encontra a água."
+      },
+      "sections": [
+        {
+          "k": "status",
+          "h": {
+            "en": "Status",
+            "pt": "Estado"
+          },
+          "b": {
+            "en": [
+              "Planned, not yet built."
+            ],
+            "pt": [
+              "Planeado, ainda não construído."
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    }
+  },
+  "voice": [
+    {
+      "id": "nature-01-sign",
+      "intro": "nature",
+      "en": "The middle of the building is nature: the nursery, the edge of a food forest, water and Abundia.",
+      "pt": "O meio do edifício é natureza: o viveiro, a orla de uma floresta comestível, a água e Abundia."
+    },
+    {
+      "id": "nature-02-questions",
+      "intro": "questions",
+      "en": "Six questions before I buy anything. Can I grow this? Can I make it? Can I repair it? Can I preserve it? Can I find it locally? Can I exchange it with someone?",
+      "pt": "Seis perguntas antes de comprar seja o que for. Posso cultivar isto? Posso fazê-lo? Posso repará-lo? Posso conservá-lo? Posso encontrá-lo cá perto? Posso trocá-lo com alguém?"
+    },
+    {
+      "id": "nature-03-forest",
+      "intro": "forest",
+      "en": "The edge of a food forest: tall trees, fruit trees and useful plants below, so more can be harvested nearby.",
+      "pt": "A orla de uma floresta comestível: árvores altas, árvores de fruto e plantas úteis por baixo, para se colher mais perto de casa."
+    },
+    {
+      "id": "nature-04-fountain",
+      "intro": "fountain",
+      "en": "My land is traditionally called The Fountain, for its relationship with water. I plan a copper spiral for living water. It is planned, not built yet.",
+      "pt": "O meu terreno chama-se tradicionalmente A Fonte, pela sua relação com a água. Planeio uma espiral de cobre para água viva. Está planeada, ainda não construída."
+    }
+  ]
 }

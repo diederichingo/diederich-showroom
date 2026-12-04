@@ -16,3 +16,5 @@ Base: v0.6.6 e5a2e6f. Plan: /workspace/christina-showroom/layout-v07-plan.md (§
 - v0.7.2: place()/placeStory transforms (identity). Proof shot screens/v072/proof_websites_xf_R3.png
 - v0.7.3: websites->R3 north wall (xf rot -PI/2 dx -12.5 dz -17), rental kiosk in yard (xf rot PI about 12.32,-35.75), story corner composite board, light panels. Phone abundia 176->193 WARN (moved rooms now in frustum), worst view reception 307 < 333.
 - v0.7.4: west wing idea/measure/planning/design+anim(L4)/built. content.js preset-label override removed (was causing stale chips). animation pose null (looked across court, phone 528). LOD near=15 m for wing detail groups (x>9, z<-8): phone reception 343->307, nursery 284->213; desktop nursery 803->692.
+- v0.7.4 live: 38/38 desktop + phone.
+- v0.7.5: nature signs in nursery.json (sign, questions, forest, fountain, 5 trees + 4 shrubs). phone reception 314, nursery 220; desktop nursery 706. 38/38 local both.
