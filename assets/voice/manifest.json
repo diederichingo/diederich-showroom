@@ -1951,6 +1951,126 @@
         "en": "assets/voice/tom/en/story-01-corner.mp3",
         "pt": "assets/voice/tom/pt/story-01-corner.mp3"
       }
+    },
+    {
+      "id": "solar-step-1-cut",
+      "location": "data/rooms/workshop.json",
+      "en": "I start with the plan, then measure and cut each steel tube to length.",
+      "pt": "Começo pelo plano, depois meço e corto cada tubo de aço ao comprimento.",
+      "files": {
+        "en": "assets/voice/en/solar-step-1-cut.mp3",
+        "pt": "assets/voice/pt/solar-step-1-cut.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-1-cut.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-1-cut.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "solar-step-2-triangles",
+      "location": "data/rooms/workshop.json",
+      "en": "The side triangles come next. Every joint is tacked, then welded.",
+      "pt": "Seguem-se os triângulos laterais. Cada junta é ponteada e depois soldada.",
+      "files": {
+        "en": "assets/voice/en/solar-step-2-triangles.mp3",
+        "pt": "assets/voice/pt/solar-step-2-triangles.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-2-triangles.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-2-triangles.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "solar-step-3-rails",
+      "location": "data/rooms/workshop.json",
+      "en": "Rails and ties are welded across, so the whole frame is one piece of steel.",
+      "pt": "As travessas e os tirantes são soldados de lado a lado, e a estrutura fica numa só peça de aço.",
+      "files": {
+        "en": "assets/voice/en/solar-step-3-rails.mp3",
+        "pt": "assets/voice/pt/solar-step-3-rails.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-3-rails.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-3-rails.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "solar-step-4-galvanise",
+      "location": "data/rooms/workshop.json",
+      "en": "Then the steel is galvanised. The zinc coat lets it stand outside for years.",
+      "pt": "Depois o aço é galvanizado. A camada de zinco deixa-o aguentar anos ao ar livre.",
+      "files": {
+        "en": "assets/voice/en/solar-step-4-galvanise.mp3",
+        "pt": "assets/voice/pt/solar-step-4-galvanise.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-4-galvanise.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-4-galvanise.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "solar-step-5-feet",
+      "location": "data/rooms/workshop.json",
+      "en": "Concrete feet are set, and every leg is welded to a steel base plate.",
+      "pt": "Assentam-se os pés de betão, e cada perna é soldada a uma placa de aço.",
+      "files": {
+        "en": "assets/voice/en/solar-step-5-feet.mp3",
+        "pt": "assets/voice/pt/solar-step-5-feet.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-5-feet.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-5-feet.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "solar-step-6-panels",
+      "location": "data/rooms/workshop.json",
+      "en": "The panels go on last.",
+      "pt": "Os painéis vão por último.",
+      "files": {
+        "en": "assets/voice/en/solar-step-6-panels.mp3",
+        "pt": "assets/voice/pt/solar-step-6-panels.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-6-panels.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-6-panels.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "solar-step-7-array",
+      "location": "data/rooms/workshop.json",
+      "en": "Welded frame for a sixteen-panel array, built for a customer in the region. Electrical installation also available.",
+      "pt": "Estrutura soldada para um sistema de dezasseis painéis, feita para um cliente da região. Instalação elétrica também disponível.",
+      "files": {
+        "en": "assets/voice/en/solar-step-7-array.mp3",
+        "pt": "assets/voice/pt/solar-step-7-array.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/solar-step-7-array.mp3",
+        "pt": "assets/voice/tom/pt/solar-step-7-array.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "room-solar-intro",
+      "location": "data/rooms/workshop.json",
+      "en": "Welded frame for a sixteen-panel array, built for a customer in the region. Electrical installation also available.",
+      "pt": "Estrutura soldada para um sistema de dezasseis painéis, feita para um cliente da região. Instalação elétrica também disponível.",
+      "files": {
+        "en": "assets/voice/en/room-solar-intro.mp3",
+        "pt": "assets/voice/pt/room-solar-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/room-solar-intro.mp3",
+        "pt": "assets/voice/tom/pt/room-solar-intro.mp3"
+      },
+      "rate": "-15%"
     }
   ],
   "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate."

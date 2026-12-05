@@ -9,6 +9,7 @@ import { buildMiniPlaza } from './mini.js?v=0.7.9.3';
 import { installDoors } from './doors.js?v=0.7.9.3';
 import { buildDaysRoom } from './days-room.js?v=0.7.9.3';
 import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.7.9.3';
+import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.7.9.3';
 import { batchStatic } from './perf.js?v=0.7.9.3';
 import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.7.9.3';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
@@ -943,6 +944,11 @@ export function buildWorld(renderer) {
   }
   // v0.7.9.1: architectural model display on the empty table by The idea board (look only)
   createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
+  // v0.8.0 welded solar frame exhibit in the workshop (west side): frame + story, anvil on a stump, warm LED lines on the brick, floor pool
+  const solar = createSolarExhibit(null, { scene, M, pick, colBox, blobAt });
+  createAnvilOnStump({ scene, box, cyl, M, colBox, blobAt, pick }, 10.1, -13.45);
+  bbox(9.13, 0.07, -17.05, 9.17, 0.1, -12.45, M.led || M.light); bbox(9.13, 2.46, -17.05, 9.17, 2.49, -12.45, M.led || M.light);
+  poolAt(12.45, -18.3, 4.6, 5.4); poolAt(10.6, -14.8, 3.2, 5.0);
   // v0.6.2 contact shadows in the yard and under the 365 Days stations (their content stays untouched)
   blobAt(31.5, -33.5, 4.2, 4.2); blobAt(40, -30, 1.6, 5.4); blobAt(26, -38, 7.6, 5.6); blobAt(36, -39, 4.2, 3.6);
   [[10.45, -4.25], [12.85, -4.2], [15.35, -4.28], [19.45, -7.85], [19.5, -5.5], [18.9, -8.9], [17.15, -8.75], [11.2, -8.55], [12.35, -8.55]].forEach(([x, z]) => blobAt(x, z, 1.5, 1.3));
@@ -964,5 +970,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { rhHall, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { rhHall, solar, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

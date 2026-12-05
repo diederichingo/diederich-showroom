@@ -9,7 +9,7 @@ export function buildPieces(ctx, room) {
   for (const p of room.pieces || []) {
     if (p.type === 'panel') {
       const px = p.px || 1024, c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * p.h / p.w);
-      const t = tex(c); const paint = PAINTERS[p.painter] || PAINTERS.placard;
+      const t = tex(c); c.__tex = t; const paint = PAINTERS[p.painter] || PAINTERS.placard;
       langDraw.push((L) => { paint(c, p.data || {}, L); t.needsUpdate = true; });
       // light panel: one pickable art plane (1 draw call) + an unpicked border that batches with the shared material
       const mat = M[MATS[p.frame || 'copper']] || M.copper, b = p.border ?? 0.05;

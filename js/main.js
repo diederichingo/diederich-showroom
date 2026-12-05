@@ -649,7 +649,7 @@ function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) re
 function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer); try { localStorage.setItem('ds-help', '1'); } catch (e) { /* ignore */ } }
 
 // ---------------- process stories ("Start the process") ----------------
-const STORY_ITEMS = ['hall', 'design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work'];
+const STORY_ITEMS = ['hall', 'design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work', 'solar'];
 // v0.7.2: stories are built where their room was designed, then moved with the room (data/rooms/<id>.json "xf")
 function placeStory(id, make) {
   const xf = ROOM_XF[id]; if (!isXf(xf)) return make();
@@ -660,6 +660,8 @@ function placeStory(id, make) {
 // v0.7.8: the house-process hall story = the Roundhouse project building itself (js/rooms/roundhouse-build.js); captions + voice ids in data/rooms/hall.json
 const story = W.rhHall; story.caps = (DATA_ROOMS.find((r) => r.id === 'hall') || {}).story || [];
 const STORIES = { hall: story, design: story, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), workshop: placeStory('workshop', () => createWorkshopStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
+// v0.8.0: the welded solar frame builds itself (js/rooms/solar-frame.js); captions + voice ids in data/rooms/workshop.json "solarStory"
+W.solar.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).solarStory || []; STORIES.solar = W.solar;
 const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };
@@ -728,9 +730,11 @@ function showCaption() {
     speak(txt, S.lang, { id: line && line.id });
   } else resumeSpeak();
 }
+const nearSolar = () => camera.position.x > 9.4 && camera.position.x < 15.0 && camera.position.z > -21.2 && camera.position.z < -12.2;
 function startBtn() {
   const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
-  const id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
+  let id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
+  if (id === 'workshop' && nearSolar()) id = 'solar';   // v0.8.0: beside the welded frame the button starts ITS story
   b.classList.toggle('hidden', !id); if (id) { const ok = !!STORIES[id]; b.textContent = ok ? '▶  ' + u.start : u.soon; b.classList.toggle('disabled', !ok); b.dataset.id = id; }
   const d = $('btnRhDetails'); if (d) { const show = !!(z && z.id === 'hall'); d.classList.toggle('hidden', !show); if (show) d.textContent = u.rhDetails; }
 }

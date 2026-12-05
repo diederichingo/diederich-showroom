@@ -118,4 +118,48 @@ export function questions(c, d, L) {
   if (d.foot) { x.fillStyle = P.mute; x.textAlign = 'center'; fitFont(x, T(d.foot, L), W - pad * 2, Math.round(H * 0.045), 10, SERIF, 'italic 500'); x.fillText(T(d.foot, L), W / 2, H - pad * 0.95); }
   if (L === 'pt' && d.draftPT !== false) { x.fillStyle = P.mute; x.font = `500 ${Math.round(H * 0.025)}px ${SANS}`; x.textAlign = 'right'; x.fillText('PT-DRAFT', W - pad * 0.6, H - pad * 0.5); x.textAlign = 'left'; }
 }
-export const PAINTERS = { placard, placeholder, browser, banner, timeline, composite, questions };
+
+// v0.8.0 photo slot: shows "Foto em breve" until assets/metalwork/solar/photo-N.jpg exists, then shows that photo (cover-fit).
+// Drop the real files in and reload — no code change. The painter is told which texture to refresh via c.__tex.
+const PHOTO_CACHE = new Map();   // src -> {state:'loading'|'ok'|'none', img}
+export function photoSlot(c, d, L) {
+  const ph = PHOTO_CACHE.get(d.src);
+  if (ph && ph.state === 'ok') {
+    const x = c.getContext('2d'), W = c.width, H = c.height, im = ph.img, k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    x.fillStyle = '#111'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); return;
+  }
+  const x = c.getContext('2d'), W = c.width, H = c.height, P = PAL.char;
+  x.fillStyle = '#2b2824'; x.fillRect(0, 0, W, H);
+  x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.strokeStyle = 'rgba(255,255,255,0.045)'; x.lineWidth = 2; for (let i = -H; i < W; i += 26) { x.beginPath(); x.moveTo(i, H); x.lineTo(i + H, 0); x.stroke(); } x.restore();
+  x.setLineDash([16, 12]); x.strokeStyle = 'rgba(243,236,224,0.38)'; x.lineWidth = 4; x.strokeRect(16, 16, W - 32, H - 32); x.setLineDash([]);
+  const cx = W / 2, cy = H * 0.4, s = Math.min(W, H) * 0.12;
+  x.strokeStyle = 'rgba(243,236,224,0.55)'; x.lineWidth = 5; rr(x, cx - s * 1.3, cy - s * 0.8, s * 2.6, s * 1.75, s * 0.25); x.stroke(); x.beginPath(); x.arc(cx, cy + s * 0.08, s * 0.5, 0, Math.PI * 2); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = P.fg; const lab = T(d.label, L); fitFont(x, lab, W * 0.8, Math.round(W * 0.085), 14, SANS, '600'); x.fillText(lab, cx, H * 0.76);
+  if (d.n) { x.fillStyle = P.mute; x.font = `500 ${Math.round(W * 0.05)}px ${SANS}`; x.fillText(String(d.n), cx, H * 0.88); }
+  if (L === 'pt' && d.draftPT !== false) { x.fillStyle = P.mute; x.font = `500 ${Math.round(W * 0.034)}px ${SANS}`; x.textAlign = 'right'; x.fillText('PT-DRAFT', W - 26, H - 26); x.textAlign = 'left'; }
+  if (d.src && !ph) {
+    const rec = { state: 'loading', img: new Image() }; PHOTO_CACHE.set(d.src, rec);
+    rec.img.onload = () => { rec.state = 'ok'; photoSlot(c, d, L); if (c.__tex) c.__tex.needsUpdate = true; };
+    rec.img.onerror = () => { rec.state = 'none'; };
+    rec.img.src = d.src;
+  }
+}
+
+// v0.8.0 engraved copper plaque: lines [{t:{en,pt}, size, style:'serif'|'sans'|'italic'}], a rule between groups ('-').
+export function copperPlaque(c, d, L) {
+  const x = c.getContext('2d'), W = c.width, H = c.height, pad = Math.round(W * 0.055);
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#b87a4a'); g.addColorStop(0.45, '#c98a58'); g.addColorStop(1, '#a56a3e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(70,38,18,0.55)'; x.lineWidth = Math.max(3, W * 0.004); x.strokeRect(pad * 0.5, pad * 0.5, W - pad, H - pad);
+  const ink = '#3a2312', rows = d.lines || []; let total = 0;
+  const size = (r) => Math.round(W * (r.size || 0.045));
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  const laid = rows.map((r) => { if (r === '-') return { rule: true, h: W * 0.03 }; const s = size(r); x.font = `${r.style === 'italic' ? 'italic ' : ''}600 ${s}px ${r.style === 'sans' ? SANS : SERIF}`; const ls = wrap(x, T(r.t, L), W - pad * 2); return { s, ls, style: r.style, h: ls.length * s * 1.22 + s * 0.2 }; });
+  rows.forEach((r, i) => { total += laid[i].h; }); let y = (H - total) / 2 + (laid[0] && !laid[0].rule ? laid[0].s * 0.95 : 0);
+  laid.forEach((r) => {
+    if (r.rule) { x.strokeStyle = 'rgba(58,35,18,0.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, y - W * 0.012); x.lineTo(W - pad, y - W * 0.012); x.stroke(); y += r.h; return; }
+    x.font = `${r.style === 'italic' ? 'italic ' : ''}600 ${r.s}px ${r.style === 'sans' ? SANS : SERIF}`;
+    r.ls.forEach((ln) => { x.fillStyle = 'rgba(255,225,190,0.35)'; x.fillText(ln, pad + 1.5, y + 1.5); x.fillStyle = ink; x.fillText(ln, pad, y); y += r.s * 1.22; }); y += r.s * 0.2;
+  });
+  if (L === 'pt' && d.draftPT !== false) { x.fillStyle = 'rgba(58,35,18,0.7)'; x.font = `500 ${Math.round(W * 0.022)}px ${SANS}`; x.textAlign = 'right'; x.fillText('PT-DRAFT', W - pad * 0.8, H - pad * 0.6); x.textAlign = 'left'; }
+}
+export const PAINTERS = { placard, placeholder, browser, banner, timeline, composite, questions, photoSlot, copperPlaque };

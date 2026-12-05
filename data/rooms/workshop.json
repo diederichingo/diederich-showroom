@@ -10,9 +10,9 @@
   ],
   "color": "#ffa24a",
   "pose": {
-    "x": 12.5,
-    "z": -19,
-    "yaw": -1.5707963267948966
+    "x": 15.6,
+    "z": -14.6,
+    "yaw": 0.9
   },
   "title": {
     "pt": "Oficina de metal e canto da história",
@@ -169,6 +169,139 @@
       "col": true,
       "blob": true,
       "item": "story"
+    },
+    {
+      "type": "panel",
+      "painter": "photoSlot",
+      "item": "solar",
+      "w": 0.86,
+      "h": 0.64,
+      "pos": [
+        9.17,
+        1.72,
+        -16.4
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 768,
+      "border": 0.045,
+      "data": {
+        "src": "assets/metalwork/solar/photo-1.jpg",
+        "n": 1,
+        "label": {
+          "en": "Photo coming soon",
+          "pt": "Foto em breve"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "photoSlot",
+      "item": "solar",
+      "w": 0.86,
+      "h": 0.64,
+      "pos": [
+        9.17,
+        1.72,
+        -15.3
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 768,
+      "border": 0.045,
+      "data": {
+        "src": "assets/metalwork/solar/photo-2.jpg",
+        "n": 2,
+        "label": {
+          "en": "Photo coming soon",
+          "pt": "Foto em breve"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "photoSlot",
+      "item": "solar",
+      "w": 0.86,
+      "h": 0.64,
+      "pos": [
+        9.17,
+        1.72,
+        -14.2
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 768,
+      "border": 0.045,
+      "data": {
+        "src": "assets/metalwork/solar/photo-3.jpg",
+        "n": 3,
+        "label": {
+          "en": "Photo coming soon",
+          "pt": "Foto em breve"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "photoSlot",
+      "item": "solar",
+      "w": 0.86,
+      "h": 0.64,
+      "pos": [
+        9.17,
+        1.72,
+        -13.1
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "timber",
+      "px": 768,
+      "border": 0.045,
+      "data": {
+        "src": "assets/metalwork/solar/photo-4.jpg",
+        "n": 4,
+        "label": {
+          "en": "Photo coming soon",
+          "pt": "Foto em breve"
+        }
+      }
+    },
+    {
+      "type": "panel",
+      "painter": "copperPlaque",
+      "item": "solar",
+      "w": 1.56,
+      "h": 0.56,
+      "pos": [
+        9.17,
+        0.98,
+        -15.85
+      ],
+      "rotY": 1.5707963267948966,
+      "frame": "copper",
+      "px": 1024,
+      "border": 0.03,
+      "data": {
+        "lines": [
+          {
+            "t": {
+              "en": "Every practical skill you learn gives you a little more freedom.",
+              "pt": "Cada competência prática que aprende dá-lhe um pouco mais de liberdade."
+            },
+            "size": 0.062,
+            "style": "italic"
+          },
+          "-",
+          {
+            "t": {
+              "en": "Welded frame for a 16-panel array, built for a customer in the region. Electrical installation also available.",
+              "pt": "Estrutura soldada para um sistema de 16 painéis, feita para um cliente da região. Instalação elétrica também disponível."
+            },
+            "size": 0.036,
+            "style": "sans"
+          }
+        ]
+      }
     }
   ],
   "views": [
@@ -193,6 +326,28 @@
         "h": 2.6
       },
       "minD": 3
+    },
+    {
+      "item": "solar",
+      "center": [
+        12.45,
+        1.0,
+        -18.3
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 4.8,
+        "h": 2.6
+      },
+      "sizeP": {
+        "w": 4.2,
+        "h": 3.2
+      },
+      "minD": 4.4
     }
   ],
   "markers": [
@@ -202,6 +357,14 @@
         20.744999999999997,
         2.95,
         -23.35
+      ]
+    },
+    {
+      "item": "solar",
+      "pos": [
+        12.45,
+        2.35,
+        -18.3
       ]
     }
   ],
@@ -233,6 +396,61 @@
         }
       ],
       "visuals": []
+    },
+    "solar": {
+      "title": {
+        "en": "Welded solar frame",
+        "pt": "Estrutura solar soldada"
+      },
+      "short": {
+        "en": "Welded frame for a 16-panel array, built for a customer in the region. Electrical installation also available.",
+        "pt": "Estrutura soldada para um sistema de 16 painéis, feita para um cliente da região. Instalação elétrica também disponível."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "The frame",
+            "pt": "A estrutura"
+          },
+          "b": {
+            "en": [
+              "Galvanised square steel tube, welded at every joint, with the legs welded to steel base plates on concrete feet. Nothing is bolted. This model carries four panels; the real job carried sixteen.",
+              "Every practical skill you learn gives you a little more freedom."
+            ],
+            "pt": [
+              "Tubo quadrado de aço galvanizado, soldado em todas as juntas, com as pernas soldadas a placas de aço sobre pés de betão. Nada é aparafusado. Este modelo leva quatro painéis; o trabalho real levou dezasseis.",
+              "Cada competência prática que aprende dá-lhe um pouco mais de liberdade."
+            ]
+          }
+        },
+        {
+          "k": "possibilities",
+          "h": {
+            "en": "What I can make for you",
+            "pt": "O que posso fazer por si"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "Custom welded steel structures for a building or a plot, including mounts for solar panels.",
+                  "Electrical installation for solar systems is also available."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "Estruturas de aço soldado à medida para um edifício ou um terreno, incluindo suportes para painéis solares.",
+                  "Instalação elétrica para sistemas solares também disponível."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": []
     }
   },
   "voice": [
@@ -241,6 +459,92 @@
       "intro": "story",
       "en": "My story. Trained in welding and in copper work, a mechanic for older vehicles, tractors and motorcycles, and now building, repairing and growing on a homestead in Central Portugal.",
       "pt": "A minha história. Formação em soldadura e em trabalho de cobre, mecânico de veículos antigos, tratores e motas, e agora a construir, reparar e cultivar numa quinta no Centro de Portugal."
+    },
+    {
+      "id": "room-solar-intro",
+      "intro": "solar",
+      "draftPT": true,
+      "en": "Welded frame for a 16-panel array, built for a customer in the region. Electrical installation also available.",
+      "pt": "Estrutura soldada para um sistema de 16 painéis, feita para um cliente da região. Instalação elétrica também disponível."
+    }
+  ],
+  "solarStory": [
+    {
+      "t": 0.6,
+      "id": "solar-step-1-cut",
+      "draftPT": true,
+      "en": "I start with the plan, then measure and cut each steel tube to length.",
+      "pt": "Começo pelo plano, depois meço e corto cada tubo de aço ao comprimento.",
+      "audioSec": {
+        "en": 5.64,
+        "pt": 5.45
+      }
+    },
+    {
+      "t": 8.0,
+      "id": "solar-step-2-triangles",
+      "draftPT": true,
+      "en": "The side triangles come next. Every joint is tacked, then welded.",
+      "pt": "Seguem-se os triângulos laterais. Cada junta é ponteada e depois soldada.",
+      "audioSec": {
+        "en": 6.74,
+        "pt": 6.65
+      }
+    },
+    {
+      "t": 17.2,
+      "id": "solar-step-3-rails",
+      "draftPT": true,
+      "en": "Rails and ties are welded across, so the whole frame is one piece of steel.",
+      "pt": "As travessas e os tirantes são soldados de lado a lado, e a estrutura fica numa só peça de aço.",
+      "audioSec": {
+        "en": 6.19,
+        "pt": 6.53
+      }
+    },
+    {
+      "t": 25.4,
+      "id": "solar-step-4-galvanise",
+      "draftPT": true,
+      "en": "Then the steel is galvanised. The zinc coat lets it stand outside for years.",
+      "pt": "Depois o aço é galvanizado. A camada de zinco deixa-o aguentar anos ao ar livre.",
+      "audioSec": {
+        "en": 7.2,
+        "pt": 6.82
+      }
+    },
+    {
+      "t": 31.8,
+      "id": "solar-step-5-feet",
+      "draftPT": true,
+      "en": "Concrete feet are set, and every leg is welded to a steel base plate.",
+      "pt": "Assentam-se os pés de betão, e cada perna é soldada a uma placa de aço.",
+      "audioSec": {
+        "en": 5.9,
+        "pt": 5.54
+      }
+    },
+    {
+      "t": 39.4,
+      "id": "solar-step-6-panels",
+      "draftPT": true,
+      "en": "The panels go on last.",
+      "pt": "Os painéis vão por último.",
+      "audioSec": {
+        "en": 2.93,
+        "pt": 2.81
+      }
+    },
+    {
+      "t": 46.6,
+      "id": "solar-step-7-array",
+      "draftPT": true,
+      "en": "Welded frame for a 16-panel array, built for a customer in the region. Electrical installation also available.",
+      "pt": "Estrutura soldada para um sistema de 16 painéis, feita para um cliente da região. Instalação elétrica também disponível.",
+      "audioSec": {
+        "en": 9.55,
+        "pt": 9.38
+      }
     }
   ]
 }
