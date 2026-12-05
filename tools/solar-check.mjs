@@ -30,10 +30,10 @@ const slots = await page.evaluate(() => { const r = __showroom.W.scene.children.
 const photo = await page.evaluate(async () => { const ok = await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = 'assets/metalwork/solar/photo-1.jpg?' + Date.now(); }); return ok; });
 check('photo-1.jpg absent now -> placeholders "Foto em breve" stay (real photos pending)', photo === false || fs.existsSync('assets/metalwork/solar/photo-1.jpg'));
 // finished-state close-ups
-const pose = async (x, z, yaw, pitch) => { await page.evaluate(([x, z, yaw, pitch]) => { Object.assign(__showroom.walk, { x, z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); }, [x, z, yaw, pitch]); await page.waitForTimeout(700); };
+const pose = async (x, z, yaw, pitch) => { await page.evaluate(([x, z, yaw, pitch]) => { Object.assign(__showroom.walk, { x, z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); }, [x, z, yaw, pitch]); await page.waitForTimeout(2500); };
 await pose(15.6, -14.6, 0.9, -0.05); await shot('exhibit');
 await pose(15.0, -17.4, 1.047, -0.57); await shot('closeup-legs');
-await pose(14.0, -19.6, 0.55, -0.15); await shot('closeup-joints');
+await pose(14.6, -20.4, 2.16, -0.45); await shot('closeup-joints');
 // tap on frame opens its card
 await page.evaluate(() => { const s = __showroom; s.S.mode = 'walk'; });
 // draw calls with the exhibit in view
