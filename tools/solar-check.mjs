@@ -1,6 +1,6 @@
 // v0.8.0 welded solar frame: checks + screenshots. node tools/solar-check.mjs [phone]
 // Asserts: only welded parts modelled (no bolt/bracket/clamp/screw), 4 panels, joints have beads, story builds up and ends finished,
-// photo slots fall back to "Foto em breve" and load photo-N.jpg when present; draw calls; frame close-up + build frames saved to screens/v080/.
+// photo slots fall back to "Foto em breve" and load photo-N.jpg when present; draw calls; frame close-up + build frames saved to screens/v081/.
 import { launch, bootShowroom, teleport } from './pw.mjs';
 import fs from 'fs';
 const phone = process.argv[2] === 'phone';
@@ -12,7 +12,7 @@ const ctx = await b.newContext(phone ? { viewport: { width: 412, height: 860 }, 
 const page = await ctx.newPage();
 const logs = await bootShowroom(page, 'lang=en&nocards&nolanding');
 await teleport(page, 'workshop', 1200);
-const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `screens/v080/${tag}-${name}.png` }); };
+const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `screens/v081/${tag}-${name}.png` }); };
 const info = await page.evaluate(() => {
   const sol = __showroom.W.solar, names = [], bad = [];
   __showroom.W.scene.traverse((o) => { if (o.name && o.name.startsWith('solar-')) names.push(o.name); if (/bolt|bracket|clamp|screw|nut|washer|rivet/i.test(o.name || '')) bad.push(o.name); });
@@ -22,7 +22,7 @@ const info = await page.evaluate(() => {
 });
 check('no bolt/bracket/clamp/screw/nut part is modelled', info.bad.length === 0, JSON.stringify(info.names));
 check('exactly 4 panels on the frame', info.panels === 4);
-check('22 welded members, 41 welded joints, instanced beads', info.counts.members === 22 && info.counts.joints === 41 && info.beads === info.counts.joints * 12, JSON.stringify(info.counts) + ' beads=' + info.beads);
+check('22 welded members, 41 welded joints, instanced beads', info.counts.members === 22 && info.counts.joints === 41 && info.beads === info.counts.joints * 4, JSON.stringify(info.counts) + ' beads=' + info.beads);
 check('6 legs on 6 base plates on 6 concrete feet', info.plates === 6 && info.feet === 6);
 check('7 captions with voice ids', info.caps === 7);
 // photo slots

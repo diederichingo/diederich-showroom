@@ -1,6 +1,7 @@
-// v0.8.0 welded solar frame exhibit (workshop room, west side). Real-scale galvanised square tube, WELDED, never bolted:
+// v0.8.1 welded solar frame exhibit (workshop room, west side). Real-scale galvanised square tube, WELDED, never bolted:
 // three triangular side frames (back leg, front leg, rafter, tie, strut), three rails, four ties, six legs welded to steel
 // base plates on concrete feet, four panels resting on the rails. NO bolts, brackets or clamps are modelled anywhere.
+// Fillet welds are thin rounded seams along each joint edge (not blocky collars). Tubes and plates share a zinc material.
 // Everything that animates is instanced (tubes, weld beads, plates, feet, panel frames + cells = 7 draw calls).
 // The story ("Start the process") is a pure function of the clock T like the roundhouse build; T <= 0 or T >= dur = finished exhibit.
 import * as THREE from 'three';
@@ -59,7 +60,7 @@ export function createSolarExhibit(W, o) {
 
   // ---------------- weld joints (a ring of beads at every joint) ----------------
   const joints = [];   // {m, pos, step, u0, u1}
-  const endPos = (m, which, inset = 0.012) => (which === 'a' ? m.a.clone().addScaledVector(m.dir, inset) : m.b.clone().addScaledVector(m.dir, -inset));
+  const endPos = (m, which, inset = 0.003) => (which === 'a' ? m.a.clone().addScaledVector(m.dir, inset) : m.b.clone().addScaledVector(m.dir, -inset));
   tri.forEach((t, i) => {
     const b0 = 0.03 + 0.31 * i; let k = 0; const J = (m, which) => { joints.push({ m, pos: endPos(members[m], which), step: 1, u0: b0 + 0.12 + 0.03 * k, u1: b0 + 0.12 + 0.03 * k + 0.05 }); k++; };
     J(t.back, 'b'); J(t.front, 'b'); J(t.tie, 'a'); J(t.tie, 'b'); J(t.strut, 'a'); J(t.strut, 'b');
@@ -68,34 +69,36 @@ export function createSolarExhibit(W, o) {
   const win3 = {}; order3.forEach((m, n) => { win3[m] = 0.03 + n * 0.115; });
   tieZ.forEach((m) => { const s = win3[m]; joints.push({ m, pos: endPos(members[m], 'a'), step: 2, u0: s + 0.07, u1: s + 0.11 }); joints.push({ m, pos: endPos(members[m], 'b'), step: 2, u0: s + 0.09, u1: s + 0.13 }); });
   railIds.forEach((m) => ZS.forEach((z, k) => { const s = win3[m]; const p = members[m].P1.clone(); p.z = z; joints.push({ m, pos: p, step: 2, u0: s + 0.06 + 0.035 * k, u1: s + 0.06 + 0.035 * k + 0.045 }); }));
-  tri.forEach((t, i) => { [t.back, t.front].forEach((m, j) => joints.push({ m, pos: endPos(members[m], 'a', 0.014), step: 4, u0: 0.55 + 0.06 * (i * 2 + j), u1: 0.55 + 0.06 * (i * 2 + j) + 0.065 })); });
+  tri.forEach((t, i) => { [t.back, t.front].forEach((m, j) => joints.push({ m, pos: endPos(members[m], 'a', 0.004), step: 4, u0: 0.55 + 0.06 * (i * 2 + j), u1: 0.55 + 0.06 * (i * 2 + j) + 0.065 })); });
   const NJ = joints.length;                                                             // 41
-  // beads: 2 ripples x 4 faces per joint, instanced
-  const RIP = [{ off: 0, grow: 0.019, len: 0.022 }, { off: 0.02, grow: 0.013, len: 0.018 }, { off: 0.039, grow: 0.008, len: 0.014 }];
-  const beads = [];   // {pos, bx, by, bz, sx, sy, sz, j}
+  // beads: one thin rounded fillet along each of the 4 square-section edges, instanced
+  const BEAD_R = 0.0075;
+  const beads = [];
   joints.forEach((jn, j) => {
-    const m = members[jn.m], B = m.B, s = m.sec;
-    RIP.forEach((r) => {
-      const ctr = jn.pos.clone().addScaledVector(m.dir, -Math.sign(m.dir.dot(jn.pos.clone().sub(m.P1)) || 1) * r.off);
-      const outer = s + 2 * r.grow;
-      [[0, 1, outer, r.grow], [0, -1, outer, r.grow], [1, 0, s, r.grow], [-1, 0, s, r.grow]].forEach(([fx, fz, along, thick], f) => {
-        const lx = fx * (s / 2 + thick / 2 - 0.003), lz = fz * (s / 2 + thick / 2 - 0.003);
-        const pos = ctr.clone().addScaledVector(B.x, lx).addScaledVector(B.z, lz);
-        const sx = fx ? thick : along, sz = fz ? thick : along;
-        beads.push({ pos, B, sx, sy: r.len, sz, j });
-      });
+    const m = members[jn.m], B = m.B, s = m.sec, ctr = jn.pos;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([fx, fz]) => {
+      const out = B.x.clone().multiplyScalar(fx).addScaledVector(B.z, fz).normalize();
+      const along = fx ? B.z : B.x;
+      const side = out.clone().cross(along).normalize();
+      const pos = ctr.clone().addScaledVector(out, s / 2 + BEAD_R * 0.22);
+      beads.push({ pos, out, along, side, len: s * 0.88, j });
     });
   });
   const NB = beads.length;
 
   // ---------------- materials ----------------
-  const zinc = new THREE.MeshStandardMaterial({ color: 0xe4e8ec, roughness: 0.5, metalness: 0.3, emissive: 0x8a9096, emissiveIntensity: 0.34, envMapIntensity: 1.2 });
-  const beadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.2, emissive: 0x161616, envMapIntensity: 0.7 });
-  beadMat.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHot;\nvarying float vHot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHot = aHot;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHot;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.36, 0.07) * vHot * 5.0;');
+  const zincNoise = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZincWp;').replace('#include <project_vertex>', '#include <project_vertex>\n  { vec4 zp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n    zp = instanceMatrix * zp;\n#endif\n    vZincWp = (modelMatrix * zp).xyz; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vZincWp;\nfloat zn(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }\nfloat zs(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = mix(mix(zn(i), zn(i + vec3(1,0,0)), f.x), mix(zn(i + vec3(0,1,0)), zn(i + vec3(1,1,0)), f.x), f.y); float b = mix(mix(zn(i + vec3(0,0,1)), zn(i + vec3(1,0,1)), f.x), mix(zn(i + vec3(0,1,1)), zn(i + vec3(1,1,1)), f.x), f.y); return mix(a, b, f.z); }').replace('#include <color_fragment>', '#include <color_fragment>\n  float sp = zs(vZincWp * 18.0) * 0.55 + zs(vZincWp * 43.0) * 0.45;\n  float cell = zs(vZincWp * 7.4);\n  diffuseColor.rgb *= 0.88 + 0.2 * sp + 0.07 * step(0.64, cell);\n  diffuseColor.rgb *= vec3(0.94, 0.99, 1.05);');
   };
-  const plateMat = new THREE.MeshStandardMaterial({ color: 0x8b9096, roughness: 0.5, metalness: 0.4, emissive: 0x3a3d40, emissiveIntensity: 0.3 });
+  const zinc = new THREE.MeshStandardMaterial({ color: 0x9aa3a8, roughness: 0.45, metalness: 0.85, envMapIntensity: 1.05 });
+  zinc.onBeforeCompile = zincNoise;
+  const beadMat = new THREE.MeshStandardMaterial({ color: 0x7d858a, roughness: 0.55, metalness: 0.7, envMapIntensity: 0.95 });
+  beadMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHot;\nvarying float vHot;\nvarying float vRoot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHot = aHot;\nvRoot = 1.0 - smoothstep(-0.25, 0.55, position.x);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHot;\nvarying float vRoot;').replace('#include <color_fragment>', '#include <color_fragment>\n  vec3 haz = mix(vec3(0.48, 0.40, 0.30), vec3(0.30, 0.38, 0.50), 0.55);\n  diffuseColor.rgb = mix(diffuseColor.rgb, haz, vRoot * 0.38);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(1.0, 0.36, 0.07) * vHot * 5.0;');
+  };
+  const plateMat = zinc;
   const frameMat = new THREE.MeshStandardMaterial({ color: 0xd2d6da, roughness: 0.4, metalness: 0.5, emissive: 0x4a4d50, emissiveIntensity: 0.25 });
   const cellCv = document.createElement('canvas'); cellCv.width = 512; cellCv.height = 300; {
     const x = cellCv.getContext('2d'); const g = x.createLinearGradient(0, 0, 512, 300); g.addColorStop(0, '#12254a'); g.addColorStop(0.5, '#1b3568'); g.addColorStop(1, '#0f2042'); x.fillStyle = g; x.fillRect(0, 0, 512, 300);
@@ -108,7 +111,7 @@ export function createSolarExhibit(W, o) {
   // ---------------- instanced meshes ----------------
   const mk = (geo, mat, n, name) => { const im = new THREE.InstancedMesh(geo, mat, n); im.name = name; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return im; };
   const tubes = mk(new THREE.BoxGeometry(1, 1, 1), zinc, NM, 'solar-tubes'); tubes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NM * 3).fill(1), 3); fr.add(tubes);
-  const beadGeo = new THREE.BoxGeometry(1, 1, 1);
+  const beadGeo = new THREE.CylinderGeometry(1, 1, 1, 8, 1);
   const beadMesh = mk(beadGeo, beadMat, NB, 'solar-beads'); beadMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NB * 3).fill(1), 3);
   const hotAttr = new THREE.InstancedBufferAttribute(new Float32Array(NB), 1); hotAttr.setUsage(THREE.DynamicDrawUsage); beadGeo.setAttribute('aHot', hotAttr); fr.add(beadMesh);
   const legs = tri.flatMap((t) => [t.back, t.front]);   // 6 legs
@@ -130,12 +133,12 @@ export function createSolarExhibit(W, o) {
   // ---------------- scratch + helpers ----------------
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
   const setMember = (i, pos, quat, len, sec) => { _s.set(sec, Math.max(1e-4, len), sec); _m.compose(pos, quat, _s); tubes.setMatrixAt(i, _m); };
-  const RAW = [0.17, 0.18, 0.2], ZINC = [1, 1, 1];
+  const RAW = [0.22, 0.23, 0.25], ZINC = [1, 1, 1];
   const setMemberColor = (i, coat) => { tubes.setColorAt(i, _c.setRGB(lerp(RAW[0], ZINC[0], coat), lerp(RAW[1], ZINC[1], coat), lerp(RAW[2], ZINC[2], coat))); };
-  const BRAW = [0.2, 0.19, 0.18], BZINC = [0.4, 0.4, 0.41];
+  const BRAW = [0.28, 0.28, 0.29], BZINC = [1, 1, 1];
   const setBead = (b, s, hot, coat) => {
-    const e = beads[b];
-    _x.copy(e.B.x).multiplyScalar(e.sx * s); _y.copy(e.B.y).multiplyScalar(e.sy * s); _z.copy(e.B.z).multiplyScalar(e.sz * s);
+    const e = beads[b], k = Math.max(1e-4, s);
+    _x.copy(e.out).multiplyScalar(BEAD_R * k); _y.copy(e.along).multiplyScalar(e.len * k); _z.copy(e.side).multiplyScalar(BEAD_R * k);
     _m.makeBasis(_x, _y, _z).setPosition(e.pos); beadMesh.setMatrixAt(b, _m); hotAttr.setX(b, hot);
     beadMesh.setColorAt(b, _c.setRGB(lerp(BRAW[0], BZINC[0], coat), lerp(BRAW[1], BZINC[1], coat), lerp(BRAW[2], BZINC[2], coat)));
   };
