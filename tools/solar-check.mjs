@@ -33,7 +33,7 @@ check('photo-1.jpg absent now -> placeholders "Foto em breve" stay (real photos 
 const pose = async (x, z, yaw, pitch) => { await page.evaluate(([x, z, yaw, pitch]) => { Object.assign(__showroom.walk, { x, z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); }, [x, z, yaw, pitch]); await page.waitForTimeout(2500); };
 await pose(14.7, -19.8, 2.05, -0.12); await shot('exhibit');
 await pose(15.0, -17.4, 1.047, -0.57); await shot('closeup-legs');
-await pose(14.6, -20.4, 2.16, -0.45); await shot('closeup-joints');
+await pose(14.2, -19.7, 2.12, -0.48); await shot('closeup-joints');
 // tap on frame opens its card
 await page.evaluate(() => { const s = __showroom; s.S.mode = 'walk'; });
 // draw calls with the exhibit in view

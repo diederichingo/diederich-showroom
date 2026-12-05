@@ -2,7 +2,7 @@
 // (measure -> sketches -> wireframe -> solid -> drawings -> trades -> self-building house -> walkthrough).
 // Timeline = deterministic function of T (so Skip / Replay / Pause are trivial). A generic invented house; nothing from any client project.
 import * as THREE from 'three';
-import * as Art from './art.js?v=0.8.0';
+import * as Art from './art.js?v=0.8.1';
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const seg = (T, a, b) => clamp((T - a) / (b - a));
