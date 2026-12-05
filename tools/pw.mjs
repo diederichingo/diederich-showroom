@@ -3,7 +3,7 @@ import fs from 'fs';
 const require = createRequire('/usr/local/lib/pnpm/5/.pnpm/playwright-core@1.59.1/node_modules/');
 export const { chromium } = require('playwright-core');
 export const exe = ['/opt/google/chrome/chrome','/opt/google/chrome-157/chrome','/usr/bin/google-chrome'].find(p=>fs.existsSync(p));
-export const launch = () => chromium.launch({ executablePath: exe, args: ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+export const launch = (opts = {}) => chromium.launch({ executablePath: exe, ...opts, args: ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist', ...(opts.args || [])] });
 
 export async function bootShowroom(page, qs = 'lang=en') {
   const logs = [];

@@ -378,3 +378,8 @@ a.textlink{color:#a4532a;font-weight:600}
 #btnRhDetails{font-size:13px;padding:8px 14px;font-weight:600;background:rgba(247,244,237,.94);color:#3a3228;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 #infoMenuList li.im-wing{display:block;border-top:0;padding:14px 6px 4px;font:700 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a5a32}
 #infoMenuList li.im-wing:first-child{padding-top:4px}
+
+/* v0.7.9.2: shown when voice is on but the browser blocked playback until a tap */
+#tapHear{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + var(--safe-b,0px));z-index:20;background:#b56a3c;color:#faf4e6;font:700 14px/1.2 Montserrat,system-ui,sans-serif;padding:10px 16px;border:0;border-radius:999px;box-shadow:0 3px 14px rgba(80,40,10,.28);cursor:pointer}
+#tapHear.hidden,[hidden]#tapHear{display:none!important}
+@media (max-width:560px){#tapHear{bottom:calc(58px + var(--safe-b,0px));font-size:13px;padding:9px 14px}}

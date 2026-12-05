@@ -92,6 +92,12 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.9.2 — Read aloud actually plays on phones and tablets
+- Voice uses one shared audio element, unlocked on the first tap (or the Read aloud button) by playing a short silent clip and resuming an AudioContext. Later lines reuse that element.
+- If the browser still blocks `play()`, a **Tap to hear 🔊** / **Toque para ouvir 🔊** pill appears and retries inside the tap, instead of failing silently.
+- A 404 on a `assets/voice/tom/` override falls back to the interim file quickly, without leaving playback broken.
+- A Playwright test (`tools/voice-unlock.mjs`) runs Chromium mobile with `--autoplay-policy=user-gesture-required` and checks that `currentTime` advances in PT and EN when Read aloud was left on.
+
 ## v0.7.9.1 — hall wall drawings and model display
 - The old “PLANTA · PLAN” of a rectangular *Casa Exemplo*, and the matching cut-list and materials sheets, are replaced on the hall wall by a circle plan, an east elevation and a frame diagram of the Roundhouse project.
 - The looping animation screen and the four storyboards on the same wall now show the roundhouse (7° roof), not a gable house.

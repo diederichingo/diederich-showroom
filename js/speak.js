@@ -1,12 +1,19 @@
-// v0.6.4 — spoken narration.
+// v0.7.9.2 — spoken narration.
 // Prefer pre-generated warm, deep male MP3s (pt-PT-DuarteNeural / en-GB-RyanNeural)
 // at assets/voice/<lang>/<id>.mp3. If assets/voice/tom/<lang>/<id>.mp3 is present,
 // that file wins (Tom's own recording, same id, no code change).
 // Fall back to speechSynthesis only when a file is missing, preferring male voices.
-// Speech never starts on its own: armSpeak() must run from a click, tap or key first.
-import { sanitizeSpeak } from './voice-sanitize.js?v=0.7.9.1';
+// Speech never starts on its own: a pointer/click/key must first unlock a shared
+// HTMLAudioElement (and resume an AudioContext). The Read aloud toggle also unlocks.
+// If play() is still blocked, the UI shows “Tap to hear” and retries inside that tap.
+import { sanitizeSpeak } from './voice-sanitize.js?v=0.7.9.2';
 const STORE = 'ds-speak';
-const VER = '0.7.9.1';const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+const VER = '0.7.9.2';
+const TOM_WAIT = 400;
+const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+
+// 0.05s silent wav — used only to unlock the shared element inside a user gesture
+const SILENT = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 function loadPref() {
   try { const v = localStorage.getItem(STORE); if (v === '0') return true; if (v === '1') return false; } catch (e) { /* ignore */ }
@@ -15,13 +22,30 @@ function loadPref() {
 
 let muted = loadPref();
 let armed = false;
+let unlocked = false;
+let blocked = false;
 let voices = [];
 let current = null;
 let endCb = null;
 let onChange = [];
-let audio = null;
-let haveFiles = true;   // we ship assets/voice; refined after first probe
+let pending = null;
+let gen = 0;
+let silenceGen = 0;
+let haveFiles = true;
 const existsCache = new Map();
+
+let el = null;
+let actx = null;
+
+function ensureEl() {
+  if (el || typeof Audio === 'undefined') return el;
+  el = new Audio();
+  el.preload = 'auto';
+  el.playsInline = true;
+  el.setAttribute('playsinline', '');
+  el.setAttribute('webkit-playsinline', '');
+  return el;
+}
 
 function emit() { for (const fn of onChange) try { fn(state()); } catch (e) { /* ignore */ } }
 function loadVoices() { if (!canSpeak()) return; voices = speechSynthesis.getVoices() || []; }
@@ -32,18 +56,80 @@ if (canSpeak()) {
 }
 
 export function onSpeakChange(fn) { onChange.push(fn); return () => { onChange = onChange.filter((x) => x !== fn); }; }
-export function armSpeak() { if (!armed) { armed = true; emit(); } }
 export function isArmed() { return armed; }
+export function isUnlocked() { return unlocked; }
+export function isBlocked() { return blocked; }
 export function isMuted() { return muted; }
 export function hasSpeech() { return haveFiles || canSpeak(); }
+
+function isPlaying() {
+  return !!(el && el.src && !el.paused && !el.ended && el.currentTime > 0);
+}
+
+function isNotAllowed(err) {
+  const name = (err && (err.name || err.code || '')) + '';
+  const msg = (err && err.message) ? String(err.message) : '';
+  return /NotAllowedError|notAllowed|NotAllowed/i.test(name) || /user didn't interact|user gesture|autoplay/i.test(msg);
+}
+
+function resumeCtx() {
+  if (typeof window === 'undefined') return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    const buf = actx.createBuffer(1, 1, 22050);
+    const src = actx.createBufferSource();
+    src.buffer = buf;
+    src.connect(actx.destination);
+    src.start(0);
+  } catch (e) { /* ignore */ }
+}
+
+function playSilence() {
+  const a = ensureEl();
+  if (!a || unlocked) return;
+  if (current && current.kind === 'file' && isPlaying()) { unlocked = true; return; }
+  const my = ++silenceGen;
+  try {
+    a.muted = true;
+    a.src = SILENT;
+    const p = a.play();
+    if (p && p.then) {
+      p.then(() => {
+        if (my !== silenceGen) return;
+        try { a.pause(); a.currentTime = 0; } catch (e) { /* ignore */ }
+        a.muted = false;
+        unlocked = true;
+        emit();
+      }).catch(() => {
+        if (my !== silenceGen) return;
+        try { a.muted = false; } catch (e) { /* ignore */ }
+      });
+    }
+  } catch (e) {
+    try { a.muted = false; } catch (e2) { /* ignore */ }
+  }
+}
+
+export function unlockSpeak() {
+  armed = true;
+  resumeCtx();
+  playSilence();
+  emit();
+  return unlocked;
+}
+
+export function armSpeak() { unlockSpeak(); }
 
 export function setMuted(v) {
   muted = !!v;
   try { localStorage.setItem(STORE, muted ? '0' : '1'); } catch (e) { /* ignore */ }
-  if (muted) stopSpeak();
+  if (muted) { blocked = false; pending = null; stopSpeak(); }
   emit();
 }
-export function toggleSpeak() { armSpeak(); setMuted(!muted); return !muted; }
+export function toggleSpeak() { unlockSpeak(); setMuted(!muted); return !muted; }
 
 function isFemale(v) {
   const n = ((v.name || '') + ' ' + (v.lang || '')).toLowerCase();
@@ -78,6 +164,16 @@ export function pickVoice(lang) {
 }
 
 function asset(path) { return path + (path.includes('?') ? '&' : '?') + 'v=' + VER; }
+export function tomUrl(id, lang) { const L = lang === 'en' ? 'en' : 'pt'; return asset(`assets/voice/tom/${L}/${id}.mp3`); }
+export function stockUrl(id, lang) { const L = lang === 'en' ? 'en' : 'pt'; return asset(`assets/voice/${L}/${id}.mp3`); }
+
+function withTimeout(p, ms, fallback) {
+  return new Promise((resolve) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(fallback); } }, ms);
+    Promise.resolve(p).then((v) => { if (!done) { done = true; clearTimeout(t); resolve(v); } }, () => { if (!done) { done = true; clearTimeout(t); resolve(fallback); } });
+  });
+}
 
 function urlExists(url) {
   if (existsCache.has(url)) return existsCache.get(url);
@@ -94,62 +190,90 @@ function urlExists(url) {
 
 export async function resolveVoiceUrl(id, lang) {
   if (!id) return null;
-  const L = lang === 'en' ? 'en' : 'pt';
-  const tom = `assets/voice/tom/${L}/${id}.mp3`;
-  const stock = `assets/voice/${L}/${id}.mp3`;
-  const tomUrl = asset(tom), stockUrl = asset(stock);
-  const [tomOk, stockOk] = await Promise.all([urlExists(tomUrl), urlExists(stockUrl)]);
-  if (tomOk) return tomUrl;
-  if (stockOk) return stockUrl;
+  const tUrl = tomUrl(id, lang), sUrl = stockUrl(id, lang);
+  const stockP = urlExists(sUrl);
+  const tomOk = await withTimeout(urlExists(tUrl), TOM_WAIT, false);
+  if (tomOk) return tUrl;
+  if (await stockP) return sUrl;
   return null;
 }
 
-function stopAudio() {
-  if (!audio) return;
-  try { audio.pause(); audio.onended = audio.onerror = audio.onpause = null; audio.removeAttribute('src'); audio.load(); } catch (e) { /* ignore */ }
-  audio = null;
+function clearElHandlers() {
+  if (!el) return;
+  el.onended = el.onerror = el.onpause = null;
+}
+
+function stopPlayback() {
+  clearElHandlers();
+  if (!el) return;
+  try { el.pause(); if (el.currentTime) el.currentTime = 0; } catch (e) { /* ignore */ }
 }
 
 function fireEnd() {
-  const cb = endCb; endCb = null; current = null; stopAudio();
+  const cb = endCb; endCb = null; current = null; pending = null; blocked = false;
+  stopPlayback();
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   cb && cb();
 }
 
 export function stopSpeak() {
-  current = null; endCb = null;
-  stopAudio();
+  gen++;
+  current = null; endCb = null; pending = null; blocked = false;
+  stopPlayback();
   if (canSpeak()) {
     try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   }
+  emit();
 }
 export function pauseSpeak() {
-  if (audio && !audio.paused) { try { audio.pause(); } catch (e) { /* ignore */ } return; }
+  if (el && !el.paused) { try { el.pause(); } catch (e) { /* ignore */ } return; }
   if (canSpeak() && speechSynthesis.speaking && !speechSynthesis.paused) try { speechSynthesis.pause(); } catch (e) { /* ignore */ }
 }
 export function resumeSpeak() {
-  if (audio && audio.paused && audio.src) { const p = audio.play(); if (p && p.catch) p.catch(() => {}); return; }
+  if (el && el.paused && el.src && !el.src.startsWith('data:')) {
+    const p = el.play();
+    if (p && p.catch) p.catch((err) => { if (isNotAllowed(err)) { blocked = true; emit(); } });
+    return;
+  }
   if (canSpeak() && speechSynthesis.paused) try { speechSynthesis.resume(); } catch (e) { /* ignore */ }
 }
 
-function playFile(url, clean, lang, id) {
-  stopAudio();
+function failToTTSOrEnd(clean, lang) {
+  if (!speakTTS(clean, lang)) { const cb = endCb; endCb = null; current = null; cb && cb(); emit(); }
+}
+
+function playFile(url, clean, lang, id, triedFallback) {
+  const a = ensureEl();
+  if (!a) { failToTTSOrEnd(clean, lang); return false; }
+  silenceGen++;
+  clearElHandlers();
+  try { a.pause(); } catch (e) { /* ignore */ }
+  a.muted = false;
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-  const a = new Audio(url);
-  a.preload = 'auto';
-  audio = a;
   current = { kind: 'file', url, id };
-  a.onended = () => { if (audio !== a) return; audio = null; fireEnd(); };
   let failed = false;
-  const fail = () => {
+  const fail = (err) => {
     if (failed) return; failed = true;
-    if (audio !== a && current && current.kind === 'file' && current.url !== url) return;
-    audio = null;
-    if (!speakTTS(clean, lang)) { const cb = endCb; endCb = null; current = null; cb && cb(); }
+    if (current && current.kind === 'file' && current.url !== url) return;
+    if (isNotAllowed(err)) {
+      blocked = true;
+      pending = { clean, lang, id, text: clean, url, opts: { id, onend: endCb } };
+      emit();
+      return;
+    }
+    if (!triedFallback && id && url.indexOf('/voice/tom/') !== -1) {
+      playFile(stockUrl(id, lang), clean, lang, id, true);
+      return;
+    }
+    failToTTSOrEnd(clean, lang);
   };
-  a.onerror = fail;
+  a.onended = () => { if (current && current.kind === 'file' && current.url === url) fireEnd(); };
+  a.onerror = () => fail();
+  try { a.src = url; } catch (e) { fail(e); return false; }
   const p = a.play();
   if (p && p.catch) p.catch(fail);
+  else if (!p) { /* some engines play sync and fire onerror later */ }
+  blocked = false;
   emit();
   return true;
 }
@@ -164,50 +288,103 @@ function speakTTS(clean, lang) {
   u.pitch = 0.9;
   current = { kind: 'tts', u };
   u.onend = () => { if (!current || current.u !== u) return; current = null; const cb = endCb; endCb = null; cb && cb(); };
-  u.onerror = () => { if (!current || current.u !== u) return; current = null; endCb = null; };
-  try { speechSynthesis.speak(u); } catch (e) { current = null; endCb = null; return false; }
+  u.onerror = (ev) => {
+    if (!current || current.u !== u) return;
+    if (ev && isNotAllowed(ev.error || ev)) { blocked = true; emit(); return; }
+    current = null; endCb = null; emit();
+  };
+  try { speechSynthesis.speak(u); } catch (e) { current = null; if (isNotAllowed(e)) { blocked = true; emit(); return false; } endCb = null; return false; }
+  blocked = false;
   emit();
   return true;
 }
 
-export function speak(text, lang, opts = {}) {
-  const clean = sanitizeSpeak(String(text || '').replace(/\s+/g, ' ').trim(), lang === 'en' ? 'en' : 'pt');
-  stopSpeak();
-  if (!clean || muted || !armed) return false;
-  endCb = opts.onend || null;
-  const id = opts.id;
+function startLine(job) {
+  if (!job || muted) return false;
+  const clean = job.clean || job.text;
+  const lang = job.lang === 'en' ? 'en' : 'pt';
+  const id = job.id || (job.opts && job.opts.id);
+  endCb = (job.opts && job.opts.onend) || endCb;
+  const my = ++gen;
+  // A known url must be played in this turn (inside a user gesture), not after another fetch.
+  if (job.url) { playFile(job.url, clean, lang, id); return true; }
   if (id) {
-    const token = { kind: 'pending', id };
+    const token = { kind: 'pending', id, my };
     current = token;
     resolveVoiceUrl(id, lang).then((url) => {
-      if (current !== token) return;
-      if (url) { playFile(url, clean, lang, id); return; }
+      if (gen !== my) return;
+      if (url) {
+        job.url = url;
+        playFile(url, clean, lang, id);
+        return;
+      }
       haveFiles = false;
-      if (!speakTTS(clean, lang)) { const cb = endCb; endCb = null; current = null; cb && cb(); }
+      if (!speakTTS(clean, lang)) { const cb = endCb; endCb = null; current = null; cb && cb(); emit(); }
     }).catch(() => {
-      if (current !== token) return;
-      if (!speakTTS(clean, lang)) { const cb = endCb; endCb = null; current = null; cb && cb(); }
+      if (gen !== my) return;
+      if (!speakTTS(clean, lang)) { const cb = endCb; endCb = null; current = null; cb && cb(); emit(); }
     });
     return true;
   }
   return speakTTS(clean, lang);
 }
 
+export function speak(text, lang, opts = {}) {
+  const clean = sanitizeSpeak(String(text || '').replace(/\s+/g, ' ').trim(), lang === 'en' ? 'en' : 'pt');
+  gen++;
+  stopPlayback();
+  if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  current = null;
+  endCb = opts.onend || null;
+  if (!clean || muted) { pending = null; blocked = false; emit(); return false; }
+  pending = { text: clean, clean, lang: lang === 'en' ? 'en' : 'pt', id: opts.id, opts };
+  return startLine(pending);
+}
+
+export function retrySpeak() {
+  unlockSpeak();
+  if (muted || !pending) return false;
+  blocked = false;
+  return startLine(pending);
+}
+
+function onUserGesture() {
+  const was = armed;
+  armed = true;
+  resumeCtx();
+  const waiting = !muted && pending && (blocked || (current && current.kind === 'pending') || (!isPlaying() && !current));
+  if (waiting) startLine(pending);
+  else if (!unlocked) playSilence();
+  if (!was) emit();
+}
+
+if (typeof document !== 'undefined') {
+  const bind = () => {
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => {
+      document.addEventListener(ev, onUserGesture, { capture: true, passive: true });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+}
+
 export function state() {
   const v = pickVoice(typeof document !== 'undefined' ? (document.documentElement.lang || 'pt') : 'pt');
-  const fileOn = !!(audio && !audio.paused && !audio.ended);
+  const fileOn = !!(el && el.src && !el.src.startsWith('data:') && !el.paused && !el.ended);
   const ttsOn = canSpeak() && speechSynthesis.speaking && !speechSynthesis.paused;
   return {
-    muted, armed, can: hasSpeech(), speaking: fileOn || ttsOn,
-    paused: !!(audio && audio.paused && audio.src && audio.currentTime > 0) || (canSpeak() && speechSynthesis.paused),
+    muted, armed, unlocked, blocked,
+    can: hasSpeech(), speaking: fileOn || ttsOn,
+    paused: !!(el && el.paused && el.src && !el.src.startsWith('data:') && el.currentTime > 0) || (canSpeak() && speechSynthesis.paused),
     voice: v ? { name: v.name, lang: v.lang } : null,
     voices: voices.length,
-    source: audio ? 'file' : (ttsOn || (current && current.kind === 'tts') ? 'tts' : (current && current.kind === 'pending' ? 'file' : null)),
-    id: current && current.id ? current.id : null,
-    src: audio ? audio.currentSrc || audio.src || null : null,
-    duration: audio && isFinite(audio.duration) ? audio.duration : null,
-    currentTime: audio ? audio.currentTime : 0,
-    ended: !!(audio && audio.ended),
+    source: (el && el.src && !el.src.startsWith('data:')) ? 'file' : (ttsOn || (current && current.kind === 'tts') ? 'tts' : (current && current.kind === 'pending' ? 'file' : null)),
+    id: current && current.id ? current.id : (pending && pending.id ? pending.id : null),
+    src: (el && el.src && !el.src.startsWith('data:')) ? (el.currentSrc || el.src) : null,
+    duration: el && isFinite(el.duration) ? el.duration : null,
+    currentTime: el && el.src && !el.src.startsWith('data:') ? el.currentTime : 0,
+    ended: !!(el && el.ended),
+    pending: !!(pending && !muted),
   };
 }
 
