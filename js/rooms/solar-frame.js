@@ -18,7 +18,7 @@ export const SOLAR_VOICE_BEAT = 0.9;
 export const SOLAR_PART_NAMES = ['solar-tubes', 'solar-beads', 'solar-plates', 'solar-feet', 'solar-panel-frames', 'solar-panel-cells'];
 
 const TH = 25 * Math.PI / 180, TAN = Math.tan(TH), COS = Math.cos(TH), SIN = Math.sin(TH);
-const SEC = 0.05, RSEC = 0.04, YF = 0.55, YB = YF + 2 * TAN, FOOT_H = 0.17, PLATE_H = 0.012, LIFT = FOOT_H + PLATE_H;
+const SEC = 0.06, RSEC = 0.045, YF = 0.55, YB = YF + 2 * TAN, FOOT_H = 0.17, PLATE_H = 0.012, LIFT = FOOT_H + PLATE_H;
 const ZS = [-1.85, 0, 1.85];
 const NRM = new THREE.Vector3(SIN, COS, 0);                       // panel / slope normal (faces east and up)
 const UPS = new THREE.Vector3(-COS, SIN, 0);                      // up-slope direction (toward the back)
@@ -71,7 +71,7 @@ export function createSolarExhibit(W, o) {
   tri.forEach((t, i) => { [t.back, t.front].forEach((m, j) => joints.push({ m, pos: endPos(members[m], 'a', 0.014), step: 4, u0: 0.55 + 0.06 * (i * 2 + j), u1: 0.55 + 0.06 * (i * 2 + j) + 0.065 })); });
   const NJ = joints.length;                                                             // 41
   // beads: 2 ripples x 4 faces per joint, instanced
-  const RIP = [{ off: 0, grow: 0.014, len: 0.02 }, { off: 0.017, grow: 0.009, len: 0.015 }];
+  const RIP = [{ off: 0, grow: 0.019, len: 0.022 }, { off: 0.02, grow: 0.013, len: 0.018 }, { off: 0.039, grow: 0.008, len: 0.014 }];
   const beads = [];   // {pos, bx, by, bz, sx, sy, sz, j}
   joints.forEach((jn, j) => {
     const m = members[jn.m], B = m.B, s = m.sec;
@@ -89,21 +89,21 @@ export function createSolarExhibit(W, o) {
   const NB = beads.length;
 
   // ---------------- materials ----------------
-  const zinc = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.42, metalness: 0.6, emissive: 0x2c2e31, emissiveIntensity: 0.18, envMapIntensity: 1.1 });
-  const beadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.5, emissive: 0x000000, envMapIntensity: 0.9 });
+  const zinc = new THREE.MeshStandardMaterial({ color: 0xe4e8ec, roughness: 0.5, metalness: 0.3, emissive: 0x8a9096, emissiveIntensity: 0.34, envMapIntensity: 1.2 });
+  const beadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.2, emissive: 0x161616, envMapIntensity: 0.7 });
   beadMat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHot;\nvarying float vHot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHot = aHot;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHot;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.36, 0.07) * vHot * 5.0;');
   };
-  const plateMat = new THREE.MeshStandardMaterial({ color: 0x5b6067, roughness: 0.5, metalness: 0.7, emissive: 0x1a1b1d, emissiveIntensity: 0.2 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.38, metalness: 0.75, emissive: 0x25272a, emissiveIntensity: 0.15 });
+  const plateMat = new THREE.MeshStandardMaterial({ color: 0x8b9096, roughness: 0.5, metalness: 0.4, emissive: 0x3a3d40, emissiveIntensity: 0.3 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0xd2d6da, roughness: 0.4, metalness: 0.5, emissive: 0x4a4d50, emissiveIntensity: 0.25 });
   const cellCv = document.createElement('canvas'); cellCv.width = 512; cellCv.height = 300; {
     const x = cellCv.getContext('2d'); const g = x.createLinearGradient(0, 0, 512, 300); g.addColorStop(0, '#12254a'); g.addColorStop(0.5, '#1b3568'); g.addColorStop(1, '#0f2042'); x.fillStyle = g; x.fillRect(0, 0, 512, 300);
     x.strokeStyle = 'rgba(190,205,230,0.5)'; x.lineWidth = 2; for (let i = 1; i < 10; i++) { x.beginPath(); x.moveTo(i * 51.2, 0); x.lineTo(i * 51.2, 300); x.stroke(); } for (let j = 1; j < 6; j++) { x.beginPath(); x.moveTo(0, j * 50); x.lineTo(512, j * 50); x.stroke(); }
     x.strokeStyle = 'rgba(210,220,240,0.28)'; x.lineWidth = 1; for (let i = 0; i < 10; i++) for (let j = 0; j < 6; j++) { for (let k = 1; k < 3; k++) { const px = i * 51.2 + k * 17; x.beginPath(); x.moveTo(px, j * 50); x.lineTo(px, j * 50 + 50); x.stroke(); } }
   }
   const cellTex = new THREE.CanvasTexture(cellCv); cellTex.colorSpace = THREE.SRGBColorSpace; cellTex.anisotropy = 4;
-  const cellMat = new THREE.MeshStandardMaterial({ map: cellTex, roughness: 0.28, metalness: 0.35, emissive: 0x0b1a36, emissiveIntensity: 0.55, envMapIntensity: 1.3 });
+  const cellMat = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, map: cellTex, roughness: 0.28, metalness: 0.35, emissive: 0x0b1a36, emissiveIntensity: 0.55, envMapIntensity: 1.3 });
 
   // ---------------- instanced meshes ----------------
   const mk = (geo, mat, n, name) => { const im = new THREE.InstancedMesh(geo, mat, n); im.name = name; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return im; };
@@ -113,8 +113,8 @@ export function createSolarExhibit(W, o) {
   const hotAttr = new THREE.InstancedBufferAttribute(new Float32Array(NB), 1); hotAttr.setUsage(THREE.DynamicDrawUsage); beadGeo.setAttribute('aHot', hotAttr); fr.add(beadMesh);
   const legs = tri.flatMap((t) => [t.back, t.front]);   // 6 legs
   const plates = mk(new THREE.BoxGeometry(0.22, PLATE_H, 0.22), plateMat, 6, 'solar-plates'); ex.add(plates);
-  const feet = mk(new THREE.BoxGeometry(0.42, FOOT_H, 0.42), M.concrete || new THREE.MeshStandardMaterial({ color: 0x80848a, roughness: 0.9 }), 6, 'solar-feet'); ex.add(feet);
-  const panelGeo = new THREE.BoxGeometry(1.76, 0.035, 1.02), cellGeo = new THREE.PlaneGeometry(1.70, 0.96).rotateX(-Math.PI / 2).translate(0, 0.0178, 0);
+  const feet = mk(new THREE.BoxGeometry(0.42, FOOT_H, 0.42), new THREE.MeshStandardMaterial({ color: 0xb9bbbd, roughness: 0.95, metalness: 0, emissive: 0x4a4a4a, emissiveIntensity: 0.3 }), 6, 'solar-feet'); ex.add(feet);
+  const panelGeo = new THREE.BoxGeometry(1.76, 0.035, 1.02), cellGeo = new THREE.PlaneGeometry(1.70, 0.96).rotateX(-Math.PI / 2).translate(0, 0.0186, 0);
   const pFrames = mk(panelGeo, frameMat, 4, 'solar-panel-frames'); fr.add(pFrames);
   const pCells = mk(cellGeo, cellMat, 4, 'solar-panel-cells'); fr.add(pCells);
   [tubes, pFrames, pCells, plates, feet].forEach((im) => pick(im, 'solar', 0));
@@ -132,7 +132,7 @@ export function createSolarExhibit(W, o) {
   const setMember = (i, pos, quat, len, sec) => { _s.set(sec, Math.max(1e-4, len), sec); _m.compose(pos, quat, _s); tubes.setMatrixAt(i, _m); };
   const RAW = [0.17, 0.18, 0.2], ZINC = [1, 1, 1];
   const setMemberColor = (i, coat) => { tubes.setColorAt(i, _c.setRGB(lerp(RAW[0], ZINC[0], coat), lerp(RAW[1], ZINC[1], coat), lerp(RAW[2], ZINC[2], coat))); };
-  const BRAW = [0.3, 0.29, 0.28], BZINC = [0.78, 0.8, 0.82];
+  const BRAW = [0.2, 0.19, 0.18], BZINC = [0.4, 0.4, 0.41];
   const setBead = (b, s, hot, coat) => {
     const e = beads[b];
     _x.copy(e.B.x).multiplyScalar(e.sx * s); _y.copy(e.B.y).multiplyScalar(e.sy * s); _z.copy(e.B.z).multiplyScalar(e.sz * s);
@@ -181,7 +181,7 @@ export function createSolarExhibit(W, o) {
     const key = fin ? 'fin' : T.toFixed(3); if (key === lastKey && fin) return; lastKey = key;
     sroot.visible = !fin;
     // pre-roll: the finished exhibit dissolves (0 .. 0.6 s) so the build can start from bare floor
-    const dis = fin ? 1 : 1 - sm(seg(T, 0.02, 0.62));
+    const dis = (fin || T >= timing.t[0]) ? 1 : 1 - sm(seg(T, 0.02, timing.t[0]));
     ex.scale.setScalar(Math.max(1e-4, dis)); ex.visible = dis > 0.002 || fin;
     const p1 = full ? 1 : stepP(0, T), p2 = full ? 1 : stepP(1, T), p3 = full ? 1 : stepP(2, T), p4 = full ? 1 : stepP(3, T), p5 = full ? 1 : stepP(4, T), p6 = full ? 1 : stepP(5, T), p7 = full ? 1 : stepP(6, T);
     const tin = (i) => timing.t[i], len = (i) => timing.len[i];
@@ -237,7 +237,7 @@ export function createSolarExhibit(W, o) {
     });
     pFrames.instanceMatrix.needsUpdate = true; pCells.instanceMatrix.needsUpdate = true;
     cellMat.emissiveIntensity = full ? 0.55 : 0.55 + 0.6 * Math.sin(Math.PI * seg(p7, 0.1, 0.8)) * (T >= tin(6) ? 1 : 0);
-    zinc.emissiveIntensity = full ? 0.18 : 0.18 + 0.42 * Math.sin(Math.PI * seg(p4, 0.05, 0.95)) * (T >= tin(3) ? 1 : 0);
+    zinc.emissiveIntensity = full ? 0.34 : 0.34 + 0.4 * Math.sin(Math.PI * seg(p4, 0.05, 0.95)) * (T >= tin(3) ? 1 : 0);
     // --- tape, sparks, glow, light ---
     tape.visible = !full && T >= tin(0) && T < tin(1); if (tape.visible) { const k = sm(seg(p1, 0.0, 0.25)) * (1 - sm(seg(p1, 0.9, 1))); tape.scale.z = Math.max(1e-3, 3.9 * k); }
     const active = !full && ((weldPos && T >= tin(1) && T < tin(5) + len(4)) || (cutPos && T < tin(1)));
