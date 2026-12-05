@@ -17,7 +17,7 @@ const PARTS = [
   { h: { en: 'West wing · the house-process hall', pt: 'Ala oeste · a sala do processo da casa' }, ids: ['hall', 'idea', 'measure', 'roundhouse', 'planning', 'design', 'animation', 'built'] },
   { h: { en: 'Courtyard · nature', pt: 'Pátio · natureza' }, ids: ['nature', 'nursery', 'questions', 'forest', 'fountain', 'abundia'] },
   { h: { en: 'Yard', pt: 'Pátio das máquinas' }, ids: ['work', 'rental'] },
-  { h: { en: 'East wing · crafts, websites and 365 Days', pt: 'Ala leste · ofícios, sítios web e 365 Dias' }, ids: ['workshop', 'story', 'websites', 'reveal', 'days'] },
+  { h: { en: 'East wing · crafts, websites and 365 Days', pt: 'Ala leste · ofícios, sítios web e 365 Dias' }, ids: ['workshop', 'solar', 'story', 'websites', 'reveal', 'days'] },
   { h: { en: 'Finale', pt: 'Final' }, ids: ['finale'] },
 ];
 const UIT = {
