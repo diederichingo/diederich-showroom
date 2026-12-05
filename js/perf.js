@@ -80,15 +80,24 @@ export function installLOD(scene, o = {}) {
     let meshes = 0; c.traverse((x) => { if (x.isMesh) meshes++; });
     if (meshes < (o.minMeshes ?? 6)) continue;
     const box = new THREE.Box3().setFromObject(c); if (box.isEmpty()) continue;
-    if (keep(box, c)) continue;
+    const kept = keep(box, c);
     const w = new THREE.Group(); w.name = 'lod'; w.userData.noLOD = true;
     scene.add(w); w.attach(c);
-    items.push({ w, box, meshes, near: o.near ? o.near(box, c) : 0 });
+    items.push({ w, box, meshes, kept, near: o.near ? o.near(box, c) : 0 });
   }
   let dist = o.dist ?? 30;
   return {
     items,
     setDist: (d) => { dist = d; },
-    update(cam) { for (const it of items) it.w.visible = it.box.distanceToPoint(cam) < (it.near ? Math.min(dist, it.near) : dist); },
+    update(cam) {
+      // v0.8.0: from the east wing, hide west/lobby interiors (they sit in the
+      // workshop glass frustum and would blow the desktop draw-call budget).
+      const eastWing = cam.x > 9 && cam.z < -14;
+      for (const it of items) {
+        let vis = it.kept || it.box.distanceToPoint(cam) < (it.near ? Math.min(dist, it.near) : dist);
+        if (eastWing && it.box.max.x < 8) vis = false;
+        it.w.visible = vis;
+      }
+    },
   };
 }
