@@ -1,22 +1,22 @@
 import * as THREE from 'three';
-import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.7.9.2';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.9.2';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.9.2';
-import { INFO_ROOMS } from './mini.js?v=0.7.9.2';
-import * as Art from './art.js?v=0.7.9.2';
-import { buildWorld } from './world.js?v=0.7.9.2';
-import { makeComposer } from './look.js?v=0.7.9.2';
-import { installLOD } from './perf.js?v=0.7.9.2';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.9.2';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.9.2';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.9.2';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.9.2';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.9.2';
-import { createDaysCards } from './days-cards.js?v=0.7.9.2';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.9.2';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl } from './speak.js?v=0.7.9.2';
-import { storyLine } from './voice-script.js?v=0.7.9.2';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.9.2';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.7.9.3';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.7.9.3';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.7.9.3';
+import { INFO_ROOMS } from './mini.js?v=0.7.9.3';
+import * as Art from './art.js?v=0.7.9.3';
+import { buildWorld } from './world.js?v=0.7.9.3';
+import { makeComposer } from './look.js?v=0.7.9.3';
+import { installLOD } from './perf.js?v=0.7.9.3';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.7.9.3';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.7.9.3';
+import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.7.9.3';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.7.9.3';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.7.9.3';
+import { createDaysCards } from './days-cards.js?v=0.7.9.3';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.7.9.3';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus } from './speak.js?v=0.7.9.3';
+import { storyLine } from './voice-script.js?v=0.7.9.3';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.7.9.3';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -560,13 +560,20 @@ function landingPose(tt) { const L = W.park.landing; const pos = L.pos.clone(); 
 function showLanding() {
   const el = $('landing'); el.innerHTML = `<div class="lbox"><div class="lname">${esc(BUILDING_NAME)}</div><div class="lslog">${LANGS.map((l) => `<span lang="${l.code}">${esc(SLOGAN[l.code] ?? SLOGAN.en)}</span>`).join('')}</div>
     <div class="lq">${LANGS.map((l) => esc((UI[l.code] ?? UI.en).welcomeQ)).join(' · ')}</div><div class="lbtns">${LANGS.map((l) => `<button data-l="${l.code}" class="primary">${esc(l.label)}</button>`).join('')}</div>
+    <div class="lhint">${LANGS.map((l) => esc((UI[l.code] ?? UI.en).enterHint)).join(' · ')}</div>
     <div class="lsub">${esc(OWNER)}</div></div>`;
   el.classList.remove('hidden'); document.body.classList.add('landing'); S.ui = 'landing';
   speakHookQueue(['landing-01-slogan', 'landing-02-sub'], S.lang || 'pt');
   const p = landingPose(0); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix();
 }
 function chooseLang(code) {
-  S.lang = code; applyLang(); $('landing').classList.add('hidden'); document.body.classList.remove('landing'); landing.on = false;
+  const changed = code !== S.lang;
+  if (changed) stopHook();   // v0.7.9.3: the landing line was in the other language
+  S.lang = code; applyLang();
+  { // v0.7.9.3: this tap is the gesture — start the line right away if it has not been heard (blocked, other language)
+    const ls = speakState().line;
+    if (!isMuted() && hasSpeech() && (changed || isBlocked() || ls === 'none' || ls === 'idle' || ls === 'paused')) speakHookQueue(['landing-01-slogan'], code);
+  } $('landing').classList.add('hidden'); document.body.classList.remove('landing'); landing.on = false;
   const H = heroPose();
   const look0 = (W.park && W.park.landing && W.park.landing.look) ? W.park.landing.look.clone() : camera.position.clone().add(new THREE.Vector3(0, 0, -20));
   F = {
@@ -597,7 +604,7 @@ function applyLang() {
   $('presets').innerHTML = Object.keys(PRESETS).filter((k) => u.presets[k]).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
   $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a> · <a href="${textURL(L)}">${L === 'pt' ? 'Versão em texto' : 'Text version'}</a>`;
   W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
-  $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause; labelSpeak(); labelTapHear();
+  $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause; labelSpeak(); labelTapHear(); labelPlayLine();
   updateChrome();
   refreshInfoLabels(); if (S.item) { cardFill(); if (S.room) selectRoom(S.room); } if (S.panel) renderPanel();
   if (S.ui === 'story') showCaption(); startBtn();
@@ -670,12 +677,31 @@ function labelSpeak() {
 }
 function labelSetSpeak() {
   const b = $('setSpeak'); if (!b) return;
-  const { on, text, label } = speakButtonText();
+  const u = U(), on = !isMuted() && hasSpeech();
+  const text = (on ? '🔊  ' : '🔇  ') + (on ? u.soundOn : u.soundOff);   // v0.7.9.3: Settings shows the state: Som ligado / Som desligado
   b.textContent = text;
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  b.setAttribute('aria-label', label);
+  b.setAttribute('aria-label', text);
+  b.title = text;
   b.classList.toggle('on', on);
 }
+// v0.7.9.3: round ▶ / ❚❚ / ⟲ buttons (story caption, floating for hooks, 365 cards)
+function labelPlayLine() {
+  const u = U(), st = speakState(), ls = st.line;
+  const icon = ls === 'playing' ? '❚❚' : ls === 'ended' ? '⟲' : '▶';
+  const label = ls === 'playing' ? u.playPause : ls === 'paused' ? u.playResume : ls === 'ended' ? u.playAgain : u.playLine;
+  document.querySelectorAll('.playLine').forEach((b) => {
+    if (b.textContent !== icon) b.textContent = icon;
+    b.setAttribute('aria-label', label); b.title = label; b.dataset.state = ls;
+    b.classList.toggle('playing', ls === 'playing');
+  });
+  const h = $('playHook'); if (h) h.classList.toggle('hidden', !(st.hasLine && st.hookLine));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.playLine'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  togglePlayLine(); labelPlayLine(); labelTapHear();
+}, true);
 function labelTapHear() {
   const b = $('tapHear'); if (!b) return;
   const need = !isMuted() && isBlocked();
@@ -1191,7 +1217,7 @@ $('btnRhDetails').addEventListener('click', () => { if (S.ui === 'free') zoomTo(
 $('setSpeak').addEventListener('click', (e) => { e.stopPropagation(); $('sSpeak').click(); });
 $('tapHear').addEventListener('click', (e) => { e.stopPropagation(); retrySpeak(); labelTapHear(); });
 $('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); labelSetSpeak(); labelTapHear(); if (S.ui === 'story' && on && !SP.paused) { const c = capNow(); const caps = curS().caps || []; const line = storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
-onSpeakChange(() => { labelSpeak(); labelSetSpeak(); labelTapHear(); });
+onSpeakChange(() => { labelSpeak(); labelSetSpeak(); labelTapHear(); labelPlayLine(); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && S.item === 'maquette') return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
 // v0.7.8: step back / forward through a story's captions
@@ -1285,7 +1311,7 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
+window.__showroom = { endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))),
   // v0.7.4: detail groups inside the side wings only draw within 15 m (keeps the lobby and courtyard views inside the draw-call budget)

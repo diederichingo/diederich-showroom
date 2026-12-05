@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.7.9.2"><script type="importmap">
+<link rel="stylesheet" href="style.css?v=0.7.9.3"><script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
 </script>
 </head>
@@ -58,7 +58,8 @@
 <button id="btnCards" class="start alt hidden" type="button"></button>
 <div id="jbar" class="hidden"><span class="jstate"></span><button id="jInfo" class="pill" type="button"></button><button id="jNext" class="pill jnext" type="button"></button><button id="jEnd" class="pill jend" type="button">✕</button></div>
 <div id="journeyPick" class="hidden"><div class="jbox"><p class="jq"></p><p class="js"></p><div class="jbtns"><button id="jStart" class="primary" type="button"></button><button id="jFree" class="primary ghost" type="button"></button></div></div></div>
-<div id="caption" class="hidden" aria-live="polite"></div>
+<div id="capWrap"><div id="caption" class="hidden" aria-live="polite"></div><button id="playCap" class="playLine" type="button"></button></div>
+<button id="playHook" class="playLine hidden" type="button"></button>
 <button id="tapHear" class="pill tapHear hidden" type="button" hidden></button>
 <div id="storybar"><button id="sSpeak" class="pill speak" type="button"></button><button id="sBack" class="pill" type="button" aria-label="Back">‹</button><button id="sNext" class="pill" type="button" aria-label="Next">›</button><button id="sPause" class="pill"></button><button id="sReplay" class="pill"></button><button id="sSkip" class="pill"></button></div>
 
@@ -92,5 +93,5 @@
 </div>
 <div id="landing" class="hidden"></div>
 <div id="err" class="hidden"></div>
-<script type="module" src="js/main.js?v=0.7.9.2"></script></body>
+<script type="module" src="js/main.js?v=0.7.9.3"></script></body>
 </html>

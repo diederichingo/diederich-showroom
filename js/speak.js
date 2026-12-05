@@ -1,14 +1,15 @@
-// v0.7.9.2 — spoken narration.
+// v0.7.9.3 — spoken narration (voice is ON by default; a stored OFF choice is respected).
 // Prefer pre-generated warm, deep male MP3s (pt-PT-DuarteNeural / en-GB-RyanNeural)
 // at assets/voice/<lang>/<id>.mp3. If assets/voice/tom/<lang>/<id>.mp3 is present,
 // that file wins (Tom's own recording, same id, no code change).
 // Fall back to speechSynthesis only when a file is missing, preferring male voices.
-// Speech never starts on its own: a pointer/click/key must first unlock a shared
-// HTMLAudioElement (and resume an AudioContext). The Read aloud toggle also unlocks.
+// Browsers need a gesture: the first pointer/click/key unlocks a shared HTMLAudioElement
+// (and resumes an AudioContext) and starts the pending line right away. The Read aloud toggle also unlocks.
+// The round ▶ button (playLine) plays the current line even when Read aloud is OFF, without switching it on.
 // If play() is still blocked, the UI shows “Tap to hear” and retries inside that tap.
-import { sanitizeSpeak } from './voice-sanitize.js?v=0.7.9.2';
+import { sanitizeSpeak } from './voice-sanitize.js?v=0.7.9.3';
 const STORE = 'ds-speak';
-const VER = '0.7.9.2';
+const VER = '0.7.9.3';
 const TOM_WAIT = 400;
 const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 
@@ -17,7 +18,7 @@ const SILENT = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQ
 
 function loadPref() {
   try { const v = localStorage.getItem(STORE); if (v === '0') return true; if (v === '1') return false; } catch (e) { /* ignore */ }
-  return true;    // default: voice OFF (opt-in). Choice is remembered in localStorage.
+  return false;   // v0.7.9.3: default ON for new visitors. A stored OFF ('0') is respected.
 }
 
 let muted = loadPref();
@@ -29,6 +30,9 @@ let current = null;
 let endCb = null;
 let onChange = [];
 let pending = null;
+let lastJob = null;      // the most recent narrated line (even while Read aloud is OFF), for the ▶ button
+let endedKey = null;
+let gestureAt = 0;
 let gen = 0;
 let silenceGen = 0;
 let haveFiles = true;
@@ -44,6 +48,7 @@ function ensureEl() {
   el.playsInline = true;
   el.setAttribute('playsinline', '');
   el.setAttribute('webkit-playsinline', '');
+  ['play', 'playing', 'pause', 'ended', 'emptied'].forEach((ev) => el.addEventListener(ev, () => emit()));
   return el;
 }
 
@@ -209,7 +214,9 @@ function stopPlayback() {
   try { el.pause(); if (el.currentTime) el.currentTime = 0; } catch (e) { /* ignore */ }
 }
 
+const keyOf = (j) => (j ? (j.id || j.text || null) : null);
 function fireEnd() {
+  endedKey = keyOf(lastJob);
   const cb = endCb; endCb = null; current = null; pending = null; blocked = false;
   stopPlayback();
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
@@ -257,7 +264,7 @@ function playFile(url, clean, lang, id, triedFallback) {
     if (current && current.kind === 'file' && current.url !== url) return;
     if (isNotAllowed(err)) {
       blocked = true;
-      pending = { clean, lang, id, text: clean, url, opts: { id, onend: endCb } };
+      pending = Object.assign({}, pending || {}, { clean, lang, id, text: clean, url, opts: { id, onend: endCb } });
       emit();
       return;
     }
@@ -287,7 +294,7 @@ function speakTTS(clean, lang) {
   u.rate = 0.9;
   u.pitch = 0.9;
   current = { kind: 'tts', u };
-  u.onend = () => { if (!current || current.u !== u) return; current = null; const cb = endCb; endCb = null; cb && cb(); };
+  u.onend = () => { if (!current || current.u !== u) return; endedKey = keyOf(lastJob); current = null; const cb = endCb; endCb = null; cb && cb(); emit(); };
   u.onerror = (ev) => {
     if (!current || current.u !== u) return;
     if (ev && isNotAllowed(ev.error || ev)) { blocked = true; emit(); return; }
@@ -300,7 +307,7 @@ function speakTTS(clean, lang) {
 }
 
 function startLine(job) {
-  if (!job || muted) return false;
+  if (!job || (muted && !job.force)) return false;
   const clean = job.clean || job.text;
   const lang = job.lang === 'en' ? 'en' : 'pt';
   const id = job.id || (job.opts && job.opts.id);
@@ -336,9 +343,80 @@ export function speak(text, lang, opts = {}) {
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   current = null;
   endCb = opts.onend || null;
+  const L = lang === 'en' ? 'en' : 'pt';
+  if (clean) {
+    // remember the line even when Read aloud is OFF, so the ▶ button can play it
+    if (!lastJob || keyOf(lastJob) !== (opts.id || clean) || lastJob.lang !== L) endedKey = null;
+    lastJob = { text: clean, clean, lang: L, id: opts.id, hook: !!opts.hook, opts: { id: opts.id, onend: opts.onend } };
+  }
   if (!clean || muted) { pending = null; blocked = false; emit(); return false; }
-  pending = { text: clean, clean, lang: lang === 'en' ? 'en' : 'pt', id: opts.id, opts };
+  pending = lastJob;
   return startLine(pending);
+}
+
+// A hook or caption can register its line without playing (Read aloud OFF) so ▶ can play it on demand.
+export function rememberLine(text, lang, opts = {}) {
+  const L = lang === 'en' ? 'en' : 'pt';
+  const clean = sanitizeSpeak(String(text || '').replace(/\s+/g, ' ').trim(), L);
+  if (!clean) return false;
+  if (!lastJob || keyOf(lastJob) !== (opts.id || clean) || lastJob.lang !== L) endedKey = null;
+  lastJob = { text: clean, clean, lang: L, id: opts.id, hook: !!opts.hook, opts: { id: opts.id } };
+  emit();
+  return true;
+}
+export function hasLine() { return !!lastJob; }
+export function lastLineIsHook() { return !!(lastJob && lastJob.hook); }
+
+export function lineStatus() {
+  const j = lastJob; if (!j) return 'none';
+  const fileLine = !!(el && el.src && !el.src.startsWith('data:') && current && current.kind === 'file');
+  if (fileLine) {
+    if (el.ended) return 'ended';
+    if (!el.paused) return 'playing';
+    if (el.currentTime > 0) return 'paused';
+  }
+  if (canSpeak() && current && current.kind === 'tts') {
+    if (speechSynthesis.paused) return 'paused';
+    if (speechSynthesis.speaking) return 'playing';
+  }
+  if (endedKey && endedKey === keyOf(j)) return 'ended';
+  return 'idle';
+}
+
+// Play the current line from its start, inside the tap, even when Read aloud is OFF (does not switch it on).
+export function playLastLine() {
+  unlockSpeak();
+  const j = lastJob; if (!j) return false;
+  gen++;
+  stopPlayback();
+  if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  current = null; endCb = null; endedKey = null; blocked = false;
+  const job = Object.assign(j, { force: true, opts: { id: j.id } });
+  pending = job;
+  const ok = startLine(job);
+  emit();
+  return ok;
+}
+
+// ▶ → play from start; ❚❚ → pause; resume from ▶ after a pause; ⟲ → play again.
+export function togglePlayLine() {
+  unlockSpeak();
+  const st = lineStatus();
+  if (st === 'playing') {
+    if (el && !el.paused) { try { el.pause(); } catch (e) { /* ignore */ } }
+    else if (canSpeak() && speechSynthesis.speaking) { try { speechSynthesis.pause(); } catch (e) { /* ignore */ } }
+    emit();
+    return 'paused';
+  }
+  if (st === 'paused') {
+    if (el && el.paused && el.src && !el.src.startsWith('data:')) {
+      const p = el.play();
+      if (p && p.catch) p.catch((err) => { if (isNotAllowed(err)) { blocked = true; emit(); } });
+    } else if (canSpeak() && speechSynthesis.paused) { try { speechSynthesis.resume(); } catch (e) { /* ignore */ } }
+    emit();
+    return 'playing';
+  }
+  return playLastLine() ? 'playing' : 'none';
 }
 
 export function retrySpeak() {
@@ -348,12 +426,15 @@ export function retrySpeak() {
   return startLine(pending);
 }
 
-function onUserGesture() {
+function onUserGesture(ev) {
   const was = armed;
   armed = true;
   resumeCtx();
-  const waiting = !muted && pending && (blocked || (current && current.kind === 'pending') || (!isPlaying() && !current));
-  if (waiting) startLine(pending);
+  const t = ev && ev.target;
+  const onBtn = !!(t && t.closest && t.closest('.playLine, #tapHear'));   // those buttons start the line themselves
+  const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const waiting = !onBtn && !muted && pending && (blocked || (!isPlaying() && !current)) && (now - gestureAt > 350);
+  if (waiting) { gestureAt = now; startLine(pending); }
   else if (!unlocked) playSilence();
   if (!was) emit();
 }
@@ -374,6 +455,7 @@ export function state() {
   const ttsOn = canSpeak() && speechSynthesis.speaking && !speechSynthesis.paused;
   return {
     muted, armed, unlocked, blocked,
+    line: lineStatus(), hasLine: !!lastJob, hookLine: !!(lastJob && lastJob.hook), lineId: lastJob ? (lastJob.id || null) : null,
     can: hasSpeech(), speaking: fileOn || ttsOn,
     paused: !!(el && el.paused && el.src && !el.src.startsWith('data:') && el.currentTime > 0) || (canSpeak() && speechSynthesis.paused),
     voice: v ? { name: v.name, lang: v.lang } : null,

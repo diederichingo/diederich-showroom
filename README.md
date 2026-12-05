@@ -92,6 +92,12 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Look: violet dusk sky, pale limestone forecourt with anti-aliased joints and baked warm light pools/contact shade (ground shader in `js/look.js`), asphalt car park, LED strips round the entrance basins, rounded (bullnose) edges and smoother curves on the white shell and arch, entrance topiaries, softer facade wash, bloom only on LEDs/fountains (threshold 1.05), polished stone lobby floor, oak desk top, toe-kick LED, contact shadows, boxwood plants, softer foliage, rounded car bodies.
 - Tests: `node tools/v060.mjs desktop|phone` (BASE, TAG=before|after, QS="tier=mid&adapt=0") shoots forecourt / entrance / reception and writes fps, draw calls, triangles and download size; `python3 tools/v060compare.py` builds the side-by-side images in screens/v060/.
 
+## v0.7.9.3 — narration on by default, round ▶ play button
+- **Narration is ON by default** for new visitors (opt-out). A stored OFF choice is respected and persists. Settings has a clear **Som ligado / Som desligado** (Sound on / Sound off) toggle; the storybar and 365-card speaker buttons stay.
+- Browsers need a gesture: the landing language button (or any first tap, *Começar a viagem*, a card) unlocks audio and starts the current line right away. The landing shows a hint: *Toque num idioma para entrar com som 🔊* (PT-DRAFT).
+- **Always-visible round ▶ button** (44 px) beside every narrated caption: story captions (top corner, right of the frosted caption), 365 cards, and a floating one for caption-less hook lines (landing, journey pick, room intros). Tap = play the current line from the start inside the tap; while playing it shows ❚❚ (tap pauses, tap again resumes), after the end ⟲. If Read aloud is OFF it plays that one line without switching the global toggle on. Tooltip/aria-label: Ouvir / Listen.
+- Tests: `tools/voice-unlock.mjs` and new `tools/voice-playbtn.mjs`. Headless Chrome here ignores `--autoplay-policy`, so `tools/pw.mjs blockAutoplay()` simulates the policy (play() rejects until the first trusted tap); the v0.7.9.2 test did not truly block autoplay, this one does.
+
 ## v0.7.9.2 — Read aloud actually plays on phones and tablets
 - Voice uses one shared audio element, unlocked on the first tap (or the Read aloud button) by playing a short silent clip and resuming an AudioContext. Later lines reuse that element.
 - If the browser still blocks `play()`, a **Tap to hear 🔊** / **Toque para ouvir 🔊** pill appears and retries inside the tap, instead of failing silently.

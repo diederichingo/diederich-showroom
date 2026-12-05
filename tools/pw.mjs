@@ -19,3 +19,19 @@ export async function teleport(page, room, ms = 1800) {
   await page.waitForFunction((r) => __showroom.S.preset === r && __showroom.S.ui === 'free', room, { timeout: 120000 });
   await page.waitForTimeout(ms);
 }
+
+// v0.7.9.3: headless Chrome here ignores --autoplay-policy (play() always resolves), so tests simulate it:
+// HTMLMediaElement.play() rejects with NotAllowedError until the first TRUSTED pointer/touch/click/key event
+// (sticky user activation, like Android Chrome). window.__autoplay = {blocked:n, activated:bool}.
+export async function blockAutoplay(ctx) {
+  await ctx.addInitScript(() => {
+    const st = (window.__autoplay = { blocked: 0, allowed: 0, activated: false });
+    const act = (e) => { if (e.isTrusted) st.activated = true; };
+    for (const t of ['pointerdown', 'touchend', 'mousedown', 'click', 'keydown']) addEventListener(t, act, true);
+    const orig = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (!st.activated) { st.blocked++; return Promise.reject(new DOMException('play() failed because the user did not interact with the document first.', 'NotAllowedError')); }
+      st.allowed++; return orig.apply(this, arguments);
+    };
+  });
+}

@@ -383,3 +383,23 @@ a.textlink{color:#a4532a;font-weight:600}
 #tapHear{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + var(--safe-b,0px));z-index:20;background:#b56a3c;color:#faf4e6;font:700 14px/1.2 Montserrat,system-ui,sans-serif;padding:10px 16px;border:0;border-radius:999px;box-shadow:0 3px 14px rgba(80,40,10,.28);cursor:pointer}
 #tapHear.hidden,[hidden]#tapHear{display:none!important}
 @media (max-width:560px){#tapHear{bottom:calc(58px + var(--safe-b,0px));font-size:13px;padding:9px 14px}}
+
+/* v0.7.9.3: round play button next to every narrated caption (story, 365 cards, hooks) — 44px, always visible */
+.playLine{width:44px;height:44px;min-width:44px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:#b56a3c;color:#faf4e6;font:700 16px/1 system-ui,sans-serif;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.32);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.playLine:active{transform:scale(.94)}
+.playLine.playing{background:#efe0c4;color:#2c2418;box-shadow:0 0 0 2px #d2a45a,0 2px 10px rgba(0,0,0,.28)}
+#capWrap{position:fixed;left:16px;top:calc(64px + var(--safe-t));display:flex;align-items:flex-start;gap:8px;z-index:8;pointer-events:none}
+#capWrap #caption{position:static;left:auto;right:auto;top:auto;bottom:auto}
+#caption.hidden + .playLine{display:none}
+@media (max-width:899px){#capWrap{left:10px;right:10px;top:calc(58px + var(--safe-t))}#capWrap #caption{flex:1 1 auto;max-width:none}}
+#playHook{position:fixed;left:10px;top:44%;z-index:7;opacity:.94}
+body.story #playHook,body.cards #playHook,body.panel #playHook,body.daysSiteOpen #playHook,body.zoom #playHook{display:none!important}
+#daysCards .dcCapRow{position:absolute;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:94vw;z-index:2;pointer-events:none}
+#daysCards .dcCapRow .dcCap{position:static;transform:none;left:auto;top:auto;max-width:min(78vw,600px)}
+#daysCards .dcCapRow .dcCap.in{animation:dcCapIn2 .5s ease forwards}
+#daysCards.out .dcCapRow{opacity:0;transition:opacity .3s}
+@keyframes dcCapIn2{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:600px){#daysCards .dcCapRow{top:calc(60px + var(--safe-t))}}
+body.landing #tapHear{display:none!important}
+.lhint{margin-top:10px;font-size:13px;opacity:.9}
+#settings #setSpeak{text-align:center}

@@ -2,10 +2,10 @@
 // readable, swipeable cards (DOM overlay synced to the 3D positions: crisp text, no extra draw calls).
 // EN = source, PT = PT-DRAFT (native check). No prices.
 import * as THREE from 'three';
-import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.7.9.2';
-import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.7.9.2';
-import { CARD_BY_BOARD } from './voice-script.js?v=0.7.9.2';
-import { FOLLOW_CARD, FOLLOW_LINKS, FOLLOW_ICONS } from './follow-links.js?v=0.7.9.2';
+import { SNAPSHOT, daysCard, dayPillText, stLabel, journeyByCategory, PILLAR_ORDER } from './days-data.js?v=0.7.9.3';
+import { armSpeak, isArmed, isMuted, toggleSpeak, speak, stopSpeak, onSpeakChange, hasSpeech, state as speakState } from './speak.js?v=0.7.9.3';
+import { CARD_BY_BOARD } from './voice-script.js?v=0.7.9.3';
+import { FOLLOW_CARD, FOLLOW_LINKS, FOLLOW_ICONS } from './follow-links.js?v=0.7.9.3';
 const L = (en, pt) => ({ en, pt });
 const C = SNAPSHOT.counts, PCT = SNAPSHOT.journey.transformationPercent, NEEDS = SNAPSHOT.needs.length;
 // Narration shown above the cards while they come in, in the "Start the process" caption style.
@@ -36,7 +36,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   const root = document.createElement('div'); root.id = 'daysCards'; root.className = 'hidden'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-  root.innerHTML = `<div class="dcDim"></div><div class="dcCap" aria-live="polite"></div><div class="dcStage"></div>
+  root.innerHTML = `<div class="dcDim"></div><div class="dcCapRow"><div class="dcCap" aria-live="polite"></div><button class="dcPlayLine playLine" type="button"></button></div><div class="dcStage"></div>
     <button class="dcArrow dcPrev" type="button">‹</button><button class="dcArrow dcNext" type="button">›</button>
     <div class="dcBar"><button class="dcSpeak pill" type="button"></button><button class="dcPlay pill" type="button"></button><div class="dcDots"></div><button class="dcClose pill" type="button"></button></div><div class="dcHint"></div>`;
   document.body.appendChild(root);

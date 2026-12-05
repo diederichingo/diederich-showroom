@@ -93,7 +93,7 @@ await ev(() => __showroom.closeDaysSite()); await page.waitForTimeout(300);
 const v0 = await ev(() => __showroom.speakState());
 await ev(() => __showroom.toggleSpeak()); const v1 = await ev(() => __showroom.speakState());
 await ev(() => __showroom.toggleSpeak()); const v2 = await ev(() => __showroom.speakState());
-check('voice is opt-in (muted at start) and toggles', v0.muted === true && v1.muted === false && v2.muted === true, JSON.stringify([v0.muted, v1.muted, v2.muted]));
+check('voice is ON by default and toggles', v0.muted === false && v1.muted === true && v2.muted === false, JSON.stringify([v0.muted, v1.muted, v2.muted]));
 
 // roundhouse
 await ev(() => __showroom.openRoundhouse()); await page.waitForTimeout(1500);

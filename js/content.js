@@ -1,7 +1,7 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.7.9.2';
-import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.9.2';const L = (en, pt) => ({ en, pt });
+import { contactLine } from './config.js?v=0.7.9.3';
+import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.7.9.3';const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
 
@@ -15,7 +15,8 @@ export const UI = {
     tapRoom: 'Toque numa sala do modelo.', infoChoose: 'Escolha uma sala', infoHint: 'Toque numa sala no modelo.', infoGo: 'Ir agora', infoWalk: 'Ir a pé', presets: { exterior: 'Exterior', ...PRESET_LABEL('pt') },
     // v0.6.3 guided journey + 365 cards (PT-DRAFT, native check)
     jFinale: 'Final', jStep: (n, m) => `Passo ${n} de ${m}`, journeyQ: 'Como quer visitar?', journeySub: 'Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.', journeyStart: 'Começar a viagem', journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
-    speakOn: 'Ler em voz alta', speakOff: 'Silenciar', tapHear: 'Toque para ouvir 🔊',   // v0.6.4.1 / v0.7.9.2 PT-DRAFT
+    speakOn: 'Ler em voz alta', speakOff: 'Silenciar', tapHear: 'Toque para ouvir 🔊', playLine: 'Ouvir', playPause: 'Pausa', playResume: 'Continuar', playAgain: 'Ouvir outra vez', soundOn: 'Som ligado', soundOff: 'Som desligado', enterHint: '🔊 Toque num idioma para entrar com som',   // v0.7.9.3 PT-DRAFT
+      // v0.6.4.1 / v0.7.9.2 PT-DRAFT
     flow: ['Modelo 3D da casa', 'Desenhos', 'Lista de corte', 'Materiais'], hourmeter: 'Conta-horas: as horas de aluguer leem-se no conta-horas da máquina.',
   },
   en: {
@@ -27,13 +28,14 @@ export const UI = {
     tapRoom: 'Tap a room on the model.', infoChoose: 'Choose a room', infoHint: 'Tap a room on the model.', infoGo: 'Go there now', infoWalk: 'Walk there', presets: { exterior: 'Exterior', ...PRESET_LABEL('en') },
     // v0.6.3 guided journey + 365 cards
     jFinale: 'Finale', jStep: (n, m) => `Step ${n} of ${m}`, journeyQ: 'How would you like to visit?', journeySub: 'A guided journey through the rooms, or walk freely. You can switch at any time.', journeyStart: 'Start the journey', journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',
-    speakOn: 'Read aloud', speakOff: 'Mute', tapHear: 'Tap to hear 🔊',
+    speakOn: 'Read aloud', speakOff: 'Mute', tapHear: 'Tap to hear 🔊', playLine: 'Listen', playPause: 'Pause', playResume: 'Resume', playAgain: 'Listen again', soundOn: 'Sound on', soundOff: 'Sound off', enterHint: '🔊 Tap a language to enter with sound',
+   
     flow: ['3D house model', 'Drawings', 'Cut list', 'Materials'], hourmeter: 'Hour meter: hire hours are read from the machine’s hour meter.',
   },
 };
 
 // v0.7: room titles, tags and lines live in data/rooms/*.json (registry); re-exported here under the old names.
-import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.7.9.2';
+import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.7.9.3';
 export { ROOMS, ROOM_TAG, ROOM_LINE };
 
 const OFFICIAL = (en, pt) => ({ k: 'official', h: L('Official plans', 'Projetos oficiais'), b: P(en, pt) });
@@ -201,7 +203,7 @@ Object.assign(UI.pt, { rhOpen: 'Entrar na casa redonda', rhDetails: 'Detalhes', 
 Object.assign(UI.en, { rhOpen: 'Enter the roundhouse', rhDetails: 'Details', rhClose: 'Back to Aperto Plaza', rhLoading: 'Opening the roundhouse…' });
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.7.9.2';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
+import { PLANTS, NURSERY } from './plants.js?v=0.7.9.3';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };
 Object.assign(UI.pt, {
