@@ -24,3 +24,21 @@ Before each push: regress d+p, doors-check, voice-unlock, forge-check, solar-che
 - `tools/platform-check.mjs` passes 9/9 desktop + phone. Screens in screens/v085.
 - NEXT: bump 0.8.5 + SW cache, full suite (/tmp/v085/suite), push, live verify (tools/livecheck.sh 0.8.5 v085).
 - v0.8.5 bumped (d23e5fd), SW ap-0.8.5-1; platform wording de-claimed (no rates/guarantee). Suite running -> /tmp/v085/suite/*.log, then push + livecheck
+
+## Suite v0.8.5 (local, 15:19 Europe/Lisbon) — first pass
+GREEN:
+- doors-check 66/66
+- door-props-audit 0 courtyard door props
+- fullscreen 8/8
+- solar 9/9
+- platform-check 9/9 (desktop; phone also 9/9 earlier)
+- regress-p 23/23; draw calls reception 317 hall 121 nursery 225 abundia 178 work 60 rental 251 workshop 327 websites 73 days 178 (all ≤ 333)
+- tour-d 17/17 (auto-enter + Stay here + roam)
+- tour-p 17/17
+
+RED (screenshot timeout under parallel load, or flake):
+- regress-d: all functional checks passed (hall story, journey, 365, follow, deep, in-plaza). Draw calls reception 690 hall 433 nursery 697 abundia 268 work 98 rental 442 workshop 497 websites 132 days 253 (all ≤ 737). Then page.screenshot timeout at final shot (fonts loaded). Rerun alone.
+- forge-check: 6+ earlier PASSes then same screenshot timeout. Rerun alone.
+- voice-unlock 87/88: FAIL EN "Tap to hear" pill appears. Rerun alone (known timing flake on earlier live run).
+
+NEXT: rerun the three red tests one at a time, then commit baselines, push, livecheck.
