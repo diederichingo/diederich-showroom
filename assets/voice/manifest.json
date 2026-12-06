@@ -2300,8 +2300,8 @@
     {
       "id": "platform-01-intro",
       "location": "data/rooms/websites.json",
-      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, not the cheapest, the best. For the craftsman, guaranteed pay, and proper hourly rates.",
-      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, não o mais barato, o melhor. Para o artesão, pagamento garantido, e preços à hora justos.",
+      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, not the cheapest, the best. For the craftsman, protected pay and fair terms.",
+      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, não o mais barato, o melhor. Para o artesão, pagamento protegido e condições justas.",
       "files": {
         "en": "assets/voice/en/platform-01-intro.mp3",
         "pt": "assets/voice/pt/platform-01-intro.mp3"

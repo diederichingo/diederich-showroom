@@ -17,8 +17,8 @@ const T = {
     en: ['Not the cheapest. The best.', 'Cheap work disappoints, gets redone or falls apart.', 'Real craftsmen who know and love the job work faster and better.', 'Not necessarily dearer, and it comes out much better.'],
     pt: ['Não o mais barato. O melhor.', 'O trabalho barato desilude, é refeito ou desfaz-se.', 'Artesãos a sério, que conhecem e amam o ofício, trabalham mais depressa e melhor.', 'Não é necessariamente mais caro, e fica muito melhor.'] } },
   craft: { h: { en: 'For the craftsman', pt: 'Para o artesão' }, b: {
-    en: ['Guaranteed pay: the money is already set aside.', 'Proper hourly rates, far above the minimum wage.', 'Pick the jobs as they appear.', 'Earn more than working alone.', 'No chasing payments.'],
-    pt: ['Pagamento garantido: o dinheiro já está reservado.', 'Preços à hora justos, muito acima do salário mínimo.', 'Escolha os trabalhos à medida que surgem.', 'Ganhe mais do que a trabalhar sozinho.', 'Sem andar a perseguir pagamentos.'] } },
+    en: ['Pay protected: the money is already set aside.', 'Fair terms for skilled work.', 'Pick the jobs as they appear.', 'More chances to earn than working alone.', 'No chasing payments.'],
+    pt: ['Pagamento protegido: o dinheiro já está reservado.', 'Condições justas para trabalho de qualidade.', 'Escolha os trabalhos à medida que surgem.', 'Mais oportunidades de ganho do que a trabalhar sozinho.', 'Sem andar a perseguir pagamentos.'] } },
 };
 const wrap = (x, text, maxW) => { const words = text.split(' '), lines = []; let l = ''; for (const w of words) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > maxW && l) { lines.push(l); l = w; } else l = t; } if (l) lines.push(l); return lines; };
 const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
