@@ -13,3 +13,5 @@ Before each push: regress d+p, doors-check, voice-unlock, forge-check, solar-che
 - bump v0.8.4 (91782d2); suite running -> /tmp/v084/suite/*.log ; then push + live verify (slogan d+p, d365 tom mp3 404, sw)
 - v0.8.5 (F,G,H) NOT started yet — next round
 - suite v0.8.4 GREEN: regress d 23/23 (calls reception 676 hall 464 nursery 715 abundia 264 work 98 rental 442 workshop 497 websites 124 days 253), regress p 23/23 (316/152/234/178/60/251/328/74/178), doors-check ok, door-props 0, forge 11/11, solar 9/9, fullscreen 8/8, voice-unlock 88/88
+- PUSHED v0.8.4 (e393133). LIVE verified: version 0.8.4; tom d365-card-03 pt/en 404, interim 200 + resolveVoiceUrl falls back; sw ap-0.8.4-4; slogan live d (starts 4.0 s after tap, plays 0→3.82 full) + p (3.0 s, full, journey question follows); live regress d 32/32 p 32/32; live voice-unlock 87/88 (pill wait 3 s too short over network; test relaxed to 7 s)
+## v0.8.5 (F,G,H) — starting

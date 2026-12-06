@@ -76,7 +76,7 @@ async function gotoHall(page) {
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
   s = await waitUntil(page, (x) => x.pillHidden === false || x.currentTime > 0.05, 6000);
   check('EN: story line is blocked without a gesture (policy active)', s.currentTime <= 0.05 && s.ap.blocked > 0 && s.ap.allowed === 0, JSON.stringify({ t: s.currentTime, ap: s.ap }));
-  s = await waitUntil(page, (x) => x.pillHidden === false, 3000);
+  s = await waitUntil(page, (x) => x.pillHidden === false, 7000);
   check('EN: "Tap to hear" pill appears', s.pillHidden === false && /Tap to hear/i.test(s.pillText), s.pillText);
   await page.click('#tapHear');
   await assertPlays(page, 'EN pill tap');
