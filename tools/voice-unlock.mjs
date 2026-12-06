@@ -1,6 +1,7 @@
-// v0.7.9.3: autoplay needs a user gesture (simulated: headless Chrome ignores the flag, see tools/pw.mjs blockAutoplay).
-// Narration is ON by default (opt-out). Asserts: default ON, stored OFF persists, landing tap starts a line,
-// Start the process tap starts a line, the 'Tap to hear' pill works, PT and EN, tom/ 404 fallback.
+// v0.8.3: autoplay needs a user gesture (simulated: headless Chrome ignores the flag, see tools/pw.mjs blockAutoplay).
+// Narration is ON by default (opt-out). After one tap that starts voice, a full story plays every step
+// with no ▶ / "Tap to hear" pill. The pill is recovery only (rejected play() or a stall). Stored OFF,
+// landing tap, Start the process, PT/EN, tom/404 fallback still hold.
 import { launch, bootShowroom, blockAutoplay } from './pw.mjs';
 
 const phone = { viewport: { width: 800, height: 1280 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
@@ -19,7 +20,14 @@ async function open(storage) {
 async function snapshot(page) {
   return page.evaluate(() => {
     const st = __showroom.speakState(), pill = document.getElementById('tapHear');
+    const cap = document.getElementById('playCap');
+    const capR = cap && cap.getBoundingClientRect();
+    const hook = document.getElementById('playHook');
+    const hookR = hook && hook.getBoundingClientRect();
     return { ...st, ui: __showroom.S.ui, lang: __showroom.S.lang, pillHidden: !pill || pill.hidden || pill.classList.contains('hidden'), pillText: pill ? pill.textContent : '',
+      playCapVisible: !!(cap && !cap.hidden && !cap.classList.contains('hidden') && capR && capR.width > 0 && capR.height > 0),
+      playHookVisible: !!(hook && !hook.hidden && !hook.classList.contains('hidden') && hookR && hookR.width > 0 && hookR.height > 0 && getComputedStyle(hook).display !== 'none'),
+      elSame: !!(__showroom.audioEl && __showroom.audioEl()),
       setSpeak: document.getElementById('setSpeak')?.textContent || '', setPressed: document.getElementById('setSpeak')?.getAttribute('aria-pressed'), ap: window.__autoplay };
   });
 }
@@ -87,7 +95,7 @@ async function gotoHall(page) {
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
   await page.waitForTimeout(1200);
   s = await snapshot(page);
-  check('stored OFF: nothing plays, no pill', s.currentTime <= 0.05 && s.ap.allowed === 0 && s.pillHidden === true && !/voice\//.test(s.src || ''), JSON.stringify({ t: s.currentTime, ap: s.ap, src: s.src, pill: s.pillHidden }));
+  check('stored OFF: nothing plays, no pill, no ▶', s.currentTime <= 0.05 && s.ap.allowed === 0 && s.pillHidden === true && !s.playCapVisible && !/voice\//.test(s.src || ''), JSON.stringify({ t: s.currentTime, ap: s.ap, src: s.src, pill: s.pillHidden, cap: s.playCapVisible }));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__showroom && __showroom.S.ui === 'free', null, { timeout: 90000 });
   s = await snapshot(page);
@@ -136,6 +144,92 @@ for (const code of ['pt', 'en']) {
   if (st && st.src) check('PT plays a Portuguese file', /\/voice\/pt\//.test(st.src), st.src);
   const url = await page.evaluate(() => __showroom.resolveVoiceUrl('rh-step-1-measure', 'pt'));
   check('PT tom 404 falls back to the interim file', /assets\/voice\/pt\/rh-step-1-measure/.test(url || '') && !/\/tom\//.test(url || ''), url);
+  await b.close();
+}
+
+
+function noRecovery(s) { return s.pillHidden === true && !s.playCapVisible && !s.playHookVisible; }
+async function gotoWorkshop(page, x, z) {
+  await page.evaluate((r) => __showroom.teleportTo(r), 'workshop');
+  await page.waitForFunction(() => __showroom.S.preset === 'workshop' && __showroom.S.ui === 'free', null, { timeout: 120000 });
+  await page.evaluate(([x, z]) => { Object.assign(__showroom.walk, { x, z, yaw: -1.2, yawT: -1.2, pitch: -0.1, pitchT: -0.1, vx: 0, vz: 0 }); }, [x, z]);
+  await page.waitForTimeout(1200);
+}
+async function fireEnded(page) {
+  return page.evaluate(() => {
+    const el = __showroom.audioEl && __showroom.audioEl();
+    if (!el) return false;
+    try { if (isFinite(el.duration) && el.duration > 0) el.currentTime = Math.max(0, el.duration - 0.02); } catch (e) { /* ignore */ }
+    el.dispatchEvent(new Event('ended'));
+    return true;
+  });
+}
+
+async function walkStory(page, storyId, pose, label) {
+  await gotoWorkshop(page, pose[0], pose[1]);
+  await page.waitForFunction((id) => { const b = document.getElementById('btnStart'); return b && !b.classList.contains('hidden') && !b.classList.contains('disabled') && b.dataset.id === id; }, storyId, { timeout: 20000 });
+  await page.click('#btnStart');
+  await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
+  const ids = await page.evaluate((id) => {
+    const st = id === 'solar' ? __showroom.W.solar : id === 'forge' ? __showroom.W.forge : null;
+    return (st && st.caps ? st.caps : []).map((c) => c.id).filter(Boolean);
+  }, storyId);
+  check(label + ': has caption ids', ids.length >= 5, String(ids.length));
+  for (let i = 0; i < ids.length; i++) {
+    const s = await waitUntil(page, (x) => x.ui === 'story' && x.id === ids[i] && x.currentTime > 0.02, 10000);
+    const okPlay = s && s.id === ids[i] && s.currentTime > 0.02;
+    check(label + ' step ' + (i + 1) + ' (' + ids[i] + ') plays', okPlay, JSON.stringify({ id: s && s.id, t: s && s.currentTime, blocked: s && s.blocked, pill: s && s.pillHidden }));
+    check(label + ' step ' + (i + 1) + ': no ▶ / pill', noRecovery(s || {}), JSON.stringify({ pill: s && s.pillHidden, cap: s && s.playCapVisible, hook: s && s.playHookVisible }));
+    if (!okPlay) break;
+    if (i < ids.length - 1) {
+      const same = await page.evaluate(() => { const a = __showroom.audioEl && __showroom.audioEl(); return !!(a && a.tagName === 'AUDIO' && a.src && !String(a.src).startsWith('data:')); });
+      check(label + ' step ' + (i + 1) + ': shared element kept a real src (not cleared)', same, '');
+      await fireEnded(page);
+    }
+  }
+  return ids;
+}
+
+// --- 5. after one Start-the-process tap, solar and forge play every step with no recovery UI ---
+{
+  const { b, page } = await open();
+  const logs = await bootShowroom(page, 'lang=en&nocards');
+  check('chain boot without page errors', !logs.some((l) => /PAGEERR/.test(l)), logs.slice(0, 3).join(' | '));
+  await walkStory(page, 'solar', [14.7, -19.8], 'solar');
+  await page.evaluate(() => { if (__showroom.S.ui === 'story') __showroom.endStory(true); });
+  for (let i = 0; i < 40; i++) { const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion()); if (s.startsWith('free|') && s.endsWith('|')) break; await page.waitForTimeout(80); }
+  await walkStory(page, 'forge', [16.6, -17.5], 'forge');
+  await b.close();
+}
+
+// --- 6. a rejected play() shows the recovery pill; a tap resumes the chain ---
+{
+  const { b, page } = await open();
+  await bootShowroom(page, 'lang=en&nocards');
+  await gotoWorkshop(page, 14.7, -19.8);
+  await page.waitForFunction(() => { const b = document.getElementById('btnStart'); return b && !b.classList.contains('hidden') && b.dataset.id === 'solar'; }, null, { timeout: 20000 });
+  await page.click('#btnStart');
+  await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
+  const first = await waitUntil(page, (s) => s.currentTime > 0.05, 9000);
+  check('recovery setup: first solar line plays after the Start tap', first && first.currentTime > 0.05, JSON.stringify({ t: first && first.currentTime, id: first && first.id }));
+  check('recovery setup: no pill on a healthy line', noRecovery(first || {}), JSON.stringify({ pill: first && first.pillHidden, cap: first && first.playCapVisible }));
+  await page.evaluate(() => {
+    const proto = HTMLMediaElement.prototype;
+    const orig = proto.play;
+    proto.play = function () {
+      proto.play = orig;
+      return Promise.reject(new DOMException('play() failed because the user did not interact with the document first.', 'NotAllowedError'));
+    };
+  });
+  await fireEnded(page);
+  const blocked = await waitUntil(page, (s) => s.blocked === true || s.pillHidden === false, 4000);
+  check('rejected play() marks blocked and shows "Tap to hear"', blocked && blocked.blocked === true && blocked.pillHidden === false && /Tap to hear/i.test(blocked.pillText || ''), JSON.stringify({ blocked: blocked && blocked.blocked, pill: blocked && blocked.pillHidden, text: blocked && blocked.pillText, cap: blocked && blocked.playCapVisible }));
+  await page.click('#tapHear');
+  const resumed = await waitUntil(page, (s) => s.currentTime > 0.05 && s.blocked !== true && s.pillHidden === true, 8000);
+  check('pill tap resumes the chain (next line plays, pill hides)', resumed && resumed.currentTime > 0.05 && resumed.pillHidden === true && resumed.blocked !== true, JSON.stringify({ t: resumed && resumed.currentTime, id: resumed && resumed.id, pill: resumed && resumed.pillHidden, blocked: resumed && resumed.blocked }));
+  await fireEnded(page);
+  const third = await waitUntil(page, (s) => s.currentTime > 0.05 && s.pillHidden === true && s.id && s.id !== (resumed && resumed.id), 8000);
+  check('after recovery, the auto chain keeps going with no pill', third && third.currentTime > 0.05 && noRecovery(third), JSON.stringify({ t: third && third.currentTime, id: third && third.id, pill: third && third.pillHidden, cap: third && third.playCapVisible }));
   await b.close();
 }
 
