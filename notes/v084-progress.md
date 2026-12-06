@@ -23,3 +23,4 @@ Before each push: regress d+p, doors-check, voice-unlock, forge-check, solar-che
 - New `js/rooms/platform-wall.js`: Aperto Platform wall on x=9 beside the yardCourt door: animated flow canvas (client posts -> craftsman responds -> talk/agree -> client pays into a protected account -> work -> money released), client-benefits + craftsman-benefits panels, name plate. Item `platform` (views in data/rooms/websites.json), voice `platform-01-intro`. NO numbers/prices.
 - `tools/platform-check.mjs` passes 9/9 desktop + phone. Screens in screens/v085.
 - NEXT: bump 0.8.5 + SW cache, full suite (/tmp/v085/suite), push, live verify (tools/livecheck.sh 0.8.5 v085).
+- v0.8.5 bumped (d23e5fd), SW ap-0.8.5-1; platform wording de-claimed (no rates/guarantee). Suite running -> /tmp/v085/suite/*.log, then push + livecheck
