@@ -38,6 +38,7 @@
 
 <div id="joy" class="hidden"><div id="stick"></div></div>
 <div id="corner">
+  <button id="btnBoard" class="pill boardBtn" type="button"></button>
   <div id="settings" class="hidden" role="dialog" aria-label="Settings">
     <div class="srow">
       <span id="setQualityL"></span>
@@ -65,7 +66,9 @@
 <button id="btnRhDetails" class="start alt ghost hidden" type="button"></button>
 <button id="btnCards" class="start alt hidden" type="button"></button>
 <div id="jbar" class="hidden"><span class="jstate"></span><button id="jInfo" class="pill" type="button"></button><button id="jNext" class="pill jnext" type="button"></button><button id="jEnd" class="pill jend" type="button">✕</button></div>
-<div id="journeyPick" class="hidden"><div class="jbox"><p class="jq"></p><p class="js"></p><div class="jbtns"><button id="jStart" class="primary" type="button"></button><button id="jFree" class="primary ghost" type="button"></button></div></div></div>
+<div id="journeyPick" class="hidden"><div class="jbox"><p class="jq"></p><p class="js"></p><div class="jbtns"><button id="jStart" class="primary" type="button"></button><button id="jFree" class="primary ghost" type="button"></button><button id="jBoard" class="primary ghost" type="button"></button></div></div></div>
+<div id="board" class="hidden" role="dialog" aria-modal="true"><div class="bdCard"><button id="bdClose" class="bdX" type="button"></button><div class="bdHead"><h2 id="bdName"></h2><i></i><p id="bdSlogan"></p><p id="bdSub"></p></div><div id="bdList"></div></div></div>
+<div id="greet" class="hidden" aria-live="polite"></div>
 <div id="capWrap"><div id="caption" class="hidden" aria-live="polite"></div><button id="playCap" class="playLine hidden" type="button" hidden></button></div>
 <button id="playHook" class="playLine hidden" type="button"></button>
 <button id="tapHear" class="pill tapHear hidden" type="button" hidden></button>

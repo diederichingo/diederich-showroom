@@ -413,3 +413,31 @@ body.landing #tapHear{display:none!important}
 /* v0.8.5: countdown into the 3D model after the house tour */
 .enterRh { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 40; display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; background: rgba(28, 30, 34, 0.86); color: #f6f1e6; font: 600 15px/1.3 Inter, system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 .enterRh .pill { pointer-events: auto; }
+
+/* v0.8.7 info board (styled like the car-park info post), start-menu third button, back button, greeting */
+#board{position:fixed;inset:0;z-index:22;display:flex;align-items:stretch;justify-content:center;background:rgba(10,12,16,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:pan-y;overscroll-behavior:contain}
+#board.hidden{display:none}
+#board .bdCard{position:relative;width:100%;max-width:760px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:#1c1f24;color:#f4efe6;padding:calc(18px + var(--safe-t)) 18px calc(26px + var(--safe-b));box-shadow:inset 0 0 0 3px #b4693a,0 12px 50px rgba(0,0,0,.5);font-family:"Helvetica Neue",Arial,system-ui,sans-serif}
+@media (min-width:800px){#board{padding:3vh 0}#board .bdCard{border-radius:18px}}
+#board .bdHead{text-align:center;padding:6px 40px 4px}
+#board h2{margin:0;font:300 34px/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.01em;color:#f4efe6}
+#board .bdHead i{display:block;width:96px;height:4px;background:#ffb36b;margin:10px auto 8px}
+#board #bdSlogan{margin:0 0 4px;font:italic 17px/1.3 Georgia,serif;color:#ffd9b0}
+#board #bdSub{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#9aa0a8}
+#board .bdX{position:absolute;top:calc(12px + var(--safe-t));right:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(244,239,230,.55);background:rgba(244,239,230,.08);color:#f4efe6;font:600 18px/1 system-ui,sans-serif;cursor:pointer;z-index:2}
+#bdList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){#bdList{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#board h2{font-size:28px}}
+.bdItem{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 10px 10px 10px;text-align:left;color:#f4efe6;background:#262a31;border:1px solid #3a3f48;border-radius:14px;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bdItem:hover,.bdItem:focus-visible{background:#2f343c;border-color:#b4693a;outline:none}
+.bdItem:active{transform:scale(.98)}
+.bdItem .bdIcon{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:#3a2a20;border:1.5px solid #b4693a}
+.bdItem .bdTxt{display:flex;flex-direction:column;min-width:0}
+.bdItem b{font-size:14px;line-height:1.2;font-weight:700}
+.bdItem small{font-size:11.5px;line-height:1.25;color:#9aa0a8;margin-top:2px}
+.bdItem .bdTour{position:absolute;top:6px;right:8px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffb36b}
+body.boardOpen #card,body.boardOpen #btnStart,body.boardOpen #btnRhDetails,body.boardOpen #btnCards,body.boardOpen #jbar{display:none!important}
+#corner .boardBtn{background:var(--cu);color:#fff;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.35);min-height:40px}
+#greet{position:fixed;left:50%;top:calc(118px + var(--safe-t));transform:translateX(-50%);z-index:9;background:rgba(28,30,34,.88);color:#f6f1e6;font:600 17px/1.3 Georgia,serif;padding:10px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;opacity:1;transition:opacity .6s ease;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#greet.hidden{display:none}
+#greet.fade{opacity:0}
+body.story #greet,body.landing #greet{display:none!important}

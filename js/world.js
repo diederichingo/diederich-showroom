@@ -665,7 +665,7 @@ export function buildWorld(renderer) {
     [[-3.6, 19], [3.6, 19], [-3.6, 31], [3.6, 31], [-19, 28], [19, 28]].forEach(([x, z]) => { cyl(x, 2.2, z, 0.05, 0.07, 4.4, M.char, ext, 8); const h = box(x, 4.4, z, 0.5, 0.08, 0.22, M.char, ext); box(x, 4.35, z, 0.42, 0.02, 0.16, lampH, ext); glow(x, z, 5, 5); colBox(x, z, 0.3, 0.3); });
     // totem sign by the drive (faces the arriving visitor)
     const tc = document.createElement('canvas'); tc.width = 600; tc.height = 1200; const tm = new THREE.MeshBasicMaterial({ map: tex(tc), toneMapped: false });
-    const tg = new THREE.Group(); tg.position.set(5.2, 0, 16.4); scene.add(tg); box(0, 1.5, 0, 1.3, 3.0, 0.35, M.char, tg); const face = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), tm); face.position.set(0, 1.62, 0.18); tg.add(face);
+    const tg = new THREE.Group(); tg.position.set(5.2, 0, 16.4); scene.add(tg); const tbody = box(0, 1.5, 0, 1.3, 3.0, 0.35, M.char, tg); const face = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), tm); face.position.set(0, 1.62, 0.18); tg.add(face); park.totemBody = tbody; park.totemFace = face;   // v0.8.7: tap = info board
     const led = box(0, 0.05, 0.25, 1.3, 0.04, 0.06, M.led, tg); colBox(5.2, 16.4, 1.5, 0.6);
     langDraw.push((L) => { Art.drawTotem(tc, BUILDING_NAME, SLOGAN[L] ?? SLOGAN.en, FACADE_SUB); tm.map.needsUpdate = true; });
     park.landing = { pos: V(0.6, 2.0, 37), look: V(0.5, 5.2, 2) };
@@ -685,6 +685,8 @@ export function buildWorld(renderer) {
     if (!o.noReveal) { const rv = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.024, h + 0.024), M.bezel); rv.position.z = 0.0365; g.add(rv); }
     const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: o.tex ?? tex(canvas), toneMapped: false })); art.position.z = 0.042; g.add(art); pick(art, id, o.view ?? 0); pick(f, id, o.view ?? 0); return { g, art, f };
   }
+  // v0.8.7: the car-park info post opens the info board (item 'board', handled in main.js)
+  if (park.totemFace) { pick(park.totemFace, 'board'); if (park.totemBody && park.totemBody.isMesh) pick(park.totemBody, 'board'); marker('board', 0, V(5.2, 3.45, 16.4)); ref('board'); }
   const WALLW = -21 + TZ / 2 + 0.035;
   // v0.7.2 slot origin: each room block is built in its home coordinates, then moved as a whole by the
   // transform in its data/rooms/<id>.json ("xf"). Zones come from the data and are already final.

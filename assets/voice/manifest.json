@@ -2311,6 +2311,20 @@
         "pt": "assets/voice/tom/pt/platform-01-intro.mp3"
       },
       "rate": "-15%"
+    },
+    {
+      "id": "reception-welcome",
+      "location": "Receptionist greeting when the visitor reaches the reception (walk-in or info board jump; not during the guided journey)",
+      "en": "Welcome to Aperto Plaza.",
+      "pt": "Bem-vindo ao Aperto Plaza.",
+      "files": {
+        "en": "assets/voice/en/reception-welcome.mp3",
+        "pt": "assets/voice/pt/reception-welcome.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/reception-welcome.mp3",
+        "pt": "assets/voice/tom/pt/reception-welcome.mp3"
+      }
     }
   ],
   "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate."

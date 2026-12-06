@@ -349,6 +349,7 @@ function cardFill() {
   $('cardStart').classList.toggle('hidden', !st); if (st) { const ok = !!STORIES[S.item]; $('cardStart').textContent = ok ? '▶  ' + u.start : u.soon; $('cardStart').classList.toggle('disabled', !ok); }
 }
 function zoomTo(id, vi = 0) {
+  if (id === 'board') { openBoard(); return; }   // v0.8.7: the info post outside opens the info board
   if (!S.saved) S.saved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   S.item = id; S.view = vi; if (id !== 'info') selectRoom(null);
   if (id === 'info') {
@@ -423,20 +424,22 @@ function showFade(on) {
   if (on) { el.hidden = false; el.classList.remove('on'); requestAnimationFrame(() => el.classList.add('on')); }
   else { el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 420); }
 }
-function teleportTo(room) {
-  const P = PRESETS[room]; if (!P) return;
+function teleportPose(P, room) {   // v0.8.7: quick fade to any walking pose (presets and info board destinations)
+  if (!P) return;
   showFade(true);
   setTimeout(() => {
     closeInfoUi();
     $('card').classList.add('hidden'); S.item = null; S.room = null; S.saved = null;
     document.body.classList.remove('zoom', 'infoZoom'); F = null;
-    Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
-    camera.position.set(P.x, EYE, P.z); camera.quaternion.copy(walkQuat(P.yaw, 0));
+    const yaw = P.yaw ?? 0, pitch = P.pitch ?? 0;
+    Object.assign(walk, { x: P.x, z: P.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+    camera.position.set(P.x, EYE, P.z); camera.quaternion.copy(walkQuat(yaw, pitch));
     camera.fov = walkFov; camera.updateProjectionMatrix();
-    S.mode = 'walk'; S.preset = room; markPreset(); setUI('free');
+    S.mode = 'walk'; if (room) S.preset = room; markPreset(); setUI('free');
     requestAnimationFrame(() => showFade(false));
   }, 380);
 }
+function teleportTo(room) { const P = PRESETS[room]; if (!P) return; teleportPose(P, room); }
 function walkToRoom(room) {
   if (!PRESETS[room]) return;
   const saved = S.saved;
@@ -478,6 +481,7 @@ function visualsHTML(keys) {
 }
 function renderPanel() {
   const body = $('panelBody'), L = S.lang;
+  if (S.panel === 'board') { renderBoard(); return; }
   if (S.panel === 'basket') { renderBasket(); $('panelClose').textContent = '✕  ' + U().close; return; }
   if (isDaysId(S.panel)) {
     $('panel').classList.add('daysPanel');
@@ -493,7 +497,7 @@ function renderPanel() {
   $('panelClose').textContent = '✕  ' + (UI[L] ?? UI.en).close; $('panel').scrollTop = 0;
 }
 function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classList.remove('hidden'); setUI('panel'); hideHelp(); }
-function closePanel() { $('panelWrap').classList.add('hidden'); S.panel = null; setUI(cards && cards.isOpen() ? 'cards' : S.item ? 'zoom' : 'free'); if (cards && cards.isOpen()) cards.speakCard(); }
+function closePanel() { if (S.panel === 'board') { closeBoard(); return; } $('panelWrap').classList.add('hidden'); S.panel = null; setUI(cards && cards.isOpen() ? 'cards' : S.item ? 'zoom' : 'free'); if (cards && cards.isOpen()) cards.speakCard(); }
 
 // ---------------- v0.3 basket (nursery plants; a request, not a purchase; no prices) ----------------
 const isPlant = (id) => !!id && String(id).startsWith('plant_');
@@ -964,6 +968,7 @@ function jLabels() {
   $('journeyPick').querySelector('.jq').textContent = u.journeyQ; $('journeyPick').querySelector('.js').textContent = u.journeySub;
   $('jStart').textContent = '▶  ' + u.journeyStart; $('jFree').textContent = u.journeyFree;
   $('btnCards').textContent = '🂠  ' + u.cards365;
+  $('jBoard').textContent = '☰  ' + u.boardBtn; $('btnBoard').textContent = '☰  ' + u.boardBack; $('bdClose').textContent = '✕'; $('bdClose').setAttribute('aria-label', u.boardClose);
   $('jInfo').textContent = '⌂  ' + u.jInfo; $('jEnd').setAttribute('aria-label', u.jEnd); $('jEnd').title = u.jEnd;
   updateJBar();
 }
@@ -1015,6 +1020,51 @@ function checkInfoNear() {
   const fx = -Math.sin(walk.yaw), fz = -Math.cos(walk.yaw); if ((fx * dx + fz * dz) / Math.max(d, 1e-3) < 0.35) return;
   J.nearArmed = false; J.near = true; zoomTo('info');
 }
+
+// ---------------- v0.8.7: info board (fast, website-style way through) ----------------
+const BOARD = [   // destinations that exist; pose = where to stand (facing the main exhibit); tour = a story/'Start the process' lives there
+  { k: 'reception', preset: 'reception', tour: false },
+  { k: 'hall', preset: 'hall', tour: true },
+  { k: 'roundhouse', preset: 'hall', pose: { x: -15.25, z: -34.2, yaw: 0, pitch: 0.02 }, tour: true },
+  { k: 'websites', preset: 'websites', tour: true },
+  { k: 'platform', preset: 'websites', pose: { x: 17.0, z: -30.0, yaw: Math.PI / 2, pitch: 0 }, tour: false },
+  { k: 'abundia', preset: 'abundia', tour: true },
+  { k: 'nursery', preset: 'nursery', tour: false },
+  { k: 'days', preset: 'days', tour: true },
+  { k: 'workshop', preset: 'workshop', tour: true },
+  { k: 'work', preset: 'work', tour: true },
+  { k: 'rental', preset: 'rental', tour: true },
+  { k: 'exterior', preset: 'exterior', hero: true, tour: false },
+];
+const boardPose = (d) => { if (d.hero) { const H = heroPose(); return { x: H.x, z: H.z, yaw: H.yaw, pitch: H.pitch }; } return d.pose || PRESETS[d.preset]; };
+function renderBoard() {
+  const u = U(); $('bdName').textContent = BUILDING_NAME; $('bdSlogan').textContent = (SLOGAN[S.lang] ?? SLOGAN.en); $('bdSub').textContent = u.boardTitle + ' · ' + u.boardSub;
+  $('bdClose').setAttribute('aria-label', u.boardClose);
+  $('bdList').innerHTML = BOARD.map((d) => { const x = u.boardDest[d.k] || { t: d.k, s: '', i: '•' };
+    return `<button class="bdItem" type="button" data-k="${d.k}"><span class="bdIcon" aria-hidden="true">${x.i}</span><span class="bdTxt"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${d.tour && STORIES[d.preset] ? `<span class="bdTour">▶ ${esc(u.boardTour)}</span>` : ''}</button>`; }).join('');
+}
+function openBoard() {
+  if (S.ui === 'landing' || S.ui === 'flying' || S.ui === 'story' || S.ui === 'cards') return false;
+  if (S.ui === 'guide') interruptGuide();
+  if (S.ui === 'panel' && S.panel !== 'board') closePanel();
+  if (S.panel === 'board') return true;
+  stopHook(); cancelEnter(); hideHelp(); toggleSettings(false);
+  S.panel = 'board'; renderBoard(); $('board').classList.remove('hidden'); document.body.classList.add('boardOpen'); setUI('panel'); $('bdList').parentElement.scrollTop = 0;
+  return true;
+}
+function closeBoard() { $('board').classList.add('hidden'); document.body.classList.remove('boardOpen'); S.panel = null; setUI(S.item ? 'zoom' : 'free'); }
+function boardGo(k) {
+  const d = BOARD.find((x) => x.k === k); if (!d) return;
+  const P = boardPose(d); if (!P) return;
+  $('board').classList.add('hidden'); document.body.classList.remove('boardOpen'); S.panel = null;
+  stopHook(); cancelEnter(); if (rhOpen) closeRoundhouse(); if (S.ui === 'guide') stopGuide();
+  hideJourneyPick(); J.on = false; J.paused = false; J.atFinale = false; setUI('flying');   // the fade locks input until the pose is set
+  teleportPose(P, d.preset);
+}
+$('btnBoard').addEventListener('click', () => { armSpeak(); openBoard(); });
+$('jBoard').addEventListener('click', () => { armSpeak(); openBoard(); });
+$('bdClose').addEventListener('click', closeBoard);
+$('board').addEventListener('click', (e) => { const b = e.target.closest('.bdItem'); if (b) { armSpeak(); boardGo(b.dataset.k); return; } if (e.target === $('board')) closeBoard(); });
 $('jStart').addEventListener('click', startJourney);
 $('jFree').addEventListener('click', () => { hideJourneyPick(); J.on = false; showHelp(); });
 $('jInfo').addEventListener('click', () => { if (S.ui === 'free') journeyInfo(); });
@@ -1036,13 +1086,22 @@ function closeDaysSite() { return daysSite.close(); }
 
 function openCards(at = 0, fromUser = false) { if (S.ui !== 'free') return false; walk.vx = 0; walk.vz = 0; joy = null; if (fromUser) armSpeak(); stopHook(); return cards.open(at); }
 function closeCards() { if (S.ui === 'panel') closePanel(); return cards.close(); }
-let lastHookZone = null;
+let lastHookZone = null, lastGreetAt = -1e9, greetTimer = 0;
+function greetReception() {   // the receptionist welcomes the visitor on arrival (at most once a minute)
+  const now = performance.now(); if (now - lastGreetAt < 60000) return false;
+  lastGreetAt = now;
+  if (W.rec) W.rec.nod = 1.2;
+  const g = $('greet'); g.textContent = U().greet; g.classList.remove('hidden', 'fade'); clearTimeout(greetTimer);
+  greetTimer = setTimeout(() => { g.classList.add('fade'); greetTimer = setTimeout(() => g.classList.add('hidden'), 700); }, 4200);
+  return speakHook('reception-welcome', S.lang);
+}
 function tickRoomHook(z) {
   const id = z && z.id;
   if (id === lastHookZone) return;
   lastHookZone = id || null;
   if (!id || S.ui !== 'free' || S.mode !== 'walk') return;
   if (id === 'nursery') { speakNurserySign(S.lang); return; }
+  if (id === 'reception' && !J.on && greetReception()) return;   // v0.8.7: 'Welcome to Aperto Plaza'
   speakRoomIntro(id, S.lang, { ui: S.ui, cardsOpen: cards && cards.state && cards.state().open, journeyOn: J.on });
 }
 function cardsTick(z) {
@@ -1085,7 +1144,7 @@ function onTap(x, y) {
   if (S.ui === 'story' || S.ui === 'flying' || S.ui === 'panel') return;
   if (S.ui === 'guide') { interruptGuide(); return; }
   const hit = pickAt(x, y);
-  if (S.ui === 'free') { if (hit && hit.openRh) { openRoundhouse(); return; } if (hit) zoomTo(hit.item, hit.view); return; }   // v0.7.9: one tap on the drawing opens the viewer
+  if (S.ui === 'free') { if (hit && hit.openRh) { openRoundhouse(); return; } if (hit) zoomTo(hit.item, hit.view); return; }   // v0.7.9: one tap on the drawing opens the viewer (v0.8.7: the info post opens the board)
   if (S.ui === 'zoom') {
     if (S.item === 'info') {
       if (hit && hit.item === 'info' && hit.room) {
@@ -1111,6 +1170,9 @@ function onTap(x, y) {
 const ptrs = new Map(); const keys = {};
 let joy = null;
 const JOY_DEAD = 0.18, LOOK_DEAD = 12, LOOK_MAX = 100;
+// v0.8.7: speed follows the deflection on a smooth curve (slow creep at a light touch, full speed at the rim)
+const speedCurve = (d) => (d <= 0 ? 0 : Math.min(1, 0.05 + 0.95 * Math.pow(Math.min(1, d), 1.8)));
+const kAx = { f: 0, s: 0 };   // keyboard virtual stick: ramps up like a finger easing the stick out
 const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
 const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
 canvas.addEventListener('pointerdown', (e) => {
@@ -1216,13 +1278,16 @@ function collide(nx, nz) {
 }
 function updateWalk(dt) {
   let fx = 0, fz = 0, yawWant = 0, pitchWant = 0;
-  if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
+  { const tf = (keys.KeyW || keys.ArrowUp ? -1 : 0) + (keys.KeyS || keys.ArrowDown ? 1 : 0), ts = (keys.KeyA ? -1 : 0) + (keys.KeyD ? 1 : 0);
+    const ramp = (v, t) => { const r = (t !== 0 && Math.sign(t) === Math.sign(v || t) ? 2.2 : 5) * dt; return Math.abs(t - v) <= r ? t : v + Math.sign(t - v) * r; };
+    kAx.f = ramp(kAx.f, tf); kAx.s = ramp(kAx.s, ts);
+    fz += Math.sign(kAx.f) * speedCurve(Math.abs(kAx.f)); fx += Math.sign(kAx.s) * speedCurve(Math.abs(kAx.s)); }
   const turn = 1.05 * sens;
   if (keys.ArrowLeft) yawWant += turn; if (keys.ArrowRight) yawWant -= turn;
   if (joy) {
     const jx = axisFrom(joy.x, JOY_DEAD), jy = axisFrom(joy.y, JOY_DEAD);
-    fz += jy;
-    yawWant -= jx * turn;
+    fz += Math.sign(jy) * speedCurve(Math.abs(jy));   // v0.8.7: speed proportional to deflection, smooth curve
+    yawWant -= Math.sign(jx) * Math.pow(Math.abs(jx), 1.4) * turn;
   }
   if (S.ui === 'free') {
     for (const p of ptrs.values()) {
@@ -1232,7 +1297,7 @@ function updateWalk(dt) {
     }
   }
   const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
-  const speed = WALK_BASE * walkMul * (keys.ShiftLeft || keys.ShiftRight ? 1.35 : 1);
+  const speed = WALK_BASE * walkMul * (keys.ShiftLeft || keys.ShiftRight ? 1.7 : 1);
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
   const tx = (fx * cy + fz * sy) * speed, tz = (-fx * sy + fz * cy) * speed;
   const ak = 1 - Math.exp(-8 * dt); walk.vx += (tx - walk.vx) * ak; walk.vz += (tz - walk.vz) * ak;
@@ -1386,7 +1451,7 @@ else if (qs.has('lang')) {
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, audioEl, prefetchIds, houseScreen: () => W.houseScreen && W.houseScreen.info(), tour, enterCountdown, cancelEnter, enterState: () => !!enterCD, fs: () => ({ supported: fsSupported(), full: isFull(), btnVisible: !document.getElementById('btnFull').hidden }), CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
+window.__showroom = { openBoard, closeBoard, boardGo, BOARD, boardPose, teleportPose, endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, audioEl, prefetchIds, houseScreen: () => W.houseScreen && W.houseScreen.info(), tour, enterCountdown, cancelEnter, enterState: () => !!enterCD, fs: () => ({ supported: fsSupported(), full: isFull(), btnVisible: !document.getElementById('btnFull').hidden }), CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))),
   // v0.7.4: detail groups inside the side wings only draw within 15 m (keeps the lobby and courtyard views inside the draw-call budget)
