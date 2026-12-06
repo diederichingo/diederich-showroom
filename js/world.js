@@ -258,7 +258,7 @@ export function buildWorld(renderer) {
   { const t = tex(Look.roomBackTex(), true); t.repeat.set(0.25, 0.8); M.glassDecor.map = t; M.glassDecor.color.set(0xd2b498); M.glassDecor.opacity = 0.94; }
   const fxUV = (geo, i) => { const uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (i + 0.02 + uv.getX(k) * 0.96) / 3); return geo; };
   M.sofa = warm(0xa0563a, { roughness: 0.95, emissiveIntensity: 0.12 }); M.cushion = M.whiteInt;
-  M.blueMachine = std(0x1d5aa6, { roughness: 0.38, metalness: 0.35 }); M.gasBottle = std(0x5b6b5c, { roughness: 0.45, metalness: 0.4 });   // v0.8.4: Tom's blue machines, a grey-green gas bottle
+  M.blueMachine = std(0x1d5aa6, { roughness: 0.38, metalness: 0.35 }); M.digDark = std(0x1c1e22, { roughness: 0.75, metalness: 0.2 }); M.gasBottle = std(0x5b6b5c, { roughness: 0.45, metalness: 0.4 });   // v0.8.4: Tom's blue machines, a grey-green gas bottle
   M.bezel = M.char; M.lampShade = M.char;            // reuse existing materials: fewer draw calls on phones
 
   // ---------- geometry helpers ----------
@@ -796,13 +796,14 @@ export function buildWorld(renderer) {
   });
   // ---------- DIGGER factory (used small at the rental desk, full size in the yard) ----------
   function makeDigger() {
-    const g = new THREE.Group(); const add = (x, y, z, w, h, d, m) => box(x, y, z, w, h, d, m, g);
-    [-0.37, 0.37].forEach((z) => { add(0, 0.14, z, 1.5, 0.28, 0.22, M.rubber); [0.66, -0.66].forEach((x) => { const w = cyl(x, 0.17, z, 0.17, 0.17, 0.22, M.rubber, g, 14); w.rotation.x = Math.PI / 2; }); });
-    add(0.05, 0.42, 0, 0.9, 0.16, 0.9, M.charInt); rb(-0.725, 0.61, -0.45, 0.325, 1.11, 0.45, M.orange, 0.08, g); rb(-0.77, 0.61, -0.43, -0.47, 1.03, 0.43, M.charInt, 0.1, g);
-    rb(-0.47, 1.12, -0.42, 0.22, 1.98, 0.42, M.glassFront, 0.05, g); add(0.2, 0.66, 0, 0.45, 0.28, 0.5, M.charInt); add(1.0, 0.28, 0, 0.1, 0.34, 1.04, M.orange);
-    [[-0.45, -0.4], [-0.45, 0.4], [0.2, -0.4], [0.2, 0.4]].forEach(([x, z]) => add(x, 1.5, z, 0.05, 1.15, 0.05, M.charInt)); add(-0.12, 2.08, 0, 0.8, 0.05, 0.95, M.charInt); add(-0.25, 1.2, 0, 0.35, 0.1, 0.4, M.charInt); add(-0.38, 1.4, 0, 0.1, 0.4, 0.4, M.charInt);
-    const boom = add(0.6, 1.05, 0, 1.0, 0.13, 0.13, M.orange); boom.geometry.translate(0.5, 0, 0); boom.rotation.z = 0.5; boom.position.set(0.2, 0.95, 0);
-    const stick = add(0, 0, 0, 0.9, 0.1, 0.1, M.orange); stick.geometry.translate(0.45, 0, 0); stick.position.set(0.2 + Math.cos(0.5), 0.95 + Math.sin(0.5), 0); stick.rotation.z = -0.95;
+    const g = new THREE.Group(); const mB = M.blueMachine.clone(), mD = M.digDark.clone(); mB.envMapIntensity = 0.12; mD.envMapIntensity = 0.12; mB.metalness = 0.15; mD.metalness = 0.05;   // v0.8.4: own materials per machine (shared ones rendered with a stale orange program in the yard)
+     const add = (x, y, z, w, h, d, m) => box(x, y, z, w, h, d, m, g);
+    [-0.37, 0.37].forEach((z) => { add(0, 0.14, z, 1.5, 0.28, 0.22, mD); [0.66, -0.66].forEach((x) => { const w = cyl(x, 0.17, z, 0.17, 0.17, 0.22, mD, g, 14); w.rotation.x = Math.PI / 2; }); });
+    add(0.05, 0.42, 0, 0.9, 0.16, 0.9, mD); rb(-0.725, 0.61, -0.45, 0.325, 1.11, 0.45, mB, 0.08, g); rb(-0.77, 0.61, -0.43, -0.47, 1.03, 0.43, mB, 0.1, g);
+    rb(-0.47, 1.12, -0.42, 0.22, 1.98, 0.42, M.glassFront, 0.05, g); add(0.2, 0.66, 0, 0.45, 0.28, 0.5, mB); add(1.0, 0.28, 0, 0.1, 0.34, 1.04, mB);
+    [[-0.45, -0.4], [-0.45, 0.4], [0.2, -0.4], [0.2, 0.4]].forEach(([x, z]) => add(x, 1.5, z, 0.05, 1.15, 0.05, mB)); add(-0.12, 2.08, 0, 0.8, 0.05, 0.95, mB); add(-0.25, 1.2, 0, 0.35, 0.1, 0.4, mD); add(-0.38, 1.4, 0, 0.1, 0.4, 0.4, mD);
+    const boom = add(0.6, 1.05, 0, 1.0, 0.13, 0.13, mB); boom.geometry.translate(0.5, 0, 0); boom.rotation.z = 0.5; boom.position.set(0.2, 0.95, 0);
+    const stick = add(0, 0, 0, 0.9, 0.1, 0.1, mB); stick.geometry.translate(0.45, 0, 0); stick.position.set(0.2 + Math.cos(0.5), 0.95 + Math.sin(0.5), 0); stick.rotation.z = -0.95;
     const bk = new THREE.Group(); bk.position.set(stick.position.x + Math.cos(-0.95) * 0.9, stick.position.y + Math.sin(-0.95) * 0.9, 0); bk.rotation.z = -2.0; g.add(bk);
     box(0.12, 0, 0, 0.28, 0.05, 0.36, M.steel, bk); box(0.0, -0.1, 0, 0.06, 0.24, 0.36, M.steel, bk); box(0.12, -0.22, 0, 0.28, 0.04, 0.36, M.steel, bk); return g;
   }
@@ -825,7 +826,7 @@ export function buildWorld(renderer) {
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Aluguer', 'Hire')), toneMapped: false })); sg.rotation.y = Math.PI / 2; sg.position.set(-20.86, 3.2, -35.2); scene.add(sg); pick(sg, 'rental', 0);
     frame(Art.hourMeter(), 1.2, 0.48, V(WALLW, 1.8, -36.2), Math.PI / 2, 'rental', { mat: M.charInt, border: 0.04 }); frame(Art.attach(), 1.8, 0.75, V(WALLW, 2.05, -34.2), Math.PI / 2, 'rental', { mat: M.copper, border: 0.04 });
     bbox(-19.5, 1.05, -32.4, -19.1, 1.07, -32.0, M.paper); box(-19.3, 1.15, -32.3, 0.1, 0.18, 0.1, M.orange);
-    [-16, -13.5].forEach((x) => { rb(x - 0.25, 0, -37.45, x + 0.25, 0.8, -36.95, M.copper, 0.05); blobAt(x, -37.2, 0.9, 0.9); });
+    // v0.8.4: the two copper bollards stayed behind when the stall moved into the yard
     poolAt(-19.0, -34.5, 3.4, 6.5);
     view('rental', V(-20.4, 1.2, -34.5), V(1, 0, 0), { w: 4.6, h: 2.3 }, { minD: 3 }); marker('rental', 0, V(-19.7, 1.75, -34.7));
     pushZone('rental');
@@ -960,13 +961,13 @@ export function buildWorld(renderer) {
 
 
     // yard machine, rack with attachments, working mound
-    const dg = makeDigger(); dg.position.set(31.5, 0.02, -33.5); dg.rotation.y = Math.PI * 0.85; scene.add(dg); pickAll(dg, 'work', 0); colBox(31.5, -33.5, 2.6, 2.6); ref('work').machine = dg;
+    const dg = makeDigger(); dg.position.set(25.4, 0.02, -36.6); dg.rotation.y = 0.6; scene.add(dg); pickAll(dg, 'work', 0); colBox(25.4, -36.6, 2.6, 2.6); ref('work').machine = dg;   // v0.8.4: Tom's blue digger, parked static on the LEFT as you come in from the workshop
     const rack = new THREE.Group(); rack.position.set(40, 0, -30); scene.add(rack); bbox(-0.4, 0.28, -2.2, 0.4, 0.34, 2.2, M.charInt, rack); [-2.1, 2.1].forEach((dz) => bbox(-0.3, 0, dz - 0.03, 0.3, 0.28, dz + 0.03, M.charInt, rack));
     box(0, 0.45, -1.6, 0.4, 0.22, 0.5, M.steel, rack); box(0, 0.4, -0.6, 0.4, 0.08, 0.4, M.charInt, rack); [-0.15, 0.15].forEach((x) => box(x, 0.5, -0.6, 0.04, 0.3, 0.04, M.steel, rack)); box(0, 0.42, 0.5, 0.3, 0.16, 0.85, M.steel, rack); box(0, 0.38, 1.6, 0.06, 0.06, 0.7, M.steel, rack); for (let i = 0; i < 6; i++) box(0, 0.34, 1.3 + i * 0.12, 0.28, 0.03, 0.02, M.steel, rack); colBox(40, -30, 0.9, 4.5); pickAll(rack, 'work', 0);
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.soil); mound.scale.set(3.2, 1.0, 2.4); mound.position.set(26, 0.02, -38); scene.add(mound); colBox(26, -38, 4.2, 3);
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.soil); mound.scale.set(3.0, 1.0, 2.2); mound.position.set(29.2, 0.02, -38.7); scene.add(mound); colBox(29.2, -38.7, 4.0, 2.8);   // sand / dirt pile, left side
     const gravel = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0x8e8a80, { roughness: 1 })); gravel.scale.set(1.8, 0.7, 1.6); gravel.position.set(36, 0.02, -39); scene.add(gravel);
     bbox(33.5, 0.0, -28, 33.7, 1.1, -27.8, M.timberDark); // stake
-    view('work', V(31.5, 1.0, -33.5), V(-1, 0, 0.0), { w: 4.2, h: 2.4 }, { minD: 6 }); view('work', V(21.3, 3.95, -32.5), V(1, 0, 0), { w: 3.8, h: 1.4 }, { minD: 5 }); marker('work', 0, V(31.5, 2.7, -33.5));
+    view('work', V(25.4, 1.0, -36.6), V(0, 0, 1), { w: 4.2, h: 2.4 }, { minD: 6 }); view('work', V(21.3, 3.95, -32.5), V(1, 0, 0), { w: 3.8, h: 1.4 }, { minD: 5 }); marker('work', 0, V(25.4, 2.7, -36.6));
     pushZone('work');
   });
 
