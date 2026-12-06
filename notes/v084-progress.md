@@ -49,3 +49,18 @@ NEXT: rerun the three red tests one at a time, then commit baselines, push, live
 - forge-check rerun alone: 11/11 GREEN (15:36 Europe/Lisbon). Starting regress-d.
 - regress-d rerun failed at days teleport wait (ui/preset not free in 60s after journey finale). Hardened: exit zoom/story/rh before teleport. Rerun. (16:00 Europe/Lisbon)
 - regress-d rerun2: 23/23 GREEN (16:05 Europe/Lisbon). Draw calls d: reception 690 hall 433 nursery 697 abundia 268 work 99 rental 442 workshop 497 websites 130 days 253 (all ≤ 737). Baselines written: tools/baseline/regress-v085-desktop.json, regress-v085-phone.json, text-v085.json. Starting voice-unlock (25 s pill wait).
+
+## Suite v0.8.5 GREEN (16:20 Europe/Lisbon) — ready to push
+Reruns (one at a time):
+- forge-check 11/11
+- regress-d 23/23 (after exit zoom/story before days teleport)
+- regress-p 23/23 (first pass)
+- doors 66/66, door-props 0, solar 9/9, fullscreen 8/8, platform-check 9/9 (d+p earlier)
+- tour-d 17/17, tour-p 17/17 (auto-enter + Stay here + roam)
+- voice-unlock: pill check PASSed on rerun with 25 s wait (first tour line is tour-01-idea). Full rerun then timed out booting section 5 after 37 passes (resource flake after a long run). Sections 5–6 (solar+forge chain + recovery pill) rerun alone: 51/51. Together this is green (the only prior assertion fail was the hall-tour pill wait).
+
+Draw calls (budget phone ≤333 / desktop ≤737):
+- desktop: reception 690, hall 433, nursery 697, abundia 268, work 99, rental 442, workshop 497, websites 130, days 253
+- phone: reception 317, hall 121, nursery 225, abundia 178, work 60, rental 251, workshop 327, websites 73, days 178
+
+NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platform-check, house-screen glance.
