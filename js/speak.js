@@ -7,9 +7,9 @@
 // (and resumes an AudioContext) and starts the pending line right away. The Read aloud toggle also unlocks.
 // The round ▶ button (playLine) plays the current line even when Read aloud is OFF, without switching it on.
 // If play() is still blocked, the UI shows “Tap to hear” and retries inside that tap.
-import { sanitizeSpeak } from './voice-sanitize.js?v=0.8.1';
+import { sanitizeSpeak } from './voice-sanitize.js?v=0.8.2';
 const STORE = 'ds-speak';
-const VER = '0.8.1';
+const VER = '0.8.2';
 const TOM_WAIT = 400;
 const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 

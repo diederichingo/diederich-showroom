@@ -19,7 +19,7 @@ export const FORGE_VOICE_BEAT = 0.9;
 export const FORGE_PART_NAMES = ['forge-coals', 'forge-flames', 'forge-embers', 'forge-hood', 'forge-water', 'forge-story'];
 
 // heat 0..1 -> [r,g,b] (colour) and emissive glow (steel grey -> dull red -> orange -> yellow-orange)
-const STOPS = [[0, [0.54, 0.56, 0.6], [0, 0, 0]], [0.18, [0.36, 0.2, 0.18], [0.25, 0.04, 0.0]], [0.4, [0.5, 0.12, 0.06], [0.85, 0.12, 0.02]], [0.7, [0.85, 0.28, 0.06], [1.5, 0.38, 0.04]], [1, [1.0, 0.55, 0.16], [2.2, 0.85, 0.2]]];
+const STOPS = [[0, [0.54, 0.56, 0.6], [0, 0, 0]], [0.18, [0.36, 0.2, 0.18], [0.25, 0.04, 0.0]], [0.4, [0.5, 0.12, 0.06], [0.85, 0.12, 0.02]], [0.7, [0.85, 0.28, 0.06], [1.25, 0.3, 0.03]], [1, [1.0, 0.5, 0.12], [1.75, 0.56, 0.08]]];
 function heatColor(h, col, emi) {
   h = clamp(h); let i = 0; while (i < STOPS.length - 2 && h > STOPS[i + 1][0]) i++;
   const a = STOPS[i], b = STOPS[i + 1], k = (h - a[0]) / (b[0] - a[0]);
@@ -137,7 +137,7 @@ export function createForge(o) {
 
   const timing = { t: [], len: [], dur: 0 }, retime = (lens) => { let t = 0.6; timing.t = []; timing.len = lens; lens.forEach((l) => { timing.t.push(t); t += l; }); timing.dur = t + 1.2; };
   retime(FORGE_SILENT_LEN);
-  const col = new THREE.Color(), emi = new THREE.Color(), HOME = { x: ANVIL.x, y: ANVIL.top + 0.034, z: ANVIL.z };
+  const col = new THREE.Color(), emi = new THREE.Color(), HOME = { x: ANVIL.x, y: ANVIL.top + 0.024, z: ANVIL.z };
   let binds = { hammer: null, glow: null };
 
   const FIRE_IN = { x: 19.8, y: 1.19, z: CZ }, ANV_Z0 = HOME.z + 0.28;
@@ -146,7 +146,7 @@ export function createForge(o) {
     const inFire = { x: FIRE_IN.x, y: FIRE_IN.y, z: FIRE_IN.z, ry: 0 };
     if (T < b2) return { x: inFire.x - 1.3, y: inFire.y + 0.1, z: inFire.z, ry: 0, hidden: true };
     if (T < b2 + l2) { const k = sm(seg(T, b2, b2 + l2 * 0.22)); return { x: inFire.x - 1.3 * (1 - k), y: inFire.y + 0.1 * (1 - k), z: inFire.z, ry: 0 }; }
-    const anv = { x: HOME.x, y: HOME.y + 0.01, z: ANV_Z0, ry: Math.PI / 2 };
+    const anv = { x: HOME.x, y: HOME.y, z: ANV_Z0, ry: Math.PI / 2 };
     if (T < b3 + l3) {
       const out = sm(seg(T, b3, b3 + l3 * 0.22)), arc = sm(seg(T, b3 + l3 * 0.2, b3 + l3 * 0.84));
       const px = lerp(inFire.x - 1.1 * out, anv.x, arc), pz = lerp(inFire.z, anv.z, arc), py = lerp(inFire.y, anv.y, arc) + Math.sin(Math.PI * arc) * 0.28 + 0.12 * out * (1 - arc);
@@ -192,7 +192,7 @@ export function createForge(o) {
     bar.visible = T >= b[2] - 0.01 && !swap; bar.scale.set(L / 0.56, Th / 0.04, Wd / 0.09);
     const ry = tp.ry, cx = Math.cos(ry), sx = -Math.sin(ry), off = 0.03 + L / 2;
     if (holding) { bar.position.set(tp.x + cx * off, tp.y, tp.z + sx * off); bar.rotation.set(0, ry, 0); }
-    else { bar.position.set(HOME.x, HOME.y + 0.01, HOME.z); bar.rotation.set(0, Math.PI / 2, 0); }
+    else { bar.position.set(HOME.x, HOME.y, HOME.z); bar.rotation.set(0, Math.PI / 2, 0); }
     // the disc takes over once it has been hammered flat; teeth appear with a burst of sparks
     const toothK = seg(T, b[5] + l[5] * 0.45, b[5] + l[5] * 0.6); spr.visible = swap; spr.position.set(HOME.x, ANVIL.top, HOME.z); spr.rotation.y = 0.4; spr.scale.setScalar(0.92 + 0.08 * sm(toothK));
     const mesh = swap ? spr : bar; heatColor(h, col, emi); steel.color.copy(col); steel.emissive.copy(emi); steel.emissiveIntensity = 1.0;
@@ -212,7 +212,7 @@ export function createForge(o) {
   const KEYS = [
     [-0.3, 1.35, 0.0, 2.75, 4.3, 2.05, 52],     // 0 the hearth and anvil
     [1.5, 1.3, 0.0, 2.9, 3.0, 1.5, 46],         // 1 the fire is fanned
-    [1.4, 1.25, 0.0, 3.0, 2.4, 1.45, 40],       // 2 the bar heats
+    [1.4, 1.1, 0.0, 3.0, 2.3, 1.95, 40],       // 2 the bar heats
     [-0.4, 1.1, 0.0, 2.85, 3.4, 1.7, 46],       // 3 out of the fire onto the anvil
     [-1.2, 0.98, 0.0, 3.4, 2.5, 1.5, 38],      // 4 hammering
     [-1.2, 0.95, 0.0, 3.55, 2.1, 1.3, 32],     // 5 the sprocket

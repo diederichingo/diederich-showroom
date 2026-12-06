@@ -226,3 +226,12 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Courtyard: dark granite 0.6 m pavers, planting beds beside the pool (ground cover in the ground shader, shrubs + pale stone edging in `world.js`), warm light from the glass wings; new water shader (ripple normals, fresnel sky reflection, warm glints); crisper lily pads (alpha-tested); sharper, sparkling fountain/bubbler spray; smooth nursery plant shapes.
 - Settings > Quality now cycles Smooth (auto) → Presentation (forces the high level: pixel ratio up to 2, 4× MSAA, bloom on, no down-scaling) → Fast. `node tools/v061pres.mjs` checks it.
 - Tests: `node tools/v061.mjs desktop|phone` (adds a courtyard view), `python3 tools/v061compare.py`.
+
+## v0.8.2
+- Solar frame builds bottom-up (foundation, base plates, legs, side frames, rails, zinc touch-up, panels last); 8 captions `solar-step-1..8-*`.
+- Traditional forge in the metalwork room (`js/rooms/forge.js`): brick hearth + stone mantle, coals, flames, embers, sloped hood + chimney; its own
+  "Start the process" story (bar heats, tongs, anvil, hammer + sparks + cooling glow, becomes a sprocket). Captions/voice: `data/rooms/workshop.json` `forgeStory`
+  (`forge-step-*`, PT is PT-DRAFT). Test: `tools/forge-check.mjs`.
+- Doorways: courtyard hedge/bed rows keep clear of the side doors, the yard lamp no longer stands in front of the digger door. `tools/doors-check.mjs`
+  walks the player capsule through every door both ways (3 lanes) with the real colliders.
+- Door flicker: jambs/lintel/threshold bar no longer share planes with walls, header and floor; roller housing widened. `tools/zfight-check.mjs` lists coplanar overlapping faces around every door.
