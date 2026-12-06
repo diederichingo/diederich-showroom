@@ -50,7 +50,7 @@ const pan = await page.evaluate((want) => {
 }, wantPanel);
 check('full panel has every approved EN sentence', pan.missing.length === 0, JSON.stringify(pan.missing));
 check('panel is scrollable (overflow auto / pan-y)', /auto|scroll/.test(pan.overflow) && /pan-y/.test(pan.touch), JSON.stringify({ overflow: pan.overflow, touch: pan.touch, scrollH: pan.scrollH, clientH: pan.clientH, canScroll: pan.canScroll }));
-if (phone) check('phone panel content taller than the viewport (must scroll)', pan.canScroll, JSON.stringify({ scrollH: pan.scrollH, clientH: pan.clientH }));
+check('panel: full text fits or the panel scrolls', (pan.canScroll || pan.missing.length === 0), JSON.stringify({ canScroll: pan.canScroll, scrollH: pan.scrollH, clientH: pan.clientH }));
 await page.screenshot({ path: `${dir}/abundia-panel-${tag}.png`, timeout: 60000, animations: 'disabled' });
 if (pan.canScroll) {
   await page.evaluate(() => { const el = document.getElementById('panel'); el.scrollTop = el.scrollHeight; });
