@@ -10,6 +10,7 @@ import { installDoors } from './doors.js?v=0.8.1';
 import { buildDaysRoom } from './days-room.js?v=0.8.1';
 import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.8.1';
 import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.8.1';
+import { createForge } from './rooms/forge.js?v=0.8.1';
 import { batchStatic } from './perf.js?v=0.8.1';
 import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.8.1';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
@@ -864,20 +865,18 @@ export function buildWorld(renderer) {
 
   const snapG = snap();
   // ---------- WORKSHOP hall (R7): forge, anvil, welding bay, copper bench, tool wall, mechanics ----------
-  const shop = {};
+  const shop = {}; let forge = null;
   place('workshop', () => {
     const g = new THREE.Group(); scene.add(g);
-    // forge/hearth in the east wall
-    bbox(19.2, 0, -19.4, 20.9, 1.1, -15.6, M.charInt); bbox(19.2, 1.1, -19.4, 20.9, 4.0, -15.6, M.charInt); bbox(19.5, 1.0, -18.5, 20.7, 1.1, -16.5, M.forge);
-    const fire = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), new THREE.MeshBasicMaterial({ map: tex(Art.glowTex()), color: 0xff8a2a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); fire.rotation.y = -Math.PI / 2; fire.position.set(19.18, 1.45, -17.5); scene.add(fire); fire.userData.noBatch = true;
-    const hood = bbox(18.7, 2.6, -19.6, 19.2, 2.7, -15.4, M.steel); colBox(20, -17.5, 1.8, 3.9);
-    shop.fire = fire; tickers.push((dt, t) => { forgeLight.intensity = 18 + Math.sin(t * 9) * 3 + Math.sin(t * 23) * 2; fire.scale.set(1 + Math.sin(t * 8) * 0.06, 1 + Math.sin(t * 13) * 0.12, 1); });
+    // v0.8.2 traditional forge in the east wall: brick hearth, coals, flames, hood + chimney (js/rooms/forge.js), with its own story
+    forge = createForge({ scene, M, tex, Art, tickers, box, bbox, cyl, colBox, pick, forgeLight, blobAt });
+    shop.fire = forge.parts.flames;
     // anvil
     const av = new THREE.Group(); av.position.set(17.4, 0, -17.5); scene.add(av); shop.anvil = av;
     cyl(0, 0.35, 0, 0.3, 0.35, 0.7, M.timberDark, av, 12); box(0, 0.78, 0, 0.7, 0.14, 0.26, M.steel, av); box(0, 0.88, 0, 0.5, 0.08, 0.34, M.steel, av); const horn = cyl(0.42, 0.85, 0, 0.0, 0.1, 0.4, M.steel, av, 10); horn.rotation.z = -Math.PI / 2;
     colBox(17.4, -17.5, 1.2, 0.9);
     const hammer = new THREE.Group(); hammer.position.set(17.2, 0.95, -17.5); scene.add(hammer); box(0, 0.15, 0, 0.03, 0.34, 0.03, M.timberDark, hammer); box(0, 0.33, 0, 0.14, 0.07, 0.07, M.steel, hammer); shop.hammer = hammer; hammer.rotation.z = 0.5;
-    const glowPiece = box(17.5, 0.99, -17.5, 0.28, 0.04, 0.05, new THREE.MeshBasicMaterial({ color: 0xff6a1a })); glowPiece.rotation.y = 0.2;
+    const glowPiece = box(17.5, 0.99, -17.5, 0.28, 0.04, 0.05, new THREE.MeshBasicMaterial({ color: 0xff6a1a })); glowPiece.rotation.y = 0.2; glowPiece.userData.noBatch = true; forge.bind({ hammer, glow: glowPiece });
     // copper bench + one invented detail (a bracket / copper fitting)
     rb(11.2, 0.85, -14.4, 14.6, 0.93, -13.0, M.oakTop, 0.025); [[11.3, -14.3], [14.5, -14.3], [11.3, -13.1], [14.5, -13.1]].forEach(([x, z]) => rb(x - 0.05, 0, z - 0.05, x + 0.05, 0.85, z + 0.05, M.char, 0.02)); rb(11.3, 0.18, -14.3, 14.5, 0.22, -13.1, M.timberDark, 0.015); colBox(12.9, -13.7, 3.4, 1.4); blobAt(12.9, -13.7, 4.2, 2.2);
     const cv = cyl(12.0, 1.06, -13.7, 0.15, 0.1, 0.28, M.copper, scene); cyl(12.0, 1.24, -13.7, 0.07, 0.13, 0.08, M.copper, scene); const pipe = cyl(13.1, 0.97, -13.7, 0.04, 0.04, 0.7, M.copper, scene); pipe.rotation.z = Math.PI / 2; box(13.9, 0.97, -13.7, 0.2, 0.04, 0.14, M.steel);
@@ -895,7 +894,7 @@ export function buildWorld(renderer) {
     blobAt(20.05, -17.5, 2.6, 4.8); blobAt(17.4, -17.5, 1.4, 1.2); poolAt(19.0, -17.5, 4.5, 5.5);
     view('workshop', V(18.6, 1.3, -17.2), V(-1, 0, 0), { w: 4.6, h: 2.6 }, { minD: 3.8 }); marker('workshop', 0, V(17.4, 2.1, -17.5));
     [av, hammer, glowPiece, cv, pipe, vice].forEach((o) => o.traverse ? o.traverse((m) => m.isMesh && pick(m, 'workshop', 0)) : 0);
-    pickAll(g, 'workshop'); pick(hood, 'workshop', 0);
+    pickAll(g, 'workshop');
     pushZone('workshop');
     // hammer-and-anvil nudge when the anvil is clicked
     shop.hit = 0; tickers.push((dt) => { if (shop.hit > 0) { shop.hit = Math.max(0, shop.hit - dt); const k = 1 - shop.hit / 2.4; hammer.rotation.z = 0.5 - Math.abs(Math.sin(k * Math.PI * 6)) * 1.1 * (1 - k); } else hammer.rotation.z += (0.5 - hammer.rotation.z) * 0.1; });
@@ -973,5 +972,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { rhHall, solar, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

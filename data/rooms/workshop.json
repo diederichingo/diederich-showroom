@@ -557,5 +557,84 @@
         "pt": 9.38
       }
     }
+  ],
+  "forgeStory": [
+    {
+      "t": 0.6,
+      "id": "forge-step-1-hearth",
+      "draftPT": true,
+      "en": "A traditional forge: a brick hearth, a hood and chimney to carry off the smoke, an anvil, and a hammer.",
+      "pt": "Uma forja tradicional: uma lareira de tijolo, uma chaminé para levar o fumo, uma bigorna e um martelo.",
+      "audioSec": {
+        "en": 8.3,
+        "pt": 7.51
+      }
+    },
+    {
+      "t": 7.6,
+      "id": "forge-step-2-fire",
+      "draftPT": true,
+      "en": "The coals are fanned until the fire burns bright and hot.",
+      "pt": "As brasas são avivadas até o fogo arder forte e quente.",
+      "audioSec": {
+        "en": 4.51,
+        "pt": 4.3
+      }
+    },
+    {
+      "t": 14.6,
+      "id": "forge-step-3-heat",
+      "draftPT": true,
+      "en": "A flat steel bar goes into the fire. It turns dull red, then orange. That is when steel is soft enough to shape.",
+      "pt": "Uma barra de aço plana entra no fogo. Fica vermelha escura, depois laranja. É nessa altura que o aço está macio para trabalhar.",
+      "audioSec": {
+        "en": 10.75,
+        "pt": 10.42
+      }
+    },
+    {
+      "t": 21.6,
+      "id": "forge-step-4-anvil",
+      "draftPT": true,
+      "en": "With the tongs it comes out of the fire and onto the anvil, still glowing.",
+      "pt": "Com as tenazes sai do fogo e vai para a bigorna, ainda a brilhar.",
+      "audioSec": {
+        "en": 5.62,
+        "pt": 4.8
+      }
+    },
+    {
+      "t": 28.6,
+      "id": "forge-step-5-hammer",
+      "draftPT": true,
+      "en": "Blow after blow, the hammer spreads and flattens the bar. Sparks fly, and the glow slowly cools.",
+      "pt": "Pancada após pancada, o martelo estende e achata a barra. Saltam faíscas, e o brilho vai arrefecendo.",
+      "audioSec": {
+        "en": 9.0,
+        "pt": 8.52
+      }
+    },
+    {
+      "t": 35.6,
+      "id": "forge-step-6-sprocket",
+      "draftPT": true,
+      "en": "Hammered round, then cut and filed, the disc gets its teeth: a sprocket.",
+      "pt": "Martelado até ficar redondo, depois cortado e limado, o disco ganha dentes: uma roda dentada.",
+      "audioSec": {
+        "en": 6.41,
+        "pt": 7.27
+      }
+    },
+    {
+      "t": 42.6,
+      "id": "forge-step-7-done",
+      "draftPT": true,
+      "en": "One steel bar, fire, a hammer and patience: a sprocket made by hand.",
+      "pt": "Uma barra de aço, fogo, um martelo e paciência: uma roda dentada feita à mão.",
+      "audioSec": {
+        "en": 7.01,
+        "pt": 6.53
+      }
+    }
   ]
 }

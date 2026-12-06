@@ -2086,6 +2086,111 @@
         "pt": "assets/voice/tom/pt/solar-step-8-array.mp3"
       },
       "rate": "-15%"
+    },
+    {
+      "id": "forge-step-1-hearth",
+      "location": "data/rooms/workshop.json",
+      "en": "A traditional forge: a brick hearth, a hood and chimney to carry off the smoke, an anvil, and a hammer.",
+      "pt": "Uma forja tradicional: uma lareira de tijolo, uma chaminé para levar o fumo, uma bigorna e um martelo.",
+      "files": {
+        "en": "assets/voice/en/forge-step-1-hearth.mp3",
+        "pt": "assets/voice/pt/forge-step-1-hearth.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-1-hearth.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-1-hearth.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "forge-step-2-fire",
+      "location": "data/rooms/workshop.json",
+      "en": "The coals are fanned until the fire burns bright and hot.",
+      "pt": "As brasas são avivadas até o fogo arder forte e quente.",
+      "files": {
+        "en": "assets/voice/en/forge-step-2-fire.mp3",
+        "pt": "assets/voice/pt/forge-step-2-fire.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-2-fire.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-2-fire.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "forge-step-3-heat",
+      "location": "data/rooms/workshop.json",
+      "en": "A flat steel bar goes into the fire. It turns dull red, then orange. That is when steel is soft enough to shape.",
+      "pt": "Uma barra de aço plana entra no fogo. Fica vermelha escura, depois laranja. É nessa altura que o aço está macio para trabalhar.",
+      "files": {
+        "en": "assets/voice/en/forge-step-3-heat.mp3",
+        "pt": "assets/voice/pt/forge-step-3-heat.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-3-heat.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-3-heat.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "forge-step-4-anvil",
+      "location": "data/rooms/workshop.json",
+      "en": "With the tongs it comes out of the fire and onto the anvil, still glowing.",
+      "pt": "Com as tenazes sai do fogo e vai para a bigorna, ainda a brilhar.",
+      "files": {
+        "en": "assets/voice/en/forge-step-4-anvil.mp3",
+        "pt": "assets/voice/pt/forge-step-4-anvil.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-4-anvil.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-4-anvil.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "forge-step-5-hammer",
+      "location": "data/rooms/workshop.json",
+      "en": "Blow after blow, the hammer spreads and flattens the bar. Sparks fly, and the glow slowly cools.",
+      "pt": "Pancada após pancada, o martelo estende e achata a barra. Saltam faíscas, e o brilho vai arrefecendo.",
+      "files": {
+        "en": "assets/voice/en/forge-step-5-hammer.mp3",
+        "pt": "assets/voice/pt/forge-step-5-hammer.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-5-hammer.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-5-hammer.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "forge-step-6-sprocket",
+      "location": "data/rooms/workshop.json",
+      "en": "Hammered round, then cut and filed, the disc gets its teeth: a sprocket.",
+      "pt": "Martelado até ficar redondo, depois cortado e limado, o disco ganha dentes: uma roda dentada.",
+      "files": {
+        "en": "assets/voice/en/forge-step-6-sprocket.mp3",
+        "pt": "assets/voice/pt/forge-step-6-sprocket.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-6-sprocket.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-6-sprocket.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "forge-step-7-done",
+      "location": "data/rooms/workshop.json",
+      "en": "One steel bar, fire, a hammer and patience: a sprocket made by hand.",
+      "pt": "Uma barra de aço, fogo, um martelo e paciência: uma roda dentada feita à mão.",
+      "files": {
+        "en": "assets/voice/en/forge-step-7-done.mp3",
+        "pt": "assets/voice/pt/forge-step-7-done.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/forge-step-7-done.mp3",
+        "pt": "assets/voice/tom/pt/forge-step-7-done.mp3"
+      },
+      "rate": "-15%"
     }
   ],
   "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate."
