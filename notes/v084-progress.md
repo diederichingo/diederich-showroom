@@ -64,3 +64,4 @@ Draw calls (budget phone ≤333 / desktop ≤737):
 - phone: reception 317, hall 121, nursery 225, abundia 178, work 60, rental 251, workshop 327, websites 73, days 178
 
 NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platform-check, house-screen glance.
+- PUSHED 7beed20..99a2b20 (tip 99a2b20) at 16:04 Europe/Lisbon. Live still 0.8.4 until Pages deploys. Starting tools/livecheck.sh 0.8.5 v085.
