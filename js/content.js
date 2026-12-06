@@ -11,7 +11,7 @@ export const UI = {
     help: 'Ande, ou toque no ponto de informação. Numa sala, comece o processo para a ver explicar-se.',
     helpTouch: 'Segure o manípulo para andar e virar; no ecrã, deslize e mantenha para continuar a olhar. Toque no ponto de informação; numa sala, comece o processo.',
     walk: 'Andar', orbit: 'Orbitar', smooth: 'Suave', fast: 'Rápido', presentation: 'Apresentação', quality: 'Qualidade', settings: 'Definições', sensitivity: 'Sensibilidade', walkSpeed: 'Velocidade a pé',
-    guide: 'Leve-me lá', start: 'Começar o processo', soon: 'Começar o processo · em breve', skip: 'Saltar', replay: 'Repetir', pause: 'Pausa', resume: 'Continuar',
+    guide: 'Leve-me lá', start: 'Começar o processo', tour: 'Começar a visita', enterIn: 'A entrar no modelo 3D em', stay: 'Ficar aqui', soon: 'Começar o processo · em breve', skip: 'Saltar', replay: 'Repetir', pause: 'Pausa', resume: 'Continuar',
     tapRoom: 'Toque numa sala do modelo.', infoChoose: 'Escolha uma sala', infoHint: 'Toque numa sala no modelo.', infoGo: 'Ir agora', infoWalk: 'Ir a pé', presets: { exterior: 'Exterior', ...PRESET_LABEL('pt') },
     // v0.6.3 guided journey + 365 cards (PT-DRAFT, native check)
     jFinale: 'Final', jStep: (n, m) => `Passo ${n} de ${m}`, journeyQ: 'Como quer visitar?', journeySub: 'Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.', journeyStart: 'Começar a viagem', journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
@@ -24,7 +24,7 @@ export const UI = {
     help: 'Walk, or tap the information point. In a room, start the process to see it explain itself.',
     helpTouch: 'Hold the stick to walk and turn; on the screen, slide and hold to keep looking. Tap the information point; in a room, start the process.',
     walk: 'Walk', orbit: 'Orbit', smooth: 'Smooth', fast: 'Fast', presentation: 'Presentation', quality: 'Quality', settings: 'Settings', sensitivity: 'Sensitivity', walkSpeed: 'Walking speed',
-    guide: 'Guide me', start: 'Start the process', soon: 'Start the process · coming soon', skip: 'Skip', replay: 'Replay', pause: 'Pause', resume: 'Resume',
+    guide: 'Guide me', start: 'Start the process', tour: 'Start the tour', enterIn: 'Entering the 3D model in', stay: 'Stay here', soon: 'Start the process · coming soon', skip: 'Skip', replay: 'Replay', pause: 'Pause', resume: 'Resume',
     tapRoom: 'Tap a room on the model.', infoChoose: 'Choose a room', infoHint: 'Tap a room on the model.', infoGo: 'Go there now', infoWalk: 'Walk there', presets: { exterior: 'Exterior', ...PRESET_LABEL('en') },
     // v0.6.3 guided journey + 365 cards
     jFinale: 'Finale', jStep: (n, m) => `Step ${n} of ${m}`, journeyQ: 'How would you like to visit?', journeySub: 'A guided journey through the rooms, or walk freely. You can switch at any time.', journeyStart: 'Start the journey', journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',

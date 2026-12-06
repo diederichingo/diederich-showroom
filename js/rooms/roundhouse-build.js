@@ -173,6 +173,16 @@ export function createRoundhouseHall(W, o) {
   }
 
   const R = mm(G.R), pitch = Math.atan(G.tan);
+  // v0.8.5 (AP-16): the model now stands on a raised open platform (higher than the old table look); the centre starts empty
+  const PLAT = o.platform || 0;
+  if (PLAT > 0) {
+    root.position.y = PLAT;
+    const pw = mm(13400) + 0.3, pd = mm(17600) + 0.3, pc = [C[0], C[1] - mm(2250)];
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(pw, PLAT - 0.03, pd), M.charInt || mat(0x30343a)); slab.position.set(pc[0], (PLAT - 0.03) / 2, pc[1]); scene.add(slab);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.06, 0.03, pd + 0.06), M.oakTop || mat(0xb08a5a)); top.position.set(pc[0], PLAT - 0.015, pc[1]); scene.add(top);
+    if (M.led) { const led = new THREE.Mesh(new THREE.BoxGeometry(pw - 0.1, 0.012, pd - 0.1), M.led); led.position.set(pc[0], 0.05, pc[1]); scene.add(led); }
+    [slab, top].forEach((m) => { m.userData.noBatch = false; });
+  }
   const site = new THREE.Group(); root.add(site);
   { const pad = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(600), R + mm(600), Y0, 48), M.soil || mat(0x5a4330)); pad.position.y = Y0 / 2; site.add(pad);
     const extPad = new THREE.Mesh(new THREE.BoxGeometry(mm(5600), Y0, mm(13400)), M.soil || mat(0x5a4330)); extPad.position.set(mm(7200), Y0 / 2, 0); site.add(extPad); }
