@@ -76,3 +76,4 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - regress-p 23/23 GREEN (17:57 Europe/Lisbon). Draw calls p: reception 317 hall 121 nursery 225 abundia 178 work 60 rental 251 workshop 327 websites 73 days 178 (all ≤333). Starting voice-unlock.
 - voice-unlock 88/88 GREEN. Suite for v0.8.6 done (regress d+p, voice-unlock, abundia-check). Pushing, then live verify version + Abundia card EN/PT + intro voice.
 - LIVE 0.8.6 verified (18:08 Europe/Lisbon): version.json 0.8.6, SW ap-0.8.6-1, abundia-check live d 9/9 + p 9/9, intro voice plays interim assets/voice/en/room-abundia-intro.mp3?v=0.8.6 (t=1.91, no tom override — 404). Full-panel shots: screens/v086/abundia-panel-d.png (scroll for the last lines), abundia-panel-scrolled-d.png, abundia-panel-p.png (full text fits). PT shots: abundia-panel-pt-d.png / abundia-panel-pt-p.png.
+## v0.8.7 — start menu + info board + back button + joystick curve + receptionist greeting (started 22:47)
