@@ -235,3 +235,7 @@ Debug handle: `window.__showroom`. Test tools: `tools/dev.mjs`, `tools/final.mjs
 - Doorways: courtyard hedge/bed rows keep clear of the side doors, the yard lamp no longer stands in front of the digger door. `tools/doors-check.mjs`
   walks the player capsule through every door both ways (3 lanes) with the real colliders.
 - Door flicker: jambs/lintel/threshold bar no longer share planes with walls, header and floor; roller housing widened. `tools/zfight-check.mjs` lists coplanar overlapping faces around every door.
+
+## v0.8.3
+- Voice: once any tap starts narration (landing, play, Start the process, a guided journey, a card), later steps, captions, cards and room stories speak automatically on the same unlocked audio element until Mute, Sound off in Settings, or closing the story. The ▶ / "Tap to hear" pill is shown only as recovery when play() is rejected or audio stalls for about 1.5 s (the tablet-browser case). Missing voice files skip silently to the next step. Tests: `tools/voice-unlock.mjs` (full solar and forge chains after one tap, plus a rejected-play recovery), `tools/voice-playbtn.mjs`.
+- Workshop wall: Tom's four real solar photos sit in the frames behind the exhibit, cover-fit with no stretch (1–2 are 4:3, 3–4 are 16:9). The "Foto em breve" placeholder is gone.
