@@ -1041,7 +1041,7 @@ function renderBoard() {
   const u = U(); $('bdName').textContent = BUILDING_NAME; $('bdSlogan').textContent = (SLOGAN[S.lang] ?? SLOGAN.en); $('bdSub').textContent = u.boardTitle + ' · ' + u.boardSub;
   $('bdClose').setAttribute('aria-label', u.boardClose);
   $('bdList').innerHTML = BOARD.map((d) => { const x = u.boardDest[d.k] || { t: d.k, s: '', i: '•' };
-    return `<button class="bdItem" type="button" data-k="${d.k}"><span class="bdIcon" aria-hidden="true">${x.i}</span><span class="bdTxt"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${d.tour && STORIES[d.preset] ? `<span class="bdTour">▶ ${esc(u.boardTour)}</span>` : ''}</button>`; }).join('');
+    return `<button class="bdItem" type="button" data-k="${d.k}"><span class="bdIcon" aria-hidden="true">${x.i}</span><span class="bdTxt"><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${d.tour && STORIES[d.preset] ? `<span class="bdTour">▶ ${esc(u.boardTour)}</span>` : ''}</span></button>`; }).join('');
 }
 function openBoard() {
   if (S.ui === 'landing' || S.ui === 'flying' || S.ui === 'story' || S.ui === 'cards') return false;

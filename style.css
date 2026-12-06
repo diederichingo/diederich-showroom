@@ -434,7 +434,7 @@ body.landing #tapHear{display:none!important}
 .bdItem .bdTxt{display:flex;flex-direction:column;min-width:0}
 .bdItem b{font-size:14px;line-height:1.2;font-weight:700}
 .bdItem small{font-size:11.5px;line-height:1.25;color:#9aa0a8;margin-top:2px}
-.bdItem .bdTour{position:absolute;top:6px;right:8px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffb36b}
+.bdItem .bdTour{display:block;margin-top:3px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffb36b}
 body.boardOpen #card,body.boardOpen #btnStart,body.boardOpen #btnRhDetails,body.boardOpen #btnCards,body.boardOpen #jbar{display:none!important}
 #corner .boardBtn{background:var(--cu);color:#fff;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.35);min-height:40px}
 #greet{position:fixed;left:50%;top:calc(118px + var(--safe-t));transform:translateX(-50%);z-index:9;background:rgba(28,30,34,.88);color:#f6f1e6;font:600 17px/1.3 Georgia,serif;padding:10px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;opacity:1;transition:opacity .6s ease;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}

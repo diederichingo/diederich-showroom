@@ -72,6 +72,7 @@ for (const k of dests) {
   if (k === 'platform' && !shotDone) { await shot('destination-back'); shotDone = true; }
   if (k === 'roundhouse') await shot('dest-roundhouse');
   if (k === 'reception') {
+    await page.waitForFunction(() => window.__greetSeen, null, { timeout: 8000 }).catch(() => {});
     const g = await ev(() => ({ greet: document.getElementById('greet').textContent, vis: window.__greetSeen, id: __showroom.speakState().id }));
     check('reception: greeting "Welcome to Aperto Plaza" shown and voice line queued', g.vis && /Welcome to Aperto Plaza/.test(g.greet) && (g.id === 'reception-welcome' || g.id == null), JSON.stringify(g));
     await shot('reception-greeting');
