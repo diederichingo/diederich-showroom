@@ -69,7 +69,7 @@ async function gotoHall(page) {
   const t0 = Date.now();
   const urls = await page.evaluate(async () => ({ step: await __showroom.resolveVoiceUrl('rh-step-1-measure', 'en'), tom: await __showroom.resolveVoiceUrl('d365-card-03-overview', 'en') }));
   check('tom 404 on a hall line falls back to the interim file', /assets\/voice\/en\/rh-step-1-measure/.test(urls.step || '') && !/\/tom\//.test(urls.step || ''), urls.step);
-  check('existing tom override still wins', /\/tom\/en\/d365-card-03-overview/.test(urls.tom || ''), urls.tom);
+  check('v0.8.4: the temporary song is gone, the 365 overview card falls back to the interim file', /assets\/voice\/en\/d365-card-03-overview\.mp3/.test(urls.tom || ''), urls.tom);
   check('tom 404 fallback is quick', Date.now() - t0 < 1500, (Date.now() - t0) + 'ms');
   await gotoHall(page);
   await page.evaluate(() => __showroom.startStory('hall'));
