@@ -72,3 +72,4 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - Panel: skip empty section headings; #panel/#panelWrap touch-action:pan-y so the longer panel scrolls on phone (body had touch-action:none).
 - text/en.html + text/index.html rebuilt via tools/build-text.mjs.
 - abundia-check d 8/8; p panel FITS the 412x860 viewport (full text visible, no scroll needed). overflow/pan-y still in place if a shorter phone needs it. Shots in screens/v086.
+- regress-d 23/23 GREEN (17:52 Europe/Lisbon). Draw calls d: reception 690 hall 433 nursery 697 abundia 268 work 99 rental 442 workshop 497 websites 131 days 253 (all ≤737). Starting regress-p.
