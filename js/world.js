@@ -258,6 +258,7 @@ export function buildWorld(renderer) {
   { const t = tex(Look.roomBackTex(), true); t.repeat.set(0.25, 0.8); M.glassDecor.map = t; M.glassDecor.color.set(0xd2b498); M.glassDecor.opacity = 0.94; }
   const fxUV = (geo, i) => { const uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (i + 0.02 + uv.getX(k) * 0.96) / 3); return geo; };
   M.sofa = warm(0xa0563a, { roughness: 0.95, emissiveIntensity: 0.12 }); M.cushion = M.whiteInt;
+  M.blueMachine = std(0x1d5aa6, { roughness: 0.38, metalness: 0.35 }); M.gasBottle = std(0x5b6b5c, { roughness: 0.45, metalness: 0.4 });   // v0.8.4: Tom's blue machines, a grey-green gas bottle
   M.bezel = M.char; M.lampShade = M.char;            // reuse existing materials: fewer draw calls on phones
 
   // ---------- geometry helpers ----------
@@ -881,19 +882,67 @@ export function buildWorld(renderer) {
     rb(11.2, 0.85, -14.4, 14.6, 0.93, -13.0, M.oakTop, 0.025); [[11.3, -14.3], [14.5, -14.3], [11.3, -13.1], [14.5, -13.1]].forEach(([x, z]) => rb(x - 0.05, 0, z - 0.05, x + 0.05, 0.85, z + 0.05, M.char, 0.02)); rb(11.3, 0.18, -14.3, 14.5, 0.22, -13.1, M.timberDark, 0.015); colBox(12.9, -13.7, 3.4, 1.4); blobAt(12.9, -13.7, 4.2, 2.2);
     const cv = cyl(12.0, 1.06, -13.7, 0.15, 0.1, 0.28, M.copper, scene); cyl(12.0, 1.24, -13.7, 0.07, 0.13, 0.08, M.copper, scene); const pipe = cyl(13.1, 0.97, -13.7, 0.04, 0.04, 0.7, M.copper, scene); pipe.rotation.z = Math.PI / 2; box(13.9, 0.97, -13.7, 0.2, 0.04, 0.14, M.steel);
     const vice = box(14.2, 1.0, -14.0, 0.2, 0.15, 0.12, M.steel);
-    // welding bay with helmet + screen
-    rb(11.0, 0, -22.2, 14.4, 0.9, -20.9, M.char, 0.04); rb(10.98, 0.9, -22.22, 14.42, 0.95, -20.88, M.steel, 0.015); colBox(12.7, -21.5, 3.4, 1.3); blobAt(12.7, -21.5, 4.2, 2.1);
-    const scr = bbox(10.6, 0.0, -22.3, 10.7, 2.4, -20.8, new THREE.MeshStandardMaterial({ color: 0x223326, transparent: true, opacity: 0.55, side: THREE.DoubleSide })); colBox(10.65, -21.5, 0.3, 1.6);
-    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), M.char); hm.position.set(13.2, 1.1, -21.5); hm.rotation.y = Math.PI / 2; scene.add(hm); box(13.35, 1.12, -21.5, 0.03, 0.12, 0.2, std(0x1b3a2a, { roughness: 0.3 }));
-    const wr = cyl(11.8, 1.15, -21.2, 0.01, 0.01, 0.6, M.rubber); wr.rotation.z = 1.2; const fl = box(11.5, 1.1, -21.4, 0.02, 0.02, 0.02, new THREE.MeshBasicMaterial({ color: 0x9fd8ff }));
-    // tool wall (rack) on the hall's west side
-    bbox(9.12, 1.0, -26.4, 9.2, 3.0, -21.8, M.timberDark); for (let i = 0; i < 9; i++) { const t = box(9.28, 1.5 + (i % 3) * 0.55, -26.0 + i * 0.5, 0.05, 0.4, 0.07, M.steel); } for (let i = 0; i < 4; i++) { const h = cyl(9.3, 2.7, -25.8 + i * 1.0, 0.02, 0.02, 0.6, M.timber); h.rotation.x = Math.PI / 2 * 0; }
-    // mechanical corner: engine block on a stand
-    rb(10.0, 0, -26.8, 12.2, 0.5, -25.4, M.char, 0.04); const eng = rb(10.7, 0.65, -26.4, 11.5, 1.15, -25.8, M.orange, 0.06); blobAt(11.1, -26.1, 3.0, 2.2); [0, 1, 2, 3].forEach((i) => cyl(10.85 + i * 0.16, 1.28, -26.1, 0.04, 0.04, 0.12, M.steel)); colBox(11.1, -26.1, 2.2, 1.4);
-    [[20, -12, 0.7], [20, -26, 0.9]].forEach(([x, z, s]) => { rb(x - s / 2, 0, z - s / 2, x + s / 2, s, z + s / 2, M.timber, 0.04); rb(x - s / 2 - 0.01, s * 0.45, z - s / 2 - 0.01, x + s / 2 + 0.01, s * 0.55, z + s / 2 + 0.01, M.timberDark, 0.02); colBox(x, z, s, s); blobAt(x, z, s * 1.6, s * 1.6); });
+    // v0.8.4 (AP-13) a professional workplace. EAST wall, south of the forge: a long workbench with drawers, a vise, a pegboard tool wall and shelves.
+    // (the two crates and the story board's timber bench that looked like a couch are gone; the board now hangs north of the forge)
+    { const X0 = 20.12, X1 = 20.86, Z0 = -26.7, Z1 = -20.5, TOPY = 0.9, wb = [];
+      wb.push(rb(X0 - 0.04, TOPY - 0.06, Z0, X1, TOPY, Z1, M.oakTop, 0.02));
+      [Z0 + 0.05, -23.6, Z1 - 0.05].forEach((z) => { bbox(X0, 0, z - 0.04, X0 + 0.06, TOPY - 0.06, z + 0.04, M.char); bbox(X1 - 0.06, 0, z - 0.04, X1, TOPY - 0.06, z + 0.04, M.char); });
+      bbox(X0, 0.12, Z0, X1, 0.16, Z1, M.char);
+      bbox(X0 + 0.04, 0.16, Z0 + 0.05, X1 - 0.04, 0.19, Z1 - 0.05, M.timberDark);
+      [[-26.45, -25.15], [-22.1, -20.8]].forEach(([za, zb]) => { bbox(X0 + 0.01, 0.2, za, X1 - 0.02, TOPY - 0.07, zb, M.charInt);
+        for (let i = 0; i < 5; i++) { const y = 0.26 + i * 0.12; bbox(X0 - 0.005, y, za + 0.03, X0 + 0.01, y + 0.1, zb - 0.03, M.steel); bbox(X0 - 0.02, y + 0.045, (za + zb) / 2 - 0.12, X0 - 0.005, y + 0.06, (za + zb) / 2 + 0.12, M.copper); } });
+      { const vz = -21.0; bbox(X0 - 0.12, TOPY, vz - 0.12, X0 + 0.14, TOPY + 0.07, vz + 0.12, M.charInt); bbox(X0 - 0.16, TOPY + 0.07, vz - 0.11, X0 - 0.08, TOPY + 0.2, vz + 0.11, M.char); bbox(X0 + 0.02, TOPY + 0.07, vz - 0.11, X0 + 0.1, TOPY + 0.2, vz + 0.11, M.char);
+        const sc = cyl(X0 - 0.3, TOPY + 0.12, vz, 0.014, 0.014, 0.32, M.steel, scene, 8); sc.rotation.z = Math.PI / 2; cyl(X0 - 0.46, TOPY + 0.12, vz, 0.01, 0.01, 0.22, M.steel, scene, 6); }
+      bbox(X1 - 0.02, 1.08, Z0 + 0.15, X1, 2.3, Z1 - 0.15, M.timberLight);
+      bbox(X1 - 0.025, 1.06, Z0 + 0.13, X1, 1.08, Z1 - 0.13, M.timberDark); bbox(X1 - 0.025, 2.3, Z0 + 0.13, X1, 2.32, Z1 - 0.13, M.timberDark);
+      const TX = X1 - 0.025;
+      for (let i = 0; i < 9; i++) { const z = Z0 + 0.5 + i * 0.6, k = i % 3;
+        if (k === 0) { bbox(TX - 0.03, 1.55, z - 0.02, TX, 1.85, z + 0.02, M.timberDark); bbox(TX - 0.05, 1.82, z - 0.07, TX, 1.88, z + 0.07, M.steel); }
+        if (k === 1) { bbox(TX - 0.02, 1.3, z - 0.012, TX, 1.6, z + 0.012, M.steel); bbox(TX - 0.025, 1.6, z - 0.035, TX, 1.66, z + 0.035, M.steel); }
+        if (k === 2) { bbox(TX - 0.03, 1.45, z - 0.015, TX, 1.75, z + 0.015, M.orange); bbox(TX - 0.02, 1.75, z - 0.004, TX, 1.9, z + 0.004, M.steel); }
+        bbox(TX - 0.02, 2.0, z - 0.1, TX, 2.04, z + 0.1, M.steel); bbox(TX - 0.02, 2.04, z - 0.02, TX, 2.22, z + 0.02, M.steel); }
+      [2.52, 2.92].forEach((y) => { bbox(X1 - 0.32, y, Z0 + 0.1, X1, y + 0.03, Z1 - 0.1, M.timberDark); let n = 0; for (let z = Z0 + 0.35; z < Z1 - 0.3; z += 0.55) { const big = (n++ % 2) === 0; bbox(X1 - 0.28, y + 0.03, z - 0.17, X1 - 0.04, y + (big ? 0.26 : 0.18), z + 0.17, big ? M.orange : M.charInt); } });
+      [-26.2, -23.6, -21.0].forEach((z) => bbox(X1 - 0.3, 2.3, z - 0.02, X1, 2.95, z + 0.02, M.char));
+      bbox(20.35, TOPY, -24.6, 20.55, TOPY + 0.07, -24.25, M.orange); const gd = cyl(20.45, TOPY + 0.1, -24.2, 0.05, 0.05, 0.02, M.steel, scene, 12); gd.rotation.x = Math.PI / 2;
+      bbox(20.3, TOPY, -23.0, 20.7, TOPY + 0.14, -22.55, M.timber); bbox(20.25, TOPY, -25.7, 20.75, TOPY + 0.01, -25.68, M.steel);
+      colBox((X0 + X1) / 2 - 0.05, (Z0 + Z1) / 2, X1 - X0 + 0.15, Z1 - Z0); blobAt((X0 + X1) / 2, (Z0 + Z1) / 2, 1.3, 6.6);
+      shop.bench = wb; }
+    // WEST side: welding machine on a cart with a gas bottle, a generator, a vertical steel stock rack and a sheet-metal rack.
+    { const cx = 10.15, cz = -22.65;
+      bbox(cx - 0.3, 0.18, cz - 0.42, cx + 0.3, 0.22, cz + 0.42, M.char); bbox(cx - 0.3, 0.5, cz - 0.42, cx + 0.3, 0.53, cz + 0.42, M.char);
+      [[-0.27, -0.39], [0.27, -0.39], [-0.27, 0.39], [0.27, 0.39]].forEach(([dx, dz]) => bbox(cx + dx - 0.015, 0.1, cz + dz - 0.015, cx + dx + 0.015, 0.53, cz + dz + 0.015, M.char));
+      [[-0.22, -0.36], [0.22, -0.36], [-0.22, 0.36], [0.22, 0.36]].forEach(([dx, dz]) => { const w = cyl(cx + dx, 0.07, cz + dz, 0.07, 0.07, 0.04, M.rubber, scene, 12); w.rotation.z = Math.PI / 2; });
+      rb(cx - 0.2, 0.53, cz - 0.3, cx + 0.2, 0.92, cz + 0.22, M.blueMachine, 0.02);
+      bbox(cx + 0.2, 0.62, cz - 0.24, cx + 0.205, 0.86, cz + 0.16, M.charInt); [cz - 0.15, cz - 0.02].forEach((z) => { const k = cyl(cx + 0.22, 0.8, z, 0.025, 0.025, 0.03, M.char, scene, 10); k.rotation.z = Math.PI / 2; });
+      bbox(cx + 0.205, 0.66, cz + 0.06, cx + 0.21, 0.7, cz + 0.12, M.led);
+      cyl(cx, 0.85, cz + 0.33, 0.1, 0.1, 1.3, M.gasBottle, scene, 16); cyl(cx, 1.53, cz + 0.33, 0.06, 0.1, 0.07, M.gasBottle, scene, 12); cyl(cx, 1.6, cz + 0.33, 0.025, 0.025, 0.08, M.copper, scene, 8);
+      bbox(cx - 0.3, 1.0, cz + 0.42, cx + 0.3, 1.04, cz + 0.44, M.char);
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.015, 6, 18), M.rubber); coil.position.set(cx + 0.31, 0.72, cz + 0.28); coil.rotation.y = Math.PI / 2; scene.add(coil);
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), M.char); helmet.position.set(cx - 0.02, 0.98, cz - 0.08); scene.add(helmet);
+      colBox(cx, cz, 0.75, 1.0); blobAt(cx, cz, 1.0, 1.2); shop.welder = helmet; }
+    { const gx = 10.35, gz = -24.45;
+      [[-0.32, -0.25], [0.32, -0.25], [-0.32, 0.25], [0.32, 0.25]].forEach(([dx, dz]) => bbox(gx + dx - 0.02, 0, gz + dz - 0.02, gx + dx + 0.02, 0.6, gz + dz + 0.02, M.char));
+      bbox(gx - 0.34, 0.58, gz - 0.27, gx + 0.34, 0.62, gz + 0.27, M.char); bbox(gx - 0.34, 0.02, gz - 0.27, gx + 0.34, 0.06, gz + 0.27, M.char);
+      rb(gx - 0.26, 0.08, gz - 0.2, gx + 0.08, 0.44, gz + 0.2, M.orange, 0.04); const alt = cyl(gx + 0.17, 0.25, gz, 0.15, 0.15, 0.28, M.char, scene, 16); alt.rotation.z = Math.PI / 2;
+      rb(gx - 0.24, 0.44, gz - 0.18, gx + 0.24, 0.56, gz + 0.18, M.orange, 0.04); cyl(gx - 0.12, 0.58, gz, 0.04, 0.04, 0.03, M.char, scene, 10);
+      bbox(gx + 0.31, 0.2, gz - 0.12, gx + 0.33, 0.36, gz + 0.12, M.charInt);
+      colBox(gx, gz, 0.8, 0.65); blobAt(gx, gz, 1.0, 0.9); }
+    { const rx0 = 9.18, rx1 = 9.75, rz0 = -27.6, rz1 = -25.6;
+      [rz0 + 0.03, rz1 - 0.03].forEach((z) => { bbox(rx0, 0, z - 0.03, rx0 + 0.05, 2.5, z + 0.03, M.char); bbox(rx1 - 0.05, 0, z - 0.03, rx1, 2.5, z + 0.03, M.char); });
+      [0.12, 1.3, 2.4].forEach((y) => { bbox(rx0, y, rz0, rx1, y + 0.04, rz0 + 0.06, M.char); bbox(rx0, y, rz1 - 0.06, rx1, y + 0.04, rz1, M.char); bbox(rx1 - 0.04, y, rz0, rx1, y + 0.04, rz1, M.char); });
+      for (let i = 0; i < 14; i++) { const z = rz0 + 0.15 + i * 0.13, h = 2.0 + ((i * 37) % 5) * 0.08, x = rx0 + 0.15 + (i % 3) * 0.13;
+        if (i % 2) { const t = cyl(x, h / 2 + 0.16, z, 0.025, 0.025, h, M.steel, scene, 10); t.rotation.z = -0.05; }
+        else { const t = bbox(x - 0.02, 0.16, z - 0.02, x + 0.02, 0.16 + h, z + 0.02, i % 4 ? M.steel : M.charInt); t.rotation.z = -0.05; } }
+      colBox((rx0 + rx1) / 2, (rz0 + rz1) / 2, rx1 - rx0 + 0.1, rz1 - rz0); blobAt((rx0 + rx1) / 2, (rz0 + rz1) / 2, 0.9, 2.2); }
+    { const sx = 9.55, sz0 = -21.45, sz1 = -20.05;   // keeps 1.5 m clear of the shopCourt door
+      bbox(sx - 0.38, 0, sz0, sx + 0.38, 0.12, sz1, M.char);
+      [sz0 + 0.02, sz1 - 0.02].forEach((z) => { bbox(sx - 0.38, 0.12, z - 0.02, sx - 0.34, 1.5, z + 0.02, M.char); bbox(sx + 0.34, 0.12, z - 0.02, sx + 0.38, 0.9, z + 0.02, M.char); });
+      bbox(sx - 0.38, 1.46, sz0, sx - 0.34, 1.5, sz1, M.char);
+      for (let i = 0; i < 6; i++) { const sh = box(sx - 0.24 + i * 0.07, 0.78, (sz0 + sz1) / 2, 0.008, 1.3, sz1 - sz0 - 0.12, i % 2 ? M.steel : M.charInt); sh.rotation.z = 0.2; }
+      colBox(sx, (sz0 + sz1) / 2, 0.85, sz1 - sz0 + 0.1); blobAt(sx, (sz0 + sz1) / 2, 1.0, 1.9); }
     blobAt(20.05, -17.5, 2.6, 4.8); blobAt(17.4, -17.5, 1.4, 1.2); poolAt(19.0, -17.5, 4.5, 5.5);
     view('workshop', V(18.6, 1.3, -17.2), V(-1, 0, 0), { w: 4.6, h: 2.6 }, { minD: 3.8 }); marker('workshop', 0, V(17.4, 2.1, -17.5));
-    [av, hammer, glowPiece, cv, pipe, vice].forEach((o) => o.traverse ? o.traverse((m) => m.isMesh && pick(m, 'workshop', 0)) : 0);
+    [av, hammer, glowPiece, cv, pipe, vice, ...(shop.bench || []), shop.welder].filter(Boolean).forEach((o) => o.traverse ? o.traverse((m) => m.isMesh && pick(m, 'workshop', 0)) : 0);
     pickAll(g, 'workshop');
     pushZone('workshop');
     // hammer-and-anvil nudge when the anvil is clicked
