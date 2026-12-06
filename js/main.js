@@ -435,7 +435,7 @@ function teleportPose(P, room) {   // v0.8.7: quick fade to any walking pose (pr
     Object.assign(walk, { x: P.x, z: P.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
     camera.position.set(P.x, EYE, P.z); camera.quaternion.copy(walkQuat(yaw, pitch));
     camera.fov = walkFov; camera.updateProjectionMatrix();
-    S.mode = 'walk'; if (room) S.preset = room; markPreset(); setUI('free');
+    S.mode = 'walk'; if (room) S.preset = room; markPreset(); setUI('free'); startBtn();
     requestAnimationFrame(() => showFade(false));
   }, 380);
 }
