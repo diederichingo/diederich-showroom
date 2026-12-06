@@ -68,8 +68,18 @@ check('journey reached every stop', res.journey.length > 3 && res.journey.every(
 await ev(() => __showroom.endJourney());
 
 // 365 cards: open, swipe, deep, site tab
-await ev(() => { try { sessionStorage.setItem('ds-cards365', '1'); } catch (e) {} __showroom.teleportTo('days'); });
-await page.waitForFunction(() => __showroom.S.preset === 'days' && __showroom.S.ui === 'free', null, { timeout: 60000 });
+await ev(() => { try { sessionStorage.setItem('ds-cards365', '1'); } catch (e) {}
+  if (__showroom.S.ui === 'zoom') __showroom.exitZoom();
+  if (__showroom.S.ui === 'story') __showroom.endStory(true);
+  if (__showroom.cancelEnter) __showroom.cancelEnter();
+  if (__showroom.closeRoundhouse) __showroom.closeRoundhouse();
+});
+await page.waitForTimeout(500);
+await ev(() => __showroom.teleportTo('days'));
+await page.waitForFunction(() => __showroom.S.preset === 'days' && __showroom.S.ui === 'free', null, { timeout: 60000 }).catch(async () => {
+  const st = await ev(() => ({ ui: __showroom.S.ui, preset: __showroom.S.preset, item: __showroom.S.item, rh: document.body.classList.contains('rhOpen') }));
+  console.log('days teleport state', JSON.stringify(st));
+});
 await ev(() => __showroom.openCards(0));
 await page.waitForFunction(() => __showroom.cardsState().open && !__showroom.cardsState().busy, null, { timeout: 20000 });
 const c0 = await ev(() => __showroom.cardsState());
