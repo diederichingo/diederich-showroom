@@ -10,7 +10,7 @@ const ctx = await b.newContext(phone ? { viewport: { width: 412, height: 860 }, 
 const page = await ctx.newPage();
 const logs = await bootShowroom(page, 'lang=en&nocards&nolanding');
 await teleport(page, 'workshop', 1200);
-const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `${dir}/${name}-${tag}.png` }); };
+const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `${dir}/${name}-${tag}.png`, timeout: 60000, animations: 'disabled' }); };
 const pose = async (x, z, yaw, pitch) => { await page.evaluate(([x, z, yaw, pitch]) => { Object.assign(__showroom.walk, { x, z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); }, [x, z, yaw, pitch]); await page.waitForTimeout(2500); };
 const info = await page.evaluate(() => { const f = __showroom.W.forge, names = []; __showroom.W.scene.traverse((o) => { if (o.name && o.name.startsWith('forge-')) names.push(o.name); });
   return { names, caps: (f.caps || []).length, dur: f.dur, hasHood: names.includes('forge-hood'), coals: f.parts.coals.count, flames: f.parts.flames.count, oldPillar: false }; });

@@ -42,3 +42,7 @@ RED (screenshot timeout under parallel load, or flake):
 - voice-unlock 87/88: FAIL EN "Tap to hear" pill appears. Rerun alone (known timing flake on earlier live run).
 
 NEXT: rerun the three red tests one at a time, then commit baselines, push, livecheck.
+
+## Suite reruns (15:30 Europe/Lisbon)
+- voice-unlock pill FAIL is a test-timing issue, not a product bug: startStory('hall') is now the house tour (first caption ~2.7 s after the opening move). waitUntil's page.evaluate starves rAF; dt is clamped so story time crawls under the test (~0.15×). The audio element still had room-hall-intro.mp3 from the teleport hook; speak.js `blocked` stays false until the first tour line actually calls play(). Click then works because Playwright waits for the pill. Fix: wait 25 s for that check. Screenshot timeouts in regress-d / forge-check were under parallel load; rerun alone and give screenshots 60 s.
+- Starting forge-check, then regress-d, then voice-unlock, one at a time.

@@ -74,9 +74,11 @@ async function gotoHall(page) {
   await gotoHall(page);
   await page.evaluate(() => __showroom.startStory('hall'));
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
-  s = await waitUntil(page, (x) => x.pillHidden === false || x.currentTime > 0.05, 6000);
+  // v0.8.5: hall is now the house tour; first caption is after the opening camera move (~2.7 s).
+  // waitUntil polls with page.evaluate, which starves rAF (dt is clamped), so story time crawls — wait longer.
+  s = await waitUntil(page, (x) => x.pillHidden === false || x.currentTime > 0.05, 25000);
   check('EN: story line is blocked without a gesture (policy active)', s.currentTime <= 0.05 && s.ap.blocked > 0 && s.ap.allowed === 0, JSON.stringify({ t: s.currentTime, ap: s.ap }));
-  s = await waitUntil(page, (x) => x.pillHidden === false, 7000);
+  s = await waitUntil(page, (x) => x.pillHidden === false, 25000);
   check('EN: "Tap to hear" pill appears', s.pillHidden === false && /Tap to hear/i.test(s.pillText), s.pillText);
   await page.click('#tapHear');
   await assertPlays(page, 'EN pill tap');

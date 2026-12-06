@@ -17,7 +17,7 @@ const ok = [], bad = [];
 const check = (name, cond, extra = '') => { (cond ? ok : bad).push(name + (extra ? ' ' + extra : '')); console.log(cond ? 'PASS' : 'FAIL', name, extra); };
 const ev = (f, a) => page.evaluate(f, a);
 const shots = process.env.SHOTS; if (shots) fs.mkdirSync(shots, { recursive: true });
-const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${TAG}_${vpn}_${n}.png` }); };
+const shot = async (n) => { if (shots) await page.screenshot({ path: `${shots}/${TAG}_${vpn}_${n}.png`, timeout: 60000, animations: 'disabled' }); };
 const calls = (ms = 1500) => ev((ms) => new Promise((ok) => { const p = window.__perf; let f = 0; const c0 = p.calls, s = performance.now(); const step = () => { f++; if (performance.now() - s < ms) requestAnimationFrame(step); else ok(Math.round((p.calls - c0) / f)); }; requestAnimationFrame(step); }), ms);
 const settle = async () => { for (let i = 0; i < 60; i++) { const s = await ev(() => { const r = __showroom.skipMotion(); return __showroom.S.ui + '|' + r; }); if (s.startsWith('free|') || s.startsWith('zoom|') || s.startsWith('story|')) { if (s.endsWith('|')) return s; } await page.waitForTimeout(120); } return 'timeout'; };
 
