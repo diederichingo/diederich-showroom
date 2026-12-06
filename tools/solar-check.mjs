@@ -1,6 +1,6 @@
 // v0.8.0 welded solar frame: checks + screenshots. node tools/solar-check.mjs [phone]
 // Asserts: only welded parts modelled (no bolt/bracket/clamp/screw), 4 panels, joints have beads, story builds up and ends finished,
-// photo slots fall back to "Foto em breve" and load photo-N.jpg when present; draw calls; frame close-up + build frames saved to $SHOTS (default screens/v082).
+// photo slots show the four real photos (cover-fit; 1–2 are 4:3, 3–4 are 16:9). Draw calls; close-ups + build frames saved to $SHOTS (default screens/v083).
 import { launch, bootShowroom, teleport } from './pw.mjs';
 import fs from 'fs';
 const phone = process.argv[2] === 'phone';
@@ -12,7 +12,7 @@ const ctx = await b.newContext(phone ? { viewport: { width: 412, height: 860 }, 
 const page = await ctx.newPage();
 const logs = await bootShowroom(page, 'lang=en&nocards&nolanding');
 await teleport(page, 'workshop', 1200);
-const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `${process.env.SHOTS || "screens/v082"}/${tag}-${name}.png` }); };
+const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `${process.env.SHOTS || "screens/v083"}/${tag}-${name}.png` }); };
 const info = await page.evaluate(() => {
   const sol = __showroom.W.solar, names = [], bad = [];
   __showroom.W.scene.traverse((o) => { if (o.name && o.name.startsWith('solar-')) names.push(o.name); if (/bolt|bracket|clamp|screw|nut|washer|rivet/i.test(o.name || '')) bad.push(o.name); });
@@ -25,10 +25,33 @@ check('exactly 4 panels on the frame', info.panels === 4);
 check('22 welded members, 41 welded joints, instanced beads', info.counts.members === 22 && info.counts.joints === 41 && info.beads === info.counts.joints * 4, JSON.stringify(info.counts) + ' beads=' + info.beads);
 check('6 legs on 6 base plates on 6 concrete feet', info.plates === 6 && info.feet === 6);
 check('8 captions with voice ids', info.caps === 8);
-// photo slots
-const slots = await page.evaluate(() => { const r = __showroom.W.scene.children.length; return r; });
-const photo = await page.evaluate(async () => { const ok = await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = 'assets/metalwork/solar/photo-1.jpg?' + Date.now(); }); return ok; });
-check('photo-1.jpg absent now -> placeholders "Foto em breve" stay (real photos pending)', photo === false || fs.existsSync('assets/metalwork/solar/photo-1.jpg'));
+// photo slots: all four real files must load and be painted cover-fit (no "Foto em breve")
+const have = [1, 2, 3, 4].every((n) => fs.existsSync(`assets/metalwork/solar/photo-${n}.jpg`));
+check('all four solar photos are on disk', have);
+await page.waitForFunction(async () => {
+  const ok = await Promise.all([1, 2, 3, 4].map((n) => new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = `assets/metalwork/solar/photo-${n}.jpg`; })));
+  return ok.every(Boolean);
+}, null, { timeout: 20000 });
+const slots = await page.evaluate(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 20; i++) {
+    const found = [];
+    __showroom.W.scene.traverse((o) => {
+      const img = o.material && o.material.map && o.material.map.image;
+      if (!img || !img.getContext) return;
+      const W = img.width, H = img.height;
+      if (W !== 768) return;
+      const x = img.getContext('2d'), p = x.getImageData((W / 2) | 0, (H / 2) | 0, 1, 1).data;
+      found.push({ W, H, r: p[0], g: p[1], b: p[2] });
+    });
+    const four = found.filter((s) => s.H === 572 || s.H === 432);
+    // placeholder centre is ~#2b2824; real photos are brighter/more colourful
+    if (four.length >= 4 && four.every((s) => s.r + s.g + s.b > 80)) return { ok: true, four };
+    await wait(200);
+  }
+  return { ok: false, four: [] };
+});
+check('four wall frames show the photos (cover-fit, no "Foto em breve")', slots.ok && slots.four.filter((s) => s.H === 572).length >= 2 && slots.four.filter((s) => s.H === 432).length >= 2, JSON.stringify(slots.four));
 // finished-state close-ups
 const pose = async (x, z, yaw, pitch) => { await page.evaluate(([x, z, yaw, pitch]) => { Object.assign(__showroom.walk, { x, z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); }, [x, z, yaw, pitch]); await page.waitForTimeout(2500); };
 await pose(14.7, -19.8, 2.05, -0.12); await shot('exhibit');

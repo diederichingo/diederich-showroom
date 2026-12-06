@@ -119,14 +119,19 @@ export function questions(c, d, L) {
   if (L === 'pt' && d.draftPT !== false) { x.fillStyle = P.mute; x.font = `500 ${Math.round(H * 0.025)}px ${SANS}`; x.textAlign = 'right'; x.fillText('PT-DRAFT', W - pad * 0.6, H - pad * 0.5); x.textAlign = 'left'; }
 }
 
-// v0.8.0 photo slot: shows "Foto em breve" until assets/metalwork/solar/photo-N.jpg exists, then shows that photo (cover-fit).
-// Drop the real files in and reload — no code change. The painter is told which texture to refresh via c.__tex.
+// v0.8.3 photo slot: cover-fit the real photo (no stretch) when assets/metalwork/solar/photo-N.jpg is present;
+// otherwise "Foto em breve / Photo coming soon". Frames 1–2 are 4:3, 3–4 are 16:9, matching the photos.
+// Cover-fit: scale so the image fills the frame, crop overflow, never stretch. Refresh via c.__tex.
 const PHOTO_CACHE = new Map();   // src -> {state:'loading'|'ok'|'none', img}
 export function photoSlot(c, d, L) {
   const ph = PHOTO_CACHE.get(d.src);
   if (ph && ph.state === 'ok') {
-    const x = c.getContext('2d'), W = c.width, H = c.height, im = ph.img, k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
-    x.fillStyle = '#111'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); return;
+    const x = c.getContext('2d'), W = c.width, H = c.height, im = ph.img;
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    if (!iw || !ih) { /* still decoding */ } else {
+      const k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;   // cover-fit: fill the frame, crop overflow, never stretch
+      x.fillStyle = '#111'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); return;
+    }
   }
   const x = c.getContext('2d'), W = c.width, H = c.height, P = PAL.char;
   x.fillStyle = '#2b2824'; x.fillRect(0, 0, W, H);
