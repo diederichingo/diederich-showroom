@@ -3,8 +3,8 @@
 // Data-only: playback hooks look up by id / room / plant. A later layout engine can reuse this table.
 export const HOOK_LINES = [
   { id: "landing-01-slogan", kind: "landing", location: "Landing screen slogan (also on the façade and the car-park totem)",
-    en: "A handshake that matters",
-    pt: "Um aperto de mão que conta" },
+    en: "Aperto Plaza, a handshake that matters.",
+    pt: "Aperto Plaza, um aperto de mão que conta." },
   { id: "landing-02-sub", kind: "landing", location: "UI.landingSub — intended landing subtitle",
     en: "A walk through the building: offices, garden nursery, workshop and yard.",
     pt: "Uma visita ao edifício: escritórios, viveiro, oficina e pátio." },

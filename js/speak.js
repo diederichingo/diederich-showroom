@@ -141,6 +141,31 @@ export function unlockSpeak() {
 
 export function armSpeak() { unlockSpeak(); }
 
+// v0.8.4: prime a line inside a user tap (landing language buttons): stop whatever was queued, load the clip on the SHARED element and
+// play it muted for a moment (this is the unlock on tablets), then pause at 0. Resolves once the clip can play through (or after maxMs).
+// The caller starts the line later with speak()/speakHookQueue(); playFile reuses the already loaded src.
+export function primeLine(id, lang, maxMs = 6000) {
+  const a = ensureEl();
+  if (!a || muted || !id) return Promise.resolve(false);
+  gen++; current = null; pending = null; endCb = null; blocked = false; clearStall(); clearElHandlers();
+  const url = peekUrl(id, lang); silenceGen++;
+  try { a.pause(); } catch (e) { /* ignore */ }
+  return new Promise((resolve) => {
+    let done = false; const fin = (v) => { if (done) return; done = true; a.removeEventListener('canplaythrough', ok); resolve(v); };
+    const ok = () => fin(true);
+    a.addEventListener('canplaythrough', ok);
+    setTimeout(() => fin(a.readyState >= 4), maxMs);
+    try {
+      a.muted = true; a.src = url;
+      const p = a.play();
+      const settle = () => { try { a.pause(); a.currentTime = 0; } catch (e) { /* ignore */ } a.muted = false; };
+      if (p && p.then) p.then(() => { unlocked = true; settle(); if (a.readyState >= 4) fin(true); }).catch(() => { a.muted = false; });
+      else settle();
+    } catch (e) { a.muted = false; fin(false); }
+  });
+}
+
+
 export function setMuted(v) {
   muted = !!v;
   try { localStorage.setItem(STORE, muted ? '0' : '1'); } catch (e) { /* ignore */ }
@@ -376,8 +401,9 @@ function playFile(url, clean, lang, id, triedFallback) {
   a.onwaiting = onMediaTrouble;
   a.onsuspend = onMediaTrouble;
   try {
-    if (a.src && a.src !== url && a.currentSrc !== url) { /* keep previous src until we assign the next one */ }
-    a.src = url;   // assign the next clip; never assign ''
+    let abs = url; try { abs = new URL(url, location.href).href; } catch (e) { /* ignore */ }
+    if (a.src === abs && a.readyState >= 2) { try { a.currentTime = 0; } catch (e) { /* ignore */ } }   // v0.8.4: primed clip, keep its buffer
+    else a.src = url;   // assign the next clip; never assign ''
   } catch (e) { fail(e); return false; }
   const p = a.play();
   if (p && p.then) {
@@ -541,7 +567,7 @@ function onUserGesture(ev) {
   armed = true;
   resumeCtx();
   const t = ev && ev.target;
-  const onBtn = !!(t && t.closest && t.closest('.playLine, #tapHear'));   // those buttons start the line themselves
+  const onBtn = !!(t && t.closest && t.closest('.playLine, #tapHear, #landing button[data-l]'));   // those buttons start the line themselves (v0.8.4: landing primes its slogan)
   const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const waiting = !onBtn && !muted && pending && (blocked || (!isPlaying() && !current)) && (now - gestureAt > 350);
   if (waiting) { gestureAt = now; startLine(pending); }

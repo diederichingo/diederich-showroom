@@ -125,9 +125,19 @@ for (const code of ['pt', 'en']) {
   check(`landing ${code}: entry hint present`, /som|sound/i.test(hint), hint);
   await page.touchscreen.tap(400, 300);  // any first tap on the page (not a button) also unlocks
   await page.waitForTimeout(300);
+  const tTap = Date.now();
   await page.click(`#landing button[data-l="${code}"]`);
-  s = await assertPlays(page, `landing ${code} tap`);
-  if (s && s.src) check(`landing ${code}: plays ${code} audio`, new RegExp('/voice/' + code + '/').test(s.src), s.src);
+  // v0.8.4: the slogan waits ~3 s (full screen + loading) and canplaythrough, then plays the WHOLE sentence from the start
+  const early = await page.evaluate(() => new Promise((ok) => setTimeout(() => { const a = __showroom.audioEl(); ok({ t: a ? a.currentTime : 0, paused: a ? a.paused : true, muted: a ? a.muted : null }); }, 1800)));
+  check(`landing ${code}: nothing audible in the first ~2 s after the tap (full screen + loading)`, early.paused || early.muted || early.t < 0.05, JSON.stringify(early));
+  const first = await page.evaluate(() => new Promise((ok) => { const t0 = performance.now(); const step = () => { const a = __showroom.audioEl(), st = __showroom.speakState(); if (a && !a.paused && !a.muted && a.currentTime > 0 && st.id === 'landing-01-slogan') ok({ t: a.currentTime, dur: a.duration, src: a.src, rs: a.readyState }); else if (performance.now() - t0 > 9000) ok(null); else requestAnimationFrame(step); }; step(); }));
+  const waited = (Date.now() - tTap) / 1000;
+  check(`landing ${code}: slogan starts ~3 s after the tap, loaded, from the very start`, !!first && waited >= 2.7 && first.t < 0.6 && first.rs >= 3, JSON.stringify({ waited, ...(first || {}) }));
+  if (first) check(`landing ${code}: plays ${code} audio`, new RegExp('/voice/' + code + '/landing-01-slogan').test(first.src), first.src);
+  const full = await page.evaluate(() => new Promise((ok) => { let maxT = 0; const t0 = performance.now(); const step = () => { const a = __showroom.audioEl(); if (a && __showroom.speakState().id === 'landing-01-slogan') maxT = Math.max(maxT, a.currentTime); if (a && (a.ended || performance.now() - t0 > 9000)) { const pr = a.played; ok({ maxT: pr && pr.length ? pr.end(pr.length - 1) : maxT, from: pr && pr.length ? pr.start(0) : null, dur: a.duration, ended: a.ended }); } else requestAnimationFrame(step); }; step(); }));
+  check(`landing ${code}: the full sentence plays to the end`, full.ended && full.from !== null && full.from < 0.3 && full.maxT > full.dur - 0.25, JSON.stringify(full));
+  const nxt = await page.evaluate(() => new Promise((ok) => { const t0 = performance.now(); let tp = 0; const step = () => { const id = __showroom.speakState().id; if (__showroom.J.pickShown && !tp) tp = performance.now(); if (id && id.startsWith('journey-01')) ok(id); else if (performance.now() - t0 > 60000 || (tp && performance.now() - tp > 8000)) ok(id || null); else setTimeout(step, 100); }; step(); }));
+  check(`landing ${code}: the journey question follows the slogan (not cut into it)`, nxt === 'journey-01-question', String(nxt));
   await b.close();
 }
 

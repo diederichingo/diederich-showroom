@@ -15,8 +15,8 @@
     {
       "id": "landing-01-slogan",
       "location": "Landing screen slogan (also on the façade and the car-park totem)",
-      "en": "A handshake that matters",
-      "pt": "Um aperto de mão que conta",
+      "en": "Aperto Plaza, a handshake that matters.",
+      "pt": "Aperto Plaza, um aperto de mão que conta.",
       "files": {
         "en": "assets/voice/en/landing-01-slogan.mp3",
         "pt": "assets/voice/pt/landing-01-slogan.mp3"

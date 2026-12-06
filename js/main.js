@@ -14,7 +14,7 @@ import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contact
 import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.8.3';
 import { createDaysCards } from './days-cards.js?v=0.8.3';
 import { createDaysSite, daysSiteTab } from './days-site.js?v=0.8.3';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl } from './speak.js?v=0.8.3';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.8.3';
 import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported } from './fullscreen.js?v=0.8.3';
 import { storyLine } from './voice-script.js?v=0.8.3';
 import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.8.3';
@@ -567,13 +567,23 @@ function showLanding() {
   speakHookQueue(['landing-01-slogan', 'landing-02-sub'], S.lang || 'pt');
   const p = landingPose(0); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix();
 }
+let landingSlogan = 0, sloganPhase = null, pickAfter = false; const SLOGAN_DELAY = 3000;
+// the journey question waits for the slogan to finish (it used to cut it off), then follows in the same ended handler
+function pickVoiceAfter() { if (pickAfter && J.pickShown) { pickAfter = false; speakHookQueue(['journey-01-question', 'journey-02-subtitle'], S.lang); } pickAfter = false; }
 function chooseLang(code) {
   const changed = code !== S.lang;
   if (changed) stopHook();   // v0.7.9.3: the landing line was in the other language
   S.lang = code; applyLang();
-  { // v0.7.9.3: this tap is the gesture — start the line right away if it has not been heard (blocked, other language)
-    const ls = speakState().line;
-    if (!isMuted() && hasSpeech() && (changed || isBlocked() || ls === 'none' || ls === 'idle' || ls === 'paused')) speakHookQueue(['landing-01-slogan'], code);
+  { // v0.8.4: this tap also goes full screen, which swallowed the start of the slogan. Prime the clip now (unlock + load on the shared
+    // element), then start it ~3 s later AND only once it can play through, whichever is later. The chain continues from there.
+    stopHook();
+    if (!isMuted() && hasSpeech()) {
+      const t0 = performance.now(), my = ++landingSlogan; sloganPhase = 'pending'; pickAfter = false;
+      primeLine('landing-01-slogan', code).then(() => {
+        setTimeout(() => { if (my !== landingSlogan || isMuted()) return; const st = speakState(); if (st.speaking && st.id && st.id !== 'landing-01-slogan') { sloganPhase = null; pickVoiceAfter(); return; }
+          sloganPhase = 'playing'; speakHook('landing-01-slogan', code, { onend: () => { sloganPhase = null; pickVoiceAfter(); } }); }, Math.max(0, SLOGAN_DELAY - (performance.now() - t0)));
+      });
+    }
   } $('landing').classList.add('hidden'); document.body.classList.remove('landing'); landing.on = false;
   const H = heroPose();
   const look0 = (W.park && W.park.landing && W.park.landing.look) ? W.park.landing.look.clone() : camera.position.clone().add(new THREE.Vector3(0, 0, -20));
@@ -592,7 +602,7 @@ function chooseLang(code) {
   };
   S.ui = 'flying';
 }
-$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { goFull(); armSpeak(); chooseLang(b.dataset.l); setTimeout(iosHint, 6000); } });   // v0.8.4: full screen inside the same tap
+$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { goFull(); stopHook(); armSpeak(); chooseLang(b.dataset.l); setTimeout(iosHint, 6000); } });   // v0.8.4: full screen inside the same tap
 
 // ---------------- language ----------------
 function applyLang() {
@@ -926,6 +936,7 @@ function infoStand() {
 function showJourneyPick() {
   const el = $('journeyPick'); jLabels(); el.classList.remove('hidden'); document.body.classList.add('journeyPick'); J.pickShown = true;
   void el.offsetWidth; setTimeout(() => el.classList.add('show'), 30);
+  if (sloganPhase) { pickAfter = true; return; }   // v0.8.4: let the slogan finish first
   speakHookQueue(['journey-01-question', 'journey-02-subtitle'], S.lang);
 }
 function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; stopHook(); }
