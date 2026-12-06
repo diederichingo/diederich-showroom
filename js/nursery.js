@@ -35,7 +35,8 @@ export function buildNursery(A) {
   langDraw.push((L) => { const x = sc.getContext('2d'); x.fillStyle = '#efe6d2'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#2f4a2a'; x.textAlign = 'center'; x.font = '700 120px Georgia, serif'; x.fillText(NURSERY.title[L] ?? NURSERY.title.en, 450, 150); x.font = '40px sans-serif'; x.fillStyle = '#6b5a3a'; x.fillText((NURSERY.tagline[L] ?? NURSERY.tagline.en), 450, 230); sm.map.needsUpdate = true; });
 
   PLANTS.forEach((p, i) => {
-    const id = 'plant_' + p.id, z = -13.4 - i * 2.35, small = !!SMALL[p.kind];
+    // v0.8.4: row ends at z≈-31 so nothing stands in front of the rentalCourt glass door (z -34.5..-32.5)
+    const id = 'plant_' + p.id, z = -13.4 - i * 1.95, small = !!SMALL[p.kind];
     const g = new THREE.Group(); g.position.set(X0, 0, z); scene.add(g);
     // stand: big terracotta pot for trees, a low timber bench with the pot raised for herbs
     let base = 0;

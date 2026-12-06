@@ -586,7 +586,7 @@ export function buildWorld(renderer) {
   // v0.6.2 workshop hall: dark timber ceiling with steel beams, industrial pendants with pools of light, washes on the brick
   ceil(rrPath(9, 21, -38, -10, [0, 0, R, R]), M.charInt);
   [-14, -19.5, -25, -31.5].forEach((z) => { bbox(9.1, HW - 0.34, z - 0.09, 20.9, HW - 0.012, z + 0.09, M.char); bbox(9.1, HW - 0.36, z - 0.16, 20.9, HW - 0.33, z + 0.16, M.char); });
-  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [14.8, -35.9]].forEach(([x, z]) => {   // v0.7.3: R3 pendant moved over the Websites desk
+  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [11.3, -35.2]].forEach(([x, z]) => {   // v0.8.4: Websites pendant moved aside (it cut through the banner)
     const sh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.26, 20, 1, true), M.lampShade); sh.position.set(x, 2.95, z); scene.add(sh);
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.27, 20), M.light); d.rotation.x = Math.PI / 2; d.position.set(x, 2.83, z); scene.add(d);
     cyl(x, 3.68, z, 0.008, 0.008, 1.2, M.char, scene, 4); poolAt(x, z, 3.6, 3.6);
