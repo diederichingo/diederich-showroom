@@ -99,14 +99,14 @@ check('picking a destination during the journey leaves the journey and lands the
 
 // ---- 6. joystick + keyboard: speed follows deflection; Shift runs ----
 const spd = () => ev(() => Math.hypot(__showroom.walk.vx, __showroom.walk.vz));
-const settle = async () => { let a = await spd(); for (let i = 0; i < 20; i++) { await page.waitForTimeout(400); const b2 = await spd(); if (Math.abs(b2 - a) < 0.02 * Math.max(b2, 0.1)) return b2; a = b2; } return a; };
+const settle = async () => { await page.waitForTimeout(1500); let a = await spd(), n = 0; for (let i = 0; i < 40 && n < 3; i++) { await page.waitForTimeout(500); const b2 = await spd(); if (Math.abs(b2 - a) < 0.015 * Math.max(b2, 0.2)) n++; else n = 0; a = b2; } return a; };
 const speedAt = async (y) => { await ev(() => { Object.assign(__showroom.walk, { x: 0, z: 36, yaw: 0, yawT: 0, vx: 0, vz: 0 }); __showroom.camera.position.set(0, 1.75, 36); }); await ev((y) => __showroom.setJoy(0, -y), y); const v = await settle(); await ev(() => __showroom.clearJoy()); await page.waitForTimeout(500); return v; };
 await ev(() => __showroom.teleportTo('reception')); await page.waitForTimeout(900);
 const vs = []; for (const y of [0.3, 0.45, 0.6, 0.8, 1.0]) vs.push(+(await speedAt(y)).toFixed(3));
-check('joystick speed rises smoothly with deflection (light touch = slow, full = fast)', vs.every((v, i) => i === 0 || v > vs[i - 1] - 0.001) && vs[2] / vs[4] > 0.15 && vs[2] / vs[4] < 0.55 && vs[4] > 2.2, JSON.stringify(vs));
+check('joystick speed rises smoothly with deflection (light touch = slow, full = fast)', vs.every((v, i) => i === 0 || v > vs[i - 1] - 0.001) && vs[2] / vs[4] > 0.15 && vs[2] / vs[4] < 0.55 && vs[4] > 2.5, JSON.stringify(vs));
 const keySpeed = async (shift) => { await ev(() => { Object.assign(__showroom.walk, { x: 0, z: 36, yaw: 0, yawT: 0, vx: 0, vz: 0 }); __showroom.camera.position.set(0, 1.75, 36); }); if (shift) await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW'); await page.waitForTimeout(260); const early = await ev(() => Math.hypot(__showroom.walk.vx, __showroom.walk.vz)); const v = await settle(); await page.keyboard.up('KeyW'); if (shift) await page.keyboard.up('ShiftLeft'); await page.waitForTimeout(600); return { early: +early.toFixed(2), v: +v.toFixed(2) }; };
 const kw = await keySpeed(false), kr = await keySpeed(true);
-check('keyboard eases in (not instant), reaches walking speed', kw.early < kw.v * 0.8 && kw.v > 2.2 && kw.v < 3.2, JSON.stringify(kw));
+check('keyboard eases in (not instant), reaches walking speed', kw.early < kw.v * 0.8 && kw.v > 2.5 && kw.v < 3.1, JSON.stringify(kw));
 check('Shift runs faster than walking', kr.v > kw.v * 1.4, JSON.stringify({ walk: kw.v, run: kr.v }));
 
 // ---- 7. PT: labels and greeting ----
