@@ -50,17 +50,20 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   function frameOpening(axis, fixed, a0, a1, h, parent) {
     // Frame only around the opening: jambs + lintel. No transom, no mid-rail, no threshold bar at eye level.
     const mid = (a0 + a1) / 2, span = a1 - a0;
-    const lintel = 0.14, jamb = 0.14;
+    const lintel = 0.14, jamb = 0.14, JP = 0.012, LD = 0.014;
     if (axis === 'x') {
-      box(mid, h + lintel / 2, fixed, span + 0.22, lintel, 0.16, frameM, parent);
-      box(a0 - jamb / 2, h / 2, fixed, jamb, h + lintel, 0.14, frameM, parent);
-      box(a1 + jamb / 2, h / 2, fixed, jamb, h + lintel, 0.14, frameM, parent);
-      box(mid, 0.01, fixed, span + 0.1, 0.02, 0.12, frameM, parent);   // flush floor contact, not a visible bar
+      // v0.8.2: the frame no longer shares planes with the wall around it (jamb face == wall end face, lintel underside == header
+      // underside, bar top == floor top all z-fought in the doorway): jambs stand 12 mm proud into the opening, the lintel hangs 14 mm
+      // lower, the floor contact bar sits 4 mm above the floor slab.
+      box(mid, h + (lintel - LD) / 2, fixed, span + 0.18, lintel + LD, 0.16, frameM, parent);
+      box(a0 - (jamb - JP) / 2, h / 2, fixed, jamb + JP, h + lintel, 0.14, frameM, parent);
+      box(a1 + (jamb - JP) / 2, h / 2, fixed, jamb + JP, h + lintel, 0.14, frameM, parent);
+      box(mid, 0.012, fixed, span + 0.1 - 2 * JP, 0.024, 0.12, frameM, parent);   // threshold bar: top at 24 mm (floor slab top is 20 mm)
     } else {
-      box(fixed, h + lintel / 2, mid, 0.16, lintel, span + 0.22, frameM, parent);
-      box(fixed, h / 2, a0 - jamb / 2, 0.14, h + lintel, jamb, frameM, parent);
-      box(fixed, h / 2, a1 + jamb / 2, 0.14, h + lintel, jamb, frameM, parent);
-      box(fixed, 0.01, mid, 0.12, 0.02, span + 0.1, frameM, parent);
+      box(fixed, h + (lintel - LD) / 2, mid, 0.16, lintel + LD, span + 0.18, frameM, parent);
+      box(fixed, h / 2, a0 - (jamb - JP) / 2, 0.14, h + lintel, jamb + JP, frameM, parent);
+      box(fixed, h / 2, a1 + (jamb - JP) / 2, 0.14, h + lintel, jamb + JP, frameM, parent);
+      box(fixed, 0.012, mid, 0.12, 0.024, span + 0.1 - 2 * JP, frameM, parent);
     }
   }
 
@@ -157,8 +160,8 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
     const group = new THREE.Group(); parent.add(group);
     frameOpening(axis, fixed, a0, a1, h, group);
     // housing box above the opening
-    if (axis === 'x') box(mid, h + 0.22, fixed, span + 0.22, 0.28, 0.28, frameM, group);
-    else box(fixed, h + 0.22, mid, 0.28, 0.28, span + 0.22, frameM, group);
+    if (axis === 'x') box(mid, h + 0.22, fixed, span + 0.3, 0.28, 0.28, frameM, group);
+    else box(fixed, h + 0.22, mid, 0.28, 0.28, span + 0.3, frameM, group);
     const curtain = new THREE.Group(); group.add(curtain);
     const slats = 11;
     for (let i = 0; i < slats; i++) {
