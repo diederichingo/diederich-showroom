@@ -1913,8 +1913,8 @@
     {
       "id": "reveal-01-building",
       "location": "data/rooms/websites.json",
-      "en": "This building is itself a website I made. Everything you walk through runs in your browser, on a phone or a computer, with nothing to install.",
-      "pt": "Este edifício é, ele próprio, um sítio web que eu fiz. Tudo o que percorre corre no navegador, no telemóvel ou no computador, sem nada para instalar.",
+      "en": "This building is itself a website I made. It goes beyond a website: an immersive 3D place where you can feel, see and step into what is offered before you call. The next level.",
+      "pt": "Este edifício é, ele próprio, um sítio web que eu fiz. Vai além de um sítio web: um lugar 3D imersivo onde pode sentir, ver e entrar naquilo que é oferecido antes de ligar. O nível seguinte.",
       "files": {
         "en": "assets/voice/en/reveal-01-building.mp3",
         "pt": "assets/voice/pt/reveal-01-building.mp3"
@@ -2294,6 +2294,21 @@
       "tom": {
         "en": "assets/voice/tom/en/tour-07-enter.mp3",
         "pt": "assets/voice/tom/pt/tour-07-enter.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-01-intro",
+      "location": "data/rooms/websites.json",
+      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, not the cheapest, the best. For the craftsman, guaranteed pay, and proper hourly rates.",
+      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, não o mais barato, o melhor. Para o artesão, pagamento garantido, e preços à hora justos.",
+      "files": {
+        "en": "assets/voice/en/platform-01-intro.mp3",
+        "pt": "assets/voice/pt/platform-01-intro.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-01-intro.mp3",
+        "pt": "assets/voice/tom/pt/platform-01-intro.mp3"
       },
       "rate": "-15%"
     }

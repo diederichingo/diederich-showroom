@@ -17,3 +17,9 @@ Before each push: regress d+p, doors-check, voice-unlock, forge-check, solar-che
 ## v0.8.5 (F,G,H) — starting
 - F done (8e47bdc): js/rooms/house-screen.js, screens/v085/house-screen*.png
 - G done (90408a1): js/rooms/house-tour.js, tour-check 16/17 (roam threshold fixed after), screens/v085/tour-*.png
+
+## H — Websites room two stories (done, committed)
+- Banner wall (item `reveal`) = story 1 "How Aperto Plaza was built" (card text + voice `reveal-01-building`, EN + PT-DRAFT).
+- New `js/rooms/platform-wall.js`: Aperto Platform wall on x=9 beside the yardCourt door: animated flow canvas (client posts -> craftsman responds -> talk/agree -> client pays into a protected account -> work -> money released), client-benefits + craftsman-benefits panels, name plate. Item `platform` (views in data/rooms/websites.json), voice `platform-01-intro`. NO numbers/prices.
+- `tools/platform-check.mjs` passes 9/9 desktop + phone. Screens in screens/v085.
+- NEXT: bump 0.8.5 + SW cache, full suite (/tmp/v085/suite), push, live verify (tools/livecheck.sh 0.8.5 v085).

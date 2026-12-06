@@ -160,6 +160,28 @@
         "h": 4.2
       },
       "minD": 4
+    },
+    {
+      "item": "platform",
+      "center": [
+        9.2,
+        2.35,
+        -33.0
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 9.0,
+        "h": 3.9
+      },
+      "sizeP": {
+        "w": 5.6,
+        "h": 4.4
+      },
+      "minD": 4.6
     }
   ],
   "markers": [
@@ -175,26 +197,26 @@
   "items": {
     "reveal": {
       "title": {
-        "en": "This building is a website",
-        "pt": "Este edifício é um sítio web"
+        "en": "How Aperto Plaza was built",
+        "pt": "Como o Aperto Plaza foi construído"
       },
       "short": {
-        "en": "Everything you walk through here is a website I made: the rooms, the doors, the plants and the 365 cards. It opens in the browser of a phone or a computer, in Portuguese and English, with nothing to install.",
-        "pt": "Tudo o que percorre aqui é um sítio web que eu fiz: as salas, as portas, as plantas e os cartões 365. Abre no navegador do telemóvel ou do computador, em português e inglês, sem nada para instalar."
+        "en": "Aperto Plaza goes beyond a website. It is the website of the future: an immersive 3D place where people can feel, see and step into what is offered before they ever call. This building is itself a website I made. It runs in your browser, on a phone or a computer, with nothing to install.",
+        "pt": "O Aperto Plaza vai além de um sítio web. É o sítio web do futuro: um lugar 3D imersivo onde as pessoas sentem, veem e entram naquilo que é oferecido antes de ligarem. Este edifício é, ele próprio, um sítio web que eu fiz. Corre no navegador, no telemóvel ou no computador, sem nada para instalar."
       },
       "sections": [
         {
           "k": "what",
           "h": {
-            "en": "What I do",
-            "pt": "O que faço"
+            "en": "Beyond a website",
+            "pt": "Para além de um sítio web"
           },
           "b": {
             "en": [
-              "A site can be a page you read, or a place you walk through. I build both: clear sites that work on a phone, and walkable 3D places like this one, made from the same plans as the real thing."
+              "A site can be a page you read, or a place you walk through. This one is the second kind: you look around, step inside and see the work before you pick up the phone. That is the next level, and the same plans can show your own house, workshop or garden."
             ],
             "pt": [
-              "Um sítio pode ser uma página que se lê, ou um lugar que se percorre. Faço os dois: sítios claros que funcionam no telemóvel, e lugares 3D que se percorrem, como este, feitos a partir dos mesmos planos que a coisa real."
+              "Um sítio pode ser uma página que se lê, ou um lugar que se percorre. Este é do segundo tipo: olha à volta, entra e vê o trabalho antes de pegar no telefone. É o nível seguinte, e os mesmos planos podem mostrar a sua casa, oficina ou jardim."
             ]
           }
         },
@@ -242,14 +264,126 @@
         }
       ],
       "visuals": []
+    },
+    "platform": {
+      "title": {
+        "en": "Aperto Platform",
+        "pt": "Plataforma Aperto"
+      },
+      "short": {
+        "en": "Aperto Platform brings clients and real craftsmen together, with the money protected. A client posts a project, a craftsman responds, they talk and agree, and the client pays into a protected account. The craftsman works knowing the money is there, and it is released only when the agreed work is done. The handshake is worth something.",
+        "pt": "A Plataforma Aperto junta clientes e verdadeiros artesãos, com o dinheiro protegido. O cliente publica um projeto, um artesão responde, falam e chegam a acordo, e o cliente paga para uma conta protegida. O artesão trabalha sabendo que o dinheiro está lá, e só é libertado quando o trabalho combinado está feito. O aperto de mão vale alguma coisa."
+      },
+      "sections": [
+        {
+          "k": "flow",
+          "h": {
+            "en": "How it works",
+            "pt": "Como funciona"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "The client posts a project: the work and the outcome, specified upfront.",
+                  "A craftsman responds.",
+                  "They talk and agree.",
+                  "The client pays into a protected account.",
+                  "The craftsman works, knowing the money is there.",
+                  "The money is released when the agreed work is done."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "O cliente publica um projeto: o trabalho e o resultado, especificados à partida.",
+                  "Um artesão responde.",
+                  "Falam e chegam a acordo.",
+                  "O cliente paga para uma conta protegida.",
+                  "O artesão trabalha, sabendo que o dinheiro está lá.",
+                  "O dinheiro é libertado quando o trabalho combinado está feito."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "k": "client",
+          "h": {
+            "en": "For the client",
+            "pt": "Para o cliente"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "Not the cheapest. The best.",
+                  "Cheap work disappoints, gets redone or falls apart.",
+                  "Real craftsmen who know and love the job work faster and better, so it is not necessarily dearer, and it comes out much better."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "Não o mais barato. O melhor.",
+                  "O trabalho barato desilude, é refeito ou desfaz-se.",
+                  "Artesãos a sério, que conhecem e amam o ofício, trabalham mais depressa e melhor, por isso não fica necessariamente mais caro, e fica muito melhor."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "k": "craft",
+          "h": {
+            "en": "For the craftsman",
+            "pt": "Para o artesão"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "Guaranteed pay: the money is already set aside.",
+                  "Proper hourly rates, far above the minimum wage.",
+                  "Pick the jobs as they appear.",
+                  "Earn more than working alone.",
+                  "No chasing payments."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "Pagamento garantido: o dinheiro já está reservado.",
+                  "Preços à hora justos, muito acima do salário mínimo.",
+                  "Escolha os trabalhos à medida que surgem.",
+                  "Ganhe mais do que a trabalhar sozinho.",
+                  "Sem andar a perseguir pagamentos."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": []
     }
   },
   "voice": [
     {
       "id": "reveal-01-building",
       "intro": "reveal",
-      "en": "This building is itself a website I made. Everything you walk through runs in your browser, on a phone or a computer, with nothing to install.",
-      "pt": "Este edifício é, ele próprio, um sítio web que eu fiz. Tudo o que percorre corre no navegador, no telemóvel ou no computador, sem nada para instalar."
+      "draftPT": true,
+      "en": "This building is itself a website I made. It goes beyond a website: an immersive 3D place where you can feel, see and step into what is offered before you call. The next level.",
+      "pt": "Este edifício é, ele próprio, um sítio web que eu fiz. Vai além de um sítio web: um lugar 3D imersivo onde pode sentir, ver e entrar naquilo que é oferecido antes de ligar. O nível seguinte."
+    },
+    {
+      "id": "platform-01-intro",
+      "intro": "platform",
+      "draftPT": true,
+      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, not the cheapest, the best. For the craftsman, guaranteed pay, and proper hourly rates.",
+      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, não o mais barato, o melhor. Para o artesão, pagamento garantido, e preços à hora justos."
     }
   ],
   "miniLabel": [

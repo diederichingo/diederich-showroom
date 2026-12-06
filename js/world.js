@@ -12,6 +12,7 @@ import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhou
 import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.8.4';
 import { createForge } from './rooms/forge.js?v=0.8.4';
 import { createHouseScreen } from './rooms/house-screen.js?v=0.8.4';
+import { createPlatformWall } from './rooms/platform-wall.js?v=0.8.4';
 import { batchStatic } from './perf.js?v=0.8.4';
 import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.8.4';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
@@ -587,7 +588,7 @@ export function buildWorld(renderer) {
   // v0.6.2 workshop hall: dark timber ceiling with steel beams, industrial pendants with pools of light, washes on the brick
   ceil(rrPath(9, 21, -38, -10, [0, 0, R, R]), M.charInt);
   [-14, -19.5, -25, -31.5].forEach((z) => { bbox(9.1, HW - 0.34, z - 0.09, 20.9, HW - 0.012, z + 0.09, M.char); bbox(9.1, HW - 0.36, z - 0.16, 20.9, HW - 0.33, z + 0.16, M.char); });
-  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [11.3, -35.2]].forEach(([x, z]) => {   // v0.8.4: Websites pendant moved aside (it cut through the banner)
+  [[12.9, -13.7], [12.7, -21.5], [11.1, -26.1], [16.8, -12.4], [15.5, -24.0], [15.5, -32.0]].forEach(([x, z]) => {   // v0.8.5: Websites pendant over the desk side, clear of the banner and the Aperto Platform wall
     const sh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.26, 20, 1, true), M.lampShade); sh.position.set(x, 2.95, z); scene.add(sh);
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.27, 20), M.light); d.rotation.x = Math.PI / 2; d.position.set(x, 2.83, z); scene.add(d);
     cyl(x, 3.68, z, 0.008, 0.008, 1.2, M.char, scene, 4); poolAt(x, z, 3.6, 3.6);
@@ -795,6 +796,8 @@ export function buildWorld(renderer) {
     view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
     pushZone('websites');
   });
+  // v0.8.5 (AP-18): the Aperto Platform story on the walls beside the yardCourt door (final room coordinates, not part of the slot move)
+  const platformWall = createPlatformWall({ scene, M, frame, langDraw, tickers, view, marker, x: 9 + TZ / 2 + 0.035, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600, camera: () => (window.__showroom && window.__showroom.camera ? window.__showroom.camera.position : null) });
   // ---------- DIGGER factory (used small at the rental desk, full size in the yard) ----------
   function makeDigger() {
     const g = new THREE.Group(); const mB = M.blueMachine.clone(), mD = M.digDark.clone(); mB.envMapIntensity = 0.12; mD.envMapIntensity = 0.12; mB.metalness = 0.15; mD.metalness = 0.05;   // v0.8.4: own materials per machine (shared ones rendered with a stale orange program in the yard)
@@ -1025,5 +1028,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { platformWall, houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }
