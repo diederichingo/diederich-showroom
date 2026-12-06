@@ -16,3 +16,4 @@ Before each push: regress d+p, doors-check, voice-unlock, forge-check, solar-che
 - PUSHED v0.8.4 (e393133). LIVE verified: version 0.8.4; tom d365-card-03 pt/en 404, interim 200 + resolveVoiceUrl falls back; sw ap-0.8.4-4; slogan live d (starts 4.0 s after tap, plays 0→3.82 full) + p (3.0 s, full, journey question follows); live regress d 32/32 p 32/32; live voice-unlock 87/88 (pill wait 3 s too short over network; test relaxed to 7 s)
 ## v0.8.5 (F,G,H) — starting
 - F done (8e47bdc): js/rooms/house-screen.js, screens/v085/house-screen*.png
+- G done (90408a1): js/rooms/house-tour.js, tour-check 16/17 (roam threshold fixed after), screens/v085/tour-*.png
