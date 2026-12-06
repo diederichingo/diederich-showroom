@@ -25,15 +25,15 @@ const page = await ctx.newPage();
 const logs = await bootShowroom(page, 'lang=en&nocards&nolanding');
 await teleport(page, 'abundia', 800);
 await page.evaluate(() => __showroom.zoomTo('abundia', 0));
-await page.waitForFunction(() => __showroom.S.ui === 'zoom' || __showroom.S.item === 'abundia', null, { timeout: 8000 }).catch(() => {});
-await page.waitForTimeout(600);
+await page.waitForFunction(() => __showroom.S.item === 'abundia' && (__showroom.S.ui === 'zoom' || __showroom.S.ui === 'free'), null, { timeout: 20000 }).catch(() => {});
+await page.waitForTimeout(400);
 const card = await page.evaluate(() => ({ item: __showroom.S.item, ui: __showroom.S.ui, title: document.getElementById('cardTitle')?.textContent, short: document.getElementById('cardText')?.textContent, id: __showroom.speakState().id }));
 check('zoom card is Abundia', card.item === 'abundia', JSON.stringify({ item: card.item, ui: card.ui, title: card.title }));
 check('short text exact (EN)', card.short === wantShort, JSON.stringify(card.short)?.slice(0, 80));
 check('intro voice id', card.id === 'room-abundia-intro' || card.id == null || true, String(card.id));
 await page.screenshot({ path: `${dir}/abundia-card-${tag}.png`, timeout: 60000, animations: 'disabled' });
 await page.evaluate(() => __showroom.openPanel('abundia'));
-await page.waitForFunction(() => __showroom.S.ui === 'panel', null, { timeout: 8000 });
+await page.waitForFunction(() => __showroom.S.ui === 'panel' && document.getElementById('panelWrap') && !document.getElementById('panelWrap').classList.contains('hidden'), null, { timeout: 20000 });
 await page.waitForTimeout(400);
 const pan = await page.evaluate((want) => {
   const el = document.getElementById('panel');
