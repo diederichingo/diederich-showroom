@@ -1,3 +1,5 @@
+// v0.8.2 build order (bottom up, like Tom builds): concrete feet -> steel base plates -> legs welded on the plates ->
+// side frames (rafter, tie, strut) -> rails and cross ties -> zinc touch-up of the welds -> panels last.
 // v0.8.1 welded solar frame exhibit (workshop room, west side). Real-scale galvanised square tube, WELDED, never bolted:
 // three triangular side frames (back leg, front leg, rafter, tie, strut), three rails, four ties, six legs welded to steel
 // base plates on concrete feet, four panels resting on the rails. NO bolts, brackets or clamps are modelled anywhere.
@@ -14,7 +16,7 @@ const seg = (T, a, b) => clamp((T - a) / ((b - a) || 1e-6));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 export const SOLAR_ORIGIN = [12.45, -18.3];            // world x, z of the frame centre (frame faces east)
-export const SOLAR_SILENT_LEN = [7.4, 9.2, 8.2, 6.4, 7.6, 7.2, 8.6];
+export const SOLAR_SILENT_LEN = [6.8, 6.2, 9.0, 8.8, 8.4, 6.4, 7.2, 8.0];   // foundation, plates, legs, side frames, rails, zinc touch-up, panels, finished
 export const SOLAR_VOICE_BEAT = 0.9;
 export const SOLAR_PART_NAMES = ['solar-tubes', 'solar-beads', 'solar-plates', 'solar-feet', 'solar-panel-frames', 'solar-panel-cells'];
 
@@ -55,21 +57,21 @@ export function createSolarExhibit(W, o) {
     const d = m.b.clone().sub(m.a); m.L = d.length(); m.dir = d.clone().normalize();
     m.P1 = m.a.clone().add(m.b).multiplyScalar(0.5); const B = basisOf(d, m.hint); m.B = B; m.Q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(B.x, B.y, B.z));
     // laid out flat on the floor (stock, step 1 cuts them to length), east of the frame
-    m.P0 = V(1.7 + 0.115 * m.id, m.sec / 2, 0); const B0 = basisOf(V(0, 0, 1), V(0, 1, 0)); m.Q0 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(B0.x, B0.y, B0.z));
+    m.P0 = V(1.7 + 0.115 * m.id, m.sec / 2 - LIFT, 0); const B0 = basisOf(V(0, 0, 1), V(0, 1, 0)); m.Q0 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(B0.x, B0.y, B0.z));
   });
 
   // ---------------- weld joints (a ring of beads at every joint) ----------------
   const joints = [];   // {m, pos, step, u0, u1}
   const endPos = (m, which, inset = 0.003) => (which === 'a' ? m.a.clone().addScaledVector(m.dir, inset) : m.b.clone().addScaledVector(m.dir, -inset));
   tri.forEach((t, i) => {
-    const b0 = 0.03 + 0.31 * i; let k = 0; const J = (m, which) => { joints.push({ m, pos: endPos(members[m], which), step: 1, u0: b0 + 0.12 + 0.03 * k, u1: b0 + 0.12 + 0.03 * k + 0.05 }); k++; };
+    const b0 = 0.03 + 0.31 * i; let k = 0; const J = (m, which) => { joints.push({ m, pos: endPos(members[m], which), step: 3, u0: b0 + 0.12 + 0.03 * k, u1: b0 + 0.12 + 0.03 * k + 0.05 }); k++; };
     J(t.back, 'b'); J(t.front, 'b'); J(t.tie, 'a'); J(t.tie, 'b'); J(t.strut, 'a'); J(t.strut, 'b');
   });
   const order3 = [tieZ[0], tieZ[1], tieZ[2], tieZ[3], railIds[0], railIds[1], railIds[2]];
   const win3 = {}; order3.forEach((m, n) => { win3[m] = 0.03 + n * 0.115; });
-  tieZ.forEach((m) => { const s = win3[m]; joints.push({ m, pos: endPos(members[m], 'a'), step: 2, u0: s + 0.07, u1: s + 0.11 }); joints.push({ m, pos: endPos(members[m], 'b'), step: 2, u0: s + 0.09, u1: s + 0.13 }); });
-  railIds.forEach((m) => ZS.forEach((z, k) => { const s = win3[m]; const p = members[m].P1.clone(); p.z = z; joints.push({ m, pos: p, step: 2, u0: s + 0.06 + 0.035 * k, u1: s + 0.06 + 0.035 * k + 0.045 }); }));
-  tri.forEach((t, i) => { [t.back, t.front].forEach((m, j) => joints.push({ m, pos: endPos(members[m], 'a', 0.004), step: 4, u0: 0.55 + 0.06 * (i * 2 + j), u1: 0.55 + 0.06 * (i * 2 + j) + 0.065 })); });
+  tieZ.forEach((m) => { const s = win3[m]; joints.push({ m, pos: endPos(members[m], 'a'), step: 4, u0: s + 0.07, u1: s + 0.11 }); joints.push({ m, pos: endPos(members[m], 'b'), step: 4, u0: s + 0.09, u1: s + 0.13 }); });
+  railIds.forEach((m) => ZS.forEach((z, k) => { const s = win3[m]; const p = members[m].P1.clone(); p.z = z; joints.push({ m, pos: p, step: 4, u0: s + 0.06 + 0.035 * k, u1: s + 0.06 + 0.035 * k + 0.045 }); }));
+  tri.forEach((t, i) => { [t.back, t.front].forEach((m, j) => joints.push({ m, pos: endPos(members[m], 'a', 0.004), step: 2, u0: 0.18 + 0.13 * (i * 2 + j), u1: 0.18 + 0.13 * (i * 2 + j) + 0.08 })); });
   const NJ = joints.length;                                                             // 41
   // beads: one thin rounded fillet along each of the 4 square-section edges, instanced
   const BEAD_R = 0.0075;
@@ -179,6 +181,7 @@ export function createSolarExhibit(W, o) {
 
   // ---------------- the clock ----------------
   let lastKey = '';
+  const legIds = legs, riseIds = [];
   function apply(T) {
     const D = timing.dur, fin = T <= 0 || T >= D, full = fin || T < timing.t[0];
     const key = fin ? 'fin' : T.toFixed(3); if (key === lastKey && fin) return; lastKey = key;
@@ -186,80 +189,73 @@ export function createSolarExhibit(W, o) {
     // pre-roll: the finished exhibit dissolves (0 .. 0.6 s) so the build can start from bare floor
     const dis = (fin || T >= timing.t[0]) ? 1 : 1 - sm(seg(T, 0.02, timing.t[0]));
     ex.scale.setScalar(Math.max(1e-4, dis)); ex.visible = dis > 0.002 || fin;
-    const p1 = full ? 1 : stepP(0, T), p2 = full ? 1 : stepP(1, T), p3 = full ? 1 : stepP(2, T), p4 = full ? 1 : stepP(3, T), p5 = full ? 1 : stepP(4, T), p6 = full ? 1 : stepP(5, T), p7 = full ? 1 : stepP(6, T);
+    const P = (i) => (full ? 1 : stepP(i, T));
+    const p0 = P(0), p1 = P(1), p2 = P(2), p3 = P(3), p4 = P(4), p5 = P(5), p6 = P(6), p7 = P(7);
     const tin = (i) => timing.t[i], len = (i) => timing.len[i];
     const tri2 = (g) => 0.03 + 0.31 * g;
-    let weldPos = null, weldAmt = 0, cutPos = null;
-    // --- members ---
+    let weldPos = null;
+    // --- members: galvanised stock lies on the floor, then each piece is lifted into place in its step ---
     for (let i = 0; i < NM; i++) {
       const m = members[i];
-      let cut = 1, mv = 1;
+      let mv = 1;
       if (!full) {
-        const c0 = 0.05 + i * 0.04; cut = easeOut(seg(p1, c0, c0 + 0.07));
-        if (m.group >= 0 && m.kind !== 'rail') { const b0 = tri2(m.group), k = [tri[m.group].back, tri[m.group].front, tri[m.group].rafter, tri[m.group].tie, tri[m.group].strut].indexOf(i); mv = sm(seg(p2, b0 + 0.012 * k, b0 + 0.012 * k + 0.13)); if (T < tin(1)) mv = 0; }
-        else { const s = win3[i]; mv = sm(seg(p3, s, s + 0.09)); if (T < tin(2)) mv = 0; }
-        if (p1 < 1 && T < tin(0) + len(0) && cut > 0 && cut < 1) { const f = members[i]; const zEnd = -f.L / 2 + f.L * cut; cutPos = V(SOLAR_ORIGIN[0] + f.P0.x, 0.05, SOLAR_ORIGIN[1] + zEnd); }
+        const lk = legIds.indexOf(i);
+        if (lk >= 0) { const s0 = 0.03 + 0.13 * lk; mv = T < tin(2) ? 0 : sm(seg(p2, s0, s0 + 0.17)); }
+        else if (m.group >= 0 && m.kind !== 'rail') { const g = tri[m.group], k = [g.rafter, g.tie, g.strut].indexOf(i), b0 = tri2(m.group); mv = T < tin(3) ? 0 : sm(seg(p3, b0 + 0.012 * k, b0 + 0.012 * k + 0.13)); }
+        else { const s0 = win3[i]; mv = T < tin(4) ? 0 : sm(seg(p4, s0, s0 + 0.09)); }
       }
-      const L = m.L * (full ? 1 : Math.max(1e-3, cut));
-      if (mv <= 0) {   // lying on the floor (growing as it is cut)
-        _p.copy(m.P0); _p.z = -m.L / 2 + L / 2; if (full) _p.copy(m.P1);
-        setMember(i, full ? m.P1 : _p, full ? m.Q1 : m.Q0, L, m.sec);
-      } else {
-        _p.lerpVectors(m.P0, m.P1, mv); _p.y += Math.sin(Math.PI * mv) * 0.35; _q.slerpQuaternions(m.Q0, m.Q1, mv);
-        setMember(i, _p, _q, m.L, m.sec);
-      }
-      // galvanising sweep along the frame (step 4)
-      const zc = m.P1.z, coat = full ? 1 : (T < tin(3) ? 0 : (T >= tin(3) + len(3) * 0.99 ? 1 : sm(seg(p4, 0.1 + 0.42 * ((zc + 1.9) / 3.8), 0.1 + 0.42 * ((zc + 1.9) / 3.8) + 0.34))));
-      setMemberColor(i, coat);
+      if (mv <= 0) setMember(i, m.P0, m.Q0, m.L, m.sec);   // stock on the floor
+      else if (mv >= 1) setMember(i, m.P1, m.Q1, m.L, m.sec);
+      else { _p.lerpVectors(m.P0, m.P1, mv); _p.y += Math.sin(Math.PI * mv) * 0.35; _q.slerpQuaternions(m.Q0, m.Q1, mv); setMember(i, _p, _q, m.L, m.sec); }
+      setMemberColor(i, 1);
     }
     tubes.instanceMatrix.needsUpdate = true; tubes.instanceColor.needsUpdate = true;
-    // --- beads ---
+    // --- weld beads: appear where and when each joint is welded; raw dark until the zinc touch-up (step 5) ---
     for (let j = 0; j < NJ; j++) {
       const jn = joints[j]; let s = 1, hot = 0, coat = 1;
       if (!full) {
-        const pp = jn.step === 1 ? p2 : jn.step === 2 ? p3 : p5, st = jn.step === 1 ? 1 : jn.step === 2 ? 2 : 4, tw0 = tin(st) + jn.u0 * len(st), tw1 = tin(st) + jn.u1 * len(st);
-        if (T < tw0) { s = 0; }
-        else { const gr = seg(T, tw0, tw1); s = lerp(0.3, 1, sm(gr)); hot = (T < tw1 ? 1 : 1 - sm(seg(T, tw1, tw1 + 1.7))); if (T >= tw0 && T <= tw1 + 0.001) { weldPos = jn.pos; weldAmt = 1; weldPos = worldOf(jn.pos, LIFT * (p5 >= 1 ? 1 : liftAt(p5))); } }
-        coat = T < tin(3) ? 0 : (T >= tin(3) + len(3) ? 1 : sm(seg(p4, 0.3, 0.9)));
-        if (jn.step === 4 && T < tw0) s = 0;
+        const st = jn.step, tw0 = tin(st) + jn.u0 * len(st), tw1 = tin(st) + jn.u1 * len(st);
+        if (T < tw0) s = 0;
+        else { s = lerp(0.3, 1, sm(seg(T, tw0, tw1))); hot = T < tw1 ? 1 : 1 - sm(seg(T, tw1, tw1 + 1.7)); if (T <= tw1 + 0.001) weldPos = worldOf(jn.pos, LIFT); }
+        coat = T < tin(5) ? 0 : (T >= tin(5) + len(5) ? 1 : sm(seg(p5, 0.15, 0.85)));
       }
       jointBeads[j].forEach((b) => setBead(b, s <= 0 ? 1e-4 : s, hot, coat));
     }
     beadMesh.instanceMatrix.needsUpdate = true; beadMesh.instanceColor.needsUpdate = true; hotAttr.needsUpdate = true;
-    // --- feet, plates, lift (step 5) ---
-    const e5 = full ? 1 : sm(seg(p5, 0.05, 0.5)), plateIn = full ? 1 : easeOut(seg(p5, 0.02, 0.2)), liftNow = full ? LIFT : (T < tin(4) ? 0 : (FOOT_H * e5 + PLATE_H * plateIn));
-    for (let i = 0; i < 6; i++) setFoot(i, T < tin(4) && !full ? 0 : e5, T < tin(4) && !full ? 0 : plateIn, liftNow);
-    feet.instanceMatrix.needsUpdate = true; plates.instanceMatrix.needsUpdate = true; fr.position.y = liftNow;
+    // --- concrete feet (step 0), then base plates (step 1); the frame rides on them from the start ---
+    for (let i = 0; i < 6; i++) {
+      const ef = full ? 1 : (T < tin(0) ? 0 : sm(seg(p0, 0.12 + 0.1 * i, 0.12 + 0.1 * i + 0.28)));
+      const pl = full ? 1 : (T < tin(1) ? 0 : easeOut(seg(p1, 0.04 + 0.12 * i, 0.04 + 0.12 * i + 0.2)));
+      setFoot(i, ef, pl, LIFT);
+    }
+    feet.instanceMatrix.needsUpdate = true; plates.instanceMatrix.needsUpdate = true; fr.position.y = LIFT;
     // --- panels (step 6) ---
     panels.forEach((pn) => {
-      const e = full ? 1 : (T < tin(5) ? 0 : backOut(seg(p6, pn.win[0], pn.win[1])));
-      const vis = full ? 1 : (T < tin(5) ? 0 : clamp(seg(p6, pn.win[0], pn.win[0] + 0.05)));
+      const e = full ? 1 : (T < tin(6) ? 0 : backOut(seg(p6, pn.win[0], pn.win[1])));
+      const vis = full ? 1 : (T < tin(6) ? 0 : clamp(seg(p6, pn.win[0], pn.win[0] + 0.05)));
       _p.copy(pn.c).addScaledVector(UPS, (1 - e) * 1.7).addScaledVector(NRM, (1 - e) * 0.9);
       setPanel(pn.i, _p, vis <= 0 ? 1e-4 : 1);
-      if (!full && T >= tin(5) && T < tin(5) + len(5) * pn.win[1] + 0.2 && vis > 0 && e < 0.985) { /* gliding in */ }
     });
     pFrames.instanceMatrix.needsUpdate = true; pCells.instanceMatrix.needsUpdate = true;
-    cellMat.emissiveIntensity = full ? 0.55 : 0.55 + 0.6 * Math.sin(Math.PI * seg(p7, 0.1, 0.8)) * (T >= tin(6) ? 1 : 0);
-    zinc.emissiveIntensity = full ? 0.34 : 0.34 + 0.4 * Math.sin(Math.PI * seg(p4, 0.05, 0.95)) * (T >= tin(3) ? 1 : 0);
-    // --- tape, sparks, glow, light ---
-    tape.visible = !full && T >= tin(0) && T < tin(1); if (tape.visible) { const k = sm(seg(p1, 0.0, 0.25)) * (1 - sm(seg(p1, 0.9, 1))); tape.scale.z = Math.max(1e-3, 3.9 * k); }
-    const active = !full && ((weldPos && T >= tin(1) && T < tin(5) + len(4)) || (cutPos && T < tin(1)));
-    const at = weldPos && T >= tin(1) ? weldPos : cutPos;
-    if (active && at) { spark(at, T, true); glow.visible = true; glow.position.copy(at); const fl = 0.55 + 0.45 * Math.abs(Math.sin(T * 41) * Math.sin(T * 17)); glow.scale.setScalar((weldPos && T >= tin(1) ? 0.34 : 0.2) * fl); light.position.copy(at).add(V(0.15, 0.2, 0.15)); light.intensity = (weldPos && T >= tin(1) ? 14 : 5) * fl; }
+    cellMat.emissiveIntensity = full ? 0.55 : 0.55 + 0.6 * Math.sin(Math.PI * seg(p7, 0.1, 0.8)) * (T >= tin(7) ? 1 : 0);
+    zinc.emissiveIntensity = full ? 0.34 : 0.34 + 0.4 * Math.sin(Math.PI * seg(p5, 0.05, 0.95)) * (T >= tin(5) ? 1 : 0);
+    // --- tape (marking out the feet), sparks, glow, light ---
+    tape.visible = !full && T >= tin(0) && T < tin(1); if (tape.visible) { const k = sm(seg(p0, 0.0, 0.25)) * (1 - sm(seg(p0, 0.9, 1))); tape.scale.z = Math.max(1e-3, 3.9 * k); }
+    if (!full && weldPos) { spark(weldPos, T, true); glow.visible = true; glow.position.copy(weldPos); const fl = 0.55 + 0.45 * Math.abs(Math.sin(T * 41) * Math.sin(T * 17)); glow.scale.setScalar(0.34 * fl); light.position.copy(weldPos).add(V(0.15, 0.2, 0.15)); light.intensity = 14 * fl; }
     else { sparks.visible = false; glow.visible = false; light.intensity = 0; }
   }
-  const liftAt = (p5) => (FOOT_H * sm(seg(p5, 0.05, 0.5)) + PLATE_H * easeOut(seg(p5, 0.02, 0.2))) / LIFT;
 
   // ---------------- camera ----------------
   // key = [lookX, lookY, lookZ, azimuth (0 = due east of the frame, + toward the south), radius, height, fov]
   const KEYS = [
-    [2.2, 0.3, 0.0, 0.75, 4.8, 2.1, 50],
-    [0.2, 0.8, -0.2, 0.45, 4.3, 1.8, 50],
-    [0.0, 1.0, 0.0, -0.1, 4.6, 1.9, 50],
-    [0.0, 0.9, 0.0, -0.5, 5.0, 1.9, 50],
-    [0.6, 0.35, 0.0, -0.28, 3.6, 1.2, 48],
-    [0.0, 1.1, 0.0, 0.35, 5.2, 2.0, 50],
-    [0.0, 0.9, 0.0, 0.1, 6.2, 1.9, 50],
+    [1.0, 0.1, 0.0, 0.55, 5.4, 2.4, 50],     // 0 foundation: marking out + concrete feet
+    [0.5, 0.1, 0.0, -0.2, 3.7, 1.5, 48],     // 1 base plates on the feet
+    [0.0, 0.7, 0.0, 0.45, 4.8, 1.9, 50],     // 2 legs stand and are welded to the plates
+    [0.1, 0.9, -0.2, 0.2, 4.5, 1.8, 50],     // 3 side frames
+    [0.0, 1.0, 0.0, -0.45, 5.0, 1.9, 50],    // 4 rails and ties
+    [0.6, 0.35, 0.0, -0.28, 3.6, 1.2, 48],   // 5 zinc touch-up on the welds
+    [0.0, 1.1, 0.0, 0.35, 5.2, 2.0, 50],     // 6 panels
+    [0.0, 0.9, 0.0, 0.1, 6.2, 1.9, 50],      // 7 finished
   ];
   const hermite = (p0, p1, m0, m1, u) => { const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1; };
   function path(T) {
@@ -286,7 +282,7 @@ export function createSolarExhibit(W, o) {
   colBox(SOLAR_ORIGIN[0] + 0.1, SOLAR_ORIGIN[1], 2.6, 4.1);
   blobAt(SOLAR_ORIGIN[0] + 0.1, SOLAR_ORIGIN[1], 3.4, 5.0);
   apply(0);
-  const api = { root: ex, apply, path, setTiming, caps: null, setLang: () => {}, parts: { tubes, beads: beadMesh, plates, feet, pFrames, pCells }, counts: { members: NM, joints: NJ, beads: NB } };
+  const api = { root: ex, apply, path, setTiming, timing, caps: null, setLang: () => {}, parts: { tubes, beads: beadMesh, plates, feet, pFrames, pCells }, counts: { members: NM, joints: NJ, beads: NB } };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
   return api;
 }

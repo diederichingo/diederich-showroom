@@ -1,6 +1,6 @@
 // v0.8.0 welded solar frame: checks + screenshots. node tools/solar-check.mjs [phone]
 // Asserts: only welded parts modelled (no bolt/bracket/clamp/screw), 4 panels, joints have beads, story builds up and ends finished,
-// photo slots fall back to "Foto em breve" and load photo-N.jpg when present; draw calls; frame close-up + build frames saved to screens/v081/.
+// photo slots fall back to "Foto em breve" and load photo-N.jpg when present; draw calls; frame close-up + build frames saved to $SHOTS (default screens/v082).
 import { launch, bootShowroom, teleport } from './pw.mjs';
 import fs from 'fs';
 const phone = process.argv[2] === 'phone';
@@ -12,7 +12,7 @@ const ctx = await b.newContext(phone ? { viewport: { width: 412, height: 860 }, 
 const page = await ctx.newPage();
 const logs = await bootShowroom(page, 'lang=en&nocards&nolanding');
 await teleport(page, 'workshop', 1200);
-const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `screens/v081/${tag}-${name}.png` }); };
+const shot = async (name) => { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: `${process.env.SHOTS || "screens/v082"}/${tag}-${name}.png` }); };
 const info = await page.evaluate(() => {
   const sol = __showroom.W.solar, names = [], bad = [];
   __showroom.W.scene.traverse((o) => { if (o.name && o.name.startsWith('solar-')) names.push(o.name); if (/bolt|bracket|clamp|screw|nut|washer|rivet/i.test(o.name || '')) bad.push(o.name); });
@@ -24,7 +24,7 @@ check('no bolt/bracket/clamp/screw/nut part is modelled', info.bad.length === 0,
 check('exactly 4 panels on the frame', info.panels === 4);
 check('22 welded members, 41 welded joints, instanced beads', info.counts.members === 22 && info.counts.joints === 41 && info.beads === info.counts.joints * 4, JSON.stringify(info.counts) + ' beads=' + info.beads);
 check('6 legs on 6 base plates on 6 concrete feet', info.plates === 6 && info.feet === 6);
-check('7 captions with voice ids', info.caps === 7);
+check('8 captions with voice ids', info.caps === 8);
 // photo slots
 const slots = await page.evaluate(() => { const r = __showroom.W.scene.children.length; return r; });
 const photo = await page.evaluate(async () => { const ok = await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = 'assets/metalwork/solar/photo-1.jpg?' + Date.now(); }); return ok; });
@@ -42,7 +42,7 @@ const dc = await page.evaluate(() => { const r = __showroom.comp ? null : null; 
 await page.evaluate(() => __showroom.startStory('solar'));
 await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
 await page.evaluate(() => { __showroom.SP.paused = true; });
-const frames = [[3.0, 'build-1-cut'], [9.5, 'build-2a-triangle-tack'], [13.5, 'build-2b-welding'], [20.0, 'build-3-rails'], [27.5, 'build-4-galvanise'], [34.0, 'build-5-feet'], [42.0, 'build-6-panels'], [52.0, 'build-7-done']];
+const frames = await page.evaluate(() => { const tm = __showroom.W.solar.timing; const at = (i, f) => +(tm.t[i] + tm.len[i] * f).toFixed(2); return [[at(0, 0.7), 'build-1-foundation'], [at(1, 0.75), 'build-2-plates'], [at(2, 0.5), 'build-3-legs'], [at(3, 0.55), 'build-4-triangles'], [at(4, 0.6), 'build-5-rails'], [at(5, 0.45), 'build-6-zinc'], [at(6, 0.6), 'build-7-panels'], [tm.dur - 2.5, 'build-8-done']]; });
 const durs = await page.evaluate(() => __showroom.story && 0);
 for (const [t, name] of frames) {
   await page.evaluate((t) => { __showroom.SP.T = t; }, t);

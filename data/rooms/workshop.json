@@ -471,62 +471,73 @@
   "solarStory": [
     {
       "t": 0.6,
-      "id": "solar-step-1-cut",
+      "id": "solar-step-1-foundation",
       "draftPT": true,
-      "en": "I start with the plan, then measure and cut each steel tube to length.",
-      "pt": "Começo pelo plano, depois meço e corto cada tubo de aço ao comprimento.",
+      "en": "I build from the ground up. First the concrete foundation: six feet, marked out and set level.",
+      "pt": "Construo de baixo para cima. Primeiro a fundação de betão: seis pés, marcados e assentes ao nível.",
       "audioSec": {
-        "en": 5.64,
-        "pt": 5.45
+        "en": 8.64,
+        "pt": 8.28
       }
     },
     {
-      "t": 8.0,
-      "id": "solar-step-2-triangles",
+      "t": 7.6,
+      "id": "solar-step-2-plates",
       "draftPT": true,
-      "en": "The side triangles come next. Every joint is tacked, then welded.",
-      "pt": "Seguem-se os triângulos laterais. Cada junta é ponteada e depois soldada.",
+      "en": "Steel base plates go onto the foundation, one on each concrete foot.",
+      "pt": "As placas de aço da base assentam na fundação, uma em cada pé de betão.",
       "audioSec": {
-        "en": 6.74,
-        "pt": 6.65
+        "en": 5.83,
+        "pt": 5.18
       }
     },
     {
-      "t": 17.2,
-      "id": "solar-step-3-rails",
+      "t": 14.8,
+      "id": "solar-step-3-legs",
       "draftPT": true,
-      "en": "Rails and ties are welded across, so the whole frame is one piece of steel.",
+      "en": "Then the legs. Each galvanised tube stands on its plate and is welded to it.",
+      "pt": "Depois as pernas. Cada tubo galvanizado fica de pé na sua placa e é soldado a ela.",
+      "audioSec": {
+        "en": 7.03,
+        "pt": 7.22
+      }
+    },
+    {
+      "t": 24.7,
+      "id": "solar-step-4-triangles",
+      "draftPT": true,
+      "en": "The side frames rise from the legs. Rafter, tie and strut, every joint welded.",
+      "pt": "Os quadros laterais sobem a partir das pernas. Viga, tirante e escora, cada junta soldada.",
+      "audioSec": {
+        "en": 7.92,
+        "pt": 8.02
+      }
+    },
+    {
+      "t": 34.6,
+      "id": "solar-step-5-rails",
+      "draftPT": true,
+      "en": "Rails and cross ties are welded across, so the whole frame is one piece of steel.",
       "pt": "As travessas e os tirantes são soldados de lado a lado, e a estrutura fica numa só peça de aço.",
       "audioSec": {
-        "en": 6.19,
+        "en": 6.53,
         "pt": 6.53
       }
     },
     {
-      "t": 25.4,
-      "id": "solar-step-4-galvanise",
+      "t": 44.4,
+      "id": "solar-step-6-zinc",
       "draftPT": true,
-      "en": "Then the steel is galvanised. The zinc coat lets it stand outside for years.",
-      "pt": "Depois o aço é galvanizado. A camada de zinco deixa-o aguentar anos ao ar livre.",
+      "en": "The welds are cleaned and finished with zinc, so the whole frame can stand outside for years.",
+      "pt": "As soldaduras são limpas e acabadas com zinco, para a estrutura aguentar anos ao ar livre.",
       "audioSec": {
-        "en": 7.2,
-        "pt": 6.82
+        "en": 6.72,
+        "pt": 6.12
       }
     },
     {
-      "t": 31.8,
-      "id": "solar-step-5-feet",
-      "draftPT": true,
-      "en": "Concrete feet are set, and every leg is welded to a steel base plate.",
-      "pt": "Assentam-se os pés de betão, e cada perna é soldada a uma placa de aço.",
-      "audioSec": {
-        "en": 5.9,
-        "pt": 5.54
-      }
-    },
-    {
-      "t": 39.4,
-      "id": "solar-step-6-panels",
+      "t": 52.0,
+      "id": "solar-step-7-panels",
       "draftPT": true,
       "en": "The panels go on last.",
       "pt": "Os painéis vão por último.",
@@ -536,8 +547,8 @@
       }
     },
     {
-      "t": 46.6,
-      "id": "solar-step-7-array",
+      "t": 60.0,
+      "id": "solar-step-8-array",
       "draftPT": true,
       "en": "Welded frame for a 16-panel array, built for a customer in the region. Electrical installation also available.",
       "pt": "Estrutura soldada para um sistema de 16 painéis, feita para um cliente da região. Instalação elétrica também disponível.",
