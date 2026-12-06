@@ -732,7 +732,15 @@ function showCaption() {
     const caps = curS().caps || [];
     const i = caps.indexOf(c);
     const line = c && c.id ? { id: c.id } : (i >= 0 ? storyLine(SP.cur, i) : null);
-    const already = line && line.id && speakState().id === line.id && (speakState().speaking || speakState().source === 'file');
+    const st = speakState();
+    const playingIdx = caps.findIndex((x) => x && x.id && x.id === st.id);
+    // Voice may already be on a later step (ended handler jumped ahead). Do not rewind.
+    if (playingIdx >= 0 && i >= 0 && playingIdx > i) {
+      const ahead = caps[playingIdx];
+      if (ahead && ahead.t != null && SP.T < ahead.t) SP.T = ahead.t;
+      return;
+    }
+    const already = line && line.id && st.id === line.id && (st.speaking || st.source === 'file');
     if (!already) speak(txt, S.lang, { id: line && line.id });
   } else resumeSpeak();
 }
@@ -745,6 +753,8 @@ setNextLineProvider(() => {
   caps.forEach((c, k) => { if ((c[S.lang] || c.en || '') === curTxt) i = k; });
   const n = caps[i + 1]; if (!n) return null;
   const txt = n[S.lang] || n.en || ''; if (!txt) return null;
+  // Keep the story clock with the voice chain so showCaption does not rewind the clip.
+  if (n.t != null && SP.T < n.t) SP.T = n.t;
   $('caption').textContent = txt;
   $('caption').classList.toggle('hidden', !txt);
   $('caption').classList.toggle('ptdraft', !!(txt && S.lang === 'pt' && n.draftPT !== false));

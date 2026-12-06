@@ -149,11 +149,32 @@ for (const code of ['pt', 'en']) {
 
 
 function noRecovery(s) { return s.pillHidden === true && !s.playCapVisible && !s.playHookVisible; }
+async function settleFree(page) {
+  for (let i = 0; i < 50; i++) {
+    const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion());
+    if (s.startsWith('free|') && s.endsWith('|')) break;
+    await page.waitForTimeout(80);
+  }
+}
 async function gotoWorkshop(page, x, z) {
-  await page.evaluate((r) => __showroom.teleportTo(r), 'workshop');
-  await page.waitForFunction(() => __showroom.S.preset === 'workshop' && __showroom.S.ui === 'free', null, { timeout: 120000 });
-  await page.evaluate(([x, z]) => { Object.assign(__showroom.walk, { x, z, yaw: -1.2, yawT: -1.2, pitch: -0.1, pitchT: -0.1, vx: 0, vz: 0 }); }, [x, z]);
-  await page.waitForTimeout(1200);
+  await page.evaluate(() => { if (__showroom.S.ui === 'story') __showroom.endStory(true); });
+  await settleFree(page);
+  // teleportTo applies after a 380ms fade; if we are already in the workshop the
+  // "preset === workshop" wait returns immediately and the fade would later snap
+  // the camera back to the room preset, wiping the forge/solar pose. Skip the
+  // teleport when we are already there.
+  const already = await page.evaluate(() => __showroom.S.preset === 'workshop' && __showroom.S.mode === 'walk' && __showroom.S.ui === 'free');
+  if (!already) {
+    await page.evaluate((r) => __showroom.teleportTo(r), 'workshop');
+    await page.waitForFunction(() => __showroom.S.preset === 'workshop' && __showroom.S.ui === 'free' && __showroom.S.mode === 'walk', null, { timeout: 120000 });
+    await settleFree(page);
+  }
+  await page.evaluate(([x, z]) => {
+    Object.assign(__showroom.walk, { x, z, yaw: -1.2, yawT: -1.2, pitch: -0.1, pitchT: -0.1, vx: 0, vz: 0 });
+    __showroom.camera.position.x = x; __showroom.camera.position.z = z;
+  }, [x, z]);
+  await page.waitForFunction(([x, z]) => __showroom.S.ui === 'free' && __showroom.S.mode === 'walk' && Math.hypot(__showroom.camera.position.x - x, __showroom.camera.position.z - z) < 0.35, [x, z], { timeout: 20000 });
+  await page.waitForTimeout(600);
 }
 async function fireEnded(page) {
   return page.evaluate(() => {
@@ -167,7 +188,16 @@ async function fireEnded(page) {
 
 async function walkStory(page, storyId, pose, label) {
   await gotoWorkshop(page, pose[0], pose[1]);
-  await page.waitForFunction((id) => { const b = document.getElementById('btnStart'); return b && !b.classList.contains('hidden') && !b.classList.contains('disabled') && b.dataset.id === id; }, storyId, { timeout: 20000 });
+  try {
+    await page.waitForFunction((id) => { const b = document.getElementById('btnStart'); return b && !b.classList.contains('hidden') && !b.classList.contains('disabled') && b.dataset.id === id; }, storyId, { timeout: 20000 });
+  } catch (err) {
+    const dump = await page.evaluate(() => {
+      const b = document.getElementById('btnStart');
+      const c = __showroom.camera.position, w = __showroom.walk;
+      return { ui: __showroom.S.ui, mode: __showroom.S.mode, preset: __showroom.S.preset, cam: [c.x, c.y, c.z], walk: [w.x, w.z], btn: b && { id: b.dataset.id, hidden: b.classList.contains('hidden'), disabled: b.classList.contains('disabled'), text: b.textContent } };
+    });
+    throw new Error(String(label) + ' btnStart wait failed: ' + JSON.stringify(dump) + ' :: ' + err.message);
+  }
   await page.click('#btnStart');
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
   const ids = await page.evaluate((id) => {
