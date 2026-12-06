@@ -10,7 +10,7 @@ export const PHONE = '+351 939 082 393';
 export const EMAIL = 'info@echoofcoherence.world';
 export const AREA = { en: 'Beira Interior, Aldeia de João Pires, Penamacor', pt: 'Beira Interior, Aldeia de João Pires, Penamacor' };
 export const NIF = '304071374';
-export const APP_VERSION = '0.8.5';
+export const APP_VERSION = '0.8.6';
 // Magic-carpet cruise (m/s). v0.6.6 is ~18% faster than the previous 2.35, still one eased motion.
 export const CARPET_CRUISE = 2.35 * 1.18;
 // Door openings sit just under the storey soffit so they read as walk-through portals, not windows.
