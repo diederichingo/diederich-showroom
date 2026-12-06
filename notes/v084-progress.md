@@ -71,3 +71,4 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - Card short + full panel in js/content.js: exact approved EN; natural PT-PT (PT-DRAFT). Voice room-abundia-intro matches the short. No Tom override mp3 existed (tom/.../room-abundia-intro.mp3 absent); interim EN+PT regenerated (~17.7 s / ~16.9 s). Manifest patched for that id only (162 lines unchanged).
 - Panel: skip empty section headings; #panel/#panelWrap touch-action:pan-y so the longer panel scrolls on phone (body had touch-action:none).
 - text/en.html + text/index.html rebuilt via tools/build-text.mjs.
+- abundia-check d 8/8; p panel FITS the 412x860 viewport (full text visible, no scroll needed). overflow/pan-y still in place if a shorter phone needs it. Shots in screens/v086.
