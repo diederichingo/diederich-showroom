@@ -48,3 +48,4 @@ NEXT: rerun the three red tests one at a time, then commit baselines, push, live
 - Starting forge-check, then regress-d, then voice-unlock, one at a time.
 - forge-check rerun alone: 11/11 GREEN (15:36 Europe/Lisbon). Starting regress-d.
 - regress-d rerun failed at days teleport wait (ui/preset not free in 60s after journey finale). Hardened: exit zoom/story/rh before teleport. Rerun. (16:00 Europe/Lisbon)
+- regress-d rerun2: 23/23 GREEN (16:05 Europe/Lisbon). Draw calls d: reception 690 hall 433 nursery 697 abundia 268 work 99 rental 442 workshop 497 websites 130 days 253 (all ≤ 737). Baselines written: tools/baseline/regress-v085-desktop.json, regress-v085-phone.json, text-v085.json. Starting voice-unlock (25 s pill wait).
