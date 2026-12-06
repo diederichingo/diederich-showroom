@@ -9,7 +9,7 @@ import { makeComposer } from './look.js?v=0.8.3';
 import { installLOD } from './perf.js?v=0.8.3';
 import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.8.3';
 import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.8.3';
-import { createDaysStory, createWorkshopStory, createWorkStory } from './stories4.js?v=0.8.3';
+import { createDaysStory, createWorkStory } from './stories4.js?v=0.8.3';
 import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.8.3';
 import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.8.3';
 import { createDaysCards } from './days-cards.js?v=0.8.3';
@@ -660,11 +660,11 @@ function placeStory(id, make) {
 }
 // v0.7.8: the house-process hall story = the Roundhouse project building itself (js/rooms/roundhouse-build.js); captions + voice ids in data/rooms/hall.json
 const story = W.rhHall; story.caps = (DATA_ROOMS.find((r) => r.id === 'hall') || {}).story || [];
-const STORIES = { hall: story, design: story, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), workshop: placeStory('workshop', () => createWorkshopStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
+const STORIES = { hall: story, design: story, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
 // v0.8.0: the welded solar frame builds itself (js/rooms/solar-frame.js); captions + voice ids in data/rooms/workshop.json "solarStory"
 W.solar.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).solarStory || []; STORIES.solar = W.solar;
 // v0.8.2: the traditional forge (js/rooms/forge.js): a bar heats, is hammered on the anvil and becomes a sprocket; captions + voice ids in "forgeStory"
-W.forge.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).forgeStory || []; STORIES.forge = W.forge;
+W.forge.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).forgeStory || []; STORIES.forge = W.forge; STORIES.workshop = W.forge;   // v0.8.4
 const curS = () => STORIES[SP.cur] || story;
 const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };
@@ -769,12 +769,13 @@ const nearSolar = () => camera.position.x > 9.4 && camera.position.x < 15.0 && c
 function startBtn() {
   const b = $('btnStart'), u = U(); const z = S.mode === 'walk' && S.ui === 'free' ? zoneAt(camera.position.x, camera.position.z) : null;
   let id = z && STORY_ITEMS.includes(z.id) ? z.id : null;
-  if (id === 'workshop' && nearForge()) id = 'forge';   // v0.8.2: at the hearth the button starts the forge story
-  else if (id === 'workshop' && nearSolar()) id = 'solar';   // v0.8.0: beside the welded frame the button starts ITS story
+  // v0.8.4: in the metalwork room the floating button runs the forge story (camera starts at the fire), except beside the solar frame
+  if (id === 'workshop') id = nearSolar() && !nearForge() ? 'solar' : 'forge';
   b.classList.toggle('hidden', !id); if (id) { const ok = !!STORIES[id]; b.textContent = ok ? '▶  ' + u.start : u.soon; b.classList.toggle('disabled', !ok); b.dataset.id = id; }
   const d = $('btnRhDetails'); if (d) { const show = !!(z && z.id === 'hall'); d.classList.toggle('hidden', !show); if (show) d.textContent = u.rhDetails; }
 }
 function startStory(id) {
+  if (id === 'workshop') id = 'forge';   // v0.8.4: the workshop card / button = the forge story (the old table-top demo is retired)
   if (!STORIES[id] || (S.ui !== 'free' && S.ui !== 'zoom')) return;
   stopHook();
   armSpeak();

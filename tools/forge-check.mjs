@@ -1,7 +1,7 @@
-// v0.8.2 traditional forge: checks + screenshots. node tools/forge-check.mjs [phone]   (SHOTS dir, default screens/v082)
+// v0.8.2/v0.8.4 smithing forge: checks + screenshots. node tools/forge-check.mjs [phone]   (SHOTS dir, default screens/v084)
 import { launch, bootShowroom, teleport } from './pw.mjs';
 import fs from 'fs';
-const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v082';
+const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v084';
 fs.mkdirSync(dir, { recursive: true });
 const fail = [], pass = [];
 const check = (n, c, e = '') => { (c ? pass : fail).push(n); console.log(c ? 'PASS' : 'FAIL', n, e); };
@@ -16,6 +16,21 @@ const info = await page.evaluate(() => { const f = __showroom.W.forge, names = [
   return { names, caps: (f.caps || []).length, dur: f.dur, hasHood: names.includes('forge-hood'), coals: f.parts.coals.count, flames: f.parts.flames.count, oldPillar: false }; });
 check('forge hearth parts built (hood, coals, flames, embers, story root)', ['forge-hood', 'forge-coals', 'forge-flames', 'forge-embers', 'forge-story'].every((n) => info.names.includes(n)), info.names.join(','));
 check('7 captions with voice ids for the forge story', info.caps === 7);
+// v0.8.4 Tom's phone flow: Workshop preset, then the FLOATING Start button -> forge story, camera starts at the fire
+{
+  await page.waitForFunction(() => { const bb = document.getElementById('btnStart'); return !bb.classList.contains('hidden'); }, null, { timeout: 8000 }).catch(() => {});
+  const b0 = await page.evaluate(() => { const bb = document.getElementById('btnStart'); return { hidden: bb.classList.contains('hidden'), id: bb.dataset.id, x: __showroom.camera.position.x, z: __showroom.camera.position.z }; });
+  check('Workshop preset: floating Start button = forge story', !b0.hidden && b0.id === 'forge', JSON.stringify(b0));
+  await page.click('#btnStart');
+  await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
+  const st0 = await page.evaluate(() => { const s = __showroom; const P = s.W.forge.path(1.0); return { cur: s.SP.cur, lookX: +P.look.x.toFixed(2), lookY: +P.look.y.toFixed(2) }; });
+  check('floating Start runs the forge story and the camera starts at the fire', st0.cur === 'forge' && st0.lookX > 19.5 && st0.lookY < 1.1, JSON.stringify(st0));
+  const teeth = await page.evaluate(() => __showroom.W.forge.parts.spr.userData.teeth);
+  check('sprocket has 16-24 teeth', teeth >= 16 && teeth <= 24, String(teeth));
+  await page.evaluate(() => __showroom.endStory(true));
+  await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 20000 });
+  await page.waitForTimeout(600);
+}
 // walking: at the hearth the start button must offer the forge story
 await pose(16.6, -17.5, -Math.PI / 2, -0.12);
 await page.waitForFunction(() => __showroom.camera.position.x > 16.3, null, { timeout: 20000 }).catch(() => {});
@@ -41,6 +56,14 @@ for (const [t, name] of frames) {
 }
 const s6 = await page.evaluate(() => { const p = __showroom.W.forge.parts; return { bar: p.bar.visible, spr: p.spr.visible }; });
 check('story ends with a sprocket (the bar is gone, the toothed disc exists)', s6.spr === true && s6.bar === false, JSON.stringify(s6));
+{ // close-up: the sprocket fills a good part of the frame and has cooled to dark steel
+  await page.evaluate((t) => { __showroom.SP.T = t; }, tm.dur - 2.0);
+  await page.waitForTimeout(1500);
+  const cu = await page.evaluate(() => { const s = __showroom, sp = s.W.forge.parts.spr, cam = s.camera; const bb = new s.camera.position.constructor(); sp.getWorldPosition(bb); const d = cam.position.distanceTo(bb); const ang = 2 * Math.atan(0.135 / d) * 180 / Math.PI; const Q = s.W.forge.path(s.SP.T); return { T: +s.SP.T.toFixed(2), dur: +s.W.forge.dur.toFixed(2), cam: [cam.position.x, cam.position.y, cam.position.z].map((v) => +v.toFixed(2)), q: [Q.pos.x, Q.pos.y, Q.pos.z].map((v) => +v.toFixed(2)), sp: [bb.x, bb.y, bb.z].map((v) => +v.toFixed(2)), d: +d.toFixed(2), fracH: +(ang / cam.fov).toFixed(2), em: +sp.material.emissive.r.toFixed(2), col: +sp.material.color.r.toFixed(2) }; });
+  check('final close-up: sprocket spans > 30% of the view height', cu.fracH > 0.3, JSON.stringify(cu));
+  check('final sprocket has cooled to dark steel (no glow)', cu.em < 0.05 && cu.col < 0.45, JSON.stringify(cu));
+  await shot('forge-8-sprocket-closeup');
+}
 await page.evaluate(() => { const s = __showroom; s.SP.T = s.W.forge.dur - 0.01; });
 await page.waitForTimeout(800);
 await page.evaluate(() => { __showroom.SP.paused = false; });
