@@ -621,7 +621,10 @@ export function buildWorld(renderer) {
     const bush = (x, z, r = 0.5) => { d.position.set(x, r * 0.55, z); d.scale.set(r, r * 0.7, r); d.rotation.set(rnd() * 3, rnd() * 3, 0); d.updateMatrix(); shrub.setMatrixAt(ns, d.matrix); col.set(greens[ns % 5]).multiplyScalar(0.55 + rnd() * 0.35); shrub.setColorAt(ns++, col); };
     [[-26, 8], [-15, 16.5], [15, 16.5], [26, 8], [-30, -12], [-30, -30], [52, -10], [40, -50], [-14, -48], [14, -48], [-38, -2], [34, 2], [5.5, -36.5], [-31, 20], [31, 20], [-27, 34], [27, 34], [-44, -20], [56, -30], [0, -52], [-24, -52], [26, -55], [-50, 10], [50, 12], [-8, 44], [8, 44], [-38, 40], [40, 42]].forEach(([x, z], i) => tree(x, z, 1.0 + (i % 4) * 0.22));
     for (let i = 0; i < 6; i++) { bush(-9 + i * 1.1, 13.2 + (i % 2) * 0.2, 0.45 + (i % 3) * 0.12); bush(3.6 + i * 1.1, 13.2 + (i % 2) * 0.2, 0.45 + (i % 3) * 0.12); } for (let i = 0; i < 6; i++) { bush(-20.5 + i * 1.7, 0.6 + (i % 2) * 0.3, 0.5); bush(12 + i * 1.7, 0.6 + (i % 2) * 0.3, 0.5); }
-    for (let i = 0; i < 18; i++) { bush(-8.2 + (i % 2) * 0.5, -12 - i * 1.3, 0.4); bush(8.2 - (i % 2) * 0.5, -12 - i * 1.3, 0.4); }
+    // v0.8.2: the hedge/bed rows along the courtyard walls keep clear of the side doors (rentalCourt, shopCourt, yardCourt)
+    const DOORZ = { '-1': [[-35.5, -31.5]], '1': [[-20.5, -16.5], [-35.0, -31.0]] };
+    const inDoor = (sx, z) => DOORZ[sx].some(([a, b]) => z > a && z < b);
+    for (let i = 0; i < 18; i++) { const z = -12 - i * 1.3; if (!inDoor(-1, z)) bush(-8.2 + (i % 2) * 0.5, z, 0.4); if (!inDoor(1, z)) bush(8.2 - (i % 2) * 0.5, z, 0.4); }
     for (let i = 0; i < 20; i++) bush(22 + i * 1.2, -41.3 + (i % 2) * 0.3, 0.55);
     // v0.6.1 courtyard planting beds beside the pool (ground cover is painted by the ground shader), pale stone edging
     { const freeE = (z) => z > -27.2 && z < -21.8;
@@ -631,7 +634,7 @@ export function buildWorld(renderer) {
     for (let i = 0; i < 10; i++) bush(3.1 + (i % 2) * 0.6, -34.8 + i * 0.1, 0.0001);
     trunk.count = nt; crown.count = nc; shrub.count = ns; ext.add(trunk, crown, shrub); trunk.userData.noMirror = crown.userData.noMirror = true;
     // planted strips (rectangular beds) around the base & along the arch
-    [[-16.5, 0.8, 9.5, 1.4], [16.5, 0.8, 9.5, 1.4], [-6.3, 13.2, 6.5, 1.0], [6.3, 13.2, 6.5, 1.0], [-8.2, -24, 0.9, 25], [8.2, -24, 0.9, 25]].forEach(([x, z, w, d2]) => { bbox(x - w / 2, 0, z - d2 / 2, x + w / 2, 0.12, z + d2 / 2, M.soil, ext); colBox(x, z, w, d2); });
+    [[-16.5, 0.8, 9.5, 1.4], [16.5, 0.8, 9.5, 1.4], [-6.3, 13.2, 6.5, 1.0], [6.3, 13.2, 6.5, 1.0], [-8.2, -21.5, 0.9, 20], [-8.2, -36.0, 0.9, 1], [8.2, -14.0, 0.9, 5], [8.2, -25.75, 0.9, 10.5], [8.2, -35.75, 0.9, 1.5]].forEach(([x, z, w, d2]) => { bbox(x - w / 2, 0, z - d2 / 2, x + w / 2, 0.12, z + d2 / 2, M.soil, ext); colBox(x, z, w, d2); });
   }
 
   // ---------- v0.3 CAR PARK in front of the entrance (south): bays, a few cars, lamps, totem sign ----------
@@ -927,8 +930,8 @@ export function buildWorld(renderer) {
   warmPt(6, 3.2, -28, 10, 12); warmPt(14, 3.7, -19, 12, 15); warmPt(12.5, 3.2, -4.5, 10, 12);
   // office wing had no lamp of its own: three soft warm lights over the art wall (from the yard's four, which become two)
   [-8, -20.5, -33].forEach((z) => { const l = warmPt(-16.2, 3.5, z, 7.5, 12); l.color.set(0xffc58a); });
-  [[23.5, -31], [38, -37.5]].forEach(([x, z]) => { const l = warmPt(x, 4.3, z, 22, 22); l.color.set(0xffd9a0); });
-  [[22.5, -31], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); rb(x - 0.28, 4.0, z - 0.28, x + 0.28, 4.1, z + 0.28, M.lampShade, 0.03); bbox(x - 0.24, 3.985, z - 0.24, x + 0.24, 4.0, z + 0.24, M.light); poolAt(x, z, 7, 7); blobAt(x, z, 0.5, 0.5); });
+  [[23.5, -27], [38, -37.5]].forEach(([x, z]) => { const l = warmPt(x, 4.3, z, 22, 22); l.color.set(0xffd9a0); });
+  [[22.5, -26.5], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); rb(x - 0.28, 4.0, z - 0.28, x + 0.28, 4.1, z + 0.28, M.lampShade, 0.03); bbox(x - 0.24, 3.985, z - 0.24, x + 0.24, 4.0, z + 0.24, M.light); poolAt(x, z, 7, 7); blobAt(x, z, 0.5, 0.5); });
   {
     const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
     // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant
