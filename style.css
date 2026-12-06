@@ -404,3 +404,8 @@ body.story #playHook,body.cards #playHook,body.panel #playHook,body.daysSiteOpen
 body.landing #tapHear{display:none!important}
 .lhint{margin-top:10px;font-size:13px;opacity:.9}
 #settings #setSpeak{text-align:center}
+
+/* v0.8.4 full screen button + iPhone home-screen hint */
+#btnFull{font-weight:700}
+#btnFull[hidden]{display:none!important}
+.iosHint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + var(--safe-b));z-index:30;display:flex;gap:10px;align-items:center;max-width:min(90vw,420px);background:rgba(47,50,54,.94);color:#fff;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.35}
