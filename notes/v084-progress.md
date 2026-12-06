@@ -65,3 +65,9 @@ Draw calls (budget phone ≤333 / desktop ≤737):
 
 NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platform-check, house-screen glance.
 - PUSHED 7beed20..99a2b20 (tip 99a2b20) at 16:04 Europe/Lisbon. Live still 0.8.4 until Pages deploys. Starting tools/livecheck.sh 0.8.5 v085.
+
+## v0.8.6 — Abundia text (Tom approved)
+- Pushed leftover notes commit 111c59e (was 1 ahead of live 0.8.5).
+- Card short + full panel in js/content.js: exact approved EN; natural PT-PT (PT-DRAFT). Voice room-abundia-intro matches the short. No Tom override mp3 existed (tom/.../room-abundia-intro.mp3 absent); interim EN+PT regenerated (~17.7 s / ~16.9 s). Manifest patched for that id only (162 lines unchanged).
+- Panel: skip empty section headings; #panel/#panelWrap touch-action:pan-y so the longer panel scrolls on phone (body had touch-action:none).
+- text/en.html + text/index.html rebuilt via tools/build-text.mjs.

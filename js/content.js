@@ -123,15 +123,32 @@ export const ITEMS = {
   },
   abundia: {
     title: L('Abundia — community corner', 'Abundia — o canto da comunidade'),
-    short: L(`Abundia is my contribution to the community: a map for sharing what the land gives. Abundance and *dia* — a day full of abundance that we create together, every day.`,
-      `A Abundia é a minha contribuição para a comunidade: um mapa para partilhar o que a terra dá. Abundance e *dia* — um dia cheio de abundância que criamos juntos, todos os dias.`),
+    // v0.8.6: Tom-approved EN; PT is PT-DRAFT
+    short: L(`Abundia brings community life together in one app. We share what the land gives, but also safety, knowledge and news. Abundance doesn't come from doing everything alone on our land. It comes from sharing what we do, every day.`,
+      `A Abundia reúne a vida da comunidade numa só aplicação. Partilhamos o que a terra dá, mas também a segurança, o conhecimento e as notícias. A abundância não vem de fazermos tudo sozinhos na nossa terra. Vem de partilharmos o que fazemos, todos os dias.`),
     sections: [
-      { k: 'what', h: L('What it is', 'O que é'), b: P(`Abundia is a community foraging and sharing map you can use on a phone. The name joins *abundance* and the Portuguese word *dia*, a day. In my words: it is a day full of abundance, and this is what together we make happen, and together we can create this abundance every day. It is not a shop, and it is not Aperto. Aperto is for verified paid trades. Abundia is for neighbours who want to share.`,
-        `A Abundia é um mapa comunitário de partilha e de descoberta de plantas, que se usa no telemóvel. O nome junta *abundance* e a palavra portuguesa *dia*. Nas minhas palavras: é um dia cheio de abundância, e é isto que juntos fazemos acontecer, e juntos podemos criar esta abundância todos os dias. Não é uma loja, e não é o Aperto. O Aperto é para ofícios pagos e verificados. A Abundia é para vizinhos que queiram partilhar.`) },
-      { k: 'can', h: L('What you can do', 'O que se pode fazer'), b: UL([`Mark a wild find, and share it or keep it private.`, `Share or trade garden and homestead produce, and write to the other person inside the app.`, `Learn plants with care: take only what you need, leave plenty for the plants, the animals and the next person, and do not eat a plant if you are not sure of it.`],
-        [`Marcar um achado silvestre, e partilhá-lo ou mantê-lo privado.`, `Partilhar ou trocar produtos da horta e da quinta, e escrever à outra pessoa dentro da aplicação.`, `Aprender plantas com cuidado: levar só o que se precisa, deixar bastante para as plantas, os animais e a pessoa seguinte, e não comer uma planta de que não se tenha a certeza.`]) },
-      { k: 'journey', h: L('The journey', 'A jornada'), b: P(`This map sits inside a longer journey, 365 Days to Freedom and Abundance, which has its own room in the workshop wing. Some pieces of Abundia are still ahead. I will not pretend they are already here.`,
-        `Este mapa faz parte de um caminho mais longo, 365 Days to Freedom and Abundance, que tem a sua própria sala na ala da oficina. Algumas partes da Abundia ainda vêm a caminho. Não vou fingir que já estão aqui.`) },
+      { k: 'what', b: {
+        en: [
+          `Abundia is more than a sharing map. It brings every part of community life together:`,
+          { ul: [
+            `Sharing: food, plants, seeds, tools and help between neighbours.`,
+            `Safety: a help button, so the community can respond when someone needs it.`,
+            `Knowledge: a library of plants, explained for health, crafts and food.`,
+            `News: a board for what's happening in the wider community.`,
+          ] },
+          `Freedom and abundance don't come from each of us doing everything alone. They come when we share what we do and give our abundance to each other. Abundance + dia: a day full of abundance, every day.`,
+        ],
+        pt: [
+          `A Abundia é mais do que um mapa de partilha. Reúne todas as partes da vida da comunidade:`,
+          { ul: [
+            `Partilha: comida, plantas, sementes, ferramentas e ajuda entre vizinhos.`,
+            `Segurança: um botão de ajuda, para a comunidade poder responder quando alguém precisa.`,
+            `Conhecimento: uma biblioteca de plantas, explicadas para a saúde, os ofícios e a alimentação.`,
+            `Notícias: um quadro do que se passa na comunidade mais alargada.`,
+          ] },
+          `A liberdade e a abundância não vêm de cada um de nós fazer tudo sozinho. Vêm quando partilhamos o que fazemos e damos a nossa abundância uns aos outros. Abundance + dia: um dia cheio de abundância, todos os dias.`,
+        ],
+      } },
     ], visuals: ['mapPic'],
   },
   days: {

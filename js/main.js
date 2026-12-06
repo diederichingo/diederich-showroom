@@ -489,7 +489,7 @@ function renderPanel() {
   $('panel').classList.remove('daysPanel');
   const it = ITEMS[S.panel]; if (!it) return;
   const bb = isPlant(S.panel) ? `<p class="latin">${esc(it.plant.latin)}</p><button class="primary basketAdd" data-id="${S.panel}">${basketLabel(S.panel)}</button>` : '';
-  body.innerHTML = `<h2>${t(it.title)}</h2>${bb}${visualsHTML(it.visuals)}` + it.sections.map((s) => `<h3>${t(s.h)}</h3>${blocksHTML(s.b[L] ?? s.b.en)}`).join('') + (bb ? `<div style="margin-top:18px">${bb.replace(/<p.*?<\/p>/, '')}</div>` : '');
+  body.innerHTML = `<h2>${t(it.title)}</h2>${bb}${visualsHTML(it.visuals)}` + it.sections.map((s) => (s.h ? `<h3>${t(s.h)}</h3>` : '') + blocksHTML(s.b[L] ?? s.b.en)).join('') + (bb ? `<div style="margin-top:18px">${bb.replace(/<p.*?<\/p>/, '')}</div>` : '');
   $('panelClose').textContent = '✕  ' + (UI[L] ?? UI.en).close; $('panel').scrollTop = 0;
 }
 function openPanel(kind) { S.panel = kind; renderPanel(); $('panelWrap').classList.remove('hidden'); setUI('panel'); hideHelp(); }

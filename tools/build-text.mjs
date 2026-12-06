@@ -11,7 +11,7 @@ const T = (v, L) => (v == null ? '' : typeof v === 'string' ? v : v[L] ?? v.en ?
 const blocks = (bs) => (bs || []).map((b) => typeof b === 'string' ? `<p>${md(b)}</p>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${md(x)}</li>`).join('')}</ul>` : b.ol ? `<ol>${b.ol.map((x) => `<li>${md(x)}</li>`).join('')}</ol>` : b.h ? `<h4>${md(b.h)}</h4>`
   : b.table ? `<table><thead><tr>${b.table.head.map((c) => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '').join('\n');
 const item = (id, L, lvl = 3) => { const it = ITEMS[id]; if (!it) return ''; const secs = (it.sections || []).filter((s) => s.k !== 'contact' && s.k !== 'text');
-  return `<section id="${id}"><h${lvl}>${md(T(it.title, L))}</h${lvl}>\n<p class="lead">${md(T(it.short, L))}</p>\n${secs.map((s) => `<h4>${md(T(s.h, L))}</h4>\n${blocks(s.b && (s.b[L] || s.b.en))}`).join('\n')}</section>`; };
+  return `<section id="${id}"><h${lvl}>${md(T(it.title, L))}</h${lvl}>\n<p class="lead">${md(T(it.short, L))}</p>\n${secs.map((s) => (T(s.h, L) ? `<h4>${md(T(s.h, L))}</h4>\n` : '') + blocks(s.b && (s.b[L] || s.b.en))).join('\n')}</section>`; };
 const PARTS = [
   { h: { en: 'Welcome', pt: 'Bem-vindos' }, ids: ['reception', 'info'] },
   { h: { en: 'West wing · the house-process hall', pt: 'Ala oeste · a sala do processo da casa' }, ids: ['hall', 'idea', 'measure', 'roundhouse', 'planning', 'design', 'animation', 'built'] },
