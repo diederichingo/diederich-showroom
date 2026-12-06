@@ -29,7 +29,7 @@ export function speakHook(id, lang, opts = {}) {
   if (!id) return false;
   const text = hookText(id, lang);
   if (!text) return false;
-  if (isMuted()) { rememberLine(text, lang, { id, hook: true }); return false; }   // v0.7.9.3: ▶ can still play it
+  if (isMuted()) { rememberLine(text, lang, { id, hook: true }); return false; }
   lastId = id;
   lastAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
   const my = ++chainToken;
@@ -60,7 +60,7 @@ export function speakHookQueue(ids, lang) {
       hook: true,
       onend: () => {
         if (chainToken !== my) return;
-        if (i + 1 < list.length) setTimeout(() => { if (chainToken === my) run(i + 1); }, 320);
+        if (i + 1 < list.length) run(i + 1);   // v0.8.3: next clip in the ended handler, same element, no timer
         else lastId = null;
       },
     });

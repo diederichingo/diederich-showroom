@@ -36,7 +36,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   const root = document.createElement('div'); root.id = 'daysCards'; root.className = 'hidden'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-  root.innerHTML = `<div class="dcDim"></div><div class="dcCapRow"><div class="dcCap" aria-live="polite"></div><button class="dcPlayLine playLine" type="button"></button></div><div class="dcStage"></div>
+  root.innerHTML = `<div class="dcDim"></div><div class="dcCapRow"><div class="dcCap" aria-live="polite"></div><button class="dcPlayLine playLine hidden" type="button" hidden></button></div><div class="dcStage"></div>
     <button class="dcArrow dcPrev" type="button">‹</button><button class="dcArrow dcNext" type="button">›</button>
     <div class="dcBar"><button class="dcSpeak pill" type="button"></button><button class="dcPlay pill" type="button"></button><div class="dcDots"></div><button class="dcClose pill" type="button"></button></div><div class="dcHint"></div>`;
   document.body.appendChild(root);
@@ -129,7 +129,7 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
   function speakCard() {
     const txt = narrText();
     clearTimeout(st.timer); st.timer = 0;   // drop any leftover fallback so a long Tom file is not cut short
-    const started = speak(txt, lang(), { id: (cardLine() || {}).id, onend: () => { if (st.auto && st.open) setTimeout(() => { if (st.auto && st.open) { if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); } }, 700); } });
+    const started = speak(txt, lang(), { id: (cardLine() || {}).id, onend: () => { if (st.auto && st.open) { if (st.cur >= st.cards.length - 1) { stopAuto(); return; } go(st.cur + 1, false); } } });
     if (st.auto && !started) scheduleAuto();
   }
   const cardW = () => Math.round(Math.min(innerWidth * 0.8, 380, (innerHeight - 190) * 0.78));
