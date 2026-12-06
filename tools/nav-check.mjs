@@ -13,7 +13,7 @@ const page = await ctx.newPage();
 const logs = [];
 page.on('console', (m) => { if (['error'].includes(m.type())) { const t = m.text(); if (!/favicon|404/i.test(t)) logs.push(t); } });
 page.on('pageerror', (e) => logs.push('PAGEERR ' + e.message));
-await page.addInitScript(() => { window.__greetSeen = false; new MutationObserver(() => { const g = document.getElementById('greet'); if (g && !g.classList.contains('hidden') && g.textContent) window.__greetSeen = true; }).observe(document, { subtree: true, attributes: true, childList: true }); });
+await ctx.addInitScript(() => { window.__greetSeen = false; new MutationObserver(() => { const g = document.getElementById('greet'); if (g && !g.classList.contains('hidden') && g.textContent) window.__greetSeen = true; }).observe(document, { subtree: true, attributes: true, childList: true }); });
 const shot = (n) => page.screenshot({ path: `${dir}/${n}-${tag}.png`, timeout: 60000, animations: 'disabled' });
 const ev = (f, a) => page.evaluate(f, a);
 
@@ -119,7 +119,8 @@ check('PT: Painel de informação / Voltar ao painel', /Painel de informação/.
 await page2.click('#bdList .bdItem[data-k="reception"]');
 await page2.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 15000 }).catch(() => {});
 await page2.waitForTimeout(900);
-const g2 = await page2.evaluate(() => ({ greet: document.getElementById('greet').textContent, vis: !document.getElementById('greet').classList.contains('hidden'), id: __showroom.speakState().id }));
+await page2.waitForFunction(() => window.__greetSeen, null, { timeout: 8000 }).catch(() => {});
+const g2 = await page2.evaluate(() => ({ greet: document.getElementById('greet').textContent, vis: window.__greetSeen, id: __showroom.speakState().id }));
 check('PT: "Bem-vindo ao Aperto Plaza" greeting', g2.vis && /Bem-vindo ao Aperto Plaza/.test(g2.greet), JSON.stringify(g2));
 
 check('no page errors', !logs.some((l) => /PAGEERR/.test(l)) && !logs2.some((l) => /PAGEERR/.test(l)), logs.concat(logs2).filter((l) => /PAGEERR/.test(l)).join('|'));
