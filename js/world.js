@@ -11,6 +11,7 @@ import { buildDaysRoom } from './days-room.js?v=0.8.4';
 import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.8.4';
 import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.8.4';
 import { createForge } from './rooms/forge.js?v=0.8.4';
+import { createHouseScreen } from './rooms/house-screen.js?v=0.8.4';
 import { batchStatic } from './perf.js?v=0.8.4';
 import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.8.4';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
@@ -550,7 +551,7 @@ export function buildWorld(renderer) {
   // outer shell: solid west wall with a high glass band, glass fronts and courtyard sides
   wall('z', -21, -36, -5, { h: HW, ext: '-x', exMat: M.white, inMat: M.plasterW, gaps: [gl(-36, -5, 2.9, HW, 3)] });
   wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)], glassPush: -0.06 });
-  wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 2.9, HW, 3)] });
+  wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 0, HW, 3)] });   // v0.8.5: full glass, the screen stands in front
   wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, DOOR_H_WING), gl(-32.5, -10, 0, HW, 2.0)] });
   if (false) roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, DOOR_H_WING), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
   { const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]); ribbonSkipDoors(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
@@ -996,6 +997,8 @@ export function buildWorld(renderer) {
   }
   // v0.7.9.1: architectural model display on the empty table by The idea board (look only)
   createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
+  // v0.8.5 (AP-15): the blank end panel of the House process room is now a raised screen with the Roundhouse project turning on it
+  const houseScreen = createHouseScreen({ scene, M, colBox, center: [-15.25, -37.35], w: 3.6, bottom: 0.9, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600 });
   // v0.8.0 welded solar frame exhibit in the workshop (west side): frame + story, anvil on a stump, warm LED lines on the brick, floor pool
   const solar = createSolarExhibit(null, { scene, M, pick, colBox, blobAt });
   createAnvilOnStump({ scene, box, cyl, M, colBox, blobAt, pick }, 10.1, -13.45);
@@ -1022,5 +1025,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }
