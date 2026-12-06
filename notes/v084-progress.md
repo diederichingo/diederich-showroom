@@ -79,3 +79,4 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 ## v0.8.7 — start menu + info board + back button + joystick curve + receptionist greeting (started 22:47)
 - v0.8.7 nav-check desktop 57/59, phone 57/59 on first full runs; only the speed-curve checks (timing under slow headless frames) failed; made the test wait for steady state. Board tour chip moved inline (no overlap). startBtn() now refreshes right after a board jump.
 - nav-check desktop 59/59 GREEN (23:27 Europe/Lisbon). Phone 59/59 GREEN (23:41 Europe/Lisbon). Start menu, board (12 dest), post tap, jumps, back button, journey interrupt, joystick/keyboard curve + Shift, EN+PT greeting all pass. Starting regress-d.
+- regress-d 23/23 GREEN (23:46 Europe/Lisbon). Draw calls d: reception 690 hall 433 nursery 697 abundia 268 work 98 rental 443 workshop 498 websites 130 days 253 (all ≤737). Starting regress-p.
