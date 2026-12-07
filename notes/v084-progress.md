@@ -93,3 +93,14 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - WIP commits 142e0f8, be04bf3, + board raise: room, door, signs (hanging sign in the hall + large name on the room side of the partition), platform wall moved to the room's west wall, new platform story (8 narrated steps, two chapters) + 16 interim voices, idle stage (handshake + finished job + title page) while nobody runs it, phones: narrower stage + Start button lifted above the "Back to info board" pill (it overlapped since v0.8.7).
 - platform-check rewritten for the new room/story (no digits/€ in Platform texts, no € or hourly rate anywhere, captions in order, camera inside the room, chapter-two props, PT caption, skip returns to walking).
 - Suite started (scratch/v088/run-suite.sh, one test at a time, logs scratch/v088/logs/), shots -> doors -> door-props -> platform d/p -> tour d/p -> nav d/p -> regress d/p -> voice-unlock.
+- Fixes (do not push): the Platform idle() call was chained as `else if (F)` in the frame loop, which froze flying and walking. That caused the tour roam failure (ui stayed 'flying'), the nav-check 90s timeout after the language pick, and platform-check zoom/story/endStory crashes. Idle is now a separate statement; endStory also guards a missing saved pose. Info-board 'Roundhouse project · 3D' pose was still z=-34.2 (now inside the Platform room), so it offered Start the process; moved to the east walkway of the smaller hall, facing the house screen and the model (-11.2, -18.4, yaw 0.55).
+- Tests (Europe/Lisbon, local, branch v088-platform; live still 0.8.7, not pushed):
+  - doors-check 72/72 GREEN (11:01)
+  - door-props-audit 0 props too close (11:01)
+  - platform-check d 40/40 GREEN (11:36) and p 40/40 GREEN (11:37) after the frame-loop + test text fixes
+  - tour-check d 17/17 GREEN (11:39) and p 17/17 GREEN (11:14); roam now moves in ui 'free'
+  - nav-check d 62/62 GREEN (11:43) and p 62/62 GREEN (11:46), including Roundhouse = hall tour and Platform = its own story
+  - regress-d 33/34: only fail is nursery 711 vs v0.8.7 baseline worst 697; still under the 737 budget. Calls d: reception 685 hall 456 nursery 711 abundia 264 work 98 rental 443 workshop 498 websites 125 platform 115 days 253.
+  - regress-p 34/34 GREEN (11:27). Calls p: reception 321 hall 127 nursery 236 abundia 178 work 61 rental 251 workshop 327 websites 72 platform 94 days 178 (all ≤333).
+  - voice-unlock 88/88 GREEN (11:33)
+- Phone screenshots (looked at): screens/v088/01-info-board.png (02 is the same frame), 03-platform-room-arrival.png, 04-platform-door-from-hall.png (hanging sign + open door), 05-platform-room-inside.png, 06–10 story steps, 11-compare-cheap-help.png, 12-compare-real-craftsman.png, 13-story-8-everyone.png, 14-PT-*, 15–16 smaller roundhouse room, 17-roundhouse-board-destination.png. Footer still v0.8.7 · draft (no bump). Stopped; did not push.
