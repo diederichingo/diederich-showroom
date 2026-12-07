@@ -89,3 +89,4 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 
 ## v0.8.8 — Aperto Platform room + story (branch v088-platform, NOT live; Tom reviews phone shots first)
 - Pushed leftover notes c7e0e23 to main (notes only). Branched v088-platform.
+- Plan: partition wall at z=-27 across the office (west) wing; hall becomes z -3..-27 (12 x 24 m = 288 m², was 12 x 35 = 420 m²), new room 'platform' z -27..-38 (12 x 11 = 132 m², ~31%). Sliding door 'platformHall' (x -11.9..-10.1) on the east walkway + hanging APERTO PLATFORM sign; the existing courtyard door (rentalCourt, x=-9 z -34.5..-32.5) now opens into the Platform room. House screen moves to the hall side of the partition; built panels onto the partition / west wall; 3D-model screen (animation) 5 m south; tour stop 05 follows. Platform wall (flow + 2 panels) moves from the Websites corner to the new room's west wall; new 'platform' story (2 chapters) in the room centre.
