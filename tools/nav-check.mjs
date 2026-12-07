@@ -3,7 +3,7 @@
 // node tools/nav-check.mjs [phone]     (BASE=url SHOTS=dir; default screens/v087)
 import fs from 'fs';
 import { launch, bootShowroom } from './pw.mjs';
-const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v087', BASE = process.env.BASE || 'http://127.0.0.1:8765/';
+const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v088/tests', BASE = process.env.BASE || 'http://127.0.0.1:8765/';
 fs.mkdirSync(dir, { recursive: true });
 let pass = 0, fail = 0; const check = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + ' ' + d); };
 const VP = phone ? { viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } };
@@ -68,6 +68,8 @@ for (const k of dests) {
   check(`go ${k}: arrives at the pose, free walking, nothing auto-started`, r.ui === 'free' && r.mode === 'walk' && r.dxz < 0.06 && r.free && !r.storyOn, JSON.stringify({ ui: r.ui, dxz: +r.dxz.toFixed(3), free: r.free, storyOn: r.storyOn }));
   check(`go ${k}: 'Back to info board' button visible and thumb-sized`, r.back.vis && r.back.inView && r.back.h >= 38 && /Back to info board/.test(r.back.text), JSON.stringify(r.back));
   if (r.tour) check(`go ${k}: a start button is offered there (not auto-started)`, r.start.vis && !!r.start.id, JSON.stringify(r.start));
+  if (k === 'roundhouse') check('go roundhouse: Start the tour (hall), not the Platform story', r.start.id === 'hall' && /Start the tour/.test(r.start.text), JSON.stringify(r.start));
+  if (k === 'platform') check('go platform: Start the process runs the Platform story', r.start.id === 'platform', JSON.stringify(r.start));
   if (k === 'websites' || (phone && k === 'roundhouse')) { /* extra screenshots below */ }
   if (k === 'platform' && !shotDone) { await shot('destination-back'); shotDone = true; }
   if (k === 'roundhouse') await shot('dest-roundhouse');
