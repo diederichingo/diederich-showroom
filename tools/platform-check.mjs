@@ -12,8 +12,9 @@ const room = JSON.parse(fs.readFileSync('data/rooms/platform.json', 'utf8')), ws
 const src = fs.readFileSync('js/rooms/platform-story.js', 'utf8'), wall = fs.readFileSync('js/rooms/platform-wall.js', 'utf8');
 const txBlock = src.slice(src.indexOf('const TX = {'), src.indexOf('};', src.indexOf('const TX = {')));
 const tBlock = wall.slice(wall.indexOf('const T = {'), wall.indexOf('};', wall.indexOf('const T = {')));
-const blob = JSON.stringify([room.items, room.voice, room.platformStory, room.title, room.line]) + txBlock + tBlock;
-const noNum = blob.replace(/\\u[0-9a-f]{4}/gi, '').replace(/3D/g, '');
+const quoted = (block) => [...block.matchAll(/'((?:\\'|[^'])*)'/g)].map((m) => m[1].replace(/\\'/g, "'")).join('\n');
+const facing = [room.title, room.tag, room.line, room.preset].flatMap((o) => o ? [o.en, o.pt] : []).concat((room.platformStory || []).flatMap((c) => [c.en, c.pt])).concat((room.voice || []).flatMap((v) => [v.en, v.pt].filter(Boolean))).concat([quoted(txBlock), quoted(tBlock)]).join('\n');
+const noNum = facing.replace(/3D/g, '');
 check('no digits or currency symbols in any Platform text (data, story board, wall)', !/[0-9€$£%]/.test(noNum), (noNum.match(/.{14}[0-9€$£%].{14}/) || [''])[0]);
 check('protected account / conta protegida, client / cliente, no escrow', /protected account/.test(blob) && /conta protegida/.test(blob) && /client/.test(blob) && /cliente/.test(blob) && !/escrow/i.test(blob));
 check('handshake line kept EN + PT', /The handshake is worth something\./.test(blob) && /O aperto de mão vale alguma coisa\./.test(blob));
@@ -22,7 +23,7 @@ check('story: 8 narrated steps, every one with an id, EN + PT (PT-DRAFT) and mea
 check('story covers the brief: post, talk, protected account, trust, release, cheap help, real craftsman, everyone', /posts a job online/.test(caps[0]?.en) && /common ground/.test(caps[1]?.en) && /protected account/.test(caps[2]?.en) && /Trust on both sides/.test(caps[3]?.en) && /released/.test(caps[4]?.en) && /redone/.test(caps[5]?.en) && /cheaper/.test(caps[6]?.en) && /real craftsman/.test(caps[7]?.en));
 for (const c of caps) for (const L of ['en', 'pt']) check(`voice file ${L}/${c.id}.mp3`, fs.existsSync(`assets/voice/${L}/${c.id}.mp3`) && fs.statSync(`assets/voice/${L}/${c.id}.mp3`).size > 2000);
 const all = ['data/rooms', 'js', 'js/rooms'].flatMap((d) => fs.readdirSync(d).filter((f) => /\.(json|js)$/.test(f)).map((f) => d + '/' + f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n') + fs.readFileSync('index.html', 'utf8');
-check('no euro sign or hourly rate anywhere in the showroom', !/€|EUR\b|\/\s?hour|hourly rate|por hora\s*[0-9]|[0-9]\s*€/i.test(all), (all.match(/.{20}(€|hourly rate|\/\s?hour).{10}/i) || [''])[0]);
+check('no euro sign or hourly rate anywhere in the showroom', !/€|\bEUR\b|hourly rate|per hour|por hora\s*[0-9]|[0-9]\s*€|€\s*\/?\s*h\b/i.test(all), (all.match(/.{20}(€|hourly rate|per hour|EUR).{10}/i) || [''])[0]);
 check('Websites room no longer carries the Platform item / view', !ws.items.platform && !(ws.views || []).some((v) => v.item === 'platform'));
 // ---- in the page ----
 const b = await launch();
@@ -45,9 +46,9 @@ const sb = await page.evaluate(() => { const b = document.getElementById('btnSta
 check('Start the process is offered in the Platform room (runs the Platform story, not the websites one)', sb.vis && sb.id === 'platform', JSON.stringify(sb));
 await page.screenshot({ path: `${dir}/check-room-${tag}.png`, timeout: 60000, animations: 'disabled' });
 // zoom card still works
-await page.evaluate(() => __showroom.zoomTo('platform', 0)); await page.waitForFunction(() => __showroom.S.ui === 'zoom', null, { timeout: 8000 }).catch(() => {});
+await page.evaluate(() => { __showroom.zoomTo('platform', 0); __showroom.skipMotion(); }); await page.waitForFunction(() => __showroom.S.ui === 'zoom', null, { timeout: 8000 }).catch(() => {});
 check('platform card opens from the wall', await page.evaluate(() => __showroom.S.item === 'platform' && __showroom.S.ui === 'zoom'));
-await page.evaluate(() => __showroom.exitZoom()); await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600);
+await page.evaluate(() => { __showroom.exitZoom(); __showroom.skipMotion(); }); await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600);
 // the story
 await page.click('#btnStart').catch(async () => page.evaluate(() => __showroom.startStory('platform')));
 await page.waitForFunction(() => __showroom.S.ui === 'story' && __showroom.SP.cur === 'platform', null, { timeout: 8000 }).catch(() => {});
@@ -70,7 +71,7 @@ await page.evaluate(() => { __showroom.S.lang = 'pt'; __showroom.applyLang(); })
 const ptCap = await at(5); check('PT caption in chapter two', ptCap.cap === caps[5].pt, ptCap.cap);
 await page.evaluate(() => { __showroom.S.lang = 'en'; __showroom.applyLang(); });
 // end -> walking again in the room
-await page.evaluate(() => { __showroom.SP.paused = false; __showroom.endStory(true); });
+await page.evaluate(() => { if (__showroom.SP.cur) { __showroom.SP.paused = false; __showroom.endStory(true); __showroom.skipMotion(); } });
 await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 10000 }).catch(() => {});
 const end = await page.evaluate(() => ({ ui: __showroom.S.ui, cur: __showroom.SP.cur, p: __showroom.camera.position.toArray().map((v) => +v.toFixed(2)), vis: __showroom.stories().platform.root.visible }));
 check('Skip returns to walking in the Platform room, story hidden', end.ui === 'free' && !end.cur && !end.vis && end.p[2] < -27 && end.p[0] < -9, JSON.stringify(end));
