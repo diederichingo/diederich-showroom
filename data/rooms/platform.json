@@ -172,8 +172,8 @@
       "id": "platform-01-intro",
       "intro": "platform",
       "draftPT": true,
-      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, not the cheapest, the best. For the craftsman, protected pay and fair terms.",
-      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, não o mais barato, o melhor. Para o artesão, pagamento protegido e condições justas."
+      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, quality that lasts, value you can trust. For the craftsman, protected pay and fair terms.",
+      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, qualidade que dura, valor em que se pode confiar. Para o artesão, pagamento protegido e condições justas."
     }
   ],
   "platformStory": [
@@ -181,8 +181,8 @@
       "t": 0.6,
       "id": "platform-step-1-post",
       "draftPT": true,
-      "en": "A client posts a job online.",
-      "pt": "Um cliente publica um trabalho online.",
+      "en": "A client posts a job, because they want it done right the first time.",
+      "pt": "Um cliente publica um trabalho, porque o quer bem feito à primeira.",
       "audioSec": {
         "en": 3.31,
         "pt": 3.24
@@ -247,8 +247,8 @@
       "t": 52.1,
       "id": "platform-step-7-craftsman",
       "draftPT": true,
-      "en": "A real craftsman who knows the work is faster and better, and the job doesn't need redoing. In the end it is better, and often even cheaper.",
-      "pt": "Um verdadeiro artesão, que conhece o ofício, é mais rápido e melhor, e o trabalho não precisa de ser refeito. No fim, fica melhor, e muitas vezes até mais barato.",
+      "en": "A real craftsman who knows the work is faster and better, and the job doesn't need redoing. Quality that lasts. Value you can trust.",
+      "pt": "Um verdadeiro artesão, que conhece o ofício, é mais rápido e melhor, e o trabalho não precisa de ser refeito. Qualidade que dura. Valor em que se pode confiar.",
       "audioSec": {
         "en": 10.99,
         "pt": 12.22

@@ -14,8 +14,8 @@ const T = {
   },
   foot: { en: 'The handshake is worth something.', pt: 'O aperto de mão vale alguma coisa.' },
   client: { h: { en: 'For the client', pt: 'Para o cliente' }, b: {
-    en: ['Not the cheapest. The best.', 'Cheap work disappoints, gets redone or falls apart.', 'Real craftsmen who know and love the job work faster and better.', 'Not necessarily dearer, and it comes out much better.'],
-    pt: ['Não o mais barato. O melhor.', 'O trabalho barato desilude, é refeito ou desfaz-se.', 'Artesãos a sério, que conhecem e amam o ofício, trabalham mais depressa e melhor.', 'Não é necessariamente mais caro, e fica muito melhor.'] } },
+    en: ['Quality that lasts. Value you can trust.', 'Cheap work disappoints, gets redone or falls apart.', 'Real craftsmen who know and love the job work faster and better.', 'Work that lasts, done properly.'],   // v0.9.0
+    pt: ['Qualidade que dura. Valor em que se pode confiar.', 'O trabalho barato desilude, é refeito ou desfaz-se.', 'Artesãos a sério, que conhecem e amam o ofício, trabalham mais depressa e melhor.', 'Um trabalho que dura, bem feito.'] } },   // v0.9.0 PT-DRAFT
   craft: { h: { en: 'For the craftsman', pt: 'Para o artesão' }, b: {
     en: ['Pay protected: the money is already set aside.', 'Fair terms for skilled work.', 'Pick the jobs as they appear.', 'More chances to earn than working alone.', 'No chasing payments.'],
     pt: ['Pagamento protegido: o dinheiro já está reservado.', 'Condições justas para trabalho de qualidade.', 'Escolha os trabalhos à medida que surgem.', 'Mais oportunidades de ganho do que a trabalhar sozinho.', 'Sem andar a perseguir pagamentos.'] } },
@@ -35,7 +35,7 @@ const ICON = [
 
 export function createPlatformWall(o) {
   const { scene, M, frame, langDraw, tickers, view, marker, phone } = o;
-  const X = o.x, ROT = Math.PI / 2;
+  const X = (o.x ?? 0) + 0.03, ROT = Math.PI / 2;   // v0.9.0: 3 cm off the west-wall plaster so the frame back is not coplanar with it
   let L = 'en';
 
   // ---- animated flow (3 x 2 snake) ----
@@ -108,7 +108,7 @@ export function createPlatformWall(o) {
   const SG = o.sign || { pos: [-11.0, 3.62, -26.62], rotY: 0 };
   const nm = frame(null, 1.9, 0.35, new THREE.Vector3(SG.pos[0], SG.pos[1], SG.pos[2]), SG.rotY, 'platform', { mat: fmat, border: 0.03, tex: nt });
   // v0.8.8: the same name, large, on the room side of the partition (faces north, west of the door)
-  const IN = o.inner || { pos: [-16.2, 2.55, -27.16], rotY: Math.PI, w: 4.2 };
+  const IN = o.inner || { pos: [-16.2, 2.55, -27.20], rotY: Math.PI, w: 4.2 };   // v0.9.0: 3 cm off the partition face (wall is 25 cm thick at z -27)
   const nmIn = frame(null, IN.w, IN.w * 220 / 1200, new THREE.Vector3(IN.pos[0], IN.pos[1], IN.pos[2]), IN.rotY, 'platform', { mat: fmat, border: 0.04, tex: nt });
   langDraw.push((l) => { L = l === 'pt' ? 'pt' : 'en'; pc.draw(); pk.draw(); nameDraw(); drawFlow(clock); });
 

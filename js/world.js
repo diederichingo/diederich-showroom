@@ -684,8 +684,8 @@ export function buildWorld(renderer) {
   function frame(canvas, w, h, pos, rotY, id, o = {}) {
     const g = new THREE.Group(); g.position.copy(pos); g.rotation.y = rotY; scene.add(g); const b = o.border ?? 0.06, fmat = (o.mat ?? M.copper).clone(); ref(id).frameMats.push(fmat);
     const f = new THREE.Mesh(roundBox(w + 2 * b, h + 2 * b, 0.07, Math.min(0.025, b * 0.45), 3), fmat); g.add(f);
-    if (!o.noReveal) { const rv = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.024, h + 0.024), M.bezel); rv.position.z = 0.0365; g.add(rv); }
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: o.tex ?? tex(canvas), toneMapped: false })); art.position.z = 0.042; g.add(art); pick(art, id, o.view ?? 0); pick(f, id, o.view ?? 0); return { g, art, f };
+    if (!o.noReveal) { const rv = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.024, h + 0.024), M.bezel); rv.position.z = 0.038; g.add(rv); }   // v0.9.0: 3 mm off the frame face (shared M.bezel — no polygonOffset on it)
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: o.tex ?? tex(canvas), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); art.position.z = 0.065; g.add(art);   // v0.9.0: 3 cm in front of the frame face, was 7 mm pick(art, id, o.view ?? 0); pick(f, id, o.view ?? 0); return { g, art, f };
   }
   // v0.8.7: the car-park info post opens the info board (item 'board', handled in main.js)
   if (park.totemFace) { pick(park.totemFace, 'board'); if (park.totemBody && park.totemBody.isMesh) pick(park.totemBody, 'board'); marker('board', 0, V(5.2, 3.45, 16.4)); ref('board'); }

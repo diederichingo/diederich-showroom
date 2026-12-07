@@ -12,7 +12,7 @@ export const bxm = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d)
 export function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, x: c.getContext('2d'), t, w, h }; }
 export function plane(cv, w, h, extra = {}) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: cv.t, color: 0xa4a4a4, toneMapped: false, transparent: true, side: THREE.DoubleSide, depthWrite: false, ...extra })); }
 export const show = (o, v) => { o.visible = v > 0.01; o.scale.setScalar(Math.max(0.001, v)); };
-export function figure(W, color, h = 1) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.17 * h, 0.75 * h, 4, 10), mat(color)); b.position.y = 0.6 * h; g.add(b); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13 * h, 14, 10), W.M.skin); hd.position.y = 1.28 * h; g.add(hd); return g; }
+export function figure(W, color, h = 1) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.17 * h, 0.75 * h, 4, 10), mat(color)); b.position.y = 0.6 * h; g.add(b); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13 * h, 14, 10), W.M.skin); hd.position.y = 1.31 * h; g.add(hd); return g; }   // v0.9.0: head sits 3 cm above the capsule (was coplanar at the neck)
 // a table / plinth to stage a story on. Contents go in S (local: x right, y up from table top, z toward the viewer).
 export function stage(W, { x, z, rot, top = 0.82, w = 2.4, d = 1.5, color = 0xdfd9cc }) {
   const root = new THREE.Group(); root.position.set(x, 0, z); root.rotation.y = rot; W.scene.add(root); root.visible = false;

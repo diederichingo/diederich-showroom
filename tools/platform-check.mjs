@@ -5,7 +5,7 @@
 // finished job, both languages draw, returns to walking. node tools/platform-check.mjs [phone]   (SHOTS=dir, default screens/v088)
 import fs from 'fs';
 import { launch, bootShowroom } from './pw.mjs';
-const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v089/tests'; fs.mkdirSync(dir, { recursive: true });
+const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v090/tests'; fs.mkdirSync(dir, { recursive: true });
 let pass = 0, fail = 0; const check = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + ' ' + d); };
 // ---- data ----
 const room = JSON.parse(fs.readFileSync('data/rooms/platform.json', 'utf8')), ws = JSON.parse(fs.readFileSync('data/rooms/websites.json', 'utf8'));
@@ -20,7 +20,7 @@ check('protected account / conta protegida, client / cliente, no escrow', /prote
 check('handshake line kept EN + PT', /The handshake is worth something\./.test(blob) && /O aperto de mão vale alguma coisa\./.test(blob));
 const caps = room.platformStory || [];
 check('story: 8 narrated steps, every one with an id, EN + PT (PT-DRAFT) and measured audio', caps.length === 8 && caps.every((c) => c.id && c.en && c.pt && c.draftPT && c.audioSec && c.audioSec.en > 1 && c.audioSec.pt > 1), caps.map((c) => c.id).join(','));
-check('story covers the brief: post, talk, protected account, trust, release, cheap help, real craftsman, everyone', /posts a job online/.test(caps[0]?.en) && /common ground/.test(caps[1]?.en) && /protected account/.test(caps[2]?.en) && /Trust on both sides/.test(caps[3]?.en) && /released/.test(caps[4]?.en) && /redone/.test(caps[5]?.en) && /cheaper/.test(caps[6]?.en) && /real craftsman/.test(caps[7]?.en));
+check('story covers the brief: post, talk, protected account, trust, release, cheap help, real craftsman, everyone', /posts a job, because they want it done right/.test(caps[0]?.en) && /common ground/.test(caps[1]?.en) && /protected account/.test(caps[2]?.en) && /Trust on both sides/.test(caps[3]?.en) && /released/.test(caps[4]?.en) && /redone/.test(caps[5]?.en) && /Quality that lasts/.test(caps[6]?.en) && /real craftsman/.test(caps[7]?.en));
 for (const c of caps) for (const L of ['en', 'pt']) check(`voice file ${L}/${c.id}.mp3`, fs.existsSync(`assets/voice/${L}/${c.id}.mp3`) && fs.statSync(`assets/voice/${L}/${c.id}.mp3`).size > 2000);
 const all = ['data/rooms', 'js', 'js/rooms'].flatMap((d) => fs.readdirSync(d).filter((f) => /\.(json|js)$/.test(f)).map((f) => d + '/' + f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n') + fs.readFileSync('index.html', 'utf8');
 check('no euro sign or hourly rate anywhere in the showroom', !/€|\bEUR\b|hourly rate|per hour|por hora\s*[0-9]|[0-9]\s*€|€\s*\/?\s*h\b/i.test(all), (all.match(/.{20}(€|hourly rate|per hour|EUR).{10}/i) || [''])[0]);

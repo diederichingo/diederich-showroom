@@ -32,7 +32,7 @@ const TX = {
   good: { en: ['Knows the work', 'Faster', 'Better', 'No redoing'], pt: ['Conhece o ofício', 'Mais rápido', 'Melhor', 'Sem refazer'] },
   idle: { en: 'Clients and real craftsmen, with the money protected.', pt: 'Clientes e verdadeiros artesãos, com o dinheiro protegido.' },
   hand: { en: 'The handshake is worth something.', pt: 'O aperto de mão vale alguma coisa.' },
-  end: { en: 'In the end: better, and often even cheaper.', pt: 'No fim: melhor, e muitas vezes até mais barato.' },
+  end: { en: 'Quality that lasts. Value you can trust.', pt: 'Qualidade que dura. Valor em que se pode confiar.' },   // v0.9.0 PT-DRAFT
   all: { en: 'Everyone on the Platform is a real craftsman.', pt: 'Na Plataforma, todos são verdadeiros artesãos.' },
 };
 const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
@@ -52,10 +52,10 @@ export function createPlatformStory(W, o = {}) {
   const root = new THREE.Group(); root.position.set(C[0], 0, C[1]); root.rotation.y = ROT; W.scene.add(root); root.visible = false;
   let L = 'en', lastKey = '';
   // ---- board on a slim stand (all the words and icons) ----
-  const BW = 1600, BH = 900, B = cvs(BW, BH), board = plane(B, 3.4, 1.9125, { depthWrite: true, transparent: false, color: 0xdedede }); board.position.set(0, 2.02, -0.9); root.add(board);
+  const BW = 1600, BH = 900, B = cvs(BW, BH), board = plane(B, 3.4, 1.9125, { depthWrite: true, transparent: false, color: 0xdedede, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); board.position.set(0, 2.02, -0.87); root.add(board);   // v0.9.0: 3.5 cm in front of the frame face (was 0.5 cm)
   const frm = bxm(3.5, 2.01, 0.05, W.M.char); frm.position.set(0, 2.02, -0.93); root.add(frm);
   [-1.45, 1.45].forEach((x) => { const l = bxm(0.05, 1.02, 0.05, W.M.char); l.position.set(x, 0.51, -0.93); root.add(l); });
-  const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.02, 40), mat(0x3a3f48, { roughness: 0.95, emissiveIntensity: 0.02 })); rug.position.set(0, 0.012, 0.35); root.add(rug);
+  const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.05, 40), mat(0x3a3f48, { roughness: 0.95, emissiveIntensity: 0.02, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); rug.position.set(0, 0.04, 0.35); root.add(rug);   // v0.9.0: 5 cm stage, bottom 1.5 cm off the floor (was 2 mm)
   // ---- the two people (simple figures) with name tags ----
   const client = figure(W, 0x4a6fa5, 1.0), craft = figure(W, 0xc0703a, 1.0); root.add(client, craft);
   const handM = W.M.skin; const cHand = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), handM), kHand = cHand.clone(); client.add(cHand); craft.add(kHand);
@@ -68,7 +68,7 @@ export function createPlatformStory(W, o = {}) {
   const vBody = bxm(0.62, 0.62, 0.62, mat(0x4a5058, { metalness: 0.55, roughness: 0.4, emissiveIntensity: 0.02 })); vBody.position.y = 0.31; vault.add(vBody);
   const door = new THREE.Group(); door.position.set(-0.29, 0.31, 0.315); vault.add(door);
   const sc = cvs(256, 256); { const x = sc.x; x.fillStyle = '#3a4048'; x.fillRect(0, 0, 256, 256); x.strokeStyle = SAND; x.lineWidth = 8; x.strokeRect(10, 10, 236, 236); shield(x, 128, 124, 1.45, NAVY, true); sc.t.needsUpdate = true; }
-  const dPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshStandardMaterial({ map: sc.t, roughness: 0.5, metalness: 0.3, emissive: 0xffd27a, emissiveMap: sc.t, emissiveIntensity: 0.12 })); dPlate.position.set(0.29, 0, 0.004); door.add(dPlate);
+  const dPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshStandardMaterial({ map: sc.t, roughness: 0.5, metalness: 0.3, emissive: 0xffd27a, emissiveMap: sc.t, emissiveIntensity: 0.12, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); dPlate.position.set(0.29, 0, 0.03); door.add(dPlate);   // v0.9.0: 3 cm in front of the vault face (was 4 mm)
   // ---- coins: one instanced mesh ----
   const NC = 9, coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.022, 18), mat(0xe8c36a, { metalness: 0.7, roughness: 0.3, emissive: 0xffc04a, emissiveIntensity: 0.25 }), NC); coins.frustumCulled = false; root.add(coins); const cd = new THREE.Object3D();
   // ---- chapter two: a redo pile beside a finished job ----
@@ -77,10 +77,10 @@ export function createPlatformStory(W, o = {}) {
   [[0, 0.03, 0, 1.1, 0.04, 0.16, 0.2, 0.0], [0.05, 0.08, 0.12, 1.0, 0.04, 0.16, -0.5, 0.06], [-0.1, 0.12, -0.1, 0.9, 0.04, 0.16, 1.1, -0.1], [0.12, 0.17, 0.02, 0.8, 0.04, 0.16, 2.2, 0.12], [-0.05, 0.22, 0.05, 0.7, 0.04, 0.16, -1.3, 0.2]].forEach(([x, y, z, w, h, d, ry, rz]) => { const m = bxm(w, h, d, oakDull); m.position.set(x, y, z); m.rotation.set(0, ry, rz); pile.add(m); });
   { const s = new THREE.Group(); s.position.set(0.25, 0, -0.35); s.rotation.set(0, -0.3, 0.16); pile.add(s); [[0, 0.45, 0, 0.04, 0.9, 0.3], [0.62, 0.38, 0, 0.04, 0.76, 0.3], [0.31, 0.32, 0, 0.66, 0.035, 0.3], [0.31, 0.62, 0, 0.66, 0.035, 0.3]].forEach(([x, y, z, w, h, d], i) => { const m = bxm(w, h, d, oakDull); m.position.set(x, y, z); if (i === 3) m.rotation.z = 0.22; s.add(m); }); }
   const job = new THREE.Group(); job.position.set(1.35, 0, 0.5); root.add(job);
-  [[-0.42, 0.55, 0, 0.04, 1.1, 0.32], [0.42, 0.55, 0, 0.04, 1.1, 0.32], [0, 0.04, 0, 0.88, 0.04, 0.32], [0, 0.4, 0, 0.84, 0.035, 0.3], [0, 0.75, 0, 0.84, 0.035, 0.3], [0, 1.09, 0, 0.88, 0.04, 0.32], [0, 0.55, -0.155, 0.84, 1.08, 0.012]].forEach(([x, y, z, w, h, d]) => { const m = bxm(w, h, d, oak); m.position.set(x, y, z); job.add(m); });
+  [[-0.42, 0.55, 0, 0.04, 1.1, 0.32], [0.42, 0.55, 0, 0.04, 1.1, 0.32], [0, 0.04, 0, 0.88, 0.04, 0.32], [0, 0.4, 0, 0.84, 0.035, 0.3], [0, 0.75, 0, 0.84, 0.035, 0.3], [0, 1.09, 0, 0.88, 0.04, 0.32], [0, 0.55, -0.19, 0.84, 1.08, 0.02]].forEach(([x, y, z, w, h, d]) => { const m = bxm(w, h, d, oak); m.position.set(x, y, z); job.add(m); });   // v0.9.0: back panel 3 cm behind the posts (was almost coplanar)
   [[0.25, 0.48, 0.1, 0x6f8f4e], [-0.22, 0.82, 0.08, 0xd5a85a], [0.18, 0.82, 0.08, 0x8a5a34]].forEach(([x, y, r, c]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.6, r * 0.7, r * 1.4, 12), mat(c)); m.position.set(x, y + r * 0.7, 0.02); job.add(m); });
   const markSprite = (good) => { const c = cvs(128, 128); const x = c.x; x.fillStyle = good ? GREEN : RED; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); if (good) tick(x, 64, 66, 2.2, '#fff'); else { x.strokeStyle = '#fff'; x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(40, 40); x.lineTo(88, 88); x.moveTo(88, 40); x.lineTo(40, 88); x.stroke(); } c.t.needsUpdate = true; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.t, transparent: true, depthWrite: false })); s.scale.set(0.3, 0.3, 1); s.renderOrder = 5; return s; };
-  const okS = markSprite(true), noS = markSprite(false); okS.position.set(0.3, 1.3, 0.1); okS.scale.multiplyScalar(0.72); job.add(okS); noS.position.set(0.1, 1.0, 0); noS.scale.multiplyScalar(0.72); pile.add(noS);
+  const okS = markSprite(true), noS = markSprite(false); okS.position.set(0.3, 1.3, 0.12); okS.scale.multiplyScalar(0.72); job.add(okS); noS.position.set(0.1, 1.0, 0.12); noS.scale.multiplyScalar(0.72); pile.add(noS);   // v0.9.0: sprites 12 cm in front of the furniture (transparent, depthWrite already off)
 
   // ---- timing: steps follow the voice ----
   const timing = { t: [], len: [], dur: 0 };
