@@ -109,3 +109,6 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - Merged v088-platform into main (fast-forward) and pushed 21099b1 at 13:05 Europe/Lisbon (also dropped accidental regress-dev baselines).
 - LIVE 0.8.8 verified (13:19 Europe/Lisbon): version.json 0.8.8, SW ap-0.8.8-1. livecheck.sh 0.8.8 v088: desktop 34/34 + phone 34/34 GREEN. Draw calls live d: reception 685 hall 456 nursery 711 abundia 264 work 99 rental 443 workshop 498 websites 125 platform 115 days 253 (all ≤737). Live p: reception 321 hall 127 nursery 234 abundia 178 work 60 rental 251 workshop 327 websites 73 platform 95 days 178 (all ≤333). WARNs are vs the v0.7.0 baseline only, not budget misses.
 - Live platform-check phone 40/40 GREEN (13:17 Europe/Lisbon). Live phone shot of the Platform room: screens/v088/live-platform-p.png (footer v0.8.8 · draft, idle stage, Start the process).
+
+## v0.8.9 — voice audit/fix, tabs removed, Info board badge, start layout (branch v089-nav, NOT live; Tom reviews phone shots first)
+- Started 13:25 Europe/Lisbon from main 1e2885a (live 0.8.8).
