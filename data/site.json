@@ -24,9 +24,11 @@
     "rental",
     "workshop",
     "websites",
+    "platform",
     "days"
   ],
   "zoneOrder": [
+    "platform",
     "hall",
     "rental",
     "abundia",

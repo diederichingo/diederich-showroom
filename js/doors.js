@@ -195,6 +195,7 @@ export function installDoors({ scene, ext, M, box, bbox, addCol }) {
   addSlide({ id: 'daysWing', axis: 'z', fixed: 9, a0: -7.2, a1: -4.8, h: DOOR_H_LOBBY, pocket: true });
   if (false) [-10, -17, -24, -31].forEach((z, i) => addSlide({ id: 'office' + i, axis: 'x', fixed: z, a0: -13, a1: -11, h: DOOR_H_WING, pocket: true }));
   addSlide({ id: 'rentalCourt', axis: 'z', fixed: -9, a0: -34.5, a1: -32.5, h: DOOR_H_WING, pocket: true });
+  addSlide({ id: 'platformHall', axis: 'x', fixed: -27, a0: -11.9, a1: -10.1, h: DOOR_H_WING, pocket: true });   // v0.8.8: House process hall <-> Aperto Platform room
   addSlide({ id: 'daysShop', axis: 'x', fixed: -10, a0: 13, a1: 16, h: DOOR_H_WING, pocket: true });
   addSlide({ id: 'shopCourt', axis: 'z', fixed: 9, a0: -19.5, a1: -17.5, h: DOOR_H_WING, pocket: true });
   addSlide({ id: 'yardCourt', axis: 'z', fixed: 9, a0: -34, a1: -32, h: DOOR_H_WING, pocket: true });

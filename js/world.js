@@ -554,6 +554,8 @@ export function buildWorld(renderer) {
   wall('x', -3, -19, -9, { h: HW, inMat: M.plasterW, gaps: [gl(-19, -9, 0, HW, 2.5)], glassPush: -0.06 });
   wall('x', -38, -19, -11.5, { h: HW, ext: '-z', exMat: M.white, inMat: M.plasterW, gaps: [gl(-19, -11.5, 0, HW, 3)] });   // v0.8.5: full glass, the screen stands in front
   wall('z', -9, -36, -10, { h: HW, inMat: M.plasterW, gaps: [gl(-36, -34.5, 0, HW), dr(-34.5, -32.5, DOOR_H_WING), gl(-32.5, -10, 0, HW, 2.0)] });
+  // v0.8.8: the last third of the office wing is the Aperto Platform room: a solid partition at z -27 with a sliding door on the east walkway
+  wall('x', -27, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [dr(-11.9, -10.1, DOOR_H_WING)] });
   if (false) roomZ.slice(0, 4).forEach(([, z]) => wall('x', z, -21, -9, { h: HW, e0: 0, e1: 0, inMat: M.plasterW, gaps: [gl(-21, -13, 0, HW, 2.6), dr(-13, -11, DOOR_H_WING), gl(-11, -9, 0, HW, 2.0)], frameMat: M.char }));
   { const op = rrPath(-21, -9, -38, -3, [R, 0, R, R]); ribbonSkipDoors(op.filter((p) => !(p[0] > -9.01 && p[1] > -10.01)), 0.02, HW, M.glass);
     [[-21, -3], [-21, -38], [-9, -38]].forEach(([cx, cz]) => addCol(cx + (cx < -15 ? 0 : -1.0), cx + (cx < -15 ? 1.0 : 0), cz + (cz < -20 ? 0 : -1.0), cz + (cz < -20 ? 1.0 : 0)));
@@ -755,9 +757,9 @@ export function buildWorld(renderer) {
     // v0.7.8: the old platform for the invented rectangular house is gone (the roundhouse builds itself in the hall)
     // v0.7.9: the three stills of the invented rectangular house are gone from this wall
     // sample shelf + drawing board
-    rb(-20.9, 0.7, -9.7, -20.3, 0.76, -8.9, M.oakTop, 0.02); rb(-20.85, 0, -9.65, -20.35, 0.7, -8.95, M.whiteInt, 0.03); rb(-20.7, 0.76, -9.45, -20.5, 0.94, -9.15, M.stone, 0.02); rb(-20.7, 0.76, -9.63, -20.5, 0.94, -9.48, M.timberLight, 0.02); colBox(-20.6, -9.3, 0.7, 0.9); blobAt(-20.6, -9.3, 1.1, 1.3);
+    rb(-20.9, 0.7, -5.4, -20.3, 0.76, -4.6, M.oakTop, 0.02); rb(-20.85, 0, -5.35, -20.35, 0.7, -4.65, M.whiteInt, 0.03); rb(-20.7, 0.76, -5.15, -20.5, 0.94, -4.85, M.stone, 0.02); rb(-20.7, 0.76, -5.33, -20.5, 0.94, -5.18, M.timberLight, 0.02); colBox(-20.6, -5.0, 0.7, 0.9); blobAt(-20.6, -5.0, 1.1, 1.3);   // v0.8.8: 4.3 m nearer, it stays in the smaller hall
     const bd = rb(-19.22, 0.5, -4.35, -19.18, 1.4, -3.05, M.paper, 0.015); bd.rotation.z = -0.25; rb(-19.375, 0, -3.725, -19.325, 0.8, -3.675, M.char, 0.02); colBox(-19.3, -3.7, 0.6, 1.4); blobAt(-19.3, -3.7, 0.9, 1.6);
-    view('design', V(-20.9, 1.85, -6.5), V(1, 0, 0), { w: 5.0, h: 2.2 }, { minD: 3 }); marker('design', 0, V(-20.8, 2.6, -4.0));
+    view('design', V(-20.9, 1.85, -4.6), V(1, 0, 0), { w: 5.0, h: 2.2 }, { minD: 3 }); marker('design', 0, V(-20.8, 2.6, -4.0));
     pushZone('design');
   }
   // v0.7.8: the roundhouse portal is replaced by the drafting table in the hall (js/rooms/roundhouse-build.js)
@@ -798,8 +800,10 @@ export function buildWorld(renderer) {
     view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
     pushZone('websites');
   });
-  // v0.8.5 (AP-18): the Aperto Platform story on the walls beside the yardCourt door (final room coordinates, not part of the slot move)
-  const platformWall = createPlatformWall({ scene, M, frame, langDraw, tickers, view, marker, x: 9 + TZ / 2 + 0.035, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600, camera: () => (window.__showroom && window.__showroom.camera ? window.__showroom.camera.position : null) });
+  // v0.8.5 (AP-18) Aperto Platform wall; v0.8.8: in its own room at the far end of the office wing (west wall), sign at the hall door
+  pushZone('platform');
+  [-11.75, -10.25].forEach((x) => cyl(x, (3.795 + HW) / 2, -26.62, 0.006, 0.006, HW - 3.795, M.char, scene, 4));
+  const platformWall = createPlatformWall({ scene, M, frame, langDraw, tickers, view, marker, x: WALLW, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600, camera: () => (window.__showroom && window.__showroom.camera ? window.__showroom.camera.position : null) });
   // ---------- DIGGER factory (used small at the rental desk, full size in the yard) ----------
   function makeDigger() {
     const g = new THREE.Group(); const mB = M.blueMachine.clone(), mD = M.digDark.clone(); mB.envMapIntensity = 0.12; mD.envMapIntensity = 0.12; mB.metalness = 0.15; mD.metalness = 0.05;   // v0.8.4: own materials per machine (shared ones rendered with a stale orange program in the yard)
@@ -990,7 +994,7 @@ export function buildWorld(renderer) {
   {
     const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
     // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant
-    [[-20.35, -12.6], [-20.35, -19.4], [-20.35, -26.2], [-20.35, -33.3]].forEach(([x, z], i) => {
+    [[-20.35, -12.6], [-20.35, -19.4]].forEach(([x, z], i) => {
       const g = rolls(x, z); rb(-0.4, 0.72, -0.7, 0.4, 0.76, 0.7, M.oakTop, 0.018, g); [[-0.35, -0.65], [0.35, -0.65], [-0.35, 0.65], [0.35, 0.65]].forEach(([a, b]) => rb(a - 0.022, 0, b - 0.022, a + 0.022, 0.72, b + 0.022, M.char, 0.011, g));
       blobAt(x, z, 1.2, 1.9); blobAt(x + 0.8, z + 0.2, 0.6, 0.6);
       const sh = box(0.02, 0.765, -0.1, 0.5, 0.006, 0.7, M.paper, g); sh.rotation.y = 0.12 * (i - 1.5); const sh2 = box(0.1, 0.771, 0.25, 0.4, 0.004, 0.5, M.whiteInt, g); sh2.rotation.y = -0.2 + 0.1 * i;
@@ -1003,7 +1007,7 @@ export function buildWorld(renderer) {
   // v0.7.9.1: architectural model display on the empty table by The idea board (look only)
   createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
   // v0.8.5 (AP-15): the blank end panel of the House process room is now a raised screen with the Roundhouse project turning on it
-  const houseScreen = createHouseScreen({ scene, M, colBox, center: [-15.25, -37.35], w: 3.6, bottom: 0.9, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600 });
+  const houseScreen = createHouseScreen({ scene, M, colBox, center: [-15.25, -26.5], w: 3.6, bottom: 0.9, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600 });
   // v0.8.0 welded solar frame exhibit in the workshop (west side): frame + story, anvil on a stump, warm LED lines on the brick, floor pool
   const solar = createSolarExhibit(null, { scene, M, pick, colBox, blobAt });
   createAnvilOnStump({ scene, box, cyl, M, colBox, blobAt, pick }, 10.1, -13.45);

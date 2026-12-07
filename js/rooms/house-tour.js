@@ -16,7 +16,7 @@ export function createHouseTour(rh, o = {}) {
     { id: 'tour-02-model', cam: [-14.4, 1.6, -8.1], look: [-16.3, 0.95, -6.5], base: 5.5, fov: 48 },
     { id: 'tour-03-measure', cam: [-17.7, 1.7, -12.9], look: [-20.8, 1.8, -14.7], base: 6.5, fov: 52 },
     { id: 'tour-04-design', cam: [-17.4, 1.75, -24.0], look: [-20.9, 1.95, -24.0], base: 7.5, fov: 66 },
-    { id: 'tour-05-3d', cam: [-12.9, 1.7, -25.9], look: [-9.55, 1.6, -27.5], base: 7.5, fov: 55 },
+    { id: 'tour-05-3d', cam: [-12.9, 1.7, -20.9], look: [-9.55, 1.6, -22.5], base: 7.5, fov: 55 },   // v0.8.8: the 3D screen moved 5 m south with the smaller hall
     { id: 'tour-06-build', build: true, base: 16 },
     { id: 'tour-07-enter', cam: [-12.7, 2.05, -11.45], look: [-12.7, 0.93, -13.1], base: 5.5, fov: 50 },
   ];

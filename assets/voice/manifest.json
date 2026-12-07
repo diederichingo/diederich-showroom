@@ -2325,6 +2325,126 @@
         "en": "assets/voice/tom/en/reception-welcome.mp3",
         "pt": "assets/voice/tom/pt/reception-welcome.mp3"
       }
+    },
+    {
+      "id": "platform-step-1-post",
+      "location": "data/rooms/platform.json",
+      "en": "A client posts a job online.",
+      "pt": "Um cliente publica um trabalho online.",
+      "files": {
+        "en": "assets/voice/en/platform-step-1-post.mp3",
+        "pt": "assets/voice/pt/platform-step-1-post.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-1-post.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-1-post.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-2-talk",
+      "location": "data/rooms/platform.json",
+      "en": "Craftsmen browse the jobs, start talking about the ones they want, and find common ground with the client.",
+      "pt": "Os artesãos veem os trabalhos, começam a conversar sobre os que lhes interessam e chegam a um entendimento com o cliente.",
+      "files": {
+        "en": "assets/voice/en/platform-step-2-talk.mp3",
+        "pt": "assets/voice/pt/platform-step-2-talk.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-2-talk.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-2-talk.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-3-account",
+      "location": "data/rooms/platform.json",
+      "en": "When they agree, the money is booked into a special protected account, and held there until the job is done.",
+      "pt": "Quando chegam a acordo, o dinheiro é depositado numa conta especial protegida, e fica lá guardado até o trabalho estar feito.",
+      "files": {
+        "en": "assets/voice/en/platform-step-3-account.mp3",
+        "pt": "assets/voice/pt/platform-step-3-account.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-3-account.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-3-account.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-4-trust",
+      "location": "data/rooms/platform.json",
+      "en": "The craftsman works knowing the money is there. The client knows the job will be finished properly, because the money is held until then. Trust on both sides.",
+      "pt": "O artesão trabalha sabendo que o dinheiro está lá. O cliente sabe que o trabalho vai ser bem acabado, porque o dinheiro fica guardado até lá. Confiança dos dois lados.",
+      "files": {
+        "en": "assets/voice/en/platform-step-4-trust.mp3",
+        "pt": "assets/voice/pt/platform-step-4-trust.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-4-trust.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-4-trust.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-5-release",
+      "location": "data/rooms/platform.json",
+      "en": "The work is done, and the money is released. The handshake is worth something.",
+      "pt": "O trabalho está feito, e o dinheiro é libertado. O aperto de mão vale alguma coisa.",
+      "files": {
+        "en": "assets/voice/en/platform-step-5-release.mp3",
+        "pt": "assets/voice/pt/platform-step-5-release.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-5-release.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-5-release.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-6-cheap",
+      "location": "data/rooms/platform.json",
+      "en": "Cheap help often gives a poor job that has to be redone. That loses money, time, energy and material.",
+      "pt": "A ajuda barata dá muitas vezes um trabalho fraco, que tem de ser refeito. Perde-se dinheiro, tempo, energia e material.",
+      "files": {
+        "en": "assets/voice/en/platform-step-6-cheap.mp3",
+        "pt": "assets/voice/pt/platform-step-6-cheap.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-6-cheap.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-6-cheap.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-7-craftsman",
+      "location": "data/rooms/platform.json",
+      "en": "A real craftsman who knows the work is faster and better, and the job doesn't need redoing. In the end it is better, and often even cheaper.",
+      "pt": "Um verdadeiro artesão, que conhece o ofício, é mais rápido e melhor, e o trabalho não precisa de ser refeito. No fim, fica melhor, e muitas vezes até mais barato.",
+      "files": {
+        "en": "assets/voice/en/platform-step-7-craftsman.mp3",
+        "pt": "assets/voice/pt/platform-step-7-craftsman.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-7-craftsman.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-7-craftsman.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "platform-step-8-everyone",
+      "location": "data/rooms/platform.json",
+      "en": "Everyone on the Platform is a real craftsman.",
+      "pt": "Na Plataforma, todos são verdadeiros artesãos.",
+      "files": {
+        "en": "assets/voice/en/platform-step-8-everyone.mp3",
+        "pt": "assets/voice/pt/platform-step-8-everyone.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/platform-step-8-everyone.mp3",
+        "pt": "assets/voice/tom/pt/platform-step-8-everyone.mp3"
+      },
+      "rate": "-15%"
     }
   ],
   "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate."

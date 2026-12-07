@@ -1,4 +1,4 @@
-// v0.8.5 (AP-18): the APERTO PLATFORM wall in the Websites room (walls beside the yardCourt door).
+// v0.8.5 (AP-18): the APERTO PLATFORM wall. v0.8.8: moved from the Websites corner to the west wall of its own room in the office wing.
 // One animated flow diagram (client posts -> craftsman responds -> they talk and agree -> client pays into a protected account ->
 // craftsman works, the money is there -> money released when the agreed work is done) and two benefit panels.
 // All three are clickable frames for the 'platform' item (info card + voice). No numbers, no prices.
@@ -96,24 +96,27 @@ export function createPlatformWall(o) {
 
   // ---- frames on the wall (inside face of the x = 9 wall, either side of the door at z -34..-32) ----
   const fmat = M.charInt || M.char;
-  const flow = frame(null, 3.3, 3.09, new THREE.Vector3(X, 2.4, -29.95), ROT, 'platform', { mat: fmat, border: 0.05, tex: tx });
-  const cl = frame(null, 3.3, 1.45, new THREE.Vector3(X, 3.0, -36.0), ROT, 'platform', { mat: fmat, border: 0.05, tex: pc.t });
-  const cr = frame(null, 3.3, 1.45, new THREE.Vector3(X, 1.42, -36.0), ROT, 'platform', { mat: fmat, border: 0.05, tex: pk.t });
+  // v0.8.8: the wall moved to the west wall of its own room (office wing, z -27..-38); the wall is solid below the glass band at 2.9 m
+  const flow = frame(null, 2.6, 2.44, new THREE.Vector3(X, 1.6, -29.9), ROT, 'platform', { mat: fmat, border: 0.05, tex: tx });
+  const cl = frame(null, 2.7, 1.18, new THREE.Vector3(X, 2.2, -34.6), ROT, 'platform', { mat: fmat, border: 0.05, tex: pc.t });
+  const cr = frame(null, 2.7, 1.18, new THREE.Vector3(X, 0.95, -34.6), ROT, 'platform', { mat: fmat, border: 0.05, tex: pk.t });
   // a slim name plate above the door
   const nc = document.createElement('canvas'); nc.width = 1200; nc.height = 220; const nx = nc.getContext('2d');
   const nt = new THREE.CanvasTexture(nc); nt.colorSpace = THREE.SRGBColorSpace; nt.anisotropy = 4;
   const nameDraw = () => { nx.fillStyle = '#2b2e31'; nx.fillRect(0, 0, 1200, 220); nx.strokeStyle = '#e7c9a8'; nx.lineWidth = 5; nx.strokeRect(14, 14, 1172, 192); nx.fillStyle = '#e7c9a8'; nx.textAlign = 'center'; nx.font = '700 96px Georgia, serif'; nx.fillText(T.title[L], 600, 112); nx.font = '600 40px Inter, system-ui, sans-serif'; nx.fillStyle = '#c9c2b4'; nx.fillText(L === 'pt' ? 'toque para ver como funciona' : 'tap to see how it works', 600, 172); nt.needsUpdate = true; };
-  const nm = frame(null, 2.6, 0.48, new THREE.Vector3(X, 3.95, -33.0), ROT, 'platform', { mat: fmat, border: 0.03, tex: nt });
+  // v0.8.8: the name plate hangs from the ceiling in front of the door from the House process hall (faces the hall)
+  const SG = o.sign || { pos: [-11.0, 3.62, -26.62], rotY: 0 };
+  const nm = frame(null, 1.9, 0.35, new THREE.Vector3(SG.pos[0], SG.pos[1], SG.pos[2]), SG.rotY, 'platform', { mat: fmat, border: 0.03, tex: nt });
   langDraw.push((l) => { L = l === 'pt' ? 'pt' : 'en'; pc.draw(); pk.draw(); nameDraw(); drawFlow(clock); });
 
   let clock = 0, acc = 0; const every = phone ? 1 / 8 : 1 / 15; const cam = o.camera;
   tickers.push((dt) => {
     clock += dt; acc += dt; if (acc < every) return; acc = 0;
     // only animate while the wall can be seen (inside the Websites room) or while it is the zoomed item
-    const c = cam && cam(); if (c && !(c.x > 8.5 && c.x < 21.5 && c.z < -26 && c.z > -38.5)) return;
+    const c = cam && cam(); if (c && !(c.x > -21.5 && c.x < -8.5 && c.z < -26.5 && c.z > -38.5)) return;   // v0.8.8: the Platform room
     drawFlow(clock);
   });
   // the zoom view comes from data/rooms/websites.json (views: platform)
-  marker('platform', 0, new THREE.Vector3(X + 0.2, 4.45 - 0.0, -33.0));
+  marker('platform', 0, new THREE.Vector3(X + 0.2, 3.25, -29.9));
   return { frames: [flow, cl, cr, nm], state: () => ({ L, clock }) };
 }

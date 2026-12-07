@@ -1,0 +1,269 @@
+{
+  "id": "platform",
+  "wing": "west",
+  "slot": "LW",
+  "box": [
+    -21,
+    -9,
+    -38,
+    -27
+  ],
+  "color": "#e7c9a8",
+  "pose": {
+    "x": -11.0,
+    "z": -28.6,
+    "yaw": 0.62
+  },
+  "title": {
+    "pt": "Plataforma Aperto",
+    "en": "Aperto Platform"
+  },
+  "tag": {
+    "pt": "Plataforma Aperto",
+    "en": "Aperto Platform"
+  },
+  "line": {
+    "pt": "Clientes e verdadeiros artesãos, com o dinheiro protegido.",
+    "en": "Clients and real craftsmen, with the money protected."
+  },
+  "preset": {
+    "pt": "Plataforma",
+    "en": "Platform"
+  },
+  "xf": null,
+  "views": [
+    {
+      "item": "platform",
+      "center": [
+        -20.8,
+        1.75,
+        -32.6
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "size": {
+        "w": 9.0,
+        "h": 3.2
+      },
+      "sizeP": {
+        "w": 5.6,
+        "h": 4.2
+      },
+      "minD": 4.6
+    }
+  ],
+  "markers": [],
+  "miniLabel": [
+    -15,
+    4.2,
+    -32.5
+  ],
+  "items": {
+    "platform": {
+      "title": {
+        "en": "Aperto Platform",
+        "pt": "Plataforma Aperto"
+      },
+      "short": {
+        "en": "Aperto Platform brings clients and real craftsmen together, with the money protected. A client posts a project, a craftsman responds, they talk and agree, and the client pays into a protected account. The craftsman works knowing the money is there, and it is released only when the agreed work is done. The handshake is worth something.",
+        "pt": "A Plataforma Aperto junta clientes e verdadeiros artesãos, com o dinheiro protegido. O cliente publica um projeto, um artesão responde, falam e chegam a acordo, e o cliente paga para uma conta protegida. O artesão trabalha sabendo que o dinheiro está lá, e só é libertado quando o trabalho combinado está feito. O aperto de mão vale alguma coisa."
+      },
+      "sections": [
+        {
+          "k": "flow",
+          "h": {
+            "en": "How it works",
+            "pt": "Como funciona"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "The client posts a project: the work and the outcome, specified upfront.",
+                  "A craftsman responds.",
+                  "They talk and agree.",
+                  "The client pays into a protected account.",
+                  "The craftsman works, knowing the money is there.",
+                  "The money is released when the agreed work is done."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "O cliente publica um projeto: o trabalho e o resultado, especificados à partida.",
+                  "Um artesão responde.",
+                  "Falam e chegam a acordo.",
+                  "O cliente paga para uma conta protegida.",
+                  "O artesão trabalha, sabendo que o dinheiro está lá.",
+                  "O dinheiro é libertado quando o trabalho combinado está feito."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "k": "client",
+          "h": {
+            "en": "For the client",
+            "pt": "Para o cliente"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "Not the cheapest. The best.",
+                  "Cheap work disappoints, gets redone or falls apart.",
+                  "Real craftsmen who know and love the job work faster and better, so it is not necessarily dearer, and it comes out much better."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "Não o mais barato. O melhor.",
+                  "O trabalho barato desilude, é refeito ou desfaz-se.",
+                  "Artesãos a sério, que conhecem e amam o ofício, trabalham mais depressa e melhor, por isso não fica necessariamente mais caro, e fica muito melhor."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "k": "craft",
+          "h": {
+            "en": "For the craftsman",
+            "pt": "Para o artesão"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "Pay protected: the money is already set aside.",
+                  "Fair terms for skilled work.",
+                  "Pick the jobs as they appear.",
+                  "More chances to earn than working alone.",
+                  "No chasing payments."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "Pagamento protegido: o dinheiro já está reservado.",
+                  "Condições justas para trabalho de qualidade.",
+                  "Escolha os trabalhos à medida que surgem.",
+                  "Mais oportunidades de ganho do que a trabalhar sozinho.",
+                  "Sem andar a perseguir pagamentos."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": []
+    }
+  },
+  "voice": [
+    {
+      "id": "platform-01-intro",
+      "intro": "platform",
+      "draftPT": true,
+      "en": "This is Aperto Platform. A client posts a project. A craftsman responds, they talk and agree. The client pays into a protected account, so the craftsman works knowing the money is there. It is released only when the agreed work is done. For the client, not the cheapest, the best. For the craftsman, protected pay and fair terms.",
+      "pt": "Esta é a Plataforma Aperto. O cliente publica um projeto. Um artesão responde, falam e chegam a acordo. O cliente paga para uma conta protegida, e o artesão trabalha sabendo que o dinheiro está lá. Só é libertado quando o trabalho combinado está feito. Para o cliente, não o mais barato, o melhor. Para o artesão, pagamento protegido e condições justas."
+    }
+  ],
+  "platformStory": [
+    {
+      "t": 0.6,
+      "id": "platform-step-1-post",
+      "draftPT": true,
+      "en": "A client posts a job online.",
+      "pt": "Um cliente publica um trabalho online.",
+      "audioSec": {
+        "en": 3.31,
+        "pt": 3.24
+      }
+    },
+    {
+      "t": 7.1,
+      "id": "platform-step-2-talk",
+      "draftPT": true,
+      "en": "Craftsmen browse the jobs, start talking about the ones they want, and find common ground with the client.",
+      "pt": "Os artesãos veem os trabalhos, começam a conversar sobre os que lhes interessam e chegam a um entendimento com o cliente.",
+      "audioSec": {
+        "en": 7.99,
+        "pt": 7.25
+      }
+    },
+    {
+      "t": 16.1,
+      "id": "platform-step-3-account",
+      "draftPT": true,
+      "en": "When they agree, the money is booked into a special protected account, and held there until the job is done.",
+      "pt": "Quando chegam a acordo, o dinheiro é depositado numa conta especial protegida, e fica lá guardado até o trabalho estar feito.",
+      "audioSec": {
+        "en": 7.61,
+        "pt": 7.9
+      }
+    },
+    {
+      "t": 25.1,
+      "id": "platform-step-4-trust",
+      "draftPT": true,
+      "en": "The craftsman works knowing the money is there. The client knows the job will be finished properly, because the money is held until then. Trust on both sides.",
+      "pt": "O artesão trabalha sabendo que o dinheiro está lá. O cliente sabe que o trabalho vai ser bem acabado, porque o dinheiro fica guardado até lá. Confiança dos dois lados.",
+      "audioSec": {
+        "en": 12.41,
+        "pt": 11.4
+      }
+    },
+    {
+      "t": 35.1,
+      "id": "platform-step-5-release",
+      "draftPT": true,
+      "en": "The work is done, and the money is released. The handshake is worth something.",
+      "pt": "O trabalho está feito, e o dinheiro é libertado. O aperto de mão vale alguma coisa.",
+      "audioSec": {
+        "en": 7.18,
+        "pt": 6.72
+      }
+    },
+    {
+      "t": 43.1,
+      "id": "platform-step-6-cheap",
+      "draftPT": true,
+      "en": "Cheap help often gives a poor job that has to be redone. That loses money, time, energy and material.",
+      "pt": "A ajuda barata dá muitas vezes um trabalho fraco, que tem de ser refeito. Perde-se dinheiro, tempo, energia e material.",
+      "audioSec": {
+        "en": 9.55,
+        "pt": 9.22
+      }
+    },
+    {
+      "t": 52.1,
+      "id": "platform-step-7-craftsman",
+      "draftPT": true,
+      "en": "A real craftsman who knows the work is faster and better, and the job doesn't need redoing. In the end it is better, and often even cheaper.",
+      "pt": "Um verdadeiro artesão, que conhece o ofício, é mais rápido e melhor, e o trabalho não precisa de ser refeito. No fim, fica melhor, e muitas vezes até mais barato.",
+      "audioSec": {
+        "en": 10.99,
+        "pt": 12.22
+      }
+    },
+    {
+      "t": 62.1,
+      "id": "platform-step-8-everyone",
+      "draftPT": true,
+      "en": "Everyone on the Platform is a real craftsman.",
+      "pt": "Na Plataforma, todos são verdadeiros artesãos.",
+      "audioSec": {
+        "en": 3.98,
+        "pt": 4.1
+      }
+    }
+  ]
+}

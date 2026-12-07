@@ -16,6 +16,7 @@ import { createDaysCards } from './days-cards.js?v=0.8.7';
 import { createDaysSite, daysSiteTab } from './days-site.js?v=0.8.7';
 import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.8.7';
 import { createHouseTour } from './rooms/house-tour.js?v=0.8.7';
+import { createPlatformStory } from './rooms/platform-story.js?v=0.8.7';
 import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported } from './fullscreen.js?v=0.8.7';
 import { storyLine } from './voice-script.js?v=0.8.7';
 import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.8.7';
@@ -665,7 +666,7 @@ function showHelp() { if (localStorage.getItem('ds-help') && !qs.has('help')) re
 function hideHelp() { $('help').classList.add('hidden'); clearTimeout(helpTimer); try { localStorage.setItem('ds-help', '1'); } catch (e) { /* ignore */ } }
 
 // ---------------- process stories ("Start the process") ----------------
-const STORY_ITEMS = ['hall', 'design', 'animation', 'planning', 'websites', 'rental', 'abundia', 'days', 'workshop', 'work', 'solar', 'forge'];
+const STORY_ITEMS = ['hall', 'design', 'animation', 'planning', 'websites', 'platform', 'rental', 'abundia', 'days', 'workshop', 'work', 'solar', 'forge'];
 // v0.7.2: stories are built where their room was designed, then moved with the room (data/rooms/<id>.json "xf")
 function placeStory(id, make) {
   const xf = ROOM_XF[id]; if (!isXf(xf)) return make();
@@ -691,6 +692,8 @@ tour.onEnd = enterCountdown;
 const STORIES = { hall: tour, design: tour, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
 // v0.8.0: the welded solar frame builds itself (js/rooms/solar-frame.js); captions + voice ids in data/rooms/workshop.json "solarStory"
 W.solar.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).solarStory || []; STORIES.solar = W.solar;
+// v0.8.8: the Aperto Platform room has its own guided presentation (two chapters); captions + voice ids in data/rooms/platform.json
+STORIES.platform = createPlatformStory(W); STORIES.platform.caps = (DATA_ROOMS.find((r) => r.id === 'platform') || {}).platformStory || [];
 // v0.8.2: the traditional forge (js/rooms/forge.js): a bar heats, is hammered on the anvil and becomes a sprocket; captions + voice ids in "forgeStory"
 W.forge.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).forgeStory || []; STORIES.forge = W.forge; STORIES.workshop = W.forge;   // v0.8.4
 const curS = () => STORIES[SP.cur] || story;
@@ -1027,7 +1030,7 @@ const BOARD = [   // destinations that exist; pose = where to stand (facing the 
   { k: 'hall', preset: 'hall', tour: true },
   { k: 'roundhouse', preset: 'hall', pose: { x: -15.25, z: -34.2, yaw: 0, pitch: 0.02 }, tour: true },
   { k: 'websites', preset: 'websites', tour: true },
-  { k: 'platform', preset: 'websites', pose: { x: 17.0, z: -30.0, yaw: Math.PI / 2, pitch: 0 }, tour: false },
+  { k: 'platform', preset: 'platform', tour: true },   // v0.8.8: its own room in the office wing
   { k: 'abundia', preset: 'abundia', tour: true },
   { k: 'nursery', preset: 'nursery', tour: false },
   { k: 'days', preset: 'days', tour: true },
