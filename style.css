@@ -72,7 +72,7 @@ body.portrait #foot,body.zoom #foot,body.panel #foot,body.story #foot{display:no
 .primary.alt{background:var(--ch)}.primary.alt:active{background:#000}
 .primary.disabled,.start.disabled{background:#8a8d91;color:#e4e4e4;opacity:.85}
 .start{position:fixed;right:12px;top:calc(104px + var(--safe-t));z-index:6;border:0;background:var(--cu);color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 3px 14px rgba(0,0,0,.4)}
-@media (max-width:600px){.start{top:auto;right:50%;transform:translateX(50%);bottom:calc(168px + var(--safe-b));white-space:nowrap}}
+@media (max-width:600px){.start{top:auto;right:50%;transform:translateX(50%);bottom:calc(226px + var(--safe-b));white-space:nowrap}}   /* v0.8.8: above the 'Back to info board' pill */
 #caption{position:fixed;left:16px;top:calc(64px + var(--safe-t));bottom:auto;right:auto;transform:none;max-width:min(420px,42vw);background:rgba(28,30,34,.60);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f7f3ea;font:500 14px/1.35 system-ui,sans-serif;padding:8px 12px;border-radius:12px;text-align:left;z-index:8;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 #caption.ptdraft::after{content:"PT-DRAFT";display:block;margin-top:4px;font:700 9px/1 system-ui,sans-serif;letter-spacing:.08em;opacity:.7}
 #storybar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));gap:6px;z-index:9}
@@ -203,7 +203,7 @@ body.journeyPick #joy,body.journeyPick #corner,body.journeyPick #help,body.journ
 @media (max-width:600px){#jbar{top:calc(102px + var(--safe-t));bottom:auto}#jbar .pill{padding:8px 11px;font-size:12px;max-width:44vw}#jbar .jstate{display:none}}
 body.zoom #jbar,body.story #jbar,body.panel #jbar,body.cards #jbar,body.landing #jbar,body.journeyPick #jbar{display:none!important}
 .start.alt{top:calc(152px + var(--safe-t));background:#102536}
-@media (max-width:600px){.start.alt{top:auto;bottom:calc(218px + var(--safe-b))}}
+@media (max-width:600px){.start.alt{top:auto;bottom:calc(276px + var(--safe-b))}}
 body.story #btnCards,body.landing #btnCards,body.cards #btnCards,body.zoom #btnCards{display:none!important}
 
 /* ---------------- v0.6.3: 365 Days swipe cards ---------------- */

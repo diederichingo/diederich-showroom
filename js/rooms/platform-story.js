@@ -30,6 +30,8 @@ const TX = {
   poor: { en: 'A poor job, done again', pt: 'Um trabalho fraco, feito outra vez' },
   lost: { en: ['Money', 'Time', 'Energy', 'Material'], pt: ['Dinheiro', 'Tempo', 'Energia', 'Material'] },
   good: { en: ['Knows the work', 'Faster', 'Better', 'No redoing'], pt: ['Conhece o ofício', 'Mais rápido', 'Melhor', 'Sem refazer'] },
+  idle: { en: 'Clients and real craftsmen, with the money protected.', pt: 'Clientes e verdadeiros artesãos, com o dinheiro protegido.' },
+  hand: { en: 'The handshake is worth something.', pt: 'O aperto de mão vale alguma coisa.' },
   end: { en: 'In the end: better, and often even cheaper.', pt: 'No fim: melhor, e muitas vezes até mais barato.' },
   all: { en: 'Everyone on the Platform is a real craftsman.', pt: 'Na Plataforma, todos são verdadeiros artesãos.' },
 };
@@ -50,14 +52,12 @@ export function createPlatformStory(W, o = {}) {
   const root = new THREE.Group(); root.position.set(C[0], 0, C[1]); root.rotation.y = ROT; W.scene.add(root); root.visible = false;
   let L = 'en', lastKey = '';
   // ---- board on a slim stand (all the words and icons) ----
-  const BW = 1600, BH = 900, B = cvs(BW, BH), board = plane(B, 3.4, 1.9125, { depthWrite: true, transparent: false, color: 0xb4b4b4 }); board.position.set(0, 1.78, -0.9); root.add(board);
-  const frm = bxm(3.5, 2.01, 0.05, W.M.char); frm.position.set(0, 1.78, -0.93); root.add(frm);
-  [-1.45, 1.45].forEach((x) => { const l = bxm(0.05, 0.78, 0.05, W.M.char); l.position.set(x, 0.39, -0.93); root.add(l); });
+  const BW = 1600, BH = 900, B = cvs(BW, BH), board = plane(B, 3.4, 1.9125, { depthWrite: true, transparent: false, color: 0xdedede }); board.position.set(0, 1.86, -0.9); root.add(board);
+  const frm = bxm(3.5, 2.01, 0.05, W.M.char); frm.position.set(0, 1.86, -0.93); root.add(frm);
+  [-1.45, 1.45].forEach((x) => { const l = bxm(0.05, 0.86, 0.05, W.M.char); l.position.set(x, 0.43, -0.93); root.add(l); });
   const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.02, 40), mat(0x3a3f48, { roughness: 0.95, emissiveIntensity: 0.02 })); rug.position.set(0, 0.012, 0.35); root.add(rug);
   // ---- the two people (simple figures) with name tags ----
-  const tagSprite = (key, col) => { const c = cvs(360, 96), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.t, transparent: true, depthWrite: false })); s.scale.set(0.62, 0.165, 1); s.renderOrder = 5; s.userData.draw = () => { const x = c.x; x.clearRect(0, 0, 360, 96); x.fillStyle = 'rgba(20,24,30,.86)'; rr(x, 6, 8, 348, 80, 38); x.fill(); x.fillStyle = col; x.font = '700 44px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(TX[key][L], 180, 50); c.t.needsUpdate = true; }; return s; };
-  const client = figure(W, 0x2b3a55, 1.0), craft = figure(W, 0xb4693a, 1.0); root.add(client, craft);
-  const cTag = tagSprite('client', '#cfe0ff'), kTag = tagSprite('craft', '#ffd2a8'); cTag.position.y = 1.62; kTag.position.y = 1.62; client.add(cTag); craft.add(kTag);
+  const client = figure(W, 0x4a6fa5, 1.0), craft = figure(W, 0xc0703a, 1.0); root.add(client, craft);
   const handM = W.M.skin; const cHand = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), handM), kHand = cHand.clone(); client.add(cHand); craft.add(kHand);
   cHand.position.set(0.2, 0.95, 0.08); kHand.position.set(-0.2, 0.95, 0.08);
   const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.17, 0.012), mat(0x1c1f24, { emissive: 0x9fd0ff, emissiveIntensity: 0.6 })); tablet.position.set(0.05, 1.02, 0.22); tablet.rotation.x = -0.6; client.add(tablet);
@@ -68,7 +68,7 @@ export function createPlatformStory(W, o = {}) {
   const vBody = bxm(0.62, 0.62, 0.62, mat(0x4a5058, { metalness: 0.55, roughness: 0.4, emissiveIntensity: 0.02 })); vBody.position.y = 0.31; vault.add(vBody);
   const door = new THREE.Group(); door.position.set(-0.29, 0.31, 0.315); vault.add(door);
   const sc = cvs(256, 256); { const x = sc.x; x.fillStyle = '#3a4048'; x.fillRect(0, 0, 256, 256); x.strokeStyle = SAND; x.lineWidth = 8; x.strokeRect(10, 10, 236, 236); shield(x, 128, 124, 1.45, NAVY, true); sc.t.needsUpdate = true; }
-  const dPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshStandardMaterial({ map: sc.t, roughness: 0.5, metalness: 0.3, emissive: 0xffd27a, emissiveMap: sc.t, emissiveIntensity: 0.0 })); dPlate.position.set(0.29, 0, 0.004); door.add(dPlate);
+  const dPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshStandardMaterial({ map: sc.t, roughness: 0.5, metalness: 0.3, emissive: 0xffd27a, emissiveMap: sc.t, emissiveIntensity: 0.12 })); dPlate.position.set(0.29, 0, 0.004); door.add(dPlate);
   // ---- coins: one instanced mesh ----
   const NC = 9, coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.022, 18), mat(0xe8c36a, { metalness: 0.7, roughness: 0.3, emissive: 0xffc04a, emissiveIntensity: 0.25 }), NC); coins.frustumCulled = false; root.add(coins); const cd = new THREE.Object3D();
   // ---- chapter two: a redo pile beside a finished job ----
@@ -80,7 +80,7 @@ export function createPlatformStory(W, o = {}) {
   [[-0.42, 0.55, 0, 0.04, 1.1, 0.32], [0.42, 0.55, 0, 0.04, 1.1, 0.32], [0, 0.04, 0, 0.88, 0.04, 0.32], [0, 0.4, 0, 0.84, 0.035, 0.3], [0, 0.75, 0, 0.84, 0.035, 0.3], [0, 1.09, 0, 0.88, 0.04, 0.32], [0, 0.55, -0.155, 0.84, 1.08, 0.012]].forEach(([x, y, z, w, h, d]) => { const m = bxm(w, h, d, oak); m.position.set(x, y, z); job.add(m); });
   [[0.25, 0.48, 0.1, 0x6f8f4e], [-0.22, 0.82, 0.08, 0xd5a85a], [0.18, 0.82, 0.08, 0x8a5a34]].forEach(([x, y, r, c]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.6, r * 0.7, r * 1.4, 12), mat(c)); m.position.set(x, y + r * 0.7, 0.02); job.add(m); });
   const markSprite = (good) => { const c = cvs(128, 128); const x = c.x; x.fillStyle = good ? GREEN : RED; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); if (good) tick(x, 64, 66, 2.2, '#fff'); else { x.strokeStyle = '#fff'; x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(40, 40); x.lineTo(88, 88); x.moveTo(88, 40); x.lineTo(40, 88); x.stroke(); } c.t.needsUpdate = true; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.t, transparent: true, depthWrite: false })); s.scale.set(0.3, 0.3, 1); s.renderOrder = 5; return s; };
-  const okS = markSprite(true), noS = markSprite(false); okS.position.set(0, 1.45, 0); job.add(okS); noS.position.set(0.1, 1.12, 0); pile.add(noS);
+  const okS = markSprite(true), noS = markSprite(false); okS.position.set(0.3, 1.3, 0.1); okS.scale.multiplyScalar(0.72); job.add(okS); noS.position.set(0.1, 1.0, 0); noS.scale.multiplyScalar(0.72); pile.add(noS);
 
   // ---- timing: steps follow the voice ----
   const timing = { t: [], len: [], dur: 0 };
@@ -93,7 +93,7 @@ export function createPlatformStory(W, o = {}) {
   function page(T) {
     const x = B.x, i = stepAt(T), k = kOf(T, i);
     const key = L + i + Math.round(T * 15); if (key === lastKey) return; lastKey = key;
-    x.globalAlpha = 1; x.fillStyle = '#20252e'; x.fillRect(0, 0, BW, BH); x.strokeStyle = SAND; x.lineWidth = 6; x.strokeRect(14, 14, BW - 28, BH - 28);
+    x.globalAlpha = 1; x.fillStyle = '#28303d'; x.fillRect(0, 0, BW, BH); x.strokeStyle = SAND; x.lineWidth = 6; x.strokeRect(14, 14, BW - 28, BH - 28);
     x.textBaseline = 'alphabetic'; x.textAlign = 'center';
     const fadeIn = sm(k / 0.12);
     const head = (t, sub) => { x.fillStyle = SAND; x.font = '700 64px Georgia, serif'; x.fillText(t, BW / 2, 104); if (sub) { x.fillStyle = '#c9c2b4'; x.font = '500 34px Inter, system-ui, sans-serif'; x.fillText(sub, BW / 2, 152); } };
@@ -119,7 +119,7 @@ export function createPlatformStory(W, o = {}) {
     } else if (i === 2) {   // agreed: the money goes into the protected account and is held
       hands(x, 420, 470, 2.2); x.fillStyle = '#fff'; x.font = '700 40px Inter, system-ui, sans-serif'; x.fillText(TX.agreed[L] + ' ✓', 420, 600);
       const ck = sm(seg(k, 0.28, 0.68)); for (let j = 0; j < 5; j++) { const u = clamp(ck * 1.6 - j * 0.15); if (u <= 0 || u >= 1) continue; const px = lerp(560, 1080, u), py = 470 - Math.sin(u * Math.PI) * 170; coin(x, px, py, 26); }
-      const lk = k > 0.68; shield(x, 1150, 470, 2.2, lk ? NAVY : '#46506a', lk); if (ck >= 1) coin(x, 1150, 560, 0);
+      const lk = k > 0.68; shield(x, 1150, 470, 2.2, lk ? NAVY : '#46506a', lk); 
       x.fillStyle = SAND; x.font = '700 42px Inter, system-ui, sans-serif'; x.fillText(TX.vault[L], 1150, 680); x.fillStyle = '#c9c2b4'; x.font = '500 32px Inter, system-ui, sans-serif'; x.fillText(TX.held[L], 1150, 728);
     } else if (i === 3) {   // trust on both sides
       shield(x, 800, 440, 1.5, NAVY, true);
@@ -134,7 +134,7 @@ export function createPlatformStory(W, o = {}) {
       x.globalAlpha = fadeIn * sm(seg(k, 0.6, 0.85)); hands(x, 420, 560, 1.6); x.fillStyle = SAND; x.font = 'italic 700 50px Georgia, serif'; x.fillText(TX.hand[L], BW / 2, 800);
     } else {   // chapter two: cheap help vs a real craftsman, then everyone is a real craftsman
       const colL = 420, colR = 1180, a6 = i >= 5 ? 1 : 0, a7 = i >= 6 ? (i === 6 ? sm(seg(k, 0, 0.15)) : 1) : 0;
-      if (i === 7) { x.globalAlpha = 1; x.fillStyle = '#20252e'; x.fillRect(30, 180, BW - 60, BH - 210); x.globalAlpha = fadeIn; hands(x, 800, 420, 2.6); x.fillStyle = '#fff'; x.font = '700 56px Georgia, serif'; wrap(x, TX.all[L], 1300).forEach((s, j) => x.fillText(s, 800, 600 + j * 70)); x.fillStyle = SAND; x.font = 'italic 600 40px Georgia, serif'; x.fillText(TX.hand[L], 800, 790); return void (B.t.needsUpdate = true); }
+      if (i === 7) { x.globalAlpha = 1; x.fillStyle = '#28303d'; x.fillRect(30, 180, BW - 60, BH - 210); x.globalAlpha = fadeIn; hands(x, 800, 420, 2.6); x.fillStyle = '#fff'; x.font = '700 56px Georgia, serif'; wrap(x, TX.all[L], 1300).forEach((s, j) => x.fillText(s, 800, 600 + j * 70)); x.fillStyle = SAND; x.font = 'italic 600 40px Georgia, serif'; x.fillText(TX.hand[L], 800, 790); return void (B.t.needsUpdate = true); }
       x.globalAlpha = a6 * fadeIn; x.fillStyle = 'rgba(192,57,43,.16)'; rr(x, 70, 190, 700, 650, 26); x.fill(); x.fillStyle = '#ff9a8a'; x.font = '700 46px Inter, system-ui, sans-serif'; x.fillText(TX.cheap[L], colL, 255);
       x.fillStyle = '#e6dfd2'; x.font = '600 34px Inter, system-ui, sans-serif'; x.fillText(TX.poor[L], colL, 315); cross(x, colL, 370, 1.4);
       const kk = i === 5 ? k : 1; TX.lost[L].forEach((s, j) => { const f = sm(seg(kk, 0.3 + j * 0.12, 0.42 + j * 0.12)); if (f <= 0) return; x.globalAlpha = a6 * fadeIn * f; const yy = 450 + j * 92; x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '600 38px Inter, system-ui, sans-serif'; x.fillText(s, colL - 150, yy + 12); x.fillStyle = RED; x.beginPath(); x.moveTo(colL + 150, yy + 22); x.lineTo(colL + 130, yy - 4); x.lineTo(colL + 170, yy - 4); x.closePath(); x.fill(); x.fillRect(colL + 144, yy - 34, 12, 32); x.textAlign = 'center'; });
@@ -157,6 +157,9 @@ export function createPlatformStory(W, o = {}) {
     if (i === 2) { const m = sm(seg(T, st(2), st(2) + ln(2) * 0.25)); cx = lerp(P0.c[0], -0.42, m); kx = lerp(1.55, 0.42, m); }
     if (i === 3) { cx = lerp(-0.42, -1.55, sm(seg(T, st(3), st(3) + 1.2))); kx = lerp(0.42, 1.0, sm(seg(T, st(3), st(3) + 1.2))); kz = lerp(0.2, -0.25, sm(seg(T, st(3), st(3) + 1.2))); }
     if (i >= 4) { const m = sm(seg(T, st(4) + ln(4) * 0.55, st(4) + ln(4) * 0.8)); cx = lerp(-1.55, -0.42, m); kx = lerp(1.0, 0.42, m); kz = lerp(-0.25, 0.2, m); }
+    // phones (portrait): the stage is narrower, so the people stand closer to the middle; off-stage positions keep their offset
+    const PX = typeof innerWidth !== 'undefined' && innerWidth < 700 ? 0.6 : 1, sx = (x) => Math.abs(x) <= 1.6 ? x * PX : Math.sign(x) * (1.6 * PX + Math.abs(x) - 1.6);
+    cx = sx(cx); kx = sx(kx);
     client.position.set(cx, 0, 0.45); craft.position.set(kx, 0, kz);
     client.rotation.y = i === 0 ? 0.2 : (i === 2 || i === 4) ? Math.PI / 2 : 0.35; craft.rotation.y = i === 3 ? -2.4 : (i === 1 && kx > 1.6) ? -1.3 : -Math.PI / 2;
     const bob = (s) => Math.abs(Math.sin(T * 6 + s)) * 0.025; client.position.y = i === 2 && k < 0.25 ? bob(0) : 0; craft.position.y = (i === 1 && k < 0.55) || (i === 2 && k < 0.25) ? bob(1) : 0;
@@ -167,7 +170,7 @@ export function createPlatformStory(W, o = {}) {
     // vault: closed and glowing while it holds the money, opens at the release
     vault.visible = fig > 0.02; vault.scale.setScalar(Math.max(0.001, fig));
     const open = i === 4 ? sm(seg(k, 0.15, 0.4)) : 0; door.rotation.y = -open * 1.6;
-    const holding = (i === 2 && k > 0.68) || i === 3 || (i === 4 && k < 0.4); dPlate.material.emissiveIntensity = holding ? 0.25 + 0.15 * Math.sin(T * 3) : 0.0;
+    const holding = (i === 2 && k > 0.68) || i === 3 || (i === 4 && k < 0.4); dPlate.material.emissiveIntensity = holding ? 0.45 + 0.2 * Math.sin(T * 3) : 0.12;
     // coins: client -> vault (step 3), vault -> craftsman (step 5); while held they sit in the vault, unseen
     const cHandW = [cx + 0.3, 1.0, 0.45], vIn = [0, 0.45, 1.05], kHandW = [kx - 0.3, 1.0, kz];
     for (let j = 0; j < NC; j++) {
@@ -181,26 +184,26 @@ export function createPlatformStory(W, o = {}) {
     // chapter two
     pile.visible = parts > 0.02; pile.scale.setScalar(Math.max(0.001, parts)); noS.visible = i >= 5 && i < 7;
     const jv = i === 4 ? sm(seg(k, 0.0, 0.2)) * (1 - 0) : parts * (i >= 6 ? 1 : 0.55);   // the finished job appears (no making-of) when the work is done
-    job.visible = jv > 0.02; job.scale.setScalar(Math.max(0.001, i === 4 ? jv * 0.8 : jv)); job.position.set(i === 4 ? 1.65 : 1.35, 0, i === 4 ? -0.45 : 0.5); okS.visible = (i === 4 && k > 0.2) || i >= 6;
-    pile.position.x = i === 7 ? -1.35 : -1.35; pile.visible = pile.visible && i <= 6; if (i === 7) { job.position.set(0, 0, 0.6); }
+    job.visible = jv > 0.02; job.scale.setScalar(Math.max(0.001, i === 4 ? jv * 0.8 : jv)); job.position.set((i === 4 ? 1.65 : 1.35) * PX, 0, i === 4 ? -0.45 : 0.5); okS.visible = (i === 4 && k > 0.2) || i >= 6;
+    pile.position.x = -1.35 * PX; pile.visible = pile.visible && i <= 6; if (i === 7) { job.position.set(0, 0, 0.6); }
   }
   let lastOn = false;
   function apply(T) {
     const on = T > 0 && T < timing.dur - 0.05; root.visible = on;
-    if (on && !lastOn) { cTag.userData.draw(); kTag.userData.draw(); lastKey = ''; }
+    if (on && !lastOn) lastKey = '';
     lastOn = on; if (!on) return;
     page(T); place3D(T);
   }
   // camera keys (local): [x, y, z, lookX, lookY, lookZ, fov]
   const KEYS = [
-    [-0.6, 1.75, 4.6, -0.5, 1.4, -0.4, 48],   // 0 the client posts a job
-    [0.3, 1.85, 5.4, 0.2, 1.35, -0.3, 50],    // 1 browse, talk, common ground
-    [0.1, 1.7, 4.6, 0.0, 1.1, 0.0, 47],       // 2 agree; the money goes into the protected account
-    [0.0, 1.9, 5.6, 0.0, 1.3, -0.3, 50],      // 3 trust on both sides
-    [0.4, 1.75, 4.8, 0.3, 1.15, -0.1, 47],    // 4 the work is done, the money is released
-    [-0.5, 1.8, 5.0, -0.6, 1.15, -0.2, 48],   // 5 cheap help: the redo pile
-    [0.5, 1.8, 5.0, 0.6, 1.15, -0.2, 48],     // 6 the real craftsman: the finished job
-    [0.0, 1.9, 5.8, 0.0, 1.35, -0.3, 50],     // 7 everyone on the Platform is a real craftsman
+    [-0.5, 1.75, 4.1, -0.4, 1.45, -0.4, 48],  // 0 the client posts a job
+    [0.2, 1.8, 4.6, 0.1, 1.4, -0.3, 50],      // 1 browse, talk, common ground
+    [0.1, 1.7, 4.2, 0.0, 1.25, -0.1, 48],     // 2 agree; the money goes into the protected account
+    [0.0, 1.85, 4.8, 0.0, 1.4, -0.3, 50],     // 3 trust on both sides
+    [0.3, 1.75, 4.3, 0.2, 1.3, -0.2, 48],     // 4 the work is done, the money is released
+    [-0.4, 1.8, 4.5, -0.5, 1.25, -0.2, 49],   // 5 cheap help: the redo pile
+    [0.4, 1.8, 4.5, 0.5, 1.25, -0.2, 49],     // 6 the real craftsman: the finished job
+    [0.0, 1.85, 4.9, 0.0, 1.45, -0.3, 50],    // 7 everyone on the Platform is a real craftsman
   ];
   const hermite = (p0, p1, m0, m1, u) => { const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1; };
   function path(T) {
@@ -209,7 +212,8 @@ export function createPlatformStory(W, o = {}) {
     const u = sm(clamp((T - kn[i]) / (kn[i + 1] - kn[i] || 1))), out = [];
     for (let q = 0; q < 7; q++) out.push(hermite(kv[i][q], kv[i + 1][q], 0, 0, u));
     const portrait = typeof innerWidth !== 'undefined' && innerWidth < 700, back = portrait ? 1.22 : 1;   // phones: step back a little so the board fits
-    const pos = root.localToWorld(V(out[0], out[1] + (portrait ? 0.15 : 0), out[2] * back)), look = root.localToWorld(V(out[3], out[4], out[5]));
+    const px = portrait ? 0.4 : 1;   // phones: the narrower stage sits in the middle, so the camera does not slide sideways as far
+    const pos = root.localToWorld(V(out[0] * px, out[1] + (portrait ? 0.15 : 0), out[2] * back)), look = root.localToWorld(V(out[3] * px, out[4], out[5]));
     return { pos, look, fov: portrait ? 34 : out[6] };
   }
   function setTiming({ voice, lang, caps } = {}) {
@@ -218,7 +222,18 @@ export function createPlatformStory(W, o = {}) {
     retime(lens); list.forEach((c, i) => { if (timing.t[i] != null) c.t = timing.t[i]; }); return timing.dur;
   }
   function endPose() { return { pos: root.localToWorld(V(0.2, 1.7, 4.4)).setY(1.7), look: root.localToWorld(V(0, 1.4, -0.4)) }; }
-  const api = { root, apply, path, setTiming, endPose, timing, caps: null, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; lastKey = ''; cTag.userData.draw(); kTag.userData.draw(); }, end() { root.visible = false; lastOn = false; }, state: () => ({ step: null, L }) };
+  // v0.8.8: while nobody runs the story, the stage stands ready in the room: the handshake beside the finished job, a title page on the board
+  let idleOn = false, idleL = '';
+  function idle(on) {
+    if (lastOn) return;
+    if (on === idleOn && (!on || idleL === L)) return; idleOn = on; root.visible = on; if (!on) return; idleL = L;
+    place3D(timing.t[4] + timing.len[4] * 0.95);
+    const x = B.x; x.globalAlpha = 1; x.fillStyle = '#28303d'; x.fillRect(0, 0, BW, BH); x.strokeStyle = SAND; x.lineWidth = 6; x.strokeRect(14, 14, BW - 28, BH - 28);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = SAND; x.font = '700 92px Georgia, serif'; x.fillText(TX.brand[L], BW / 2, 330);
+    x.fillStyle = '#fff'; x.font = '500 50px Inter, system-ui, sans-serif'; wrap(x, TX.idle[L], 1250).forEach((t, j) => x.fillText(t, BW / 2, 470 + j * 64));
+    x.fillStyle = SAND; x.font = 'italic 700 46px Georgia, serif'; x.fillText(TX.hand[L], BW / 2, 690); B.t.needsUpdate = true; lastKey = '';
+  }
+  const api = { root, apply, path, setTiming, endPose, timing, caps: null, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; lastKey = ''; }, end() { root.visible = false; lastOn = false; idleOn = false; }, idle, state: () => ({ step: null, L }) };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
   api.stepAt = stepAt;
   return api;

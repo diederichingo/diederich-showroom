@@ -107,6 +107,9 @@ export function createPlatformWall(o) {
   // v0.8.8: the name plate hangs from the ceiling in front of the door from the House process hall (faces the hall)
   const SG = o.sign || { pos: [-11.0, 3.62, -26.62], rotY: 0 };
   const nm = frame(null, 1.9, 0.35, new THREE.Vector3(SG.pos[0], SG.pos[1], SG.pos[2]), SG.rotY, 'platform', { mat: fmat, border: 0.03, tex: nt });
+  // v0.8.8: the same name, large, on the room side of the partition (faces north, west of the door)
+  const IN = o.inner || { pos: [-16.2, 2.55, -27.16], rotY: Math.PI, w: 4.2 };
+  const nmIn = frame(null, IN.w, IN.w * 220 / 1200, new THREE.Vector3(IN.pos[0], IN.pos[1], IN.pos[2]), IN.rotY, 'platform', { mat: fmat, border: 0.04, tex: nt });
   langDraw.push((l) => { L = l === 'pt' ? 'pt' : 'en'; pc.draw(); pk.draw(); nameDraw(); drawFlow(clock); });
 
   let clock = 0, acc = 0; const every = phone ? 1 / 8 : 1 / 15; const cam = o.camera;
@@ -118,5 +121,5 @@ export function createPlatformWall(o) {
   });
   // the zoom view comes from data/rooms/websites.json (views: platform)
   marker('platform', 0, new THREE.Vector3(X + 0.2, 3.25, -29.9));
-  return { frames: [flow, cl, cr, nm], state: () => ({ L, clock }) };
+  return { frames: [flow, cl, cr, nm, nmIn], state: () => ({ L, clock }) };
 }
