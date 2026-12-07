@@ -2,10 +2,10 @@
 // Looks up texts from voice-data.js. Speaks only when voice is on (opt-in) and armed.
 // Never overlaps the 365 card tour: cards open() should call stopHook(), and room-days
 // is not spoken on walk-in.
-import { hookText, hookLine, ROOM_INTRO_ID, JOURNEY_ARRIVE_ID, PLANT_HOOK_ID, NURSERY_SIGN_ID } from './voice-data.js?v=0.8.7';
-import { speak, stopSpeak, isMuted, rememberLine } from './speak.js?v=0.8.7';
-import { HOOK_BY_ID } from './voice-data.js?v=0.8.7';
-import { DATA_ROOMS } from './engine/adapter-legacy.js?v=0.8.7';
+import { hookText, hookLine, ROOM_INTRO_ID, JOURNEY_ARRIVE_ID, PLANT_HOOK_ID, NURSERY_SIGN_ID } from './voice-data.js?v=0.8.8';
+import { speak, stopSpeak, isMuted, rememberLine } from './speak.js?v=0.8.8';
+import { HOOK_BY_ID } from './voice-data.js?v=0.8.8';
+import { DATA_ROOMS } from './engine/adapter-legacy.js?v=0.8.8';
 // v0.7: rooms and pieces bring their own lines (data/rooms/<id>.json "voice"); existing ids are never renamed.
 for (const r of DATA_ROOMS) for (const v of r.voice || []) {
   if (!HOOK_BY_ID[v.id]) HOOK_BY_ID[v.id] = { kind: v.intro ? 'room-intro' : 'journey-arrive', ...v };

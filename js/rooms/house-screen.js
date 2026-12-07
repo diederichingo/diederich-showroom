@@ -2,7 +2,7 @@
 // slowly floating and turning — a presentation inside the presentation. Render-to-texture from a second scene + camera.
 // Phone: smaller target, fewer updates. Paused when the screen is off-screen or far away.
 import * as THREE from 'three';
-import { createRoundhouseMaquette } from './roundhouse-build.js?v=0.8.7';
+import { createRoundhouseMaquette } from './roundhouse-build.js?v=0.8.8';
 
 export function createHouseScreen(o) {
   const { scene, M, colBox, phone } = o;
