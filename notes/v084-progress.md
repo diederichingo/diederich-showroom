@@ -83,3 +83,6 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - regress-p 23/23 GREEN (23:51 Europe/Lisbon). Draw calls p: reception 317 hall 121 nursery 225 abundia 178 work 60 rental 251 workshop 327 websites 72 days 178 (all ≤333). Starting voice-unlock.
 - voice-unlock 88/88 GREEN (00:00 Europe/Lisbon). Suite for v0.8.7 local: nav-check d+p, regress d+p, voice-unlock all green. Bumping to 0.8.7, then push and livecheck.
 - Bumped 0.8.7, SW ap-0.8.7-1, baselines regress-v087 d+p + text-v087. Pushing bd9cddf, then tools/livecheck.sh 0.8.7 v087.
+- PUSHED 90af689..46c06a7 (tip 46c06a7) at 00:00 Europe/Lisbon.
+- LIVE 0.8.7 verified (00:08 Europe/Lisbon): version.json 0.8.7, SW ap-0.8.7-1, greeting voices EN+PT 200. livecheck.sh 0.8.7 v087: desktop 32/32 + phone 32/32 GREEN. Draw calls live d: reception 690 hall 433 nursery 697 abundia 268 work 98 rental 443 workshop 498 websites 130 days 253 (all ≤737). Live p: reception 317 hall 121 nursery 225 abundia 178 work 60 rental 251 workshop 327 websites 74 days 178 (all ≤333). WARNs are vs the v0.7.0 baseline only, not budget misses.
+- Phone shots (v0.8.7 footer): screens/v087/start-menu-p.png, info-board-p.png, destination-back-p.png (platform wall + Back to info board).
