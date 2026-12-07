@@ -1,9 +1,10 @@
-// v0.8.7 nav-check: start menu (3 choices) -> info board -> jump to every destination -> 'Back to info board' each time,
+// v0.8.9: top tab row removed (every old tab is on the board), Info board tab built into the title card (top-left), integrated start layout
+// (two choices + a grid of every place). v0.8.7 nav-check: start menu (3 choices) -> info board -> jump to every destination -> 'Back to info board' each time,
 // info post tap, journey reachability, joystick/keyboard speed curve + Shift run, receptionist greeting (EN + PT).
 // node tools/nav-check.mjs [phone]     (BASE=url SHOTS=dir; default screens/v087)
 import fs from 'fs';
 import { launch, bootShowroom } from './pw.mjs';
-const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v088/tests', BASE = process.env.BASE || 'http://127.0.0.1:8765/';
+const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v089/tests', BASE = process.env.BASE || 'http://127.0.0.1:8765/';
 fs.mkdirSync(dir, { recursive: true });
 let pass = 0, fail = 0; const check = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + ' ' + d); };
 const VP = phone ? { viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } };
@@ -23,9 +24,12 @@ await page.waitForSelector('#landing button[data-l="en"]', { timeout: 90000 });
 await page.click('#landing button[data-l="en"]');
 await page.waitForFunction(() => document.getElementById('journeyPick').classList.contains('show') && window.__showroom.S.ui === 'free', null, { timeout: 90000 });
 await page.waitForTimeout(800);
-const menu = await ev(() => ({ btns: ['jStart', 'jFree', 'jBoard'].map((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { id, t: e.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; }), preset: __showroom.S.preset, ui: __showroom.S.ui }));
-check('start menu on the exterior overview with three choices', menu.btns.every((x) => x.w > 80 && x.h >= 44 && x.inView) && menu.preset === 'exterior', JSON.stringify(menu));
-check('labels: Start the journey / Explore freely / Info board', /Start the journey/.test(menu.btns[0].t) && /Explore freely/.test(menu.btns[1].t) && /Info board/.test(menu.btns[2].t), menu.btns.map((x) => x.t).join(' | '));
+const menu = await ev(() => { const box = (e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; };
+  return { btns: ['jStart', 'jFree', 'jBoard'].map((id) => { const e = document.getElementById(id); return Object.assign({ id, t: e.textContent.trim() }, box(e)); }), chips: [...document.querySelectorAll('#jGrid .jChip')].map((e) => Object.assign({ k: e.dataset.k || 'all', t: e.textContent.trim() }, box(e))),
+    want: __showroom.BOARD.filter((d) => d.k !== 'exterior').length + 1, tabs: !!document.getElementById('presets'), preset: __showroom.S.preset, ui: __showroom.S.ui }; });
+check('start layout on the exterior overview: Start the journey, Explore freely, and every place as a grid chip (all on screen, thumb-sized)', menu.btns.every((x) => x.w > 80 && x.h >= 44 && x.inView) && menu.chips.length === menu.want && menu.chips.every((x) => x.w >= 50 && x.h >= 44 && x.inView) && menu.preset === 'exterior', JSON.stringify({ btns: menu.btns, n: menu.chips.length, want: menu.want, small: menu.chips.filter((x) => x.w < 50 || x.h < 44 || !x.inView) }));
+check('the top tab row (Exterior, Reception, House process, ...) is gone', !menu.tabs);
+check('labels: Start the journey / Explore freely / Info board chip', /Start the journey/.test(menu.btns[0].t) && /Explore freely/.test(menu.btns[1].t) && /Info board/.test(menu.btns[2].t), menu.btns.map((x) => x.t).join(' | '));
 await shot('start-menu');
 
 // ---- 2. Info board opens from the menu ----
@@ -38,6 +42,20 @@ check('info board lists every destination (icon + name + line)', bd.n === bd.wan
 await shot('info-board');
 await page.click('#bdClose'); await page.waitForFunction(() => document.getElementById('board').classList.contains('hidden'), null, { timeout: 5000 });
 check('board closes back to the overview', await ev(() => __showroom.S.ui === 'free' && __showroom.S.preset === 'exterior'));
+// every destination the old tab row offered must be on the info board
+const cover = await ev(() => { const board = new Set(__showroom.BOARD.map((d) => d.preset)); return { missing: Object.keys(__showroom.PRESETS).filter((k) => !board.has(k)), presets: Object.keys(__showroom.PRESETS).length }; });
+check('every old tab destination exists on the info board', cover.missing.length === 0, JSON.stringify(cover));
+// the Info board tab in the title card, upper-left
+const tab = await ev(() => { const e = document.getElementById('brandBoard'), q = e.getBoundingClientRect(), br = document.getElementById('brand').getBoundingClientRect(), cs = getComputedStyle(e); return { vis: cs.display !== 'none' && q.width > 0, left: Math.round(q.left), top: Math.round(q.top), w: Math.round(q.width), h: Math.round(q.height), insideCard: q.left >= br.left - 1 && q.right <= br.right + 1 && q.bottom <= br.bottom + 1, text: e.textContent.trim(), vw: innerWidth }; });
+check('Info board tab sits in the upper-left title card, thumb-sized', tab.vis && tab.left < 40 && tab.top < 120 && tab.h >= 34 && tab.w >= 100 && tab.insideCard && /Info board/.test(tab.text), JSON.stringify(tab));
+await ev(() => { __showroom.S.lang = 'pt'; __showroom.applyLang(); }); await page.waitForTimeout(300);
+const tabPt = await ev(() => document.getElementById('brandBoard').textContent.trim() + '|' + [...document.querySelectorAll('#jGrid .jChip')].length);
+check('PT: the tab says Painel and the grid is rebuilt', /^Painel\|12$/.test(tabPt), tabPt);
+await ev(() => { __showroom.S.lang = 'en'; __showroom.applyLang(); }); await page.waitForTimeout(300);
+await page.click('#brandBoard');
+await page.waitForFunction(() => __showroom.S.panel === 'board' && !document.getElementById('board').classList.contains('hidden'), null, { timeout: 8000 }).catch(() => {});
+check('tapping the tab opens the info board', await ev(() => __showroom.S.panel === 'board'));
+await page.click('#bdClose'); await page.waitForFunction(() => document.getElementById('board').classList.contains('hidden'), null, { timeout: 5000 });
 
 // ---- 3. tap the info post in 3D ----
 await ev(() => { const s = __showroom; const f = s.W.park.totemFace; f.updateWorldMatrix(true, false); const v = f.getWorldPosition(new f.position.constructor()); v.project(s.camera); window.__tot = { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, nx: v.x, ny: v.y }; });
@@ -48,6 +66,14 @@ await ev(([x, y]) => __showroom.onTap(x, y), [tot.x, tot.y]);
 await page.waitForFunction(() => __showroom.S.panel === 'board', null, { timeout: 5000 }).catch(() => {});
 check('tapping the post opens the info board', await ev(() => __showroom.S.panel === 'board'));
 await ev(() => __showroom.closeBoard());
+
+// a grid chip jumps like the board does
+await page.click('#jGrid .jChip[data-k="platform"]');
+await page.waitForFunction(() => __showroom.S.ui === 'free' && __showroom.S.preset === 'platform', null, { timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(700);
+const chipGo = await ev(() => ({ ui: __showroom.S.ui, preset: __showroom.S.preset, pickGone: !document.getElementById('journeyPick').classList.contains('show'), btn: document.getElementById('btnStart').dataset.id, p: [__showroom.walk.x, __showroom.walk.z] }));
+check('a start-grid chip walks you to that place (Platform room, its own Start button, start layout closed)', chipGo.ui === 'free' && chipGo.preset === 'platform' && chipGo.pickGone && chipGo.btn === 'platform' && chipGo.p[1] < -27, JSON.stringify(chipGo));
+await shot('tab-in-room');
 
 // ---- 4. every destination and back ----
 const dests = await ev(() => __showroom.BOARD.map((d) => d.k));
