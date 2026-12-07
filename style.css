@@ -19,11 +19,6 @@ button{font:inherit;cursor:pointer}
 #lang{pointer-events:auto;display:flex;background:rgba(243,239,230,.92);border-radius:999px;padding:3px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
 #lang button{border:0;background:transparent;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#666}
 #lang button.on{background:var(--cu);color:#fff}
-#presets{display:flex;gap:6px;overflow-x:auto;margin:8px -10px 0;padding:2px 10px 6px;pointer-events:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#presets::-webkit-scrollbar{display:none}
-#presets button{flex:0 0 auto;border:0;background:rgba(47,50,54,.82);color:#f3efe6;padding:8px 13px;border-radius:999px;font-size:13px;white-space:nowrap}
-#presets button.on{background:var(--cu)}
-body.zoom #presets,body.panel #presets{display:none}
 #help{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--safe-b));max-width:min(86vw,460px);background:rgba(47,50,54,.9);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;text-align:center;z-index:6;pointer-events:none}
 #joy{position:fixed;left:22px;bottom:calc(26px + var(--safe-b));width:128px;height:128px;border-radius:50%;background:rgba(243,239,230,.35);border:2px solid rgba(255,255,255,.6);touch-action:none;z-index:5}
 #stick{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(180,105,58,.9);box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -441,3 +436,31 @@ body.boardOpen #card,body.boardOpen #btnStart,body.boardOpen #btnRhDetails,body.
 #greet.hidden{display:none}
 #greet.fade{opacity:0}
 body.story #greet,body.landing #greet{display:none!important}
+
+/* ---------------- v0.8.9: Info board tab built into the title card; start layout; tab row removed ---------------- */
+#brand{position:relative;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.55)}
+#brand .brandBoard{display:flex;align-items:center;gap:8px;margin:7px -12px -6px;padding:0 12px;min-height:36px;border:0;border-radius:0;background:linear-gradient(180deg,#c37a46,#a35629);color:#fff;font:700 12.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);text-align:left}
+#brand .brandBoard::before{content:"";flex:none;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cg fill='%23fff'%3E%3Crect width='6' height='6' rx='1.6'/%3E%3Crect x='8' width='6' height='6' rx='1.6'/%3E%3Crect y='8' width='6' height='6' rx='1.6'/%3E%3Crect x='8' y='8' width='6' height='6' rx='1.6'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#brand .brandBoard::after{content:"\203A";margin-left:auto;font-size:19px;line-height:1;opacity:.9}
+#brand .brandBoard em{font-style:normal}
+#brand:active .brandBoard,#brand .brandBoard:active{background:linear-gradient(180deg,#b06a39,#8f4a22)}
+body.story #brandBoard,body.cards #brandBoard,body.daysSiteOpen #brandBoard{display:none}
+body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
+#greet{top:calc(104px + var(--safe-t))}
+/* start layout: question, two primary choices, then every info board place as a compact grid */
+#journeyPick{padding:0 12px calc(16px + var(--safe-b));background:linear-gradient(to bottom,rgba(8,12,24,0) 30%,rgba(8,12,24,.5))}
+#journeyPick .jbox{max-width:620px;padding:16px 14px 14px;border-radius:22px;background:linear-gradient(180deg,rgba(30,33,41,.80),rgba(16,18,24,.88));-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);text-shadow:none}
+#journeyPick .jq{font-size:22px;margin:0 0 3px}
+#journeyPick .js{font-size:12.5px;opacity:.78;margin:0 0 12px}
+#journeyPick .jbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-wrap:nowrap}
+#journeyPick .jbtns button{width:100%;max-width:none;flex:none;min-height:52px;padding:12px 10px;font-size:15.5px;border-radius:14px}
+#journeyPick .jOr{display:flex;align-items:center;gap:10px;margin:14px 0 9px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d8c9b2}
+#journeyPick .jOr::before,#journeyPick .jOr::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.2)}
+#journeyPick .jGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#journeyPick .jChip{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:62px;padding:8px 3px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#f3efe6;font-size:10.5px;font-weight:600;line-height:1.15;overflow:hidden}
+#journeyPick .jChip i{font-style:normal;font-size:21px;line-height:1}
+#journeyPick .jChip span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+#journeyPick .jChip:active{background:rgba(255,255,255,.2)}
+#journeyPick .jChip.jAll{border-color:rgba(255,179,107,.65);background:rgba(190,110,60,.28);color:#ffd9b8}
+@media (max-height:780px){#journeyPick .js{display:none}#journeyPick .jq{margin-bottom:11px}#journeyPick .jOr{margin:11px 0 7px}#journeyPick .jChip{min-height:56px}}
+@media (min-width:700px){#journeyPick{padding-bottom:calc(26px + var(--safe-b))}#journeyPick .jbox{max-width:780px;padding:20px 24px 20px}#journeyPick .jq{font-size:26px}#journeyPick .jGrid{grid-template-columns:repeat(6,1fr);gap:9px}#journeyPick .jChip{min-height:74px;font-size:12px;gap:6px}#journeyPick .jChip i{font-size:24px}#journeyPick .jbtns button{font-size:17px;min-height:56px}#journeyPick .js{display:block}}

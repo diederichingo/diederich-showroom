@@ -207,7 +207,7 @@ function goPreset(key, arrive) {
   }
   setUI('flying');
 }
-function markPreset() { document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.preset)); }
+function markPreset() { /* v0.8.9: the preset tab row was removed; S.preset still tracks the current room */ }
 
 // ---------------- information-point camera (auto-fit + orbit / pinch) ----------------
 const infoCam = { az: 0.12, el: 0.78, r: 3.6, look: null, look0: null, fov: 56, fitR: 3.6, minR: 1.2, user: false, pinch0: 0, r0: 0, panX: 0, panZ: 0, _k: '' };
@@ -618,7 +618,7 @@ function applyLang() {
   updateBasketBtn();
   $('brandName').textContent = BUILDING_NAME; $('brandSub').textContent = u.brand + ' · Ingo Diederich · ' + (L === 'pt' ? 'rascunho' : 'draft');   // v0.7.9: name on the walls, no '(Tom)'
   document.title = BUILDING_NAME + ' — ' + u.brand;
-  $('presets').innerHTML = Object.keys(PRESETS).filter((k) => u.presets[k]).map((k) => `<button data-k="${k}">${u.presets[k]}</button>`).join(''); markPreset();
+  $('brandBoardL').textContent = u.boardBadge; $('brandBoard').setAttribute('aria-label', u.boardBtn);   // v0.8.9: the top tab row is gone; the Info board tab is built into the title card
   $('foot').innerHTML = `${esc(OWNER)} · <a href="tel:${PHONE.replace(/\s/g, '')}">${esc(PHONE)}</a> · <a href="mailto:${EMAIL}">${esc(EMAIL)}</a> · <a href="${textURL(L)}">${L === 'pt' ? 'Versão em texto' : 'Text version'}</a>`;
   W.langApply(L); Object.values(STORIES).forEach((x) => x.setLang(L));
   $('sSkip').textContent = u.skip; $('sReplay').textContent = u.replay; $('sPause').textContent = SP.paused ? u.resume : u.pause; labelSpeak(); labelTapHear(); labelPlayLine();
@@ -967,12 +967,20 @@ function showJourneyPick() {
   speakHookQueue(['journey-01-question', 'journey-02-subtitle'], S.lang);
 }
 function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; stopHook(); }
+// v0.8.9: the start layout lists every info board place as a compact grid (same destinations, same pose, same TOUR logic as the board)
+function renderStartGrid() {
+  let list = []; try { list = BOARD.filter((d) => d.k !== 'exterior'); } catch (e) { return; }
+  const u = U(), el = $('jGrid'); if (!el) return;
+  el.innerHTML = list.map((d) => { const x = u.boardDest[d.k] || { t: d.k, i: '•' }; return `<button type="button" class="jChip" data-k="${d.k}"><i aria-hidden="true">${x.i}</i><span>${esc(String(x.t).replace(' · ', ' '))}</span></button>`; }).join('') +
+    `<button id="jBoard" type="button" class="jChip jAll"><i aria-hidden="true">☰</i><span>${esc(u.boardBtn)}</span></button>`;
+}
 function jLabels() {
   const u = U();
   $('journeyPick').querySelector('.jq').textContent = u.journeyQ; $('journeyPick').querySelector('.js').textContent = u.journeySub;
   $('jStart').textContent = '▶  ' + u.journeyStart; $('jFree').textContent = u.journeyFree;
   $('btnCards').textContent = '🂠  ' + u.cards365;
-  $('jBoard').textContent = '☰  ' + u.boardBtn; $('btnBoard').textContent = '☰  ' + u.boardBack; $('bdClose').textContent = '✕'; $('bdClose').setAttribute('aria-label', u.boardClose);
+  renderStartGrid(); document.querySelector('#journeyPick .jOr').textContent = u.startOr;
+  $('btnBoard').textContent = '☰  ' + u.boardBack; $('bdClose').textContent = '✕'; $('bdClose').setAttribute('aria-label', u.boardClose);
   $('jInfo').textContent = '⌂  ' + u.jInfo; $('jEnd').setAttribute('aria-label', u.jEnd); $('jEnd').title = u.jEnd;
   updateJBar();
 }
@@ -1066,7 +1074,8 @@ function boardGo(k) {
   teleportPose(P, d.preset);
 }
 $('btnBoard').addEventListener('click', () => { armSpeak(); openBoard(); });
-$('jBoard').addEventListener('click', () => { armSpeak(); openBoard(); });
+$('jGrid').addEventListener('click', (e) => { const b = e.target.closest('.jChip'); if (!b) return; armSpeak(); if (b.dataset.k) boardGo(b.dataset.k); else openBoard(); });
+$('brand').addEventListener('click', (e) => { if (/\b(story|cards|daysSiteOpen)\b/.test(document.body.className)) return; armSpeak(); openBoard(); });   // v0.8.9: the whole title card is the Info board tab
 $('bdClose').addEventListener('click', closeBoard);
 $('board').addEventListener('click', (e) => { const b = e.target.closest('.bdItem'); if (b) { armSpeak(); boardGo(b.dataset.k); return; } if (e.target === $('board')) closeBoard(); });
 $('jStart').addEventListener('click', startJourney);
@@ -1334,7 +1343,6 @@ function updateOrbit(dt) {
 $('lang').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { S.lang = b.dataset.l; applyLang(); } });
 $('basketBtn').addEventListener('click', openBasket);
 $('cardBasket').addEventListener('click', () => { if (S.item && isPlant(S.item)) addToBasket(S.item); });
-$('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goPreset(b.dataset.k); });
 $('btnMode').addEventListener('click', () => { if (S.ui !== 'free') return; goPreset(S.mode === 'walk' ? 'exterior' : 'reception', S.mode !== 'walk'); });
 $('btnQuality').addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
 $('setQuality').addEventListener('click', (e) => { e.stopPropagation(); setQuality({ smooth: 'presentation', presentation: 'fast', fast: 'smooth' }[quality] || 'smooth'); });
