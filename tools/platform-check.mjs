@@ -5,7 +5,7 @@
 // finished job, both languages draw, returns to walking. node tools/platform-check.mjs [phone]   (SHOTS=dir, default screens/v088)
 import fs from 'fs';
 import { launch, bootShowroom } from './pw.mjs';
-const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v088'; fs.mkdirSync(dir, { recursive: true });
+const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v089/tests'; fs.mkdirSync(dir, { recursive: true });
 let pass = 0, fail = 0; const check = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + ' ' + d); };
 // ---- data ----
 const room = JSON.parse(fs.readFileSync('data/rooms/platform.json', 'utf8')), ws = JSON.parse(fs.readFileSync('data/rooms/websites.json', 'utf8'));
@@ -53,7 +53,14 @@ await page.evaluate(() => { __showroom.exitZoom(); __showroom.skipMotion(); }); 
 await page.click('#btnStart').catch(async () => page.evaluate(() => __showroom.startStory('platform')));
 await page.waitForFunction(() => __showroom.S.ui === 'story' && __showroom.SP.cur === 'platform', null, { timeout: 8000 }).catch(() => {});
 check('story starts from the button', await page.evaluate(() => __showroom.SP.cur === 'platform' && __showroom.S.ui === 'story'));
-const at = async (i, f = 0.7) => { await page.evaluate(([i, f]) => { const st = __showroom.stories().platform; __showroom.SP.T = st.timing.t[i] + st.timing.len[i] * f; __showroom.SP.paused = true; }, [i, f]); await page.waitForTimeout(700); return page.evaluate(() => { const st = __showroom.stories().platform, r = st.root; const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }; const kids = r.children; return { step: st.stepAt(__showroom.SP.T), cap: document.getElementById('caption').textContent, rootVis: r.visible, cam: __showroom.camera.position.toArray().map((v) => +v.toFixed(2)) }; }); };
+// Seek the story clock, then sync the caption in this turn. A fixed 700 ms wait used to race:
+// in this headless run the story tick sometimes did not fire once in 700 ms, so step 0 was still
+// the empty 0.6 s lead-in and a later PT seek still showed the previous line. Not a fade bug.
+const at = async (i, f = 0.7, lang = 'en') => {
+  await page.evaluate(([i, f]) => { const st = __showroom.stories().platform; __showroom.SP.T = st.timing.t[i] + st.timing.len[i] * f; __showroom.SP.paused = true; st.apply(__showroom.SP.T); __showroom.applyLang(); }, [i, f]);
+  const want = (caps[i] && (caps[i][lang] || caps[i].en)) || '';
+  await page.waitForFunction((want) => document.getElementById('caption').textContent === want, want, { timeout: 8000 }).catch(() => {});
+  return page.evaluate(() => { const st = __showroom.stories().platform, r = st.root; const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }; const kids = r.children; return { step: st.stepAt(__showroom.SP.T), cap: document.getElementById('caption').textContent, rootVis: r.visible, cam: __showroom.camera.position.toArray().map((v) => +v.toFixed(2)) }; }); };
 const seen = [];
 for (let i = 0; i < 8; i++) { const r = await at(i); seen.push(r); }
 check('every step shows its caption in order', seen.every((r, i) => r.step === i && r.cap === caps[i].en), JSON.stringify(seen.map((r) => [r.step, r.cap.slice(0, 24)])));
@@ -68,7 +75,7 @@ check('release: the finished job appears with the people (no making-of)', parts.
 check('chapter two: redo pile beside the finished job; people and vault leave the stage', parts.ch2[3] && parts.ch2[4] && !parts.ch2[0] && !parts.ch2[2] && parts.ch2b[3] && parts.ch2b[4], JSON.stringify([parts.ch2, parts.ch2b]));
 // PT board draws
 await page.evaluate(() => { __showroom.S.lang = 'pt'; __showroom.applyLang(); }); await page.waitForTimeout(500);
-const ptCap = await at(5); check('PT caption in chapter two', ptCap.cap === caps[5].pt, ptCap.cap);
+const ptCap = await at(5, 0.7, 'pt'); check('PT caption in chapter two', ptCap.cap === caps[5].pt, ptCap.cap);
 await page.evaluate(() => { __showroom.S.lang = 'en'; __showroom.applyLang(); });
 // end -> walking again in the room
 await page.evaluate(() => { if (__showroom.SP.cur) { __showroom.SP.paused = false; __showroom.endStory(true); __showroom.skipMotion(); } });
