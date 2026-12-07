@@ -1029,7 +1029,7 @@ function checkInfoNear() {
 const BOARD = [   // destinations that exist; pose = where to stand (facing the main exhibit); tour = a story/'Start the process' lives there
   { k: 'reception', preset: 'reception', tour: false },
   { k: 'hall', preset: 'hall', tour: true },
-  { k: 'roundhouse', preset: 'hall', pose: { x: -15.25, z: -34.2, yaw: 0, pitch: 0.02 }, tour: true },
+  { k: 'roundhouse', preset: 'hall', pose: { x: -11.2, z: -18.4, yaw: 0.55, pitch: 0.02 }, tour: true },   // v0.8.8: was z -34.2, now that is inside the Platform room; stand on the east walkway facing the house screen and the model
   { k: 'websites', preset: 'websites', tour: true },
   { k: 'platform', preset: 'platform', tour: true },   // v0.8.8: its own room in the office wing
   { k: 'abundia', preset: 'abundia', tour: true },
