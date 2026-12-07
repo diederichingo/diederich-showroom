@@ -52,9 +52,9 @@ export function createPlatformStory(W, o = {}) {
   const root = new THREE.Group(); root.position.set(C[0], 0, C[1]); root.rotation.y = ROT; W.scene.add(root); root.visible = false;
   let L = 'en', lastKey = '';
   // ---- board on a slim stand (all the words and icons) ----
-  const BW = 1600, BH = 900, B = cvs(BW, BH), board = plane(B, 3.4, 1.9125, { depthWrite: true, transparent: false, color: 0xdedede }); board.position.set(0, 1.86, -0.9); root.add(board);
-  const frm = bxm(3.5, 2.01, 0.05, W.M.char); frm.position.set(0, 1.86, -0.93); root.add(frm);
-  [-1.45, 1.45].forEach((x) => { const l = bxm(0.05, 0.86, 0.05, W.M.char); l.position.set(x, 0.43, -0.93); root.add(l); });
+  const BW = 1600, BH = 900, B = cvs(BW, BH), board = plane(B, 3.4, 1.9125, { depthWrite: true, transparent: false, color: 0xdedede }); board.position.set(0, 2.02, -0.9); root.add(board);
+  const frm = bxm(3.5, 2.01, 0.05, W.M.char); frm.position.set(0, 2.02, -0.93); root.add(frm);
+  [-1.45, 1.45].forEach((x) => { const l = bxm(0.05, 1.02, 0.05, W.M.char); l.position.set(x, 0.51, -0.93); root.add(l); });
   const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.02, 40), mat(0x3a3f48, { roughness: 0.95, emissiveIntensity: 0.02 })); rug.position.set(0, 0.012, 0.35); root.add(rug);
   // ---- the two people (simple figures) with name tags ----
   const client = figure(W, 0x4a6fa5, 1.0), craft = figure(W, 0xc0703a, 1.0); root.add(client, craft);
@@ -196,14 +196,14 @@ export function createPlatformStory(W, o = {}) {
   }
   // camera keys (local): [x, y, z, lookX, lookY, lookZ, fov]
   const KEYS = [
-    [-0.5, 1.75, 4.1, -0.4, 1.45, -0.4, 48],  // 0 the client posts a job
-    [0.2, 1.8, 4.6, 0.1, 1.4, -0.3, 50],      // 1 browse, talk, common ground
-    [0.1, 1.7, 4.2, 0.0, 1.25, -0.1, 48],     // 2 agree; the money goes into the protected account
-    [0.0, 1.85, 4.8, 0.0, 1.4, -0.3, 50],     // 3 trust on both sides
-    [0.3, 1.75, 4.3, 0.2, 1.3, -0.2, 48],     // 4 the work is done, the money is released
-    [-0.4, 1.8, 4.5, -0.5, 1.25, -0.2, 49],   // 5 cheap help: the redo pile
-    [0.4, 1.8, 4.5, 0.5, 1.25, -0.2, 49],     // 6 the real craftsman: the finished job
-    [0.0, 1.85, 4.9, 0.0, 1.45, -0.3, 50],    // 7 everyone on the Platform is a real craftsman
+    [-0.5, 1.75, 4.1, -0.4, 1.57, -0.4, 48],  // 0 the client posts a job
+    [0.2, 1.8, 4.6, 0.1, 1.52, -0.3, 50],      // 1 browse, talk, common ground
+    [0.1, 1.7, 4.2, 0, 1.37, -0.1, 48],     // 2 agree; the money goes into the protected account
+    [0, 1.85, 4.8, 0, 1.52, -0.3, 50],     // 3 trust on both sides
+    [0.3, 1.75, 4.3, 0.2, 1.42, -0.2, 48],     // 4 the work is done, the money is released
+    [-0.4, 1.8, 4.5, -0.5, 1.37, -0.2, 49],   // 5 cheap help: the redo pile
+    [0.4, 1.8, 4.5, 0.5, 1.37, -0.2, 49],     // 6 the real craftsman: the finished job
+    [0, 1.85, 4.9, 0, 1.57, -0.3, 50],    // 7 everyone on the Platform is a real craftsman
   ];
   const hermite = (p0, p1, m0, m1, u) => { const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1; };
   function path(T) {
