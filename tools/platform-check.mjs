@@ -14,7 +14,7 @@ const txBlock = src.slice(src.indexOf('const TX = {'), src.indexOf('};', src.ind
 const tBlock = wall.slice(wall.indexOf('const T = {'), wall.indexOf('};', wall.indexOf('const T = {')));
 const quoted = (block) => [...block.matchAll(/'((?:\\'|[^'])*)'/g)].map((m) => m[1].replace(/\\'/g, "'")).join('\n');
 const facing = [room.title, room.tag, room.line, room.preset].flatMap((o) => o ? [o.en, o.pt] : []).concat((room.platformStory || []).flatMap((c) => [c.en, c.pt])).concat((room.voice || []).flatMap((v) => [v.en, v.pt].filter(Boolean))).concat([quoted(txBlock), quoted(tBlock)]).join('\n');
-const noNum = facing.replace(/3D/g, '');
+const noNum = facing.replace(/3D/g, ''), blob = facing;
 check('no digits or currency symbols in any Platform text (data, story board, wall)', !/[0-9€$£%]/.test(noNum), (noNum.match(/.{14}[0-9€$£%].{14}/) || [''])[0]);
 check('protected account / conta protegida, client / cliente, no escrow', /protected account/.test(blob) && /conta protegida/.test(blob) && /client/.test(blob) && /cliente/.test(blob) && !/escrow/i.test(blob));
 check('handshake line kept EN + PT', /The handshake is worth something\./.test(blob) && /O aperto de mão vale alguma coisa\./.test(blob));

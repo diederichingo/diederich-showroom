@@ -24,9 +24,10 @@ const names = ['idea', 'model', 'measure', 'design', '3d', 'build', 'board'];
 let nEmpty = null;
 for (let i = 0; i < stops.length; i++) {
   const T = stops[i].t + (names[i] === 'build' ? 4 : 1.6);
-  await page.evaluate((T) => { __showroom.SP.T = T; }, T); await page.waitForTimeout(900);
+  await page.evaluate((T) => { __showroom.SP.T = T; }, T);
+  await page.waitForFunction((want) => (document.getElementById('caption').textContent || '').slice(0, 20) === want, stops[i].cap.slice(0, 20), { timeout: 5000 }).catch(() => {});
   s = await st();
-  check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), s.cap.slice(0, 50));
+  check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), (s.cap || '').slice(0, 50));
   if (i === 0) { nEmpty = await visCount(); check('centre is empty while the tour visits the signs', nEmpty <= 4, `visible meshes ${nEmpty} (idle ${n0})`); }
   await page.screenshot({ path: `${dir}/tour-${String(i + 1)}-${names[i]}-${tag}.png` });
   if (names[i] === 'build') {
