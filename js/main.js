@@ -823,8 +823,9 @@ function startStory(id) {
   for (const k in W.items) (W.items[k].markers || []).forEach((s) => { s.visible = false; });
 }
 function endStory(skip) {
-  stopSpeak(); const cs = curS(); cs.apply(cs.dur); cs.end && cs.end(skip); SP.cur = null; $('caption').classList.add('hidden');
+  stopSpeak(); const cs = curS(); if (cs) { cs.apply((cs.timing && cs.timing.dur) || cs.dur); cs.end && cs.end(skip); } SP.cur = null; $('caption').classList.add('hidden');
   const s = skip && SP.saved && SP.saved.walkTo && SP.orig ? SP.orig : SP.saved;
+  if (!s || !s.pos) { setUI('free'); return; }
   fly(s.pos, s.quat, s.fov, skip ? 0.9 : 0.5, () => {
     if (s.walkTo) { const e = s.walkTo, yaw = Math.atan2(-(e.look.x - e.pos.x), -(e.look.z - e.pos.z)), pitch = Math.atan2(e.look.y - e.pos.y, Math.hypot(e.look.x - e.pos.x, e.look.z - e.pos.z)); Object.assign(walk, { x: e.pos.x, z: e.pos.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); S.mode = 'walk'; }
     setUI('free'); camera.fov = s.fov; camera.updateProjectionMatrix(); });
@@ -1426,8 +1427,9 @@ function frame() {
   if (S.ui === 'zoom' && S.item === 'info') applyInfoCam();
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
-  if (STORIES.platform && S.ui !== 'story') { const c = camera.position; STORIES.platform.idle(c.x > -21 && c.x < -9 && c.z > -38 && c.z < -25.6); }   // v0.8.8: the stage stands ready in the Platform room
-  else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
+  // v0.8.8: the stage stands ready in the Platform room (separate from the flight/walk chain, or flying and roaming freeze)
+  if (STORIES.platform && S.ui !== 'story') { const c = camera.position; STORIES.platform.idle(c.x > -21 && c.x < -9 && c.z > -38 && c.z < -25.6); }
+  if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design' || z.id === 'hall')) || S.item === 'animation'; tickRoomHook(z); }
   W.tick(dt, t0);
   if (W.houseScreen) W.houseScreen.update(renderer, camera, dt);   // v0.8.5: roundhouse screen (rate-limited, paused off-screen)
