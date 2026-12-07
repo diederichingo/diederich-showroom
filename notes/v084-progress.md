@@ -86,3 +86,6 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - PUSHED 90af689..46c06a7 (tip 46c06a7) at 00:00 Europe/Lisbon.
 - LIVE 0.8.7 verified (00:08 Europe/Lisbon): version.json 0.8.7, SW ap-0.8.7-1, greeting voices EN+PT 200. livecheck.sh 0.8.7 v087: desktop 32/32 + phone 32/32 GREEN. Draw calls live d: reception 690 hall 433 nursery 697 abundia 268 work 98 rental 443 workshop 498 websites 130 days 253 (all ≤737). Live p: reception 317 hall 121 nursery 225 abundia 178 work 60 rental 251 workshop 327 websites 74 days 178 (all ≤333). WARNs are vs the v0.7.0 baseline only, not budget misses.
 - Phone shots (v0.8.7 footer): screens/v087/start-menu-p.png, info-board-p.png, destination-back-p.png (platform wall + Back to info board).
+
+## v0.8.8 — Aperto Platform room + story (branch v088-platform, NOT live; Tom reviews phone shots first)
+- Pushed leftover notes c7e0e23 to main (notes only). Branched v088-platform.
