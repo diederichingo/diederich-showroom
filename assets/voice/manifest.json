@@ -7,7 +7,7 @@
   },
   "rate": "-8%",
   "pitch": "-4Hz",
-  "format": "mp3 48kbps mono 24kHz",
+  "format": "mp3 96kbps mono 48kHz (mastered, v0.8.9)",
   "sanitized": true,
   "replace": "To use Tom's own recording, save it as assets/voice/tom/<lang>/<id>.mp3 (same id). The plaza prefers that path automatically; no code change.",
   "note": "The counter line (d365-card-02-counter) was generated on 4 Dec 2026 ('Starts in 7 days'). Other 365 figures match the public snapshot. Station aim text after the Portuguese status line is the official English aim (the source site has no PT translation).",
@@ -2447,5 +2447,10 @@
       "rate": "-15%"
     }
   ],
-  "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate."
+  "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate.",
+  "master": {
+    "tool": "tools/voice-master.py",
+    "chain": "high-pass 80 Hz, 220 Hz -2.5 dB, 3.2 kHz +3 dB, light compression, gain to about -16 LUFS, limiter at -3.5 dBTP, 15 ms fade in/out",
+    "sourceFormat": "edge-tts native mp3 24kHz 48kbps (v0.8.8 files kept as /workspace/voice-orig-v088)"
+  }
 }

@@ -33,6 +33,7 @@ async def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             rr = subprocess.run(["ffmpeg", "-y", "-i", str(raw), "-ac", "1", "-ar", "24000", "-b:a", "48k", "-codec:a", "libmp3lame", str(dest)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             if rr.returncode: raise SystemExit(rr.stderr[-400:])
+            subprocess.run([sys.executable, str(ROOT / "tools/voice-master.py"), f"--file={lang}/{L['id']}"], check=True, stdout=subprocess.DEVNULL)   # v0.8.9 master
             raw.unlink(missing_ok=True); print("made", dest)
         entry = {"id": L["id"], "location": L["location"], "en": L["en"], "pt": L["pt"],
                  "files": {"en": f"assets/voice/en/{L['id']}.mp3", "pt": f"assets/voice/pt/{L['id']}.mp3"},

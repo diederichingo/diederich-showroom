@@ -35,6 +35,7 @@ async def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             r = subprocess.run(["ffmpeg", "-y", "-i", str(raw), "-ac", "1", "-ar", "24000", "-b:a", "48k", "-codec:a", "libmp3lame", str(dest)], capture_output=True, text=True)
             if r.returncode: sys.exit(r.stderr[-400:])
+            subprocess.run([sys.executable, str(ROOT / "tools/voice-master.py"), f"--file={lang}/{L['id']}"], check=True, stdout=subprocess.DEVNULL)   # v0.8.9: same master as every other interim file
             raw.unlink(missing_ok=True); print("made", dest.relative_to(ROOT), flush=True)
         if L["id"] not in have:
             manifest["lines"].append({"id": L["id"], "location": f"data/rooms/{room['id']}.json", "en": sp["en"], "pt": sp["pt"],

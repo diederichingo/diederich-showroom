@@ -87,6 +87,7 @@ async def main():
             try:
                 await synth(edge_tts, text, VOICES[lang], raw)
                 transcode(raw, dest)
+                subprocess.run([sys.executable, str(ROOT / 'tools/voice-master.py'), f'--file={lang}/{ident}'], check=True, stdout=subprocess.DEVNULL)   # v0.8.9: same master as every interim file
             except Exception as e:
                 failed.append((ident, lang, str(e)))
                 print("FAIL", ident, lang, e, flush=True)
@@ -102,7 +103,7 @@ async def main():
         "voices": VOICES,
         "rate": RATE,
         "pitch": PITCH,
-        "format": "mp3 48kbps mono 24kHz",
+        "format": "mp3 96kbps mono 48kHz (mastered, v0.8.9)",
         "sanitized": True,
         "replace": "To use Tom's own recording, save it as assets/voice/tom/<lang>/<id>.mp3 (same id). The plaza prefers that path automatically; no code change.",
         "note": "The counter line (d365-card-02-counter) was generated on 4 Dec 2026 ('Starts in 7 days'). Other 365 figures match the public snapshot. Station aim text after the Portuguese status line is the official English aim (the source site has no PT translation).",

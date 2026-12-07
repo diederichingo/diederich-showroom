@@ -12,7 +12,7 @@
 // Prefer pre-generated warm, deep male MP3s; assets/voice/tom/<lang>/<id>.mp3 wins when known.
 import { sanitizeSpeak } from './voice-sanitize.js?v=0.8.8';
 const STORE = 'ds-speak';
-const VER = '0.8.7';
+const VER = '0.8.9';   // cache-bust for the voice files (v0.8.9: remastered 48 kHz / 96 kbps)
 const TOM_WAIT = 400;
 const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 
@@ -307,12 +307,40 @@ function onMediaTrouble() {
   armStall(el);
 }
 
+// v0.8.9: soft cuts. A clip that is interrupted mid-sound (skip, step change, language switch, mute, pause) used to be cut dead at an
+// arbitrary sample, which is an audible click. Ramp the element volume down over ~28 ms first, then pause. iOS keeps element.volume fixed
+// at 1, so there the ramp is skipped (volOK = false) and behaviour is unchanged. Hidden tabs skip it too (timers are throttled there).
+const FADE_MS = 28;
+let volOK = null, fadeGen = 0, fadeT = 0, playGen = 0;
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+function canFade(a) {
+  if (volOK === null) { try { const v = a.volume; a.volume = 0.5; volOK = Math.abs(a.volume - 0.5) < 0.01; a.volume = v; } catch (e) { volOK = false; } }
+  return volOK;
+}
+function softLive(a) {
+  return !!(a && !a.paused && !a.ended && a.currentTime > 0.03 && !a.muted && a.readyState >= 2 && String(a.src).indexOf('data:') !== 0 &&
+    !(typeof document !== 'undefined' && document.hidden) && canFade(a));
+}
+function fadeOut(a, ms, done) {
+  const my = ++fadeGen, v0 = a.volume, t0 = nowMs();
+  if (fadeT) { clearTimeout(fadeT); fadeT = 0; }
+  const step = () => {
+    fadeT = 0; if (my !== fadeGen) return;
+    const k = Math.min(1, (nowMs() - t0) / ms);
+    try { a.volume = Math.max(0, v0 * (1 - k)); } catch (e) { /* ignore */ }
+    if (k >= 1) { try { a.pause(); } catch (e) { /* ignore */ } try { a.volume = 1; } catch (e) { /* ignore */ } done && done(); }
+    else fadeT = setTimeout(step, 5);
+  };
+  step();
+}
+function softPause(a) { if (!a) return; if (softLive(a)) fadeOut(a, FADE_MS); else { try { a.pause(); } catch (e) { /* ignore */ } } }
+
 // Pause only. Never set src to empty: tablets treat a cleared element as a new sound and drop the unlock.
 function stopPlayback() {
   clearElHandlers();
   clearStall();
   if (!el) return;
-  try { el.pause(); } catch (e) { /* ignore */ }
+  softPause(el);
 }
 
 const keyOf = (j) => (j ? (j.id || j.text || null) : null);
@@ -353,7 +381,7 @@ export function stopSpeak() {
 }
 export function pauseSpeak() {
   userPaused = true; clearStall();
-  if (el && !el.paused) { try { el.pause(); } catch (e) { /* ignore */ } return; }
+  if (el && !el.paused) { softPause(el); return; }
   if (canSpeak() && speechSynthesis.speaking && !speechSynthesis.paused) try { speechSynthesis.pause(); } catch (e) { /* ignore */ }
 }
 export function resumeSpeak() {
@@ -373,8 +401,15 @@ function playFile(url, clean, lang, id, triedFallback) {
   silenceGen++;
   clearElHandlers();
   userPaused = false;
+  if (softLive(a)) {   // v0.8.9: something is sounding right now: fade it out (28 ms), then start this clip
+    const my = ++playGen;
+    fadeOut(a, FADE_MS, () => { if (my === playGen) playFile(url, clean, lang, id, triedFallback); });
+    return true;
+  }
+  playGen++;
   try { a.pause(); } catch (e) { /* ignore */ }
   a.muted = false;
+  try { a.volume = 1; } catch (e) { /* ignore */ }
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   current = { kind: 'file', url, id };
   let failed = false;
@@ -473,7 +508,7 @@ export function speak(text, lang, opts = {}) {
   if (id && current && current.id === id && (isPlaying() || (current.kind === 'file' && el && !el.paused))) return true;
   gen++;
   // Do not clear src. Pause only if something else is on the element.
-  if (current && current.kind === 'file') { try { if (el && !el.paused && !el.ended) el.pause(); } catch (e) { /* ignore */ } }
+  if (current && current.kind === 'file') { if (el && !el.paused && !el.ended) softPause(el); }
   if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   current = null;
   endCb = opts.onend || null;
@@ -538,7 +573,7 @@ export function togglePlayLine() {
   const st = lineStatus();
   if (st === 'playing') {
     userPaused = true; clearStall();
-    if (el && !el.paused) { try { el.pause(); } catch (e) { /* ignore */ } }
+    if (el && !el.paused) softPause(el);
     else if (canSpeak() && speechSynthesis.speaking) { try { speechSynthesis.pause(); } catch (e) { /* ignore */ } }
     emit();
     return 'paused';
