@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const HW = 4.4, HL = 5.4, R = 2.5;
 // v0.7: room list, rectangles and colours come from the registry (data/rooms/*.json)
-import { INFO_ROOMS, ROOM_BOX, ROOM_COL, ROOM_WING, MINI_LABEL } from './engine/adapter-legacy.js?v=0.8.9';
+import { INFO_ROOMS, ROOM_BOX, ROOM_COL, ROOM_WING, MINI_LABEL } from './engine/adapter-legacy.js?v=0.9.0';
 const ROOM_KEYS = INFO_ROOMS.filter((k) => ROOM_BOX[k]);
 export { INFO_ROOMS };
 
