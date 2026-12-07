@@ -128,3 +128,63 @@ NEXT: push, then tools/livecheck.sh 0.8.5 v085; also live tour-check d+p, platfo
 - Fast-forward merged v089-nav into main and pushed 27e6d4b at 14:39 Europe/Lisbon.
 - LIVE 0.8.9 verified (14:40–14:50 Europe/Lisbon): version.json 0.8.9, SW ap-0.8.9-1. livecheck.sh 0.8.9 v089: desktop 34/34 + phone 34/34 GREEN. Draw calls live d: reception 685 hall 456 nursery 711 abundia 264 work 98 rental 443 workshop 498 websites 124 platform 115 days 253 (all ≤737). Live p: reception 321 hall 127 nursery 236 abundia 178 work 60 rental 251 workshop 327 websites 76 platform 93 days 178 (all ≤333). WARNs are vs the v0.7.0 baseline only, not budget misses.
 - Live voice spot-check (ffprobe assets/voice/en/journey-01-question.mp3?v=0.8.9): 48 kHz mono 96 kbps, 2.496 s, 30240 bytes — matches the remastered local file. Live phone start panel: screens/v089/live-start-p.png (footer v0.8.9 · draft in EN).
+
+## v0.9.0 — Platform flicker + wording (LOCAL, do not push)
+
+Branch `v090-platform` from main `c3b7521` (live 0.8.9). Tom reviews phone shots first. Footer still 0.8.9; no version bump. Commits: `48d39ec` geometry + wording, `f2a9998` remastered interim voices, `50dc162` restore `frame()` pick/return that a line comment had swallowed.
+
+### Flicker cause and fix
+Tom saw flickering around the people figures and the Aperto Platform story board. Diagnosed as real millimetre-scale coplanar / near-coplanar surfaces, not a near-plane issue. Camera near left at 0.2 (far 500). No per-mesh shadows in the Platform room, so no shadow-acne path. Board captions are 2D canvas (no separate transparent text planes). Check/X sprites already had depthWrite false and renderOrder 5.
+
+Causes (room scale, 1 unit ≈ 1 m):
+- Story board Plane at z=-0.9 vs frame box 0.05 thick at z=-0.93 → only 0.5 cm in front of the frame face.
+- `figure()` capsule top at 1.145h, sphere head at 1.28h r=0.13h → ~5 mm neck overlap (shared helper).
+- Idle-stage cylinder height 0.02 at y=0.012 → bottom 2 mm off the oak floor.
+- Vault door plate at local z=0.004 → ~9 mm off the vault body face.
+- Job back panel almost coplanar with post backs.
+- `frame()` art at z=0.042 vs frame face at 0.035 and bezel at 0.0365 → 7 mm / 5.5 mm.
+- West-wall frames and inner partition sign: frame backs exactly flush with plaster.
+
+Fixes (real ≥2–3 cm offsets + polygonOffset on unique materials only; never on shared `M.bezel` / `M.char`):
+- Board face z -0.9 → -0.87 + polygonOffset.
+- `figure()` head y 1.28h → 1.31h (3 cm above capsule; slightly longer necks everywhere that helper is used).
+- Idle-stage rug Cylinder 0.05 tall at y=0.04 + polygonOffset.
+- Vault `dPlate` z 0.004 → 0.03 + polygonOffset.
+- Job back panel z -0.155 → -0.19, depth 0.012 → 0.02; sprites z 0.12.
+- `frame()` art z 0.065 (3 cm in front of the frame face, was 7 mm) + polygonOffset; bezel reveal 3 mm off the frame face. This is a global `frame()` change.
+- West-wall frames +0.03 off the plaster; inner partition sign default z -27.16 → -27.20.
+
+Verification: `tools/_shots090.mjs` (untracked) drove walk pose, 4 viewpoints, 6 frames with ~1 cm steps, desktop and phone. After-fix desktop board-close amplified diffs are clean motion silhouettes; board interior is black (stable), no salt-and-pepper. Phone overview-0 was an empty/fade frame — ignore that one metric. Artifacts in `screens/v090/flicker-after-{d,p}/` and `flicker-before-d/`. Camera near was not raised.
+
+`frame()` first edit put `pick(...) return { g, art, f }` on the same line after a `//` comment, so `frame()` returned undefined (platform-check crashed; framed art would not be clickable). Fixed in `50dc162`. Must use the post-fix platform-check results below, not the 15:04–15:05 exit 1 run.
+
+### Wording (EN + PT-DRAFT)
+No euro amounts or numbers. Handshake line kept: 'The handshake is worth something.' / existing PT. Slogan refined to impersonal PT-PT 'Valor em que se pode confiar' (Tom suggested 'Valor em que pode confiar'). Step 1 PT kept Tom's 'à primeira'.
+
+Changed:
+- Step 1 (`platform-step-1-post`): EN 'A client posts a job, because they want it done right the first time.' PT 'Um cliente publica um trabalho, porque o quer bem feito à primeira.' audioSec en 5.42 / pt 4.49 (was 3.31 / 3.24).
+- Step 7 caption last sentence (`platform-step-7-craftsman`): first sentence kept ('faster and better' / 'não precisa de ser refeito'). Last sentence now 'Quality that lasts. Value you can trust.' / 'Qualidade que dura. Valor em que se pode confiar.' Full EN: "A real craftsman who knows the work is faster and better, and the job doesn't need redoing. Quality that lasts. Value you can trust." Full PT: 'Um verdadeiro artesão, que conhece o ofício, é mais rápido e melhor, e o trabalho não precisa de ser refeito. Qualidade que dura. Valor em que se pode confiar.' audioSec en 12.02 / pt 12.38 (was 10.99 / 12.22).
+- Board line `TX.end` and first client wall bullet: same slogan both languages.
+- Fourth client wall bullet: 'Work that lasts, done properly.' / 'Um trabalho que dura, bem feito.' (was the 'Not necessarily dearer…' cheaper-style line).
+- Room intro `platform-01-intro` last client sentence: 'For the client, quality that lasts, value you can trust.' / 'Para o cliente, qualidade que dura, valor em que se pode confiar.'
+
+Voices remastered 48 kHz mono 96 kbps via the usual pipeline (edge-tts + voice-master). Files: `assets/voice/{en,pt}/platform-step-1-post.mp3`, `platform-step-7-craftsman.mp3`, `platform-01-intro.mp3`. Never touched `assets/voice/tom/`. Manifest kept at 171 lines (`master`, `note_hall` intact) after a botched `gen-voice.py` run was restored from HEAD and patched only for those three ids. `tools/platform-check.mjs` expected texts updated; default SHOTS `screens/v090/tests`.
+
+### Tests (Europe/Lisbon / WET)
+- voice-unlock 88/88 GREEN (15:12).
+- regress-d 34/34 GREEN (15:15). Calls d: reception 685 hall 450 nursery 711 abundia 264 work 99 rental 443 workshop 498 websites 125 platform 115 days 253 (all ≤737). Worst 711.
+- regress-p 34/34 GREEN (15:17). Calls p: reception 321 hall 124 nursery 236 abundia 178 work 61 rental 251 workshop 327 websites 73 platform 93 days 178 (all ≤333). Worst 327.
+- platform-check-d 40/40 GREEN (15:21) after the `frame()` return fix. Captions include the new step-1 and step-7 wording.
+- platform-check-p 40/40 GREEN (15:22). Same.
+
+First platform-check d+p at 15:04–15:05 exited 1 because of the commented-out `frame()` return — invalid, discarded. Baselines written: `tools/baseline/regress-v090-desktop.json`, `regress-v090-phone.json`, `text-v090.json`.
+
+### Phone screenshots (looked at)
+- `screens/v090/idle-room-p.png` — Platform room idle.
+- `screens/v090/story-step1-p.png` — story step 1, new caption visible.
+- `screens/v090/story-compare-end-p.png` — comparison end, new slogan on the board under the green column and in the caption.
+- `screens/v090/close-figures-board-p.png` — close view of the figures and board (flicker area); no obvious z-fighting in the still.
+
+`screens/` is gitignored. View copies under `screens/v090/view/`. Untracked helper scripts (do not commit): `tools/_flicker090.mjs`, `tools/_shots088.mjs`, `tools/_shots090.mjs`.
+
+STOP. Do not push. Tom reviews phone shots first.
