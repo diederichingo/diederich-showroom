@@ -466,3 +466,40 @@ body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
 @media (min-width:700px){#journeyPick{padding-bottom:calc(26px + var(--safe-b))}#journeyPick .jbox{max-width:780px;padding:20px 24px 20px}#journeyPick .jq{font-size:26px}#journeyPick .jGrid{grid-template-columns:repeat(6,1fr);gap:9px}#journeyPick .jChip{min-height:74px;font-size:12px;gap:6px}#journeyPick .jChip i{font-size:24px}#journeyPick .jbtns button{font-size:17px;min-height:56px}#journeyPick .js{display:block}}
 @media (max-width:389px){#journeyPick .jChip{font-size:10px;padding:8px 1px 6px}#journeyPick .jChip span{overflow-wrap:break-word;word-break:normal;hyphens:manual}#journeyPick .jGrid{gap:6px}#journeyPick .jbtns button{font-size:15px}}
 @media (min-width:700px){#journeyPick .jChip{min-height:62px}#journeyPick .jbox{padding:16px 22px 16px}#journeyPick .jOr{margin:12px 0 8px}}
+
+/* ---------------- v0.9.1: place tiles move to the top-left, under the Aperto Plaza title card; bottom panel keeps only the question and the two buttons ---------------- */
+#journeyPick{inset:0;display:block;padding:0;background:none}
+#journeyPick::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(to bottom,rgba(8,12,24,0),rgba(8,12,24,.42));pointer-events:none;z-index:0}
+#journeyPick .jbox{position:absolute;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:1;width:min(560px,calc(100vw - 24px));max-width:560px;padding:12px 14px 12px;text-align:center}
+#journeyPick .jq{font-size:21px;margin:0 0 2px}
+#journeyPick .js{display:block;font-size:12.5px;margin:0 0 10px}
+#journeyPick .jbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#journeyPick .jbtns button{min-height:48px;padding:10px 10px;font-size:15.5px}
+#startPlaces{position:absolute;z-index:1;left:10px;top:calc(97px + var(--safe-t));width:min(268px,calc(100vw - 20px));pointer-events:auto;color:#fff;
+  padding:8px 8px 8px;border-radius:18px;background:linear-gradient(180deg,rgba(30,33,41,.72),rgba(16,18,24,.82));-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+#startPlaces .jOr{display:flex;align-items:center;gap:8px;margin:0 2px 6px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d8c9b2}
+#startPlaces .jOr::before,#startPlaces .jOr::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.2)}
+#startPlaces .jGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#startPlaces .jChip{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;padding:5px 6px;border-radius:12px;font-size:11px;line-height:1.15;text-align:left}
+#startPlaces .jChip i{font-size:18px;flex:none;width:22px;text-align:center}
+#startPlaces .jChip span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:left;overflow-wrap:anywhere}
+@media (max-width:389px){
+  #startPlaces{width:min(232px,calc(100vw - 20px));padding:6px}
+  #startPlaces .jChip{font-size:10.5px;padding:4px 4px;gap:4px}
+  #startPlaces .jChip i{font-size:16px;width:18px}
+}
+@media (min-width:700px){
+  #journeyPick .jbox{width:min(620px,calc(100vw - 48px));max-width:620px;padding:14px 18px 14px;bottom:calc(18px + var(--safe-b))}
+  #journeyPick .jq{font-size:24px}
+  #journeyPick .js{display:block;font-size:13.5px}
+  #startPlaces{width:268px;top:calc(99px + var(--safe-t))}
+  #startPlaces .jChip{min-height:46px;font-size:12px}
+  #startPlaces .jChip i{font-size:20px}
+}
+/* short landscape / short phones: keep the subtitle, tighten the bottom panel */
+@media (max-height:780px){
+  #journeyPick .js{display:block;margin:0 0 8px}
+  #journeyPick .jq{margin-bottom:2px}
+  #journeyPick .jbox{padding:10px 12px 10px}
+  #journeyPick .jbtns button{min-height:46px}
+}

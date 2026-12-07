@@ -188,3 +188,17 @@ First platform-check d+p at 15:04–15:05 exited 1 because of the commented-out 
 `screens/` is gitignored. View copies under `screens/v090/view/`. Untracked helper scripts (do not commit): `tools/_flicker090.mjs`, `tools/_shots088.mjs`, `tools/_shots090.mjs`.
 
 STOP. Do not push. Tom reviews phone shots first.
+
+## v0.9.0 PUBLISHED (7 Dec 2026, Europe/Lisbon)
+
+Tom approved going live (relayed by Aperto CEO, 7 Dec 22:36).
+- Bumped `v090-platform` to 0.9.0: js/config.js APP_VERSION, version.json, index.html ?v=, speak.js VER, import ?v= everywhere, text pages, SW cache `ap-0.9.0-1`. Commit `206bd37`.
+- Local after bump: regress-p 34/34 GREEN. Calls p: reception 321 hall 128 nursery 237 abundia 178 work 60 rental 251 workshop 327 websites 75 platform 93 days 178 (all ≤333).
+- Fast-forward merged into main and pushed `c3b7521..206bd37` at 22:44 Europe/Lisbon.
+- Live version.json: `{"version":"0.9.0","name":"diederich-showroom","draft":true}`.
+- tools/livecheck.sh 0.9.0 v090: desktop 34/34 GREEN, phone 34/34 GREEN. Live calls d: reception 685 hall 456 nursery 711 abundia 264 work 98 rental 443 workshop 498 websites 126 platform 115 days 253 (≤737). Live calls p: reception 321 hall 124 nursery 236 abundia 178 work 60 rental 251 workshop 327 websites 76 platform 94 days 178 (≤333). WARNs are vs the old v0.7.0 baseline, not budget misses.
+- Live phone Platform room: `screens/v090/live-platform-p.png` (footer v0.9.0 · draft). Looked at: story board, figures, vault; no obvious flicker in the still.
+
+## v0.9.1 draft — start panel + digger wording (branch `v091-startpanel` from main 206bd37)
+
+Tom (7 Dec 22:52) approved publishing Part 2 as well, after the draft passes the full suite with draw calls in budget. Do not touch the Yard digger work tour or the roundhouse copy.

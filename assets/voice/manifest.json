@@ -295,8 +295,8 @@
     {
       "id": "room-rental-intro",
       "location": "Digger rental desk zoom-card short (tap a hotspot / after “go there now”)",
-      "en": "You can hire the mini-digger and operate it yourself. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.",
-      "pt": "Pode alugar-se a mini-escavadora e operá-la. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga.",
+      "en": "Rent the digger on its own, or with Tom as your operator. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.",
+      "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga.",
       "files": {
         "en": "assets/voice/en/room-rental-intro.mp3",
         "pt": "assets/voice/pt/room-rental-intro.mp3"
@@ -351,8 +351,8 @@
     {
       "id": "room-work-intro",
       "location": "Digger work / yard zoom-card short (tap a hotspot / after “go there now”)",
-      "en": "Here the digger works: earthworks and site preparation, with me on the machine. Trenches, access, gardens, moving soil, gravel or rubble, and getting a plot ready.",
-      "pt": "Aqui a escavadora trabalha: movimentação de terras e preparação de terreno, comigo à máquina. Valas, acessos, jardins, movimentação de terra, gravilha ou entulho, e preparação de um lote.",
+      "en": "Rent the digger on its own, or with Tom as your operator. Here the digger works: earthworks and site preparation. Trenches, access, gardens, moving soil, gravel or rubble, and getting a plot ready.",
+      "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. Aqui a escavadora trabalha: movimentação de terras e preparação de terreno. Valas, acessos, jardins, movimentação de terra, gravilha ou entulho, e preparação de um lote.",
       "files": {
         "en": "assets/voice/en/room-work-intro.mp3",
         "pt": "assets/voice/pt/room-work-intro.mp3"
