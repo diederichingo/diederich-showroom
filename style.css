@@ -464,3 +464,5 @@ body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
 #journeyPick .jChip.jAll{border-color:rgba(255,179,107,.65);background:rgba(190,110,60,.28);color:#ffd9b8}
 @media (max-height:780px){#journeyPick .js{display:none}#journeyPick .jq{margin-bottom:11px}#journeyPick .jOr{margin:11px 0 7px}#journeyPick .jChip{min-height:56px}}
 @media (min-width:700px){#journeyPick{padding-bottom:calc(26px + var(--safe-b))}#journeyPick .jbox{max-width:780px;padding:20px 24px 20px}#journeyPick .jq{font-size:26px}#journeyPick .jGrid{grid-template-columns:repeat(6,1fr);gap:9px}#journeyPick .jChip{min-height:74px;font-size:12px;gap:6px}#journeyPick .jChip i{font-size:24px}#journeyPick .jbtns button{font-size:17px;min-height:56px}#journeyPick .js{display:block}}
+@media (max-width:389px){#journeyPick .jChip{font-size:10px;padding:8px 1px 6px}#journeyPick .jChip span{overflow-wrap:break-word;word-break:normal;hyphens:manual}#journeyPick .jGrid{gap:6px}#journeyPick .jbtns button{font-size:15px}}
+@media (min-width:700px){#journeyPick .jChip{min-height:62px}#journeyPick .jbox{padding:16px 22px 16px}#journeyPick .jOr{margin:12px 0 8px}}
