@@ -1,7 +1,7 @@
 {
  "tag": "v089",
  "vp": "phone",
- "version": "0.8.8",
+ "version": "0.8.9",
  "tier": {
   "quality": "smooth",
   "level": "low",
@@ -19,13 +19,13 @@
  "calls": {
   "reception": 321,
   "hall": 127,
-  "nursery": 236,
+  "nursery": 234,
   "abundia": 178,
   "work": 60,
   "rental": 251,
   "workshop": 327,
-  "websites": 73,
-  "platform": 94,
+  "websites": 74,
+  "platform": 93,
   "days": 178
  },
  "journey": [
