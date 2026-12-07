@@ -10,7 +10,7 @@
 // synchronously in the ended/advance handler (no new Audio(), no await before play(), src is
 // never cleared to empty). A missing file skips silently to the next step.
 // Prefer pre-generated warm, deep male MP3s; assets/voice/tom/<lang>/<id>.mp3 wins when known.
-import { sanitizeSpeak } from './voice-sanitize.js?v=0.8.8';
+import { sanitizeSpeak } from './voice-sanitize.js?v=0.8.9';
 const STORE = 'ds-speak';
 const VER = '0.8.9';   // cache-bust for the voice files (v0.8.9: remastered 48 kHz / 96 kbps)
 const TOM_WAIT = 400;

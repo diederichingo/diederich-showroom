@@ -1,25 +1,25 @@
 import * as THREE from 'three';
-import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.8.8';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.8.8';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.8.8';
-import { INFO_ROOMS } from './mini.js?v=0.8.8';
-import * as Art from './art.js?v=0.8.8';
-import { buildWorld } from './world.js?v=0.8.8';
-import { makeComposer } from './look.js?v=0.8.8';
-import { installLOD } from './perf.js?v=0.8.8';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.8.8';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.8.8';
-import { createDaysStory, createWorkStory } from './stories4.js?v=0.8.8';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.8.8';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.8.8';
-import { createDaysCards } from './days-cards.js?v=0.8.8';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.8.8';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.8.8';
-import { createHouseTour } from './rooms/house-tour.js?v=0.8.8';
-import { createPlatformStory } from './rooms/platform-story.js?v=0.8.8';
-import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported } from './fullscreen.js?v=0.8.8';
-import { storyLine } from './voice-script.js?v=0.8.8';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.8.8';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.8.9';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.8.9';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.8.9';
+import { INFO_ROOMS } from './mini.js?v=0.8.9';
+import * as Art from './art.js?v=0.8.9';
+import { buildWorld } from './world.js?v=0.8.9';
+import { makeComposer } from './look.js?v=0.8.9';
+import { installLOD } from './perf.js?v=0.8.9';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.8.9';
+import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.8.9';
+import { createDaysStory, createWorkStory } from './stories4.js?v=0.8.9';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.8.9';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.8.9';
+import { createDaysCards } from './days-cards.js?v=0.8.9';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.8.9';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.8.9';
+import { createHouseTour } from './rooms/house-tour.js?v=0.8.9';
+import { createPlatformStory } from './rooms/platform-story.js?v=0.8.9';
+import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported } from './fullscreen.js?v=0.8.9';
+import { storyLine } from './voice-script.js?v=0.8.9';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.8.9';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -628,6 +628,7 @@ function applyLang() {
   if (typeof jLabels === 'function') jLabels(); if (typeof cards !== 'undefined' && cards) cards.setLang(); if (typeof daysSite !== 'undefined' && daysSite) daysSite.setLang();
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
   if (typeof rhOpen !== 'undefined' && rhOpen) { rhLabel(); try { $('rhFrame').contentWindow.postMessage({ rh: 'lang', lang: L }, location.origin); } catch (e) { /* ignore */ } }
+  if ($('badge')) $('badge').textContent = 'v' + APP_VERSION + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');   // v0.8.9: 'draft' in EN, 'rascunho' in PT (was stuck on the startup language)
 }
 function updateChrome() {
   const u = U();

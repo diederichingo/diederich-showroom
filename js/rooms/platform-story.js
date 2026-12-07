@@ -4,7 +4,7 @@
 // Simple figures only (client, craftsman, a protected-account vault, a coin flow, a redo pile vs a finished job). No build or
 // making-of animation, and no figures of money anywhere: words only. Steps follow the voice (setTiming), like the forge story.
 import * as THREE from 'three';
-import { clamp, sm, seg, V, lerp, mat, bxm, cvs, plane, figure } from '../storykit.js?v=0.8.8';
+import { clamp, sm, seg, V, lerp, mat, bxm, cvs, plane, figure } from '../storykit.js?v=0.8.9';
 
 export const PLATFORM_SILENT_LEN = [6.5, 9.0, 9.0, 10.0, 8.0, 9.0, 10.0, 6.5];
 const VOICE_BEAT = 1.0;
