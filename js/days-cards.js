@@ -28,7 +28,8 @@ const T = {
   hintDesk: L('Drag, use ← → or the arrows · click a card to read more', 'Arraste, use ← → ou as setas · clique num cartão para ler mais'),
   prev: L('Previous card', 'Cartão anterior'), next: L('Next card', 'Cartão seguinte'), play: L('Play', 'Reproduzir'), pause: L('Pause', 'Pausa'),
   speakOn: L('Read aloud', 'Ler em voz alta'), speakOff: L('Mute', 'Silenciar'),   // PT-DRAFT
-  speakHint: L('Tap Read aloud to hear the tour', 'Toque em Ler em voz alta para ouvir a visita'),   // PT-DRAFT
+  soundOn: L('Sound on', 'Som ligado'), soundOffTap: L('Sound off, tap to turn on', 'Som desligado, toque para ligar'),   // v0.9.3 draft: state labels
+  speakHint: L('Tap “Sound off” to hear the tour', 'Toque em “Som desligado” para ouvir a visita'),   // v0.9.3 draft: matches the new state label
 };
 const ORDER = ['days_hero', 'days_counter', 'days_overview', 'days_ladder', 'days_week', 'days_discovery', 'days_homestead', 'days_season', 'days_journal', 'days_plan', ...PILLAR_ORDER.map((k) => 'days_pillar_' + k), 'days_site'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,11 +98,11 @@ export function createDaysCards({ W, camera, lang, isTouch, onDeep, onState }) {
     root.querySelector('.dcHint').textContent = invite ? tx(T.speakHint) + ' · ' + tx(isTouch ? T.hint : T.hintDesk) : tx(isTouch ? T.hint : T.hintDesk);
     root.querySelector('.dcPlay').textContent = st.auto ? '❚❚' : '▶'; root.querySelector('.dcPlay').setAttribute('aria-label', tx(st.auto ? T.pause : T.play));
     const sp = root.querySelector('.dcSpeak'); const on = !isMuted() && hasSpeech();
-    sp.textContent = (on ? '🔇  ' : '🔊  ') + tx(on ? T.speakOff : T.speakOn);
-    sp.setAttribute('aria-label', tx(on ? T.speakOff : T.speakOn));
+    sp.textContent = (on ? '🔊  ' : '🔇  ') + tx(on ? T.soundOn : T.soundOffTap);   // v0.9.3 draft: state, not action
+    sp.setAttribute('aria-label', tx(on ? T.soundOn : T.soundOffTap));
     sp.setAttribute('aria-pressed', on ? 'true' : 'false');
     sp.classList.toggle('on', on);
-    sp.title = tx(on ? T.speakOff : T.speakOn);
+    sp.title = tx(on ? T.soundOn : T.soundOffTap);
   }
   function cardLine() { const k = st.cards[st.cur]; return k ? (CARD_BY_BOARD[k.id] || null) : null; }
   function narrText() {

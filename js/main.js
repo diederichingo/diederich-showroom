@@ -571,6 +571,7 @@ function showLanding() {
     <div class="lhint">${LANGS.map((l) => esc((UI[l.code] ?? UI.en).enterHint)).join(' · ')}</div>
     <div class="lsub">${esc(OWNER)}</div></div>`;
   el.classList.remove('hidden'); document.body.classList.add('landing'); S.ui = 'landing';
+  labelSndChip();
   speakHookQueue(['landing-01-slogan', 'landing-02-sub'], S.lang || 'pt');
   const p = landingPose(0); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.updateProjectionMatrix();
 }
@@ -592,6 +593,7 @@ function chooseLang(code) {
       });
     }
   } $('landing').classList.add('hidden'); document.body.classList.remove('landing'); landing.on = false;
+  labelSndChip();
   const H = heroPose();
   const look0 = (W.park && W.park.landing && W.park.landing.look) ? W.park.landing.look.clone() : camera.position.clone().add(new THREE.Vector3(0, 0, -20));
   F = {
@@ -643,7 +645,7 @@ function updateChrome() {
   setSens(sens);
   $('setWalkL').textContent = u.walkSpeed;
   setWalkMul(walkMul);
-  labelSetSpeak(); labelTapHear();
+  labelSetSpeak(); labelTapHear(); labelSndChip();
   $('joy').classList.toggle('hidden', !(isTouch && S.mode === 'walk' && (S.ui === 'free' || S.ui === 'guide')));
 }
 let compSamples = null;
@@ -704,7 +706,8 @@ const SP = { T: 0, paused: false, saved: null, cur: null };
 const capNow = () => { let c = null; for (const b of curS().caps) if (SP.T >= b.t) c = b; return c; };
 function speakButtonText() {
   const u = U(), on = !isMuted() && hasSpeech();
-  return { on, text: (on ? '🔇  ' : '🔊  ') + (on ? u.speakOff : u.speakOn), label: on ? u.speakOff : u.speakOn };
+  // v0.9.3 draft: the button shows the STATE (🔊 Sound on / 🔇 Sound off, tap to turn on), not the action
+  return { on, text: (on ? '🔊  ' : '🔇  ') + (on ? u.soundOn : u.soundOffTap), label: on ? u.soundOn : u.soundOffTap };
 }
 function labelSpeak() {
   const b = $('sSpeak'); if (!b) return;
@@ -714,10 +717,30 @@ function labelSpeak() {
   b.setAttribute('aria-label', label);
   b.classList.toggle('on', on);
 }
+// v0.9.3 draft: "Sound is off" chip on the landing and the start page. Only shown when sound is OFF (saved ds-speak='0').
+// A tap turns sound on, like the toggle. Nothing here changes the saved setting by itself.
+function labelSndChip() {
+  const b = $('sndOffChip'); if (!b) return;
+  const off = isMuted() || !hasSpeech();
+  const onLanding = document.body.classList.contains('landing');
+  const where = onLanding || document.body.classList.contains('journeyPick');
+  const show = off && where;
+  if (onLanding) {   // landing shows both languages
+    b.textContent = '🔇  ' + UI.pt.soundOffChip + ' · ' + UI.en.soundOffChip;
+    b.setAttribute('aria-label', UI.pt.soundOffTap + ' · ' + UI.en.soundOffTap);
+  } else {
+    const u = U(); b.textContent = '🔇  ' + u.soundOffChip; b.setAttribute('aria-label', u.soundOffTap);
+  }
+  b.classList.toggle('hidden', !show); b.hidden = !show;
+  b.classList.toggle('onLanding', onLanding);
+  // start page: move the chip into the bottom card; landing: back to the page (top centre)
+  const host = onLanding ? document.body : document.querySelector('#journeyPick .jbox');
+  if (host && b.parentElement !== host) { if (onLanding) host.appendChild(b); else host.insertBefore(b, host.firstChild); }
+}
 function labelSetSpeak() {
   const b = $('setSpeak'); if (!b) return;
   const u = U(), on = !isMuted() && hasSpeech();
-  const text = (on ? '🔊  ' : '🔇  ') + (on ? u.soundOn : u.soundOff);   // v0.7.9.3: Settings shows the state: Som ligado / Som desligado
+  const text = (on ? '🔊  ' : '🔇  ') + (on ? u.soundOn : u.soundOffTap);   // v0.7.9.3: Settings shows the state; v0.9.3 draft: off adds "tap to turn on"
   b.textContent = text;
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   b.setAttribute('aria-label', text);
@@ -966,10 +989,11 @@ function infoStand() {
 function showJourneyPick() {
   const el = $('journeyPick'); jLabels(); el.classList.remove('hidden'); document.body.classList.add('journeyPick'); J.pickShown = true;
   void el.offsetWidth; setTimeout(() => el.classList.add('show'), 30);
+  labelSndChip();
   if (sloganPhase) { pickAfter = true; return; }   // v0.8.4: let the slogan finish first
   speakHookQueue(['journey-01-question', 'journey-02-subtitle'], S.lang);
 }
-function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); J.pickShown = false; stopHook(); }
+function hideJourneyPick() { const el = $('journeyPick'); el.classList.remove('show'); el.classList.add('hidden'); document.body.classList.remove('journeyPick'); labelSndChip(); J.pickShown = false; stopHook(); }
 // v0.8.9: the start layout lists every info board place as a compact grid (same destinations, same pose, same TOUR logic as the board)
 function renderStartGrid() {
   let list = []; try { list = BOARD.filter((d) => d.k !== 'exterior'); } catch (e) { return; }
@@ -1391,9 +1415,11 @@ $('cardStart').addEventListener('click', () => { if (S.ui === 'zoom' && STORIES[
 $('btnStart').addEventListener('click', () => { const id = $('btnStart').dataset.id; if (STORIES[id]) startStory(id); });
 $('btnRhDetails').addEventListener('click', () => { if (S.ui === 'free') zoomTo('roundhouse'); });   // v0.7.9: Details card, secondary to the one-tap viewer
 $('setSpeak').addEventListener('click', (e) => { e.stopPropagation(); $('sSpeak').click(); });
+// v0.9.3 draft: the chip only exists while sound is off; a tap turns sound on (same toggle path, unlocks audio inside the tap)
+$('sndOffChip').addEventListener('click', (e) => { e.stopPropagation(); if (isMuted()) { toggleSpeak(); labelSpeak(); labelSetSpeak(); labelTapHear(); } labelSndChip(); });
 $('tapHear').addEventListener('click', (e) => { e.stopPropagation(); retrySpeak(); labelTapHear(); });
 $('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); labelSetSpeak(); labelTapHear(); if (S.ui === 'story' && on && !SP.paused) { const c = capNow(); const caps = curS().caps || []; const line = storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
-onSpeakChange(() => { labelSpeak(); labelSetSpeak(); labelTapHear(); labelPlayLine(); });
+onSpeakChange(() => { labelSpeak(); labelSetSpeak(); labelTapHear(); labelPlayLine(); labelSndChip(); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && S.item === 'maquette') return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
 // v0.7.8: step back / forward through a story's captions
