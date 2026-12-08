@@ -307,6 +307,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     tone(s); const sk2 = Math.round(dtm * 50) + L; if (sk2 !== skyKey) { skyKey = sk2; drawSky(dtm, s); }
     const dayIdx = Math.min(6, Math.max(0, Math.floor(dtm))), ck2 = dayIdx + L; if (ck2 !== calKey) { calKey = ck2; drawCal(dayIdx); }
     // jeep + trailer
+    jeep.visible = tr.g.visible = !(tau > 13.2 && tau < 41.5);   // the rig is away while the digger works: skip its draw calls
     place(jeep, jx, GY, LANEZ, Math.PI); place(tr.g, jx + HJ + HT, GY, LANEZ, Math.PI); tr.ramps.rotation.z = rampAng(tau);
     // digger
     const dp = diggerPath(tau, jx); place(dig.root, dp.x, dp.y, dp.z, dp.yaw); dig.tilt.rotation.z = dp.tilt;
@@ -327,6 +328,6 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   const CAM = (t, fx, h, cz, lz = -0.3, ly = 0.2, fov = 50) => [t, [fx, top + h, cz], [fx, top + ly, lz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
   const F = 50;
-  const keys = [CAM(0, 0.0, 2.4, 1.0, -0.85, 0.35, F), CAM(3.5, 0.0, 2.4, 1.0, -0.85, 0.35, F), CAM(5.2, 0.0, 2.4, 1.0, -0.85, 0.35, F), CAM(6.5, 0.1, 2.4, 1.0, -0.85, 0.35, F), CAM(7.6, 0.3, 2.2, 1.0, -0.8, 0.3, F), CAM(9, 0.7, 1.8, 0.9, -0.7, 0.25, F), CAM(11, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(19, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(23, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.5, 1.9, 0.95, -0.7, 0.25, F), CAM(45.4, 0.05, 2.4, 1.0, -0.85, 0.35, F), CAM(49.5, 0.05, 2.4, 1.0, -0.85, 0.35, F), CAM(53, 0.0, 2.4, 1.0, -0.85, 0.35, F)];
+  const keys = [CAM(0, 0.0, 2.4, 1.0, -0.55, 0.3, F), CAM(3.5, 0.0, 2.4, 1.0, -0.55, 0.3, F), CAM(5.2, 0.0, 2.4, 1.0, -0.55, 0.3, F), CAM(6.5, 0.1, 2.4, 1.0, -0.55, 0.3, F), CAM(7.6, 0.3, 2.2, 1.0, -0.8, 0.3, F), CAM(9, 0.7, 1.8, 0.9, -0.7, 0.25, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(19, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(23, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.5, 1.9, 0.95, -0.7, 0.25, F), CAM(45.4, 0.05, 2.4, 1.0, -0.55, 0.3, F), CAM(49.5, 0.05, 2.4, 1.0, -0.55, 0.3, F), CAM(53, 0.0, 2.4, 1.0, -0.55, 0.3, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
