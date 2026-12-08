@@ -24,7 +24,66 @@ const G = {
   beamXs: [-5000, 0, 5000, 9000], purlinYs: [-6125, -4500, -3000, -1500, 0, 1500, 3000, 4500, 6125],
   roof: { x0: -6000, x1: 10500, y0: -6200, y1: 6200 }, tan: 0.1227845609029046,
 };
-const soffitAt = (y) => 2127.215 + (y + 6000) * G.tan;
+// v0.9.4 draft: the whole roof frame (beams, purlins, roof, posts, braces) stands RAISE mm higher than before, so the roof
+// underside clears the door on the low (south) side. The round wall and its head plate now follow the sloping roof all the
+// way round and meet the roof underside (they used to stop at a flat 2655 mm: a gap on the high side, a wall poking into the roof on the low side).
+const RAISE = 800;
+const soffitAt = (y) => 2127.215 + RAISE + (y + 6000) * G.tan;
+const ROOF_UNDER = 415;                                  // soffit -> underside of the roof deck (purlin 200 + beam 240 - overlap)
+const wallTopAt = (hy) => soffitAt(hy) + ROOF_UNDER;    // top of the wall and of the head plate at northing hy
+const postTopMm = (hy, util) => soffitAt(hy) + (util ? ROOF_UNDER + 5 : 200);   // posts run up into the beam (utility posts: up to the roof underside)
+const DOOR_A = -Math.PI / 2, DOOR_HALF = (1900 / 2) / 5000;
+const DOOR_TOP = 2890;                                   // door box 400 + 2490
+// Shell pieces as plain non-indexed geometry (positions + normals), house frame: x = r cos a, z = -r sin a (same as H()).
+function shellGeoms(S, Y0, segs) {
+  const mm = (v) => (v / 1000) * S, ph = mm(G.plinth.h), b0 = Y0 + ph;
+  const hyOf = (r, a) => (r * Math.sin(a) / S) * 1000;
+  const topY = (r, a) => Y0 + mm(wallTopAt(hyOf(r, a)));
+  const geo = (P, N) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); g.computeBoundingSphere(); return g; };
+  const tri = (P, N, a, b, c, nn) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    const flip = (cx * nn[0][0] + cy * nn[0][1] + cz * nn[0][2]) < 0; const t = flip ? [a, c, b] : [a, b, c], tn = flip ? [nn[0], nn[2], nn[1]] : nn;
+    t.forEach((q, i) => { P.push(q[0], q[1], q[2]); N.push(tn[i][0], tn[i][1], tn[i][2]); });
+  };
+  // radial surface at radius r between angles a0..a1, from yb(a) to yt(a); normal sign = +1 outward, -1 inward
+  const radial = (P, N, r, a0, a1, yb, yt, sgn) => {
+    for (let i = 0; i < segs; i++) {
+      const A = a0 + (a1 - a0) * (i / segs), B = a0 + (a1 - a0) * ((i + 1) / segs);
+      const pa = (a, y) => [r * Math.cos(a), y, -r * Math.sin(a)], na = (a) => [sgn * Math.cos(a), 0, -sgn * Math.sin(a)];
+      tri(P, N, pa(A, yb(A)), pa(B, yb(B)), pa(B, yt(B)), [na(A), na(B), na(B)]);
+      tri(P, N, pa(A, yb(A)), pa(B, yt(B)), pa(A, yt(A)), [na(A), na(B), na(A)]);
+    }
+  };
+  // flat ring face between rIn and rOut at height y(r, a), normal up (+1) or down (-1)
+  const face = (P, N, rIn, rOut, a0, a1, y, sgn) => {
+    for (let i = 0; i < segs; i++) {
+      const A = a0 + (a1 - a0) * (i / segs), B = a0 + (a1 - a0) * ((i + 1) / segs);
+      const p = (r, a) => [r * Math.cos(a), y(r, a), -r * Math.sin(a)], n = [0, sgn, 0];
+      tri(P, N, p(rIn, A), p(rOut, A), p(rOut, B), [n, n, n]);
+      tri(P, N, p(rIn, A), p(rOut, B), p(rIn, B), [n, n, n]);
+    }
+  };
+  const R = mm(G.R), hw = mm(75), hh = mm(100);
+  // wall: open arc (door gap), base at the plinth top (y = 0 here, the mesh sits at b0 and is scaled in y while it rises)
+  const W = [], WN = [];
+  { const a0 = DOOR_A + DOOR_HALF, a1 = DOOR_A + Math.PI * 2 - DOOR_HALF; radial(W, WN, R, a0, a1, () => 0, (a) => topY(R, a) - b0, 1); }
+  // lintel over the door: from the door top up to the roof underside
+  const LP = [], LN = [];
+  radial(LP, LN, R, DOOR_A - DOOR_HALF, DOOR_A + DOOR_HALF, () => mm(DOOR_TOP - 10), (a) => topY(R, a), 1);
+  // head plate following the roof slope, full circle, just under the roof deck
+  const HP = [], HN = [];
+  { const a0 = 0, a1 = Math.PI * 2, top = (r) => (a) => topY(r, a);
+    radial(HP, HN, R + hw, a0, a1, (a) => topY(R + hw, a) - hh, top(R + hw), 1);
+    radial(HP, HN, R - hw, a0, a1, (a) => topY(R - hw, a) - hh, top(R - hw), -1);
+    face(HP, HN, R - hw, R + hw, a0, a1, (r, a) => topY(r, a), 1);
+    face(HP, HN, R - hw, R + hw, a0, a1, (r, a) => topY(r, a) - hh, -1); }
+  return { wall: geo(W, WN), lintel: geo(LP, LN), head: geo(HP, HN), b0 };
+}
+// Foundation rule: every post stands on a stone block that sits on the ground / platform right under it.
+// The ground (soil) covers the round wall disc + the extension strip; a post whose block is not fully on that gets its own soil patch.
+const PAD = 600;
+const onSoil = (hx, hy) => Math.hypot(Math.abs(hx) + PAD / 2, Math.abs(hy) + PAD / 2) < G.R + 600 || (hx - PAD / 2 >= 4400 && hx + PAD / 2 <= 10000 && Math.abs(hy) + PAD / 2 <= 6700);
 // v0.9.3 draft: knee braces. H() mirrors northing into world z, but the old Euler tilt used the unmirrored
 // `side`, so every N–S brace leaned the wrong way: its high end sat at the post and its low end stuck out
 // (pointing down and outward). Now the brace's long axis is aligned with the direction from the foot on the
@@ -116,27 +175,28 @@ export function drawRoundhouseSheet(c, L) {
   { const [p, q] = E(-G.R, G.plinth.h), [r] = E(G.R, 0); x.fillRect(p, q, r - p, G.plinth.h * es); x.strokeStyle = ink; x.lineWidth = 1.5; x.strokeRect(p, q, r - p, G.plinth.h * es); }
   // cob wall
   x.fillStyle = 'rgba(210, 186, 150, 0.85)';
-  { const [p, q] = E(-G.R, G.head), [r, t] = E(G.R, G.plinth.h); x.fillRect(p, q, r - p, t - q); x.strokeStyle = ink; x.strokeRect(p, q, r - p, t - q); }
+  { const [p, q] = E(-G.R, wallTopAt(-G.R)), [r, q2] = E(G.R, wallTopAt(G.R)), [, t] = E(G.R, G.plinth.h);   // v0.9.4 draft: the wall follows the roof slope
+    x.beginPath(); x.moveTo(p, t); x.lineTo(p, q); x.lineTo(r, q2); x.lineTo(r, t); x.closePath(); x.fill(); x.strokeStyle = ink; x.stroke(); }
   // door hint (south is left on this elevation? east elevation looks west: -y is left = south)
   x.fillStyle = '#6b4426';
   { const [p, q] = E(-950, 2100), [r, t] = E(950, G.plinth.h); x.fillRect(p, q, r - p, t - q); }
   // posts
   x.strokeStyle = ink; x.lineWidth = 3;
-  [[-6000, 2127], [-5000, 2250], [0, 3044], [5000, 3478], [6000, 3601]].forEach(([hy, z]) => {
-    const [p, q] = E(hy, z), [, r] = E(hy, 0);
+  [-6000, -5000, 0, 5000, 6000].forEach((hy) => {
+    const [p, q] = E(hy, soffitAt(hy)), [, r] = E(hy, 0);
     x.beginPath(); x.moveTo(p, q); x.lineTo(p, r); x.stroke();
   });
   // 7° roof
   x.strokeStyle = ink; x.lineWidth = 4;
   x.beginPath();
-  { const [p, q] = E(-6200, 2127 - 60), [r, t] = E(6200, 3601 + 80); x.moveTo(p, q); x.lineTo(r, t); }
+  { const [p, q] = E(-6200, soffitAt(-6200) + 300), [r, t] = E(6200, soffitAt(6200) + 300); x.moveTo(p, q); x.lineTo(r, t); }
   x.stroke();
   x.fillStyle = 'rgba(70, 130, 80, 0.35)';
   x.beginPath();
-  { const [p, q] = E(-6200, 2127 - 60), [r, t] = E(6200, 3601 + 80); const thick = 18; x.moveTo(p, q); x.lineTo(r, t); x.lineTo(r, t - thick); x.lineTo(p, q - thick); }
+  { const [p, q] = E(-6200, soffitAt(-6200) + 300), [r, t] = E(6200, soffitAt(6200) + 300); const thick = 18; x.moveTo(p, q); x.lineTo(r, t); x.lineTo(r, t - thick); x.lineTo(p, q - thick); }
   x.closePath(); x.fill();
   x.fillStyle = ink; x.font = `600 ${Math.round(H * 0.026)}px Inter, system-ui, sans-serif`;
-  x.fillText('7°', E(200, 3300)[0], E(200, 3300)[1] - 12);
+  x.fillText('7°', E(200, soffitAt(200) + 500)[0], E(200, soffitAt(200) + 500)[1] - 12);
 
   // ---- title block ----
   const tbx = W * 0.58, tby = H * 0.72, tbw = W * 0.38, tbh = H * 0.22;
@@ -193,7 +253,9 @@ export function createRoundhouseHall(W, o) {
   }
   const site = new THREE.Group(); root.add(site);
   { const pad = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(600), R + mm(600), Y0, 48), M.soil || mat(0x5a4330)); pad.position.y = Y0 / 2; site.add(pad);
-    const extPad = new THREE.Mesh(new THREE.BoxGeometry(mm(5600), Y0, mm(13400)), M.soil || mat(0x5a4330)); extPad.position.set(mm(7200), Y0 / 2, 0); site.add(extPad); }
+    const extPad = new THREE.Mesh(new THREE.BoxGeometry(mm(5600), Y0, mm(13400)), M.soil || mat(0x5a4330)); extPad.position.set(mm(7200), Y0 / 2, 0); site.add(extPad);
+    // v0.9.4 draft: a corner post outside both soil areas used to have its block floating Y0 above the platform. It gets its own soil patch.
+    [...G.posts, ...G.ext, ...G.util].filter(([hx, hy]) => !onSoil(hx, hy)).forEach(([hx, hy]) => { const [lx, lz] = H(hx, hy); const patch = new THREE.Mesh(new THREE.CylinderGeometry(mm(750), mm(750), Y0, 24), M.soil || mat(0x5a4330)); patch.position.set(lx, Y0 / 2, lz); site.add(patch); }); }
 
   // 1. tape + pegs
   const gMeasure = new THREE.Group(); root.add(gMeasure);
@@ -220,14 +282,17 @@ export function createRoundhouseHall(W, o) {
   const plinth = merge(plinthBits, stoneM); plinth.userData.y0 = Y0 + ph / 2; plinth.position.y = plinth.userData.y0; gFound.add(plinth);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(rIn - 0.01, 48), mat(0x6b5340, { transparent: true })); floor.rotation.x = -Math.PI / 2; floor.position.y = Y0 + 0.008; gFound.add(floor);
   const allPosts = [...G.posts, ...G.ext, ...G.util];
-  const padBits = allPosts.map(([hx, hy]) => { const [lx, lz] = H(hx, hy); const m = new THREE.Mesh(new THREE.BoxGeometry(mm(600), mm(250), mm(600)), stoneM); m.position.set(lx, Y0 + mm(125), lz); return m; });
+  // v0.9.4 draft: the block runs from the platform / ground level (y 0) up to 250 mm above the soil, so it can never float
+  const padH = Y0 + mm(250);
+  const padBits = allPosts.map(([hx, hy]) => { const [lx, lz] = H(hx, hy); const m = new THREE.Mesh(new THREE.BoxGeometry(mm(PAD), padH, mm(PAD)), stoneM); m.position.set(lx, padH / 2, lz); return m; });
   const pads = merge(padBits, stoneM); pads.userData.y0 = 0; gFound.add(pads);
 
   // 4. posts (instanced, grow one by one) + sole plate
   const gFrame = new THREE.Group(); root.add(gFrame);
   const woodM = mat(0x9a6a3c), woodPost = mat(0x8b5a32), woodBrace = mat(0xb07840);
   const pw = mm(200);
-  const postH = allPosts.map(([, , top]) => mm(top + 200));
+  const nMain = G.posts.length + G.ext.length;
+  const postH = allPosts.map(([, hy], i) => mm(postTopMm(hy, i >= nMain)));   // v0.9.4 draft: every post runs up to its beam (or the roof underside), whatever the roof height
   const postXZ = allPosts.map(([hx, hy]) => H(hx, hy));
   const postsMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(pw, 1, pw), woodPost, allPosts.length);
   postsMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); gFrame.add(postsMesh);
@@ -258,11 +323,8 @@ export function createRoundhouseHall(W, o) {
 
   // 5. ring beam (head plate) — after posts, before rafters
   const gRing = new THREE.Group(); root.add(gRing);
-  const headH = mm(100), headBits = [];
-  { const head = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(75), R + mm(75), headH, 48, 1, true), woodM); head.position.y = Y0 + mm(G.head) - headH / 2; headBits.push(head);
-    const headIn = new THREE.Mesh(new THREE.CylinderGeometry(R - mm(75), R - mm(75), headH, 48, 1, true), woodM); headIn.position.y = Y0 + mm(G.head) - headH / 2; headBits.push(headIn);
-    const headTop = new THREE.Mesh(new THREE.RingGeometry(R - mm(75), R + mm(75), 48), woodM); headTop.rotation.x = -Math.PI / 2; headTop.position.y = Y0 + mm(G.head); headBits.push(headTop); }
-  const ringBeam = merge(headBits, woodM); ringBeam.userData.y0 = 0; gRing.add(ringBeam);
+  const shell = shellGeoms(S, Y0, 64);   // v0.9.4 draft: sloped head plate + wall + door lintel, all following the roof
+  const ringBeam = new THREE.Mesh(shell.head, woodM); ringBeam.userData.y0 = 0; gRing.add(ringBeam);
 
   // 6. rafters = the four 7° beams + purlins (real members), swing / drop in
   const gRafters = new THREE.Group(); root.add(gRafters);
@@ -288,10 +350,10 @@ export function createRoundhouseHall(W, o) {
   // 7. walls, windows, door (before the roof)
   const gFinish = new THREE.Group(); root.add(gFinish);
   const cobM = fade(mat(0xe2cfac, { side: THREE.DoubleSide, emissive: 0x4a3620, emissiveIntensity: 0.45 }));
-  const wallH = mm(G.head - G.plinth.h);
-  const doorHalf = (1900 / 2) / 5000;
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, wallH, 64, 1, true, doorHalf, Math.PI * 2 - 2 * doorHalf), cobM);
-  wall.userData.y0 = Y0 + ph + wallH / 2; wall.position.y = wall.userData.y0; gFinish.add(wall);
+  const wall = new THREE.Mesh(shell.wall, cobM);
+  wall.userData.y0 = shell.b0; wall.position.y = wall.userData.y0; gFinish.add(wall);
+  // over the door: the wall continues up to the roof (arrives with the door)
+  const lintel = new THREE.Mesh(shell.lintel, cobM); lintel.visible = false; gFinish.add(lintel);
   const glassM = fade(mat(0x1d2a38, { emissive: 0x6b4a22, emissiveIntensity: 0.6 }));
   const winA = [-0.9, -0.3, 0.5, 1.9, 2.6, 3.6, 4.4];
   const windows = winA.map((a) => {
@@ -400,7 +462,7 @@ export function createRoundhouseHall(W, o) {
     const wP = sm(win(T, t5 - 0.5, t6 - 0.6));
     gFinish.visible = wP > 0.02;
     wall.scale.y = Math.max(0.001, easeOut(wP));
-    wall.position.y = Y0 + ph + (wallH / 2) * easeOut(wP);
+    wall.position.y = Y0 + ph;
     cobM.opacity = Math.max(0.15, easeOut(wP)); cobM.transparent = wP < 1;
     const opP = win(T, t5 + 0.7, t6 + 0.2);
     windows.forEach((m, i) => {
@@ -411,6 +473,7 @@ export function createRoundhouseHall(W, o) {
     const dP = sm(win(T, t5 + 1.2, t6 + 0.3));
     door.visible = dP > 0.02; door.position.y = door.userData.y0 + (1 - easeOut(dP)) * mm(800);
     door.material.opacity = dP; door.material.transparent = dP < 1;
+    lintel.visible = dP > 0.02; lintel.position.y = (1 - easeOut(dP)) * mm(800);
     // 8 roof slides on LAST
     const rf = sm(win(T, t6 - 0.3, D - 1.4));
     gRoof.visible = rf > 0.02;
@@ -421,15 +484,19 @@ export function createRoundhouseHall(W, o) {
   }
 
   const lookC = new THREE.Vector3(C[0], 0, C[1] - mm(2250));
+  // v0.9.4 draft: the build is watched from the south, well back and at standing eye height, swinging gently from the south-west
+  // round to almost due south. From there the house shows its narrow side (4.2 m of its 5.6 m footprint across), so the whole of it
+  // fits a portrait phone, and the eye is level with the eaves so the walls show under the roof (before: close, high and from the
+  // east, where the roof filled the screen). On a phone the story multiplies the fov by 1.8, hence 54 -> ~98.
+  // The camera stays inside the hall: east glass x -9, west wall x -21, drawing table at z -13 (it ends west of the table).
   function path(T) {
     const D = timing.dur, u = sm(seg(T, 0.25, Math.max(1, D - 1.8)));
     const portrait = (typeof innerWidth !== 'undefined' && innerWidth < 700);
-    const az = 0.38 + 1.28 * u;
-    const r = (portrait ? 6.35 : 5.55) + 0.28 * Math.sin(u * Math.PI);
-    const h = portrait ? 2.82 : 2.62;
-    const lookY = portrait ? 1.12 : 0.92;
-    // phone stories multiply fov by 1.8 in stepStory; return a tighter value there
-    const fov = portrait ? 34 : 50;
+    const az = -0.50 + 0.42 * u;                                   // about -29 deg .. -5 deg around due south
+    const r = portrait ? 8.2 : 7.3;
+    const h = 1.15 + 0.45 * Math.pow(1 - u, 1.6);                  // starts a little higher to see the ground work, ends at standing eye height
+    const lookY = portrait ? 0.8 : 0.75;
+    const fov = portrait ? 54 : 50;
     return { pos: new THREE.Vector3(lookC.x + Math.sin(az) * r, h, lookC.z + Math.cos(az) * r), look: new THREE.Vector3(lookC.x, lookY, lookC.z), fov };
   }
 
@@ -563,24 +630,24 @@ export function createRoundhouseMaquette(W, o) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(Math.max(0.01, rIn - 0.002), 24), mat(0x6b5340));
   floor.rotation.x = -Math.PI / 2; floor.position.y = Y0 + 0.002; house.add(floor);
   const allPosts = [...G.posts, ...G.ext, ...G.util];
-  const padBits = allPosts.map(([hx, hy]) => { const [lx, lz] = H(hx, hy); const m = new THREE.Mesh(new THREE.BoxGeometry(mm(600), mm(250), mm(600)), stoneM); m.position.set(lx, Y0 + mm(125), lz); return m; });
+  const padH = Y0 + mm(250);   // v0.9.4 draft: blocks run from the ground up (same rule as the hall model)
+  const padBits = allPosts.map(([hx, hy]) => { const [lx, lz] = H(hx, hy); const m = new THREE.Mesh(new THREE.BoxGeometry(mm(PAD), padH, mm(PAD)), stoneM); m.position.set(lx, padH / 2, lz); return m; });
   house.add(merge(padBits, stoneM));
 
   const woodM = mat(0x8b5a32, { roughness: 0.8 });
   const woodBits = [];
   const pw = Math.max(mm(200), 0.008);
-  allPosts.forEach(([hx, hy, top]) => {
-    const [lx, lz] = H(hx, hy); const h = mm(top + 200);
+  const nMain = G.posts.length + G.ext.length;
+  allPosts.forEach(([hx, hy], pi) => {
+    const [lx, lz] = H(hx, hy); const h = mm(postTopMm(hy, pi >= nMain));
     const m = new THREE.Mesh(new THREE.BoxGeometry(pw, h, pw), woodM); m.position.set(lx, Y0 + h / 2, lz); woodBits.push(m);
   });
   const soleH = mm(150);
   { const sole = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(75), R + mm(75), soleH, 24, 1, true), woodM); sole.position.y = Y0 + ph + soleH / 2; woodBits.push(sole);
     const soleIn = new THREE.Mesh(new THREE.CylinderGeometry(R - mm(75), R - mm(75), soleH, 24, 1, true), woodM); soleIn.position.y = Y0 + ph + soleH / 2; woodBits.push(soleIn);
     const soleTop = new THREE.Mesh(new THREE.RingGeometry(R - mm(75), R + mm(75), 24), woodM); soleTop.rotation.x = -Math.PI / 2; soleTop.position.y = Y0 + ph + soleH; woodBits.push(soleTop); }
-  const headH = mm(100);
-  { const head = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(75), R + mm(75), headH, 24, 1, true), woodM); head.position.y = Y0 + mm(G.head) - headH / 2; woodBits.push(head);
-    const headIn = new THREE.Mesh(new THREE.CylinderGeometry(R - mm(75), R - mm(75), headH, 24, 1, true), woodM); headIn.position.y = Y0 + mm(G.head) - headH / 2; woodBits.push(headIn);
-    const headTop = new THREE.Mesh(new THREE.RingGeometry(R - mm(75), R + mm(75), 24), woodM); headTop.rotation.x = -Math.PI / 2; headTop.position.y = Y0 + mm(G.head); woodBits.push(headTop); }
+  const shell = shellGeoms(S, Y0, 32);   // v0.9.4 draft: head plate follows the roof slope
+  woodBits.push(new THREE.Mesh(shell.head, woodM));
   G.beamXs.forEach((bx) => {
     const span = mm(G.roof.y1 - G.roof.y0), len = span / Math.cos(pitch);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(mm(200), 0.008), Math.max(mm(240), 0.01), len), woodM);
@@ -607,10 +674,8 @@ export function createRoundhouseMaquette(W, o) {
   house.add(merge(woodBits, woodM));
 
   const cobM = mat(0xe2cfac, { side: THREE.DoubleSide, roughness: 0.95, emissive: 0x4a3620, emissiveIntensity: 0.35 });
-  const wallH = mm(G.head - G.plinth.h);
-  const doorHalf = (1900 / 2) / 5000;
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, wallH, 32, 1, true, doorHalf, Math.PI * 2 - 2 * doorHalf), cobM);
-  wall.position.y = Y0 + ph + wallH / 2; house.add(wall);
+  const wall = new THREE.Mesh(shell.wall, cobM); wall.position.y = shell.b0; house.add(wall);
+  const lintel = new THREE.Mesh(shell.lintel, cobM); house.add(lintel);   // wall above the door, up to the roof
   const glassM = mat(0x1d2a38, { roughness: 0.2, metalness: 0.3, emissive: 0x6b4a22, emissiveIntensity: 0.45 });
   const winA = [-0.9, -0.3, 0.5, 1.9, 2.6, 3.6, 4.4];
   const winBits = winA.map((a) => {
