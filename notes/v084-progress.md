@@ -225,3 +225,4 @@ Cause of Platform no-sound (best evidence): after a jump from the Info board/til
 ### fullscreen-check 12/12: swipe up from the bottom gesture zone leaves full screen (bars stay, still out 1.5 s later), next tap in the scene returns; the swiping finger itself never re-enters; no preventDefault in the gesture zone.
 ### full suite started (scratch/v092/run-suite.sh, one test at a time, + housewall d/p + fullscreen)
 ### (03:18 box time) note: earlier v0.9.2 entry times removed (they were estimates); suite started 03:17
+### (03:27) regress-d failed: nursery 730 > baseline worst 711 (hall 475). Cause: wall screen re-rendering when seen from far. Fix: frozen beyond 11 m, slower beyond 6.5 m. Suite restarted.
