@@ -1,6 +1,7 @@
 // v0.4 process stories: Websites (paper cut-out), Digger rental (toy diorama / stop-motion), Abundia (whiteboard cartoon).
 import * as THREE from 'three';
 import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight, heart, trace, circ } from './storykit.js?v=0.9.2';
+import { createRentalSim, RENT_ANCH, RENT_SILENT_LEN, RENT_VOICE_BEAT } from './rooms/rental-sim.js?v=0.9.2';
 // =============== WEBSITES + APERTO: paper cut-out and UI layers ===============
 export const WEB_CAPS = [
   { t: 0.6, en: 'We start with a blank page.', pt: 'Começamos com uma página em branco.' },
@@ -61,60 +62,34 @@ export function createWebsitesStory(W) {
   return { dur: DUR, caps: WEB_CAPS, apply, path: (T) => keyPath(keys, T, root), setLang, end() { root.visible = false; } };
 }
 
-// =============== DIGGER RENTAL: toy diorama, stepped like stop-motion ===============
+// =============== DIGGER RENTAL (v0.9.3): a little simulation on the table ===============
+// A copper 4x4 with a plant trailer arrives and delivers Tom's blue mini digger; days pass (sun, moon, a calendar) while it digs;
+// at the end the trailer collects it. Rental is by the day, so there is no hour meter and no person. js/rooms/rental-sim.js
 export const RENT_CAPS = [
-  { t: 0.6, en: 'You need the machine, not a driver.', pt: 'Precisa da máquina, não de um condutor.' },
-  { t: 4.5, en: 'We read the hours on the meter.', pt: 'Lemos as horas no conta-horas.' },
-  { t: 9.5, en: 'The digger arrives on a trailer.', pt: 'A escavadora chega num reboque.' },
-  { t: 14.5, en: 'You work. Fuel is yours.', pt: 'Trabalha. O combustível é seu.' },
-  { t: 19.5, en: 'You bring it back, and we read again.', pt: 'Traz de volta, e lemos outra vez.' },
-  { t: 25.0, en: 'The hours are the hire. That is all.', pt: 'As horas são o aluguer. É só isto.' },
+  { t: RENT_ANCH[0], id: 'story-rental-01', en: 'The digger arrives on a trailer, at your place.', pt: 'A escavadora chega num reboque, ao seu terreno.' },
+  { t: RENT_ANCH[1], id: 'story-rental-02', en: 'You rent it by the day. It is yours for the whole day.', pt: 'Aluga-se ao dia. É sua durante o dia todo.' },
+  { t: RENT_ANCH[2], id: 'story-rental-03', en: 'Two hours or ten, the machine is away all day. So the day is what counts.', pt: 'Duas horas ou dez, a máquina está fora o dia todo. Por isso conta o dia.' },
+  { t: RENT_ANCH[3], id: 'story-rental-04', en: 'The days go by, and the trench grows.', pt: 'Os dias passam, e a vala cresce.' },
+  { t: RENT_ANCH[4], id: 'story-rental-05', en: 'A longer rental, like a week, gets a better daily rate.', pt: 'Um aluguer mais longo, como uma semana, tem uma tarifa diária melhor.' },
+  { t: RENT_ANCH[5], id: 'story-rental-06', en: 'Then we collect it. Hourly hire is possible too.', pt: 'Depois vamos buscá-la. O aluguer à hora também é possível.' },
 ];
 export function createRentalStory(W) {
-  const DUR = 31, { root, S } = stage(W, { x: -14.5, z: -34.5, rot: Math.PI / 2 });
-  const felt = bxm(2.2, 0.02, 1.4, mat(0x4f7a5a, { roughness: 1 })); felt.position.y = 0.01; S.add(felt);
-  const cnt = bxm(0.8, 0.2, 0.3, W.M.whiteInt); cnt.position.set(-0.75, 0.12, -0.35); S.add(cnt); const ct = bxm(0.84, 0.02, 0.34, W.M.timberLight); ct.position.set(-0.75, 0.23, -0.35); S.add(ct);
-  const card = plane(cvs(260, 170), 0.26, 0.17); { const c = cvs(260, 170); c.x.fillStyle = '#f6f1e6'; c.x.fillRect(0, 0, 260, 170); c.x.strokeStyle = '#b4693a'; c.x.lineWidth = 8; c.x.strokeRect(8, 8, 244, 154); c.x.fillStyle = '#2c3036'; c.x.font = '700 44px Georgia, serif'; c.x.textAlign = 'center'; c.x.fillText('Aluguer', 130, 80); c.x.font = 'italic 34px Georgia, serif'; c.x.fillText('Hire', 130, 125); c.t.needsUpdate = true; card.material.map = c.t; }
-  card.rotation.x = -Math.PI / 2; S.add(card);
-  const key = new THREE.Group(); { const r = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.007, 6, 14), W.M.copper); r.rotation.x = Math.PI / 2; key.add(r); const sh = bxm(0.07, 0.01, 0.012, W.M.copper); sh.position.x = 0.06; key.add(sh); } S.add(key);
-  // hour meter
-  const meter = bxm(0.34, 0.12, 0.14, W.M.charInt); meter.position.set(-0.25, 0.08, 0.3); S.add(meter);
-  const mc = cvs(340, 110), md = plane(mc, 0.3, 0.1); md.rotation.x = -Math.PI / 2; md.position.set(-0.25, 0.142, 0.3); S.add(md);
-  const digits = (cv, v, col = '#ffd38a') => { const x = cv.x; x.fillStyle = '#10151c'; x.fillRect(0, 0, cv.w, cv.h); x.fillStyle = col; x.font = '700 82px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.floor(v)).padStart(5, '0'), cv.w / 2, cv.h / 2 + 4); cv.t.needsUpdate = true; };
-  const polC = cvs(340, 110), pol = plane(polC, 0.15, 0.05); pol.rotation.x = -Math.PI / 2; digits(polC, 148); S.add(pol);
-  const flash = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })); flash.position.set(-0.25, 0.3, 0.3); S.add(flash);
-  // trailer + digger + renter
-  const tr = new THREE.Group(); S.add(tr); { const d = bxm(0.95, 0.03, 0.34, W.M.char); d.position.y = 0.09; tr.add(d); [[-0.35, 0.18], [-0.35, -0.18], [0.3, 0.18], [0.3, -0.18]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 14), W.M.rubber); w.rotation.x = Math.PI / 2; w.position.set(x, 0.055, z); tr.add(w); }); const bar = bxm(0.4, 0.02, 0.03, W.M.steel); bar.position.set(-0.65, 0.09, 0); tr.add(bar); }
-  const dg = W.makeDigger(); dg.scale.setScalar(0.17); S.add(dg);
-  const man = figure(W, 0x3f6e8a, 0.2); S.add(man);
-  const can = bxm(0.05, 0.075, 0.03, mat(0xc8302a)); S.add(can);
-  const pA = cvs(300, 110), pB = cvs(300, 110), pR = cvs(300, 160); digits(pA, 148, '#ffd38a'); digits(pB, 153, '#ffd38a');
-  { const x = pR.x; x.fillStyle = '#f6f1e6'; x.fillRect(0, 0, 300, 160); x.strokeStyle = '#b4693a'; x.lineWidth = 8; x.strokeRect(8, 8, 284, 144); x.fillStyle = '#2c3036'; x.font = '700 90px Georgia, serif'; x.textAlign = 'center'; x.fillText('5 h', 150, 108); pR.t.needsUpdate = true; }
-  const plA = plane(pA, 0.3, 0.11), plB = plane(pB, 0.3, 0.11), plR = plane(pR, 0.34, 0.18); [plA, plB, plR].forEach((p) => { p.rotation.x = -0.9; S.add(p); });
-  const hop = (a, b, k, h = 0.25) => V(lerp(a[0], b[0], k), lerp(a[1], b[1], k) + Math.sin(k * Math.PI) * h, lerp(a[2], b[2], k));
-  const DG0 = [1.5, 0.02, -0.4];
-  function apply(T) {
-    const on = T > 0 && T < DUR; root.visible = on; if (!on) return; const t = stepT(T, 8);
-    // 1 card + key hop onto the desk
-    const kc = seg(t, 0.5, 3.4), kk = seg(t, 1.6, 3.8); card.position.copy(hop([0.3, 1.4, 0.2], [-0.75, 0.245, -0.35], sm(kc), 0.35)); card.rotation.z = (1 - kc) * 1.0; card.visible = t > 0.5;
-    key.position.copy(hop([0.5, 1.3, 0.3], [-0.5, 0.245, -0.28], sm(kk), 0.3)); key.visible = t > 1.6;
-    // 2 meter rolls, photo
-    const v1 = Math.floor(148 * sm(seg(t, 4.6, 7.6))); const v2 = 148 + Math.floor(5 * sm(seg(t, 19.8, 22.6))); const v = T < 15 ? v1 : v2; if (this_v !== v) { digits(mc, v); this_v = v; }
-    const ph = seg(t, 8.0, 9.8); pol.visible = t > 8.0; pol.position.copy(hop([-0.25, 0.15, 0.3], [0.1, 0.03, 0.55], sm(ph), 0.45)); pol.rotation.z = (1 - ph) * 0.6; flash.visible = t > 7.8 && t < 8.15;
-    // 3 trailer docks, digger hops on
-    const tk = sm(seg(t, 9.8, 11.8)), tOut = sm(seg(t, 23.2, 25.2)); tr.position.set(lerp(2.2, 0.55, tk) + tOut * 1.8, 0.02, 0.15); tr.visible = t > 9.8 && T < 25.4;
-    const dk = sm(seg(t, 11.8, 13.6)), dBack = sm(seg(t, 19.2, 21.6)), dOn = [0.55 + 0.05, 0.12, 0.15];
-    let dp; if (t < 11.8) dp = V(...DG0); else if (t < 19.2) dp = hop(DG0, dOn, dk, 0.3); else dp = hop(dOn, [-0.6, 0.02, 0.02], dBack, 0.3); dg.position.copy(dp); dg.rotation.y = t < 19.2 ? 0 : 0.2; if (t < 19.2 && t > 11.8 && dk >= 1) dg.position.set(tr.position.x + 0.05, 0.12, 0.15);
-    // 4 renter takes the seat, can stays
-    const mk = seg(t, 14.6, 16.6), seat = V(dg.position.x - 0.04, dg.position.y + 0.15, dg.position.z); man.visible = t > 14.4; if (t < 22.8) { man.position.copy(hop([1.2, 0.02, 0.5], [seat.x, seat.y, seat.z], sm(mk), 0.25)); if (mk >= 1) man.position.copy(seat); } else man.position.copy(hop([seat.x, seat.y, seat.z], [-0.25, 0.02, 0.3], sm(seg(t, 22.8, 24)), 0.2));
-    can.visible = t > 15; can.position.set(1.2, 0.04, 0.38 + (1 - sm(seg(t, 15, 15.8))) * 0.4);
-    // 6 readings subtract into an hours mark
-    const r1 = sm(seg(t, 25.2, 26.6)), mg = sm(seg(t, 27.4, 28.8)); plA.visible = plB.visible = t > 25.2 && t < 29; plA.position.set(lerp(-0.45, -0.2, mg), 0.1 + r1 * 0.4, 0.62); plB.position.set(lerp(0.15, -0.2, mg), 0.1 + r1 * 0.4, 0.62); plA.scale.setScalar(Math.max(0.001, 1 - mg)); plB.scale.setScalar(Math.max(0.001, 1 - mg));
-    plR.visible = t > 28.6; plR.position.set(-0.2, 0.42, 0.62); plR.scale.setScalar(Math.max(0.001, back(seg(t, 28.6, 29.6))));
+  const D = { w: 2.9, d: 1.8 }, { root, S, top } = stage(W, { x: -14.5, z: -34.5, rot: Math.PI / 2, w: D.w, d: D.d, color: 0xcfc6b4 });
+  const sim = createRentalSim(S, { top, ...D });
+  const timing = { t: [], len: [], dur: 0 };
+  const retime = (lens) => { let t = RENT_ANCH[0]; timing.t = []; timing.len = lens.slice(); lens.forEach((l) => { timing.t.push(t); t += l; }); timing.dur = t; };
+  retime(RENT_SILENT_LEN);
+  // story clock -> design clock: each step plays over its (voice-stretched) length but covers its fixed share of the simulation
+  const tauOf = (T) => { const n = timing.t.length; if (T <= timing.t[0]) return T * (RENT_ANCH[0] / timing.t[0]); let i = 0; while (i < n - 1 && T >= timing.t[i + 1]) i++; return RENT_ANCH[i] + clamp((T - timing.t[i]) / timing.len[i]) * (RENT_ANCH[i + 1] - RENT_ANCH[i]); };
+  function apply(T) { const on = T > 0 && T < timing.dur; root.visible = on; if (!on) return; root.updateWorldMatrix(true, false); sim.apply(tauOf(T), root); }
+  function setTiming({ voice, lang, caps } = {}) {
+    const list = caps || api.caps || [];
+    const lens = RENT_SILENT_LEN.map((base, i) => { const c = list[i], spoken = voice && c && c.audioSec && c.audioSec[lang || 'en']; return spoken ? Math.max(base * 0.9, spoken + RENT_VOICE_BEAT) : base; });
+    retime(lens); list.forEach((c, i) => { if (timing.t[i] != null) c.t = timing.t[i]; }); return timing.dur;
   }
-  let this_v = -1;
-  const keys = [[0, [0.2, 2.1, 2.6], [-0.1, 0.95, 0]], [4.5, [-0.3, 1.9, 1.5], [-0.3, 0.9, 0.1]], [9, [0.3, 1.9, 1.7], [0.5, 0.95, 0]], [14, [0.5, 1.8, 1.4], [0.6, 0.95, 0.1]], [19, [0, 1.8, 1.7], [-0.1, 0.95, 0]], [24, [-0.2, 1.8, 1.4], [-0.2, 1.0, 0.2]], [31, [0, 2.1, 2.8], [0, 1.0, 0]]];
-  return { dur: DUR, caps: RENT_CAPS, apply: (T) => apply.call(null, T), path: (T) => keyPath(keys, T, root), setLang() {}, end() { root.visible = false; } };
+  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => keyPath(sim.keys, tauOf(T), root), setLang: (l) => sim.setLang(l), end() { root.visible = false; }, sim };
+  Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
+  return api;
 }
 
 // =============== ABUNDIA: a whiteboard cartoon that draws itself ===============
