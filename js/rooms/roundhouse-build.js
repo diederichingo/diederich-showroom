@@ -252,10 +252,13 @@ export function createRoundhouseHall(W, o) {
     [slab, top].forEach((m) => { m.userData.noBatch = false; });
   }
   const site = new THREE.Group(); root.add(site);
-  { const pad = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(600), R + mm(600), Y0, 48), M.soil || mat(0x5a4330)); pad.position.y = Y0 / 2; site.add(pad);
-    const extPad = new THREE.Mesh(new THREE.BoxGeometry(mm(5600), Y0, mm(13400)), M.soil || mat(0x5a4330)); extPad.position.set(mm(7200), Y0 / 2, 0); site.add(extPad);
+  // soil under the model: round bed + extension strip + a patch under every post that would otherwise stand outside both (one merged mesh = one draw call)
+  { const soilMat = M.soil || mat(0x5a4330), bits = [];
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(R + mm(600), R + mm(600), Y0, 48), soilMat); pad.position.y = Y0 / 2; bits.push(pad);
+    const extPad = new THREE.Mesh(new THREE.BoxGeometry(mm(5600), Y0, mm(13400)), soilMat); extPad.position.set(mm(7200), Y0 / 2, 0); bits.push(extPad);
     // v0.9.4 draft: a corner post outside both soil areas used to have its block floating Y0 above the platform. It gets its own soil patch.
-    [...G.posts, ...G.ext, ...G.util].filter(([hx, hy]) => !onSoil(hx, hy)).forEach(([hx, hy]) => { const [lx, lz] = H(hx, hy); const patch = new THREE.Mesh(new THREE.CylinderGeometry(mm(750), mm(750), Y0, 24), M.soil || mat(0x5a4330)); patch.position.set(lx, Y0 / 2, lz); site.add(patch); }); }
+    [...G.posts, ...G.ext, ...G.util].filter(([hx, hy]) => !onSoil(hx, hy)).forEach(([hx, hy]) => { const [lx, lz] = H(hx, hy); const patch = new THREE.Mesh(new THREE.CylinderGeometry(mm(750), mm(750), Y0, 24), soilMat); patch.position.set(lx, Y0 / 2, lz); bits.push(patch); });
+    site.add(merge(bits, soilMat)); }
 
   // 1. tape + pegs
   const gMeasure = new THREE.Group(); root.add(gMeasure);
