@@ -1,7 +1,8 @@
-// v0.4 process stories: 365 Days (seasonal time-lapse), Workshop (mechanical unfolding), Digger work (ground morph).
+// v0.4 process stories: 365 Days (seasonal time-lapse), Workshop (mechanical unfolding), Digger work (v0.9.4 draft: builds a natural pool).
 import * as THREE from 'three';
 import * as Art from './art.js?v=0.9.3';
 import { clamp, sm, seg, V, lerp, stepT, back, mat, bxm, cvs, plane, show, figure, stage, keyPath, tight } from './storykit.js?v=0.9.3';
+import { createPoolDig, POOL_ANCH } from './rooms/pool-dig.js?v=0.9.3';
 // =============== 365 DAYS: a year in half a minute ===============
 export const DAYS_CAPS = [
   { t: 0.6, en: 'Most of what we need still comes through shops.', pt: 'A maior parte do que precisamos ainda vem das lojas.' },
@@ -128,66 +129,17 @@ export function createWorkshopStory(W) {
   return { dur: DUR, caps: SHOP_CAPS, apply, path: (T) => keyPath(keys, T, root), setLang, end() { root.visible = false; } };
 }
 
-// =============== DIGGER WORK: the ground is the animation ===============
+// =============== DIGGER WORK (v0.9.4 draft): the digger builds a natural swimming pool ===============
+// Tom (8 Dec 2026): the old dig-a-trench-and-level-it tour built nothing. Now the blue mini digger digs and shapes a natural pool,
+// then stone edging, gravel, a deck, plants and clear water; the finished pool stays in view. js/rooms/pool-dig.js
+// Steps 1, 2 and 6 keep their recorded lines (same words). Steps 3-5 are new words with no clip yet: voice:false shows them as
+// captions only (no old clip plays over them) until new clips exist for those ids.
 export const WORK_CAPS = [
-  { t: 0.6, en: 'I come to the land and I look.', pt: 'Venho à terra e olho.' },
-  { t: 6.0, en: 'The machine comes with me, and I drive.', pt: 'A máquina vem comigo, e eu conduzo.' },
-  { t: 13.5, en: 'We open a trench, or level a place.', pt: 'Abrimos uma vala, ou nivelamos um sítio.' },
-  { t: 19.0, en: 'Soil, gravel and rubble move aside.', pt: 'Terra, gravilha e entulho saem do caminho.' },
-  { t: 26.0, en: 'The plot is ready for what comes next.', pt: 'O terreno fica pronto para o que vem.' },
-  { t: 32.0, en: 'This is the work, with me on the machine.', pt: 'Este é o trabalho, comigo à máquina.' },
+  { t: POOL_ANCH[0], id: 'story-work-01', audioSec: { en: 2.74, pt: 2.38 }, en: 'I come to the land and I look.', pt: 'Venho à terra e olho.' },
+  { t: POOL_ANCH[1], id: 'story-work-02', audioSec: { en: 3.43, pt: 3.22 }, en: 'The machine comes with me, and I drive.', pt: 'A máquina vem comigo, e eu conduzo.' },
+  { t: POOL_ANCH[2], id: 'story-work-pool-03', voice: false, en: 'We dig a natural pool, with a deep zone for swimming.', pt: 'Escavamos uma piscina natural, com uma zona funda para nadar.' },
+  { t: POOL_ANCH[3], id: 'story-work-pool-04', voice: false, en: 'Around it, a shallow shelf for the water plants.', pt: 'À volta, uma margem rasa para as plantas aquáticas.' },
+  { t: POOL_ANCH[4], id: 'story-work-pool-05', voice: false, en: 'Stone edges, gravel, plants, and then clear water.', pt: 'Pedras na borda, gravilha, plantas, e depois água limpa.' },
+  { t: POOL_ANCH[5], id: 'story-work-06', audioSec: { en: 3.41, pt: 3.17 }, en: 'This is the work, with me on the machine.', pt: 'Este é o trabalho, comigo à máquina.' },
 ];
-export function createWorkStory(W) {
-  const DUR = 39, root = new THREE.Group(); W.scene.add(root); root.visible = false;
-  const CX = 40, CZ = -33.6, TZ0 = CZ, X0 = 38.9, DX0 = 42, RCH = 1.7, X1 = DX0 + RCH;
-  const geo = new THREE.PlaneGeometry(12, 7, 60, 35); geo.rotateX(-Math.PI / 2); const pos = geo.attributes.position, N = pos.count; const colA = new Float32Array(N * 3); geo.setAttribute('color', new THREE.BufferAttribute(colA, 3));
-  const plot = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: false })); plot.position.set(CX, 0, CZ); root.add(plot);
-  const soil = new THREE.Color(0x6b4d33), dark = new THREE.Color(0x3b2a1c), pale = new THREE.Color(0xb9ad96), cc = new THREE.Color();
-  const BASE = 0.4;
-  const edge = (x, z) => { const d = Math.max(Math.abs(x - CX) - 4.8, Math.abs(z - CZ) - 2.3, 0); return 1 - sm(d / 1.2); };
-  const profile = (x, z, T) => {
-    const w = edge(x, z), p = sm(seg(T, 14, 25)), xf = X1 - p * (X1 - (X0 + 0.0)), lev = sm(seg(T, 26, 31)), grow = sm(seg(T, 14, 25));
-    let h = BASE + 0.2 * (x - 34) / 12 + 0.04 * Math.sin(x * 1.7) * Math.cos(z * 2.3); const flat = BASE + 0.1;
-    const tz = Math.abs(z - TZ0), tProf = 1 - sm((tz - 0.5) / 0.25), tx = sm((x - xf) / 0.3) * (1 - sm((x - X1) / 0.3)); const cut = tProf * tx * (T > 14 ? 1 : 0);
-    let pile = 0; [-1.45, 1.45].forEach((o) => { const dz = (z - (TZ0 + o)) / 0.55; pile += 0.5 * grow * Math.exp(-dz * dz) * sm((x - (xf - 0.6)) / 0.5) * (1 - sm((x - (X1 + 0.3)) / 0.5)); });
-    h = h - cut * (h - 0.05) + pile; h = lerp(h, flat, lev * (w > 0.5 ? 1 : w));
-    return { y: lerp(0.02, h, w), cut, pile, lev, w };
-  };
-  const hAt = (x, z, T) => profile(x, z, T).y;
-  function morph(T) {
-    for (let i = 0; i < N; i++) { const x = pos.getX(i) + CX, z = pos.getZ(i) + CZ, r = profile(x, z, T); pos.setY(i, r.y); cc.copy(soil).lerp(dark, clamp(r.cut * 1.2)).lerp(pale, r.lev * 0.9); colA[i * 3] = cc.r; colA[i * 3 + 1] = cc.g; colA[i * 3 + 2] = cc.b; }
-    pos.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.computeVertexNormals();
-  }
-  // machine, trailer, Tom, dirt chunks
-  const dg = W.makeDigger(); root.add(dg); const bk = dg.children.find((c) => c.isGroup);
-  const trl = new THREE.Group(); root.add(trl); { const d = bxm(3.4, 0.12, 1.4, W.M.char); d.position.y = 0.3; trl.add(d); [[-1.1, 0.8], [-1.1, -0.8], [1.0, 0.8], [1.0, -0.8]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 16), W.M.rubber); w.rotation.x = Math.PI / 2; w.position.set(x, 0.28, z); trl.add(w); }); const bar = bxm(1.4, 0.08, 0.1, W.M.steel); bar.position.set(-2.3, 0.3, 0); trl.add(bar); }
-  const tom = figure(W, 0x2f6a8f, 1.0); root.add(tom); const vest = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.5, 4, 10), mat(0xe0701c)); vest.position.y = 0.72; vest.scale.set(1.12, 0.7, 1.12); tom.add(vest);
-  const NCH = 40, chunks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13, 0), new THREE.MeshStandardMaterial({ roughness: 1 }), NCH), cd = new THREE.Object3D(), ch = Array.from({ length: NCH }, (_, i) => ({ t0: 14.6 + i * 0.26, s: i % 2 ? 1 : -1, f: ((i * 37) % 100) / 100, c: [0x6b4d33, 0x8e8a80, 0x7a5a42, 0x9a8f7a][i % 4] })); ch.forEach((c, i) => chunks.setColorAt(i, new THREE.Color(c.c))); root.add(chunks);
-  const orig = W.items.work.machine;
-  const path1 = [[34.6, -31.4], [37.5, -35.6], [41.6, -31.8], [44, -35.2], [41, -35.6], [36, -33.6]];
-  const poly = (pts, k) => { const n = pts.length - 1, f = clamp(k) * n, i = Math.min(n - 1, Math.floor(f)), u = f - i; return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u), Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0])]; };
-  const REST = { x: 25.4, z: -36.6, ry: 0.6 };   // v0.8.4: where the blue digger is parked
-  let wasHidden = false;
-  function apply(T) {
-    const on = T > 0 && T < DUR; root.visible = on; if (orig) orig.visible = !on; if (!on) return;
-    morph(T);
-    // trailer + digger path
-    const trX = T < 6 ? 20 : lerp(20, 31.8, sm(seg(T, 6, 9.5))); trl.position.set(trX, 0, -33.6); trl.visible = T > 5.9 && T < 31;
-    const dig = sm(seg(T, 14, 25)), drive = sm(seg(T, 10.2, 13.6));
-    let dx, dz = CZ, dry = 0; const rest = sm(seg(T, 33.4, 37));
-    if (T < 10.2) { dx = trX; } else if (T < 14) { dx = lerp(trX, DX0, drive); } else if (T < 25) { dx = DX0 - dig * (DX0 - (X0 - RCH)); } else if (T < 33.4) { dx = X0 - RCH; } else { dx = lerp(X0 - RCH, REST.x, rest); dz = lerp(CZ, REST.z, rest); dry = rest * REST.ry; }
-    const onT = T < 10.2 ? 0.32 : 0; dg.visible = T > 5.9; const gy = T < 10.2 ? 0.36 : hAt(dx, dz, T); dg.position.set(dx, gy + onT * 0.0, dz); dg.rotation.set(0, dry, 0);
-    const wake = seg(T, 9.4, 12), cyc = ((T - 14) / 1.6) % 1; let bz = -2.0; if (T > 9.4 && T < 14) bz = -2.0 + Math.sin(wake * 9) * 0.25 * wake; else if (T >= 14 && T < 25.5) bz = -2.0 + (cyc < 0.5 ? sm(cyc / 0.5) : 1 - sm((cyc - 0.5) / 0.5)) * 0.95; void bz; if (bk) bk.rotation.z = -2.0; dg.rotation.z = 0;   // v0.8.4: static machine, no digging animation
-    // Tom
-    tom.visible = true; let tp, ty = 0, tr = 0;
-    if (T < 5.5) { const q = poly(path1, T / 5.5); tp = [q[0], q[1]]; ty = hAt(q[0], q[1], T) + Math.abs(Math.sin(T * 5)) * 0.04; tr = -q[2] + Math.PI / 2; }
-    else if (T < 8.2) { const k = sm(seg(T, 5.5, 8.2)); tp = [lerp(36, 29.6, k), lerp(-33.6, -32.2, k)]; ty = hAt(tp[0], tp[1], T) + Math.abs(Math.sin(T * 5)) * 0.03; tr = -Math.PI / 2 * 0; tom.rotation.y = Math.PI / 2; }
-    if (T < 5.5) tom.rotation.y = tr;
-    if (T >= 8.2) { dg.updateMatrixWorld(); const seat = dg.localToWorld(V(-0.25, 0.62, 0)); if (T < 31.4) { const k = sm(seg(T, 8.2, 9.4)); tp = [lerp(29.6, seat.x, k), lerp(-32.2, seat.z, k)]; ty = lerp(0.0, seat.y, k) + Math.sin(k * Math.PI) * 0.4; tom.rotation.y = dg.rotation.y; tom.scale.setScalar(lerp(1, 0.8, k)); } else { const k = sm(seg(T, 31.4, 33.4)); const gx = REST.x - 1.4, gz = REST.z + 1.5; tp = [lerp(seat.x, gx, k), lerp(seat.z, gz, k)]; ty = lerp(seat.y, 0, k) + Math.sin(k * Math.PI) * 0.3; tom.scale.setScalar(lerp(0.8, 1, k)); tom.rotation.y = lerp(dg.rotation.y, Math.PI * 0.5, k); if (k >= 1) { tp = [gx, gz]; ty = 0; } } } else tom.scale.setScalar(1);
-    tom.position.set(tp[0], ty, tp[1]);
-    // chunks
-    ch.forEach((c, i) => { const u = (T - c.t0) / 0.9; if (true || u < 0 || u > 1.05) { cd.scale.setScalar(0.001); cd.position.set(0, -9, 0); } else { const k = clamp(u), pr = clamp(seg(c.t0, 14, 25)); const xf = X1 - pr * (X1 - X0); const sx = xf + 0.1, sz = TZ0, ex = lerp(xf - 0.2, X1 - 0.2, c.f), ez = TZ0 + c.s * 1.45; cd.position.set(lerp(sx, ex, k), lerp(0.3, 0.55, k) + Math.sin(k * Math.PI) * 1.1, lerp(sz, ez, k)); cd.scale.setScalar(0.7 + c.f * 0.6); cd.rotation.set(k * 7, k * 5, 0); } cd.updateMatrix(); chunks.setMatrixAt(i, cd.matrix); }); chunks.instanceMatrix.needsUpdate = true;
-  }
-  const keys = [[0, [28, 3.4, -29.5], [38, 0.5, -34.2]], [6, [27, 2.6, -31], [32, 0.8, -33.4]], [11, [28, 3.0, -29.2], [37, 0.8, -34.4]], [17, [34, 3.8, -29.4], [40, 0.4, -34.2]], [25, [37, 5, -29.6], [39.5, 0.3, -34.4]], [31, [33, 4.2, -29], [38, 0.3, -34.2]], [39, [28, 3.4, -30], [34, 0.8, -34]]];
-  return { dur: DUR, caps: WORK_CAPS, apply, path: (T) => keyPath(keys, T), setLang() {}, end() { root.visible = false; if (orig) orig.visible = true; } };
-}
+export function createWorkStory(W) { return createPoolDig(W, WORK_CAPS); }

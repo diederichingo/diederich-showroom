@@ -787,6 +787,7 @@ function showCaption() {
   if (S.ui !== 'story') return;
   if (SP.paused) { pauseSpeak(); return; }
   if (!txt) return;
+  if (c && c.voice === false) { if (changed) stopSpeak(); return; }   // v0.9.4 draft: caption-only step (new words, no clip yet): stay silent, never play an old clip
   if (changed) {
     const caps = curS().caps || [];
     const i = caps.indexOf(c);
@@ -810,7 +811,7 @@ setNextLineProvider(() => {
   const curTxt = $('caption').textContent;
   let i = -1;
   caps.forEach((c, k) => { if ((c[S.lang] || c.en || '') === curTxt) i = k; });
-  const n = caps[i + 1]; if (!n) return null;
+  const n = caps[i + 1]; if (!n || n.voice === false) return null;   // v0.9.4 draft: a caption-only step waits for its own time (no jump ahead)
   const txt = n[S.lang] || n.en || ''; if (!txt) return null;
   // Keep the story clock with the voice chain so showCaption does not rewind the clip.
   if (n.t != null && SP.T < n.t) SP.T = n.t;
@@ -845,7 +846,7 @@ function startStory(id) {
   F = null; SP.T = 0; SP.paused = false; SP.scrub = null; SP.cur = id;
   const cs0 = STORIES[id];
   if (cs0 && typeof cs0.setTiming === 'function') cs0.setTiming({ voice: !isMuted() && hasSpeech(), lang: S.lang, caps: cs0.caps });
-  prefetchIds((cs0.caps || []).map((c) => c && c.id), S.lang);
+  prefetchIds((cs0.caps || []).filter((c) => c && c.voice !== false).map((c) => c && c.id), S.lang);
   hideHelp(); setUI('story'); showCaption(); curS().apply(0.001);
   for (const k in W.items) (W.items[k].markers || []).forEach((s) => { s.visible = false; });
 }
@@ -871,7 +872,7 @@ function stepStory(dt) {
   const bIn = sm(T / 1.6), bOut = sm((T - (D - 2.0)) / 2.0);
   let pos = P.pos.clone(), qq = q.clone(), fov = camera.aspect < 1 ? Math.min(100, P.fov * 1.8) : P.fov;
   const fr = SP.from; pos.lerpVectors(fr.pos, pos, bIn); qq.slerpQuaternions(fr.quat, q, bIn); fov = fr.fov + (fov - fr.fov) * bIn;
-  if (bOut > 0) { const sv = SP.saved; pos.lerp(sv.pos, bOut); qq.slerp(sv.quat, bOut); fov += (sv.fov - fov) * bOut; }
+  if (bOut > 0 && !cs.holdEnd) { const sv = SP.saved; pos.lerp(sv.pos, bOut); qq.slerp(sv.quat, bOut); fov += (sv.fov - fov) * bOut; }   // v0.9.4 draft: stories with holdEnd keep their own framing to the end (no pull-back blend)
   camera.position.copy(pos); camera.quaternion.copy(qq); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const c = capNow(); if (c && c[S.lang] !== $('caption').textContent) showCaption();
 }
@@ -1419,7 +1420,7 @@ $('setSpeak').addEventListener('click', (e) => { e.stopPropagation(); $('sSpeak'
 // v0.9.3 draft: the chip only exists while sound is off; a tap turns sound on (same toggle path, unlocks audio inside the tap)
 $('sndOffChip').addEventListener('click', (e) => { e.stopPropagation(); if (isMuted()) { toggleSpeak(); labelSpeak(); labelSetSpeak(); labelTapHear(); } labelSndChip(); });
 $('tapHear').addEventListener('click', (e) => { e.stopPropagation(); retrySpeak(); labelTapHear(); });
-$('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); labelSetSpeak(); labelTapHear(); if (S.ui === 'story' && on && !SP.paused) { const c = capNow(); const caps = curS().caps || []; const line = storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
+$('sSpeak').addEventListener('click', () => { const on = toggleSpeak(); labelSpeak(); labelSetSpeak(); labelTapHear(); if (S.ui === 'story' && on && !SP.paused && !(capNow() && capNow().voice === false)) { const c = capNow(); const caps = curS().caps || []; const line = c && c.id ? { id: c.id } : storyLine(SP.cur, caps.indexOf(c)); speak($('caption').textContent, S.lang, { id: line && line.id }); } if (S.ui === 'cards' && on) cards.speakCard(); });
 onSpeakChange(() => { labelSpeak(); labelSetSpeak(); labelTapHear(); labelPlayLine(); labelSndChip(); });
 $('card').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (S.ui === 'zoom' && S.item === 'maquette') return; if (S.ui === 'zoom' && ITEMS[S.item] && !(S.item === 'info' && S.room)) openPanel(S.item); });
 $('sSkip').addEventListener('click', () => { if (S.ui === 'story') endStory(true); });
