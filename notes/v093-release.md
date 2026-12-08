@@ -20,3 +20,6 @@ Base 04cd293 (live 0.9.2). origin/main re-fetched 18:01 (Lisbon): still 04cd293.
 
 ## Step 4 suite (scratch/v093/run-suite.sh, BASE 127.0.0.1:8893, one at a time)
 - started 18:04
+- 18:04-18:38 first run: regress d 34/0 (max 711 nursery; WARN work 98->107 vs v092 baseline), regress p 33/1 (workshop 328 vs worst 327), nav d/p 68/0, platform d/p 40/0, housewall d/p 15/0, fullscreen 12/0, voice-unlock 125/1 ("tom 404 fallback is quick" 5976 ms under load avg 5).
+- Rerun 18:42: regress p again workshop 328 (stable; rental draft alone measured 328; within phone budget 333). Accepted: from the rental desk scene (+1 draw call), not changed. All other phone views: reception 321, hall 128, nursery 236, abundia 187, work 60, rental 265, websites 69, platform 91, days 179.
+- voice-unlock rerun 18:44: 125/1 "landing pt journey question follows slogan: null" (load avg ~5). Quiet rerun 19:02: 126/0. Load flakes.
