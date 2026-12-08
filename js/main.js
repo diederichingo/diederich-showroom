@@ -1444,6 +1444,9 @@ function frame() {
   if (STORIES.platform && S.ui !== 'story') { const c = camera.position; STORIES.platform.idle(c.x > -21 && c.x < -9 && c.z > -38 && c.z < -25.6); }
   if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design' || z.id === 'hall')) || S.item === 'animation'; tickRoomHook(z); }
+  // v0.9.3 draft: the Roundhouse model built in the hall stands right where the Animation zoom camera is (inside it) and its roof edge
+  // sits in front of the camera on the tour, so it hid the lower part of the wall screen. Hide it only while the wall screen is the subject.
+  if (W.rhHall && W.rhHall.root) { const onScreen = (S.item === 'animation' && (S.ui === 'zoom' || S.ui === 'flying')) || (S.ui === 'story' && SP.cur === 'animation'); if (W.rhHall.root.visible === onScreen) W.rhHall.root.visible = !onScreen; }
   W.tick(dt, t0);
   if (W.houseScreen) W.houseScreen.update(renderer, camera, dt);
   if (W.anim && W.anim.screen) W.anim.screen.update(renderer, camera, dt, !!W.anim.on);   // v0.9.2: house design wall screen (own scene, render target)   // v0.8.5: roundhouse screen (rate-limited, paused off-screen)
