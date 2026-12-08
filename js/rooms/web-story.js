@@ -322,7 +322,7 @@ export function createWebStory(W) {
     const intro = sm(seg(T, 0, 3.5)), dist = d * lerp(1.45, 1.0, intro) * lerp(1, 0.78, push);
     const sway = Math.sin(T * 0.23) * 0.22 * (1 - push);
     const pos = c.clone().addScaledVector(n, dist).addScaledVector(side, sway).setY(c.y + lerp(0.25, 0.0, intro) - push * 0.1);
-    return { pos, look: c.clone().addScaledVector(side, sway * 0.4).setY(c.y + 0.16 * (1 - push)), fov: fovBase };
+    return { pos, look: c.clone().addScaledVector(side, sway * 0.4).setY(c.y - (asp < 1 ? 0.12 : 0.03) * 2 * d * tv * (1 - push)), fov: fovBase };
   }
   function setTiming({ voice, lang, caps } = {}) {
     const list = caps || api.caps || [];
