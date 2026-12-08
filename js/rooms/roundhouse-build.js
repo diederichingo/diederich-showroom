@@ -423,8 +423,10 @@ export function createRoundhouseHall(W, o) {
     for (let i = 0; i < allPosts.length; i++) {
       const k = stagger(postP, i, allPosts.length, 0.65);
       const h = postH[i], [lx, lz] = postXZ[i];
-      const sy = Math.max(0.001, k);
-      setInst(postsMesh, i, lx, Y0 + (h / 2) * sy + (1 - k) * 0.02, lz, 1, sy, 1);
+      // v0.9.4 draft: the post box is 1 unit tall, so its y scale must be the real height h times the growth k. Before it was only k, so every
+      // post was 1.0 tall whatever its height: the short posts sank below their blocks, the tall ones hung in the air above them.
+      const sy = Math.max(0.001, h * k);
+      setInst(postsMesh, i, lx, Y0 + sy / 2 + (1 - k) * 0.02, lz, 1, sy, 1);
     }
     postsMesh.instanceMatrix.needsUpdate = true;
     const soleP = sm(win(T, t4 - 0.4, t4 + 1.6));
