@@ -103,7 +103,7 @@ export function createRentalStory(W) {
     const lens = RENT_SILENT_LEN.map((base, i) => { const c = list[i], spoken = voice && c && c.audioSec && c.audioSec[lang || 'en']; return spoken ? Math.max(base * 0.9, spoken + RENT_VOICE_BEAT) : base; });
     retime(lens); list.forEach((c, i) => { if (timing.t[i] != null) c.t = timing.t[i]; }); return timing.dur;
   }
-  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => { const r = keyPath(sim.keys, tauOf(T), root); if (typeof innerWidth === 'number' && innerWidth >= innerHeight) r.fov *= 0.68; return r; }, setLang: (l) => sim.setLang(l), end() { root.visible = false; const ym = yard(); if (ym) ym.visible = true; cull(false); }, sim };
+  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => { const land = typeof innerWidth === 'number' && innerWidth >= innerHeight; return keyPath(land ? sim.keysL : sim.keys, tauOf(T), root); }, setLang: (l) => sim.setLang(l), end() { root.visible = false; const ym = yard(); if (ym) ym.visible = true; cull(false); }, sim };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
   return api;
 }
