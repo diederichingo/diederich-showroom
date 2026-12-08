@@ -107,13 +107,13 @@ export const STORY_LINES = [
     { en: 'A handshake: trust you can see.', pt: 'Um aperto de mão: confiança que se vê.' },
     { en: 'The platform is growing, not yet open.', pt: 'A plataforma está a crescer, ainda não abriu.' },
   ]),
-  ...steps('rental', 'Digger rental room · Start the process', [
-    { en: 'You need the machine, not a driver.', pt: 'Precisa da máquina, não de um condutor.' },
-    { en: 'We read the hours on the meter.', pt: 'Lemos as horas no conta-horas.' },
-    { en: 'The digger arrives on a trailer.', pt: 'A escavadora chega num reboque.' },
-    { en: 'You work. Fuel is yours.', pt: 'Trabalha. O combustível é seu.' },
-    { en: 'You bring it back, and we read again.', pt: 'Traz de volta, e lemos outra vez.' },
-    { en: 'The hours are the hire. That is all.', pt: 'As horas são o aluguer. É só isto.' },
+  ...steps('rental', 'Digger rental room · Start the process', [   // v0.9.3 (AP-30): by the day, a delivery simulation
+    { en: 'The digger arrives on a trailer, at your place.', pt: 'A escavadora chega num reboque, ao seu terreno.' },
+    { en: 'You rent it by the day. It is yours for the whole day.', pt: 'Aluga-se ao dia. É sua durante o dia todo.' },
+    { en: 'Two hours or ten, the machine is away all day. So the day is what counts.', pt: 'Duas horas ou dez, a máquina está fora o dia todo. Por isso conta o dia.' },
+    { en: 'The days go by, and the trench grows.', pt: 'Os dias passam, e a vala cresce.' },
+    { en: 'A longer rental, like a week, gets a better daily rate.', pt: 'Um aluguer mais longo, como uma semana, tem uma tarifa diária melhor.' },
+    { en: 'Then we collect it. Hourly hire is possible too.', pt: 'Depois vamos buscá-la. O aluguer à hora também é possível.' },
   ]),
   ...steps('abundia', 'Abundia room · Start the process', [
     { en: 'I find something good on the land.', pt: 'Encontro algo bom na terra.' },

@@ -295,8 +295,8 @@
     {
       "id": "room-rental-intro",
       "location": "Digger rental desk zoom-card short (tap a hotspot / after “go there now”)",
-      "en": "Rent the digger on its own, or with Tom as your operator. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.",
-      "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga.",
+      "en": "Rent the digger on its own, or with Tom as your operator. Per day is the main way to rent it. Hourly hire is possible too.",
+      "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. O aluguer ao dia é a opção principal. O aluguer à hora também é possível.",
       "files": {
         "en": "assets/voice/en/room-rental-intro.mp3",
         "pt": "assets/voice/pt/room-rental-intro.mp3"
@@ -1177,8 +1177,8 @@
     {
       "id": "story-rental-01",
       "location": "Digger rental room · Start the process · step 1",
-      "en": "You need the machine, not a driver.",
-      "pt": "Precisa da máquina, não de um condutor.",
+      "en": "The digger arrives on a trailer, at your place.",
+      "pt": "A escavadora chega num reboque, ao seu terreno.",
       "files": {
         "en": "assets/voice/en/story-rental-01.mp3",
         "pt": "assets/voice/pt/story-rental-01.mp3"
@@ -1191,8 +1191,8 @@
     {
       "id": "story-rental-02",
       "location": "Digger rental room · Start the process · step 2",
-      "en": "We read the hours on the meter.",
-      "pt": "Lemos as horas no conta-horas.",
+      "en": "You rent it by the day. It is yours for the whole day.",
+      "pt": "Aluga-se ao dia. É sua durante o dia todo.",
       "files": {
         "en": "assets/voice/en/story-rental-02.mp3",
         "pt": "assets/voice/pt/story-rental-02.mp3"
@@ -1205,8 +1205,8 @@
     {
       "id": "story-rental-03",
       "location": "Digger rental room · Start the process · step 3",
-      "en": "The digger arrives on a trailer.",
-      "pt": "A escavadora chega num reboque.",
+      "en": "Two hours or ten, the machine is away all day. So the day is what counts.",
+      "pt": "Duas horas ou dez, a máquina está fora o dia todo. Por isso conta o dia.",
       "files": {
         "en": "assets/voice/en/story-rental-03.mp3",
         "pt": "assets/voice/pt/story-rental-03.mp3"
@@ -1219,8 +1219,8 @@
     {
       "id": "story-rental-04",
       "location": "Digger rental room · Start the process · step 4",
-      "en": "You work. Fuel is yours.",
-      "pt": "Trabalha. O combustível é seu.",
+      "en": "The days go by, and the trench grows.",
+      "pt": "Os dias passam, e a vala cresce.",
       "files": {
         "en": "assets/voice/en/story-rental-04.mp3",
         "pt": "assets/voice/pt/story-rental-04.mp3"
@@ -1233,8 +1233,8 @@
     {
       "id": "story-rental-05",
       "location": "Digger rental room · Start the process · step 5",
-      "en": "You bring it back, and we read again.",
-      "pt": "Traz de volta, e lemos outra vez.",
+      "en": "A longer rental, like a week, gets a better daily rate.",
+      "pt": "Um aluguer mais longo, como uma semana, tem uma tarifa diária melhor.",
       "files": {
         "en": "assets/voice/en/story-rental-05.mp3",
         "pt": "assets/voice/pt/story-rental-05.mp3"
@@ -1247,8 +1247,8 @@
     {
       "id": "story-rental-06",
       "location": "Digger rental room · Start the process · step 6",
-      "en": "The hours are the hire. That is all.",
-      "pt": "As horas são o aluguer. É só isto.",
+      "en": "Then we collect it. Hourly hire is possible too.",
+      "pt": "Depois vamos buscá-la. O aluguer à hora também é possível.",
       "files": {
         "en": "assets/voice/en/story-rental-06.mp3",
         "pt": "assets/voice/pt/story-rental-06.mp3"

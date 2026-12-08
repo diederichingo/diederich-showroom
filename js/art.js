@@ -191,13 +191,25 @@ export function diggerPic() {
   return c;
 }
 
-export function hourMeter() {
-  const [c, x] = mk(900, 360);
-  x.fillStyle = '#26292c'; x.fillRect(0, 0, 900, 360);
-  x.fillStyle = '#111'; x.fillRect(80, 80, 520, 200);
-  x.fillStyle = '#e8e6df'; '00012.4'.split('').forEach((ch, i) => { if (ch === '.') { x.fillRect(80 + i * 70 + 40, 232, 14, 14); return; } x.font = '700 140px monospace'; x.fillText(ch, 90 + i * 70, 220); });
-  x.fillStyle = COPPER; x.font = '600 40px sans-serif'; x.fillText('h', 640, 220);
-  x.fillStyle = '#ccc'; x.font = '28px sans-serif'; x.fillText('engine hours · horas de motor', 80, 320);
+// v0.9.3 (AP-30): the rental card is about days, not hours. Words only, no figures of money.
+export function rentDays() {
+  const [c, x] = mk(900, 440);
+  x.fillStyle = '#f7f3ea'; x.fillRect(0, 0, 900, 440); x.fillStyle = COPPER; x.fillRect(0, 0, 900, 80);
+  x.fillStyle = '#fff'; x.font = '700 46px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Per day · Ao dia', 450, 42);
+  const nm = ['1', '2', '3', '4', '5', '6', '7'];
+  nm.forEach((n, i) => { const px = 60 + i * 114; x.fillStyle = i === 0 ? '#1f74d9' : '#fffdf8'; x.strokeStyle = '#8c8372'; x.lineWidth = 3; x.fillRect(px, 104, 100, 110); x.strokeRect(px, 104, 100, 110); x.fillStyle = i === 0 ? '#fff' : CHAR; x.font = '700 58px Georgia, serif'; x.fillText(n, px + 50, 150);
+    x.strokeStyle = COPPER; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(px + 28, 188); x.lineTo(px + 44, 204); x.lineTo(px + 74, 172); x.stroke(); });
+  x.fillStyle = CHAR; x.font = '600 30px sans-serif'; x.fillText('A week or more: a better daily rate', 450, 260); x.fillText('Uma semana ou mais: tarifa diária melhor', 450, 300);
+  x.fillStyle = '#777'; x.font = '26px sans-serif'; x.fillText('Hourly hire is possible too', 450, 360); x.fillText('O aluguer à hora também é possível', 450, 396);
+  return c;
+}
+
+// v0.9.3: the sign over the rental desk (no prices)
+export function rentalSign() {
+  const [c, x] = mk(1400, 460); x.fillStyle = '#2b2e31'; x.fillRect(0, 0, 1400, 460); x.strokeStyle = '#e7c9a8'; x.lineWidth = 6; x.strokeRect(24, 24, 1352, 412);
+  x.fillStyle = COPPER; x.fillRect(24, 24, 1352, 18); x.textAlign = 'center'; x.fillStyle = '#e7c9a8'; x.font = '700 150px Georgia, serif'; x.fillText('Aluguer', 560, 205); x.font = 'italic 100px Georgia, serif'; x.fillText('Hire', 1085, 205);
+  x.fillStyle = COPPER; x.fillRect(900, 80, 6, 160);
+  x.fillStyle = '#e7c9a8'; x.font = '600 50px sans-serif'; x.fillText('Balcão de aluguer · Rental desk', 700, 300); x.font = '600 42px sans-serif'; x.fillStyle = '#b9a58d'; x.fillText('Ao dia · Per day', 700, 372);
   return c;
 }
 

@@ -476,9 +476,9 @@ function blocksHTML(blocks) {
 }
 function visualsHTML(keys) {
   if (!keys || !keys.length) return '';
-  const imgs = keys.filter((k) => k !== 'flow' && k !== 'hourMeter').map((k) => `<img src="${visSrc(k)}" alt="">`).join('');
+  const imgs = keys.filter((k) => k !== 'flow' && k !== 'rentDays').map((k) => `<img src="${visSrc(k)}" alt="">`).join('');
   const flow = keys.includes('flow') ? `<div class="flow">${U().flow.map((x) => `<span class="b">${x}</span>`).join('<i>→</i>')}</div>` : '';
-  const hm = keys.includes('hourMeter') ? `<img src="${visSrc('hourMeter')}" alt="" style="max-width:420px"><div class="cap">${U().hourmeter}</div>` : '';
+  const hm = keys.includes('rentDays') ? `<img src="${visSrc('rentDays')}" alt="" style="max-width:420px"><div class="cap">${U().rentdays}</div>` : '';
   return `<div class="vis">${imgs}</div>${flow}${hm}`;
 }
 function renderPanel() {

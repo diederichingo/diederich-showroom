@@ -22,7 +22,7 @@ export const UI = {
       work: { t: 'Pátio · escavadora', s: 'Movimentação de terras com operador', i: '🚜' }, rental: { t: 'Balcão de aluguer', s: 'A mini-escavadora, sem operador', i: '🔑' }, exterior: { t: 'Entrada', s: 'A fachada, vista de fora', i: '🚪' } }, journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
     speakOn: 'Ler em voz alta', speakOff: 'Silenciar', tapHear: 'Toque para ouvir 🔊', playLine: 'Ouvir', playPause: 'Pausa', playResume: 'Continuar', playAgain: 'Ouvir outra vez', soundOn: 'Som ligado', soundOff: 'Som desligado', enterHint: '🔊 Toque num idioma para entrar com som',   // v0.7.9.3 PT-DRAFT
       // v0.6.4.1 / v0.7.9.2 PT-DRAFT
-    flow: ['Modelo 3D da casa', 'Desenhos', 'Lista de corte', 'Materiais'], hourmeter: 'Conta-horas: as horas de aluguer leem-se no conta-horas da máquina.',
+    flow: ['Modelo 3D da casa', 'Desenhos', 'Lista de corte', 'Materiais'], rentdays: 'Ao dia: a opção principal. Uma semana ou mais tem uma tarifa diária melhor. À hora também é possível.',
   },
   en: {
     brand: 'Services Showroom', draft: 'draft', open: 'Open details', close: 'Close', back: 'Back',
@@ -40,7 +40,7 @@ export const UI = {
       work: { t: 'Yard · digger work', s: 'Earthworks with an operator', i: '🚜' }, rental: { t: 'Rental desk', s: 'The mini-digger, no operator', i: '🔑' }, exterior: { t: 'Entrance', s: 'The facade, from outside', i: '🚪' } }, journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',
     speakOn: 'Read aloud', speakOff: 'Mute', tapHear: 'Tap to hear 🔊', playLine: 'Listen', playPause: 'Pause', playResume: 'Resume', playAgain: 'Listen again', soundOn: 'Sound on', soundOff: 'Sound off', enterHint: '🔊 Tap a language to enter with sound',
    
-    flow: ['3D house model', 'Drawings', 'Cut list', 'Materials'], hourmeter: 'Hour meter: hire hours are read from the machine’s hour meter.',
+    flow: ['3D house model', 'Drawings', 'Cut list', 'Materials'], rentdays: 'Per day: the main option. A week or more gets a better daily rate. Hourly is possible too.',
   },
 };
 
@@ -122,14 +122,17 @@ export const ITEMS = {
   },
   rental: {
     title: L('Digger rental desk (machine only)', 'Balcão de aluguer da escavadora (só a máquina)'),
-    short: L(`Rent the digger on its own, or with Tom as your operator. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.`,
-      `Pode alugar a escavadora sozinha, ou com o Tom como operador. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga.`),
+    // v0.9.3 (AP-30): rental is mainly per day; texts have no figures
+    short: L(`Rent the digger on its own, or with Tom as your operator. Per day is the main way to rent it. Hourly hire is possible too.`,
+      `Pode alugar a escavadora sozinha, ou com o Tom como operador. O aluguer ao dia é a opção principal. O aluguer à hora também é possível.`),
     sections: [
       what(`I rent a new Rippa R10 mini-digger, about 1 tonne, with a Kubota diesel engine. It comes with a digging bucket, a hydraulic grapple, a cleaning bucket and a rake. It is well suited to rural land, gardens and tight sites, and it arrives on a trailer. **Rent the digger on its own, or with Tom as your operator.** On its own, the renter drives the machine. Bare hire without an operator does not need a contractor’s licence. Insurance and a short written agreement are part of doing this properly; that side is still being put in place, and I will only hire the machine out when it is covered.`,
         `Alugo uma mini-escavadora Rippa R10 nova, de cerca de 1 tonelada, com motor diesel Kubota. Vem com balde de escavação, garra hidráulica, balde de limpeza e ancinho. Serve bem terrenos rurais, jardins e espaços apertados, e chega em reboque. **Pode alugar a escavadora sozinha, ou com o Tom como operador.** Sozinha, quem aluga é quem conduz a máquina. O aluguer sem operador não exige alvará de empreiteiro. O seguro e um acordo escrito curto fazem parte de o fazer bem; esse lado está a ser regularizado, e só alugo a máquina quando estiver coberta.`),
-      poss([`Hire by the hour or by the day, counted on the hour meter.`, `Delivery there and back, when agreed.`, `Attachments included as listed above.`, `If you need the work done for you, that is the digger work in the yard, right next to this kiosk.`],
-        [`Aluguer à hora ou ao dia, contado no conta-horas.`, `Entrega, ida e volta, quando se acordar.`, `Acessórios incluídos, como acima.`, `Se precisar que o trabalho seja feito por mim, isso é o trabalho com a escavadora no pátio, mesmo ao lado deste quiosque.`]),
-    ], visuals: ['attach', 'hourMeter'],
+      { k: 'poss', h: L('How the rental works', 'Como funciona o aluguer'), b: UL([`Per day is the main way to rent the digger.`, `Why: if the machine is away for several days but only used a couple of hours a day, charging by the hour would be unfair, because the machine is gone for all those days.`, `A longer rental, such as a week, is charged per day at a better daily rate than a single day.`, `Hourly rental is possible too.`],
+        [`O aluguer ao dia é a opção principal.`, `Porquê: se a máquina fica fora vários dias mas só é usada umas horas por dia, cobrar à hora seria injusto, porque a máquina está ausente todos esses dias.`, `Um aluguer mais longo, como uma semana, paga-se ao dia, com uma tarifa diária melhor do que a de um só dia.`, `O aluguer à hora também é possível.`]) },
+      poss([`Delivery there and back, when agreed.`, `Attachments included as listed above.`, `Fuel is on the renter.`, `If you need the work done for you, that is the digger work in the yard, right next to this kiosk.`],
+        [`Entrega, ida e volta, quando se acordar.`, `Acessórios incluídos, como acima.`, `O combustível fica a cargo de quem aluga.`, `Se precisar que o trabalho seja feito por mim, isso é o trabalho com a escavadora no pátio, mesmo ao lado deste quiosque.`]),
+    ], visuals: ['attach', 'rentDays'],
   },
   abundia: {
     title: L('Abundia — community corner', 'Abundia — o canto da comunidade'),
