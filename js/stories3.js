@@ -66,12 +66,12 @@ export function createWebsitesStory(W) {
 // A copper 4x4 with a plant trailer arrives and delivers Tom's blue mini digger; days pass (sun, moon, a calendar) while it digs;
 // at the end the trailer collects it. Rental is by the day, so there is no hour meter and no person. js/rooms/rental-sim.js
 export const RENT_CAPS = [
-  { t: RENT_ANCH[0], id: 'story-rental-01', en: 'The digger arrives on a trailer, at your place.', pt: 'A escavadora chega num reboque, ao seu terreno.' },
-  { t: RENT_ANCH[1], id: 'story-rental-02', en: 'You rent it by the day. It is yours for the whole day.', pt: 'Aluga-se ao dia. É sua durante o dia todo.' },
-  { t: RENT_ANCH[2], id: 'story-rental-03', en: 'Two hours or ten, the machine is away all day. So the day is what counts.', pt: 'Duas horas ou dez, a máquina está fora o dia todo. Por isso conta o dia.' },
-  { t: RENT_ANCH[3], id: 'story-rental-04', en: 'The days go by, and the trench grows.', pt: 'Os dias passam, e a vala cresce.' },
-  { t: RENT_ANCH[4], id: 'story-rental-05', en: 'A longer rental, like a week, gets a better daily rate.', pt: 'Um aluguer mais longo, como uma semana, tem uma tarifa diária melhor.' },
-  { t: RENT_ANCH[5], id: 'story-rental-06', en: 'Then we collect it. Hourly hire is possible too.', pt: 'Depois vamos buscá-la. O aluguer à hora também é possível.' },
+  { t: RENT_ANCH[0], id: 'story-rental-01', audioSec: { en: 4.15, pt: 3.77 }, en: 'The digger arrives on a trailer, at your place.', pt: 'A escavadora chega num reboque, ao seu terreno.' },
+  { t: RENT_ANCH[1], id: 'story-rental-02', audioSec: { en: 5.35, pt: 4.73 }, en: 'You rent it by the day. It is yours for the whole day.', pt: 'Aluga-se ao dia. É sua durante o dia todo.' },
+  { t: RENT_ANCH[2], id: 'story-rental-03', audioSec: { en: 7.37, pt: 6.58 }, en: 'Two hours or ten, the machine is away all day. So the day is what counts.', pt: 'Duas horas ou dez, a máquina está fora o dia todo. Por isso conta o dia.' },
+  { t: RENT_ANCH[3], id: 'story-rental-04', audioSec: { en: 4.01, pt: 3.43 }, en: 'The days go by, and the trench grows.', pt: 'Os dias passam, e a vala cresce.' },
+  { t: RENT_ANCH[4], id: 'story-rental-05', audioSec: { en: 5.09, pt: 5.26 }, en: 'A longer rental, like a week, gets a better daily rate.', pt: 'Um aluguer mais longo, como uma semana, tem uma tarifa diária melhor.' },
+  { t: RENT_ANCH[5], id: 'story-rental-06', audioSec: { en: 5.54, pt: 5.35 }, en: 'Then we collect it. Hourly hire is possible too.', pt: 'Depois vamos buscá-la. O aluguer à hora também é possível.' },
 ];
 export function createRentalStory(W) {
   const D = { w: 2.9, d: 1.8 }, { root, S, top } = stage(W, { x: -14.5, z: -34.5, rot: Math.PI / 2, w: D.w, d: D.d, color: 0xcfc6b4 });
