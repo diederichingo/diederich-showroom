@@ -83,13 +83,27 @@ export function createRentalStory(W) {
   const tauOf = (T) => { const n = timing.t.length; if (T <= timing.t[0]) return T * (RENT_ANCH[0] / timing.t[0]); let i = 0; while (i < n - 1 && T >= timing.t[i + 1]) i++; return RENT_ANCH[i] + clamp((T - timing.t[i]) / timing.len[i]) * (RENT_ANCH[i + 1] - RENT_ANCH[i]); };
   // the yard digger (work tour machine) stands where the phone camera sits: hide it only while this story plays
   const yard = () => (W.items && W.items.work && W.items.work.machine) || null;
-  function apply(T) { const on = T > 0 && T < timing.dur; root.visible = on; const ym = yard(); if (ym) ym.visible = !on; if (!on) return; root.updateWorldMatrix(true, false); sim.apply(tauOf(T), root); }
+  // everything that stands entirely behind the sky backdrop (seen from the story camera) is never visible: skip it while the story plays, so the low phone camera stays within the draw-call budget
+  let behind = null, culled = false;
+  function findBehind() {
+    root.updateWorldMatrix(true, true); const n = new THREE.Vector3(0, 0, 1).transformDirection(root.matrixWorld), o = root.localToWorld(new THREE.Vector3(0, 0, -D.d / 2)), list = [], bb = new THREE.Box3(), v = new THREE.Vector3();
+    W.scene.updateMatrixWorld(true);
+    W.scene.traverse((m) => {
+      if (!(m.isMesh || m.isPoints || m.isLine) || !m.visible || !m.geometry) return; for (let a = m; a; a = a.parent) if (a === root) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bb.copy(m.geometry.boundingBox); if (bb.isEmpty()) return;
+      let all = true; for (let i = 0; i < 8 && all; i++) { v.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld); if (v.sub(o).dot(n) > -0.05) all = false; }
+      if (all) list.push(m);
+    });
+    return list;
+  }
+  function cull(on) { if (on === culled) return; if (on && !behind) behind = findBehind(); culled = on; if (behind) behind.forEach((m) => { m.visible = !on; }); }
+  function apply(T) { const on = T > 0 && T < timing.dur; root.visible = on; const ym = yard(); if (ym) ym.visible = !on; cull(on); if (!on) return; root.updateWorldMatrix(true, false); sim.apply(tauOf(T), root); }
   function setTiming({ voice, lang, caps } = {}) {
     const list = caps || api.caps || [];
     const lens = RENT_SILENT_LEN.map((base, i) => { const c = list[i], spoken = voice && c && c.audioSec && c.audioSec[lang || 'en']; return spoken ? Math.max(base * 0.9, spoken + RENT_VOICE_BEAT) : base; });
     retime(lens); list.forEach((c, i) => { if (timing.t[i] != null) c.t = timing.t[i]; }); return timing.dur;
   }
-  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => { const r = keyPath(sim.keys, tauOf(T), root); if (typeof innerWidth === 'number' && innerWidth >= innerHeight) r.fov *= 0.68; return r; }, setLang: (l) => sim.setLang(l), end() { root.visible = false; const ym = yard(); if (ym) ym.visible = true; }, sim };
+  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => { const r = keyPath(sim.keys, tauOf(T), root); if (typeof innerWidth === 'number' && innerWidth >= innerHeight) r.fov *= 0.68; return r; }, setLang: (l) => sim.setLang(l), end() { root.visible = false; const ym = yard(); if (ym) ym.visible = true; cull(false); }, sim };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
   return api;
 }

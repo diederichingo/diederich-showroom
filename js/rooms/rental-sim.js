@@ -235,6 +235,8 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   // ---- scenery (merged per material) ----
   const sk = Mk();
   sk.box('grass', w - 0.02, 0.02, d - 0.02, 0, 0.01, 0);
+  sk.box('grass', w - 0.02, 0.02, 1.15, 0, 0.01, hd + 0.575);   // lawn in front of the fence: hides the plinth side when the camera sits low and close
+  [[-0.8, 1.25, 0.8, 0.3], [0.5, 1.4, 0.9, 0.3], [-0.1, 1.7, 1.2, 0.35], [1.1, 1.2, 0.5, 0.25]].forEach(([x, z, a, b]) => sk.add('grass2', new THREE.CylinderGeometry(0.5, 0.5, 0.004, 20), x, 0.0215, z, 0, 0, 0, a, 1, b));
   [[-0.9, 0.12, 0.5, 0.3], [-0.2, -0.5, 0.6, 0.2], [-1.2, -0.3, 0.4, 0.3], [1.3, 0.6, 0.3, 0.2], [-0.1, 0.78, 0.7, 0.14]].forEach(([x, z, a, b]) => sk.add('grass2', new THREE.CylinderGeometry(0.5, 0.5, 0.004, 20), x, 0.0215, z, 0, 0, 0, a, 1, b));
   sk.box('gravel', w - 0.02, 0.004, 0.32, 0, 0.0222, LANEZ); sk.box('soil', 1.5, 0.004, 0.8, 0.72, 0.0225, -0.22);
   [-1.25, -1.0, -0.75].forEach((x) => sk.cyl('cone', 0.005, 0.02, 0.06, x, 0.052, LANEZ + 0.2, 0, 0, 0, 10));
@@ -328,6 +330,6 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   const CAM = (t, fx, h, cz, lz = -0.3, ly = 0.2, fov = 50) => [t, [fx, top + h, cz], [fx, top + ly, lz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
   const F = 56;   // portrait: x1.8, capped at 100 in main.js. stories3 narrows it in landscape
-  const keys = [CAM(0, 0.6, 0.9, 2.0, 0.46, 0.4, F), CAM(3.5, 0.0, 0.9, 2.0, 0.46, 0.4, F), CAM(5.2, -0.12, 0.9, 2.0, 0.46, 0.4, F), CAM(6.5, 0.3, 0.9, 2.0, 0.46, 0.35, F), CAM(7.4, 0.45, 0.9, 2.0, 0.4, 0.32, F), CAM(9, 0.6, 0.9, 1.7, 0.2, 0.3, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.2, 0.9, 1.9, 0.46, 0.4, F), CAM(45.4, -0.05, 0.9, 1.9, 0.46, 0.4, F), CAM(47.5, 0.3, 0.9, 1.9, 0.4, 0.35, F), CAM(49.5, -0.05, 0.9, 1.9, 0.46, 0.4, F), CAM(53, -0.6, 0.9, 1.9, 0.46, 0.4, F)];
+  const keys = [CAM(0, 0.6, 0.9, 2.0, 0.46, 0.5, F), CAM(3.5, 0.0, 0.9, 2.0, 0.46, 0.5, F), CAM(5.2, -0.12, 0.9, 2.0, 0.46, 0.5, F), CAM(6.5, 0.3, 0.9, 2.0, 0.46, 0.45, F), CAM(7.4, 0.45, 0.9, 2.0, 0.4, 0.42, F), CAM(9, 0.6, 0.9, 1.7, 0.2, 0.4, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.2, 0.9, 1.9, 0.46, 0.5, F), CAM(45.4, -0.05, 0.9, 1.9, 0.46, 0.5, F), CAM(47.5, 0.3, 0.9, 1.9, 0.4, 0.45, F), CAM(49.5, -0.05, 0.9, 1.9, 0.46, 0.5, F), CAM(53, -0.6, 0.9, 1.9, 0.46, 0.5, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
