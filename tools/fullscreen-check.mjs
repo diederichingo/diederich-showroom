@@ -11,7 +11,7 @@ const b = await launch();
   await page.goto(BASE + 'index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
   await page.waitForSelector('#landing button[data-l="en"]', { timeout: 90000 });
   const man = await page.evaluate(async () => { const l = document.querySelector('link[rel=manifest]'); const r = await fetch(l.href); const j = await r.json(); return { name: j.name, display: j.display, icons: j.icons.map((i) => i.sizes + ':' + (i.purpose || '')), start: j.start_url, robots: document.querySelector('meta[name=robots]').content, apple: !!document.querySelector('meta[name=apple-mobile-web-app-capable]'), ati: !!document.querySelector('link[rel=apple-touch-icon]') }; });
-  check('manifest: name, fullscreen display, 192/512/maskable icons, start ./', man.name === 'Aperto Plaza' && man.display === 'fullscreen' && man.icons.includes('192x192:any') && man.icons.includes('512x512:maskable') && man.start === './', JSON.stringify(man));
+  check('manifest: name, standalone display (v0.9.2: full screen comes from the landing tap, so the system bars can be kept), 192/512/maskable icons, start ./', man.name === 'Aperto Plaza' && man.display === 'standalone' && man.icons.includes('192x192:any') && man.icons.includes('512x512:maskable') && man.start === './', JSON.stringify(man));
   check('noindex kept, apple metas present', /noindex/.test(man.robots) && man.apple && man.ati);
   await page.tap('#landing button[data-l="en"]');
   await page.waitForTimeout(800);
@@ -32,6 +32,23 @@ const b = await launch();
   const s3 = await page.evaluate(() => ({ full: !!document.fullscreenElement, btn: !document.getElementById('btnFull').hidden }));
   check('⛶ tap enters full screen and hides itself', s3.full && !s3.btn, JSON.stringify(s3));
   await page.screenshot({ path: SH + '/fullscreen-button-hidden-p.png' });
+  // v0.9.2: swipe up from the bottom gesture zone leaves full screen so the system bars STAY; the next tap in the scene goes back
+  const cdp = await ctx.newCDPSession(page); const H = 860, X = 206;
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: X, y }] });
+  await touch('touchStart', H - 6); await page.waitForTimeout(40); await touch('touchMove', H - 40); await page.waitForTimeout(40); await touch('touchMove', H - 120); await touch('touchEnd', H - 120);
+  await page.waitForTimeout(700);
+  const s4 = await page.evaluate(() => ({ full: !!document.fullscreenElement, bars: document.documentElement.dataset.bars || null, fs: __showroom.fs() }));
+  check('swipe up from the bottom edge leaves full screen (system bars stay)', !s4.full && !!s4.bars, JSON.stringify(s4));
+  await page.waitForTimeout(1500);
+  const s5 = await page.evaluate(() => ({ full: !!document.fullscreenElement }));
+  check('the bars stay: still out of full screen 1.5 s later', !s5.full, JSON.stringify(s5));
+  await page.touchscreen.tap(206, 300); await page.waitForTimeout(700);
+  const s6 = await page.evaluate(() => ({ full: !!document.fullscreenElement, bars: document.documentElement.dataset.bars || null }));
+  check('next tap in the scene goes back to full screen', s6.full && !s6.bars, JSON.stringify(s6));
+  // the canvas leaves the gesture zone alone (no preventDefault there), but still prevents it elsewhere
+  const probe = (y) => page.evaluate((y) => { const c = document.getElementById('gl'); const e = new PointerEvent('pointerdown', { pointerType: 'touch', clientX: 206, clientY: y, bubbles: true, cancelable: true, pointerId: 77 }); c.dispatchEvent(e); c.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', clientX: 206, clientY: y, bubbles: true, pointerId: 77 })); return e.defaultPrevented; }, y);
+  const zoneP = await probe(H - 8), midP = await probe(400);
+  check('no preventDefault in the bottom gesture zone; scene still handles touches elsewhere', zoneP === false && midP === true, JSON.stringify({ zoneP, midP }));
   await ctx.close();
 }
 { // iPhone: no Fullscreen API on elements → button never shows

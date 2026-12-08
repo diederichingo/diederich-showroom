@@ -22,7 +22,7 @@ export function createAnimScreen(o) {
   const { M, phone } = o;
   const rs = new THREE.Scene();
   const skyTex = (() => { const c = document.createElement('canvas'); c.width = 2; c.height = 128; return c; })();
-  const skyCtx = skyTex.getContext('2d'); const bgT = new THREE.CanvasTexture(skyTex); bgT.colorSpace = THREE.SRGBColorSpace; rs.background = bgT;
+  const skyCtx = skyTex.getContext('2d'); const bgT = new THREE.CanvasTexture(skyTex); bgT.colorSpace = THREE.SRGBColorSpace; rs.background = bgT; rs.fog = new THREE.Fog(0xe4ecf0, 4.5, 16);   // distant meadow melts into the horizon
   const hemi = new THREE.HemisphereLight(0xdfeeff, 0x4a4030, 1.2); rs.add(hemi);
   const sunL = new THREE.DirectionalLight(0xfff0d8, 2.4); rs.add(sunL); rs.add(sunL.target);
   const nop = () => {};
@@ -34,7 +34,7 @@ export function createAnimScreen(o) {
     if (mt === M.char || mt === maq.mats.soilM || mt === maq.mats.grassM || mt === M.oakTop) m.visible = false; if (m.material && m.material.visible === false) m.visible = false; });
   // wide meadow the shadow falls on
   const groundM = new THREE.MeshStandardMaterial({ color: 0x6f9a4a, roughness: 1 });
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 48), groundM); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.001; rs.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48), groundM); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.001; rs.add(ground);
   // warm light inside at night
   const inL = new THREE.PointLight(0xffb060, 0, 1.4, 1.5); inL.position.set(-0.06, 0.12, 0.02); rs.add(inL);
   const { glassM, cobM } = maq.mats; const glass0 = glassM.emissive.clone(), cob0 = cobM.emissiveIntensity, warm = C(0xffb45a);
@@ -54,14 +54,14 @@ export function createAnimScreen(o) {
 
   // sun and moon discs (visual arc kept low so they cross the picture), a few stars
   const sunD = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 10), new THREE.MeshBasicMaterial({ color: 0xfff1b8, fog: false })); rs.add(sunD);
-  const moonD = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10), new THREE.MeshBasicMaterial({ color: 0xe4ecff, transparent: true })); rs.add(moonD);
+  const moonD = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10), new THREE.MeshBasicMaterial({ color: 0xe4ecff, transparent: true, fog: false })); rs.add(moonD);
   const stars = (() => { const a = []; for (let i = 0; i < 70; i++) { const az = Math.PI * (0.05 + 0.9 * ((i * 0.618) % 1)), el = 0.08 + 0.6 * ((i * 0.381) % 1); a.push(Math.cos(az) * Math.cos(el) * 9, Math.sin(el) * 9, Math.sin(az) * Math.cos(el) * 9); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: phone ? 2.2 : 2.6, sizeAttenuation: false, transparent: true, opacity: 0 })); })();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: phone ? 2.2 : 2.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); })();
   rs.add(stars);
 
   // camera path for the story: an ellipse around the house that draws itself, and a little camera riding on it
   const PN = 120, pathPts = []; for (let i = 0; i <= PN; i++) { const a = (i / PN) * Math.PI * 2; pathPts.push(new THREE.Vector3(Math.cos(a) * 1.25, 0.32 + Math.sin(a * 2) * 0.05, Math.sin(a) * 1.05)); }
-  const pathG = new THREE.BufferGeometry().setFromPoints(pathPts); const pathL = new THREE.Line(pathG, new THREE.LineBasicMaterial({ color: 0xffb860 })); pathL.visible = false; rs.add(pathL);
+  const pathG = new THREE.BufferGeometry().setFromPoints(pathPts); const pathL = new THREE.Line(pathG, new THREE.LineBasicMaterial({ color: 0xffb860, fog: false })); pathL.visible = false; rs.add(pathL);
   const camI = new THREE.Group(); { const b = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.075), new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: 0.6 })); const l = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.036, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0xb4693a, roughness: 0.4, metalness: 0.4 })); l.rotation.x = Math.PI / 2; l.position.z = 0.065; camI.add(b, l); }
   camI.visible = false; rs.add(camI);
 
@@ -75,7 +75,7 @@ export function createAnimScreen(o) {
   function drawSky() { const g = skyCtx.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#' + sky.getHexString()); g.addColorStop(1, '#' + low.getHexString()); skyCtx.fillStyle = g; skyCtx.fillRect(0, 0, 2, 128); bgT.needsUpdate = true; }
   function setTime(u) {
     u = ((u % 1) + 1) % 1;
-    keyed(SKY, u, sky); keyed(SKY_LOW, u, low); drawSky();
+    keyed(SKY, u, sky); keyed(SKY_LOW, u, low); drawSky(); rs.fog.color.copy(low);
     const s = u / DAY_LEN, up = s < 1;                          // 0..1 while the sun is up: east -> south -> west
     const az = Math.PI * (up ? s : 1), el = up ? Math.sin(Math.PI * s) : -0.3;
     const elev = up ? 0.12 + 0.62 * Math.sin(Math.PI * s) : -0.2;   // light elevation (radians-ish slope)
@@ -103,7 +103,7 @@ export function createAnimScreen(o) {
 
   // ---- cameras ----
   const tgt = new THREE.Vector3(0, 0.2, 0);
-  function orbitCam(t, r = 2.7) { const a = -Math.PI / 2 + Math.sin(t * 0.09) * 0.55; cam.position.set(Math.cos(a) * r, 0.72 + Math.sin(t * 0.21) * 0.08, Math.sin(a) * r); cam.fov = 36; cam.lookAt(tgt.x, tgt.y + 0.05, tgt.z); }
+  function orbitCam(t, r = 2.25) { const a = -Math.PI / 2 + Math.sin(t * 0.09) * 0.6; cam.position.set(Math.cos(a) * r, 0.5 + Math.sin(t * 0.21) * 0.06, Math.sin(a) * r); cam.fov = 34; cam.lookAt(tgt.x, tgt.y + 0.1, tgt.z); }
   function overCam(k) { const a = -Math.PI / 2 + 0.35; cam.position.set(Math.cos(a) * 2.6, 1.15 + 1.2 * k, Math.sin(a) * 2.6); cam.fov = 40; cam.lookAt(0, 0.1, 0.1); }
   function rideCam(f) { const i = Math.floor(((f % 1) + 1) % 1 * PN); const p = pathPts[i]; cam.position.copy(p); cam.fov = 44; cam.lookAt(tgt); }
 
@@ -139,7 +139,7 @@ export function createAnimScreen(o) {
   }
   // ---- the four thumbnails under the screen: stills of the same scene at four times of day ----
   let thumbsDone = false;
-  const SHOTS = [{ u: 0.1, a: -2.0, r: 2.9, y: 0.55 }, { u: 0.3, a: -1.25, r: 2.5, y: 1.25 }, { u: 0.59, a: -0.6, r: 2.7, y: 0.62 }, { u: 0.78, a: -1.75, r: 2.4, y: 0.5 }];
+  const SHOTS = [{ u: 0.1, a: -2.0, r: 2.3, y: 0.45 }, { u: 0.3, a: -1.25, r: 2.2, y: 1.1 }, { u: 0.585, a: -0.7, r: 2.2, y: 0.5 }, { u: 0.78, a: -1.75, r: 2.0, y: 0.42 }];
   function makeThumbs(renderer) {
     thumbsDone = true;
     const tw = 320, th = 200, trt = new THREE.WebGLRenderTarget(tw, th, { stencilBuffer: true }); trt.texture.colorSpace = THREE.SRGBColorSpace;
@@ -147,7 +147,7 @@ export function createAnimScreen(o) {
     pathL.visible = camI.visible = false;
     SHOTS.forEach((s, i) => {
       const c = o.thumbs[i]; if (!c) return;
-      setTime(s.u); cam.position.set(Math.cos(s.a) * s.r, s.y, Math.sin(s.a) * s.r); cam.fov = 38; cam.lookAt(0, 0.18, 0);
+      setTime(s.u); cam.position.set(Math.cos(s.a) * s.r, s.y, Math.sin(s.a) * s.r); cam.fov = 36; cam.lookAt(0, 0.25, 0);
       render(renderer, trt); renderer.readRenderTargetPixels(trt, 0, 0, tw, th, buf);
       const x = c.canvas.getContext('2d'), img = x.createImageData(tw, th);
       for (let y = 0; y < th; y++) img.data.set(buf.subarray((th - 1 - y) * tw * 4, (th - y) * tw * 4), y * tw * 4);   // flip rows

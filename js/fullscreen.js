@@ -8,9 +8,30 @@ export const isFull = () => !!(doc.fullscreenElement || doc.webkitFullscreenElem
 const standalone = () => (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// v0.9.2 (Android app): Tom wants full screen, but when he swipes up for the system navigation bar it must STAY until he
+// taps back into the scene. In full screen Android only shows the bars for a moment, so: a swipe up from the bottom
+// gesture zone (or the viewport/full-screen state changing under us) leaves full screen on purpose, which keeps the
+// bars; the next tap in the 3D scene goes full screen again. `wantFull` remembers that the visitor chose full screen.
+let wantFull = false, keptBars = false, lastExit = 0;
+export const fsState = () => ({ wantFull, keptBars, full: isFull() });
+export const GESTURE_ZONE = 28;   // px at the bottom edge that belong to the system gesture (no preventDefault there)
+export const inGestureZone = (y) => y > (window.innerHeight || 0) - GESTURE_ZONE;
+function exitForBars(why) {
+  if (!isFull() || Date.now() - lastExit < 600) return false;
+  lastExit = Date.now(); keptBars = true;
+  try { const r = doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen && doc.webkitExitFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* */ }
+  doc.documentElement.dataset.bars = why || 'kept'; return true;
+}
+// call from a tap/click in the 3D scene (a user activation): back to full screen if we left it for the bars
+export function resumeFull() {
+  if (!wantFull || isFull() || Date.now() - lastExit < 400) return false;
+  keptBars = false; delete doc.documentElement.dataset.bars; return goFull(true);
+}
+
 // Must be called synchronously inside a user tap.
-export function goFull() {
+export function goFull(resume) {
   if (!fsSupported() || isFull()) return false;
+  if (!resume) wantFull = true;
   try {
     const r = el().requestFullscreen ? el().requestFullscreen({ navigationUI: 'hide' }) : el().webkitRequestFullscreen();
     if (r && r.catch) r.catch(() => {});
@@ -34,6 +55,15 @@ export function initFullscreen(getLang) {
   doc.addEventListener('fullscreenchange', syncFsButton);
   doc.addEventListener('webkitfullscreenchange', syncFsButton);
   syncFsButton();
+  // swipe up from the bottom edge: leave full screen so the system bars stay (capture, passive: never blocks the gesture)
+  let edge = null;
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; edge = (wantFull && isFull() && t && inGestureZone(t.clientY)) ? { y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
+  addEventListener('touchmove', (e) => { if (!edge) return; const t = e.touches[0]; if (t && edge.y - t.clientY > 12) { edge = null; exitForBars('swipe'); } }, { capture: true, passive: true });
+  addEventListener('touchcancel', () => { if (edge && Date.now() - edge.t < 800) exitForBars('edge'); edge = null; }, { capture: true, passive: true });   // the system took the swipe
+  addEventListener('touchend', () => { edge = null; }, { capture: true, passive: true });
+  // the bars showing can also shrink the viewport while still "full screen": treat it the same way
+  let h0 = innerHeight; const onResize = () => { const h = innerHeight; if (wantFull && isFull() && h < h0 - 30 && Math.abs(innerWidth - (onResize.w || innerWidth)) < 2) exitForBars('resize'); h0 = h; onResize.w = innerWidth; };
+  addEventListener('resize', onResize);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});
     if (doc.readyState === 'complete') reg(); else addEventListener('load', reg);
