@@ -75,37 +75,60 @@ function makeMats(clip = true) {
 }
 
 // ---- vehicles (built once, in real metres, scaled by SC) ----
+function wheel(k, x, y, z, R, Wd, o = {}) {
+  // tyre (torus, axis along z) + rim + hub + spokes; z is the wheel centre
+  const n = o.n ?? 22;
+  k.add('tyre', new THREE.TorusGeometry(R * 0.72, R * 0.29, 8, n), x, y, z);
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; k.box('dark', R * 0.16, R * 0.1, Wd * 1.02, x + Math.cos(a) * R * 0.93, y + Math.sin(a) * R * 0.93, z, 0, 0, a); }   // tread blocks
+  k.cyl('hub', R * 0.5, R * 0.5, Wd * 0.55, x, y, z, Math.PI / 2, 0, 0, 18);
+  k.cyl('dark', R * 0.4, R * 0.4, Wd * 0.6, x, y, z, Math.PI / 2, 0, 0, 18);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3; k.box('hub', R * 0.36, R * 0.1, Wd * 0.62, x + Math.cos(a) * R * 0.2, y + Math.sin(a) * R * 0.2, z, 0, 0, a); }
+  k.cyl('steel', R * 0.13, R * 0.13, Wd * 0.7, x, y, z, Math.PI / 2, 0, 0, 10);
+}
 function buildJeep(M) {
   const g = new THREE.Group(), k = Mk(); const wx = [1.35, -1.25];
-  k.box('dark', 3.9, 0.22, 1.3, 0, 0.55, 0);
-  k.rbox('jeep', 4.05, 0.74, 1.76, 0.1, 0, 0.98, 0);                            // lower body + bonnet
-  k.rbox('jeep', 2.15, 0.78, 1.7, 0.1, -0.7, 1.6, 0);                            // cab
-  k.rbox('jeep', 1.15, 0.12, 1.72, 0.05, 0.95, 1.37, 0, 0, 0, -0.08);           // bonnet slope
-  k.box('glass', 1.95, 0.5, 1.73, -0.68, 1.65, 0); k.box('glass', 0.05, 0.5, 1.5, 0.43, 1.62, 0, 0, 0, 0, 0.0);
-  [[0.38, 0.6], [-1.78, 0.6]].forEach(([x]) => k.box('jeep', 0.1, 0.54, 1.76, x, 1.65, 0)); k.box('jeep', 0.1, 0.54, 1.76, -0.7, 1.65, 0);
-  k.rbox('dark', 2.2, 0.06, 1.78, 0.03, -0.7, 2.0, 0);                           // roof rack
-  [-0.8, 0.8].forEach((z) => k.box('dark', 2.2, 0.1, 0.05, -0.7, 2.06, z)); [-1.6, -0.9, -0.2].forEach((x) => k.box('dark', 0.05, 0.1, 1.76, x, 2.06, 0));
-  k.cyl('amber', 0.1, 0.12, 0.14, -0.2, 2.12, 0.55, 0, 0, 0, 10);
-  k.box('dark', 0.05, 0.38, 1.1, 2.05, 1.0, 0); k.box('dark', 0.22, 0.2, 1.86, 2.08, 0.62, 0); k.box('dark', 0.22, 0.2, 1.86, -2.08, 0.62, 0);   // grille + bumpers
-  [-0.62, 0.62].forEach((z) => { k.cyl('lamp', 0.13, 0.13, 0.08, 2.07, 1.0, z, 0, 0, Math.PI / 2, 14); k.box('tail', 0.05, 0.22, 0.16, -2.04, 1.02, z * 1.35); k.box('amber', 0.04, 0.1, 0.14, 2.06, 0.82, z * 1.4); });
-  k.box('dark', 0.28, 0.1, 0.1, -2.28, 0.58, 0); k.cyl('hub', 0.04, 0.04, 0.12, -2.4, 0.66, 0, 0, 0, 0, 8);   // towbar + ball
-  const wheels = [];
-  wx.forEach((x) => [-0.98, 0.98].forEach((z) => { k.cyl('tyre', 0.4, 0.4, 0.3, x, 0.4, z, Math.PI / 2, 0, 0, 16); k.cyl('hub', 0.23, 0.23, 0.32, x, 0.4, z, Math.PI / 2, 0, 0, 12); k.cyl('dark', 0.5, 0.5, 0.22, x, 0.46, z * 0.9, Math.PI / 2, 0, 0, 14); }));
+  k.rbox('dark', 3.7, 0.2, 1.2, 0.04, 0, 0.56, 0);                                   // chassis
+  k.rbox('jeep', 4.1, 0.7, 1.8, 0.16, -0.02, 0.98, 0);                              // lower body
+  k.rbox('jeep', 1.55, 0.16, 1.74, 0.06, 1.2, 1.36, 0, 0, 0, -0.06);                 // bonnet
+  k.rbox('jeep', 2.25, 0.86, 1.74, 0.16, -0.72, 1.62, 0);                            // cab
+  k.rbox('dark', 2.36, 0.1, 1.84, 0.05, -0.72, 2.08, 0);                             // roof
+  // windows: side glass, windscreen, rear window, pillars
+  [-0.885, 0.885].forEach((z) => { k.rbox('glass', 0.86, 0.5, 0.03, 0.01, -0.12, 1.68, z); k.rbox('glass', 0.78, 0.5, 0.03, 0.01, -1.2, 1.68, z); });
+  k.box('glass', 0.04, 0.52, 1.5, 0.4, 1.68, 0, 0, 0, -0.18); k.box('glass', 0.04, 0.46, 1.46, -1.84, 1.68, 0);
+  [[0.36], [-0.66], [-1.8]].forEach(([x]) => k.box('jeep', 0.07, 0.56, 1.78, x, 1.68, 0));
+  [-0.885, 0.885].forEach((z) => k.box('jeep', 2.2, 0.05, 0.04, -0.72, 1.41, z));      // window belt line
+  // roof rack
+  [-0.82, 0.82].forEach((z) => k.box('dark', 2.1, 0.07, 0.06, -0.72, 2.2, z)); [-1.6, -0.9, -0.2].forEach((x) => k.box('dark', 0.06, 0.07, 1.66, x, 2.2, 0));
+  k.cyl('amber', 0.1, 0.12, 0.14, -0.3, 2.3, 0.5, 0, 0, 0, 10);
+  // front: grille with bars, round headlights, bumper, indicators
+  k.rbox('dark', 0.08, 0.42, 1.2, 0.02, 2.05, 1.02, 0); for (let i = -3; i <= 3; i++) k.box('steel', 0.03, 0.36, 0.05, 2.1, 1.02, i * 0.15);
+  [-0.68, 0.68].forEach((z) => { k.cyl('steel', 0.17, 0.17, 0.06, 2.06, 1.02, z, 0, 0, Math.PI / 2, 18); k.cyl('lamp', 0.13, 0.13, 0.08, 2.08, 1.02, z, 0, 0, Math.PI / 2, 18); k.box('amber', 0.05, 0.09, 0.16, 2.07, 0.78, z * 1.2); });
+  k.rbox('dark', 0.24, 0.2, 1.92, 0.06, 2.1, 0.62, 0); k.rbox('dark', 0.24, 0.2, 1.92, 0.06, -2.1, 0.62, 0);   // bumpers
+  [-0.66, 0.66].forEach((z) => { k.rbox('tail', 0.05, 0.26, 0.18, 0.02, -2.06, 1.04, z * 1.3); });
+  k.box('dark', 0.3, 0.1, 0.1, -2.3, 0.58, 0); k.cyl('hub', 0.045, 0.045, 0.12, -2.42, 0.66, 0, 0, 0, 0, 8);   // towbar + ball
+  // mirrors, door handles, side steps
+  [-0.98, 0.98].forEach((z) => { k.box('dark', 0.05, 0.05, 0.16, 0.42, 1.5, z * 0.98); k.rbox('dark', 0.06, 0.2, 0.14, 0.02, 0.42, 1.52, z * 1.08); k.box('dark', 0.2, 0.04, 0.03, -0.35, 1.28, z * 0.92); k.rbox('dark', 1.3, 0.06, 0.16, 0.02, 0.05, 0.5, z * 0.98); });
+  wx.forEach((x) => [-0.98, 0.98].forEach((z) => { wheel(k, x, 0.42, z, 0.42, 0.32); k.add('dark', new THREE.TorusGeometry(0.5, 0.07, 6, 16, Math.PI), x, 0.46, z * 0.93, 0, 0, 0); }));   // wheels + arches
   k.build(g, M); g.scale.setScalar(SC); return g;
 }
 function buildTrailer(M) {
   const g = new THREE.Group(), k = Mk();
-  k.box('dark', 3.5, 0.12, 0.12, -0.15, 0.52, 0.55); k.box('dark', 3.5, 0.12, 0.12, -0.15, 0.52, -0.55); [-1.5, -0.6, 0.3, 1.2].forEach((x) => k.box('dark', 0.1, 0.1, 1.5, x, 0.54, 0));
-  k.box('deck', 3.6, 0.07, 1.75, -0.1, 0.63, 0); for (let i = -6; i <= 6; i++) k.box('dark', 3.5, 0.012, 0.025, -0.1, 0.672, i * 0.125);   // checker plate ribs
-  [-0.9, 0.9].forEach((z) => k.rbox('galv', 3.6, 0.3, 0.06, 0.02, -0.1, 0.82, z)); k.rbox('galv', 0.06, 0.5, 1.75, 0.02, 1.62, 0.9, 0);
-  [-0.88, 0.88].forEach((z) => { k.rbox('galv', 1.1, 0.07, 0.38, 0.03, -0.2, 1.0, z * 1.08); k.rbox('galv', 1.1, 0.34, 0.05, 0.02, -0.2, 0.84, z * 1.17); });   // mudguards
-  [-1.04, 1.04].forEach((z) => { k.cyl('tyre', 0.34, 0.34, 0.24, -0.2, 0.34, z, Math.PI / 2, 0, 0, 16); k.cyl('hub', 0.19, 0.19, 0.26, -0.2, 0.34, z, Math.PI / 2, 0, 0, 12); });
-  [-0.5, 0.5].forEach((z) => k.box('dark', 1.18, 0.1, 0.1, 2.1, 0.58, z * 0.8, 0, -z * 0.55, 0)); k.rbox('dark', 0.34, 0.2, 0.3, 0.04, 2.7, 0.6, 0);   // A-frame + coupling
-  k.cyl('dark', 0.05, 0.05, 0.5, 2.25, 0.4, 0, 0, 0, 0, 8); k.cyl('tyre', 0.1, 0.1, 0.08, 2.25, 0.16, 0, Math.PI / 2, 0, 0, 10);    // jockey wheel
-  [-0.7, 0.7].forEach((z) => k.box('tail', 0.05, 0.14, 0.2, -1.92, 0.78, z));
+  k.box('dark', 3.6, 0.12, 0.12, -0.15, 0.5, 0.62); k.box('dark', 3.6, 0.12, 0.12, -0.15, 0.5, -0.62); [-1.5, -0.6, 0.3, 1.2].forEach((x) => k.box('dark', 0.1, 0.1, 1.5, x, 0.52, 0));
+  k.rbox('deck', 3.7, 0.08, 1.8, 0.02, -0.1, 0.63, 0); for (let i = -7; i <= 7; i++) k.box('dark', 3.6, 0.012, 0.022, -0.1, 0.676, i * 0.115);   // deck with ribs
+  // side rails (low, so the digger stays visible) + front headboard
+  [-0.91, 0.91].forEach((z) => { k.rbox('galv', 3.7, 0.26, 0.05, 0.02, -0.1, 0.8, z); k.box('dark', 3.7, 0.04, 0.07, -0.1, 0.94, z); for (let i = -3; i <= 3; i++) k.box('dark', 0.04, 0.24, 0.07, -0.1 + i * 0.55, 0.8, z); });
+  k.rbox('galv', 0.06, 0.62, 1.82, 0.02, 1.72, 0.96, 0); k.box('dark', 0.08, 0.05, 1.84, 1.72, 1.28, 0);
+  // mudguards (curved tops) over the wheels
+  [-1.0, 1.0].forEach((z) => { k.add('galv', new THREE.CylinderGeometry(0.5, 0.5, 0.42, 18, 1, true, 0, Math.PI), -0.25, 0.62, z, Math.PI / 2, 0, 0); k.rbox('galv', 0.12, 0.3, 0.42, 0.02, 0.27, 0.62, z); k.rbox('galv', 0.12, 0.3, 0.42, 0.02, -0.77, 0.62, z); });
+  [-1.06, 1.06].forEach((z) => wheel(k, -0.25, 0.36, z, 0.36, 0.26));
+  // A-frame drawbar + coupling + jockey wheel
+  [-0.5, 0.5].forEach((z) => k.box('dark', 1.25, 0.1, 0.1, 2.15, 0.56, z * 0.8, 0, -z * 0.55, 0)); k.rbox('dark', 0.34, 0.2, 0.3, 0.04, 2.78, 0.58, 0);
+  k.cyl('dark', 0.045, 0.045, 0.5, 2.3, 0.38, 0, 0, 0, 0, 8); k.cyl('tyre', 0.11, 0.11, 0.08, 2.3, 0.13, 0, Math.PI / 2, 0, 0, 12);
+  [-0.72, 0.72].forEach((z) => { k.rbox('tail', 0.05, 0.16, 0.22, 0.02, -1.96, 0.78, z); k.box('amber', 0.05, 0.08, 0.1, -1.96, 0.78, z * 0.7); });
   k.build(g, M);
-  const ramps = new THREE.Group(); ramps.position.set(-1.9, 0.66, 0); g.add(ramps); const rk = Mk();   // hinged at the tail
-  [-0.5, 0.5].forEach((z) => { rk.rbox('deck', 1.62, 0.06, 0.58, 0.02, -0.81, -0.03, z); for (let i = 1; i < 8; i++) rk.box('dark', 0.025, 0.012, 0.52, -i * 0.2, 0.002, z); });
+  const ramps = new THREE.Group(); ramps.position.set(-1.95, 0.66, 0); g.add(ramps); const rk = Mk();   // hinged at the tail
+  [-0.5, 0.5].forEach((z) => { rk.rbox('deck', 1.62, 0.06, 0.56, 0.02, -0.81, -0.03, z); for (let i = 1; i < 8; i++) rk.box('dark', 0.03, 0.014, 0.5, -i * 0.2, 0.004, z);
+    [-0.3, 0.3].forEach((dz) => rk.box('galv', 1.6, 0.07, 0.03, -0.8, 0.02, z + dz)); });   // ramp side lips
   rk.build(ramps, M); g.scale.setScalar(SC); return { g, ramps };
 }
 function buildDigger(M) {
@@ -125,6 +148,8 @@ function buildDigger(M) {
   k.rbox('dark', 0.34, 0.1, 0.34, 0.03, 0.12, 0.3, 0); k.rbox('dark', 0.07, 0.42, 0.34, 0.03, -0.04, 0.52, 0, 0, 0, 0.12);
   [-1, 1].forEach((s) => { k.cyl('dark', 0.015, 0.015, 0.32, 0.34, 0.5, s * 0.17, 0, 0, 0.0, 6); k.ico('dark', 0.03, 0.34, 0.68, s * 0.17, 1, 1, 1, 0); });
   [[-0.1, -0.44], [-0.1, 0.44], [0.42, -0.44], [0.42, 0.44]].forEach(([x, z]) => k.box('dark', 0.05, 1.5, 0.05, x, 0.85, z));
+  [-0.455, 0.455].forEach((z) => { k.box('glass', 0.5, 1.1, 0.015, 0.16, 0.86, z); k.box('dark', 0.52, 0.04, 0.03, 0.16, 1.44, z); });   // cab side glass + rail
+  k.box('glass', 0.015, 1.1, 0.86, 0.44, 0.86, 0);   // front screen
   k.rbox('dark', 0.9, 0.05, 1.02, 0.02, 0.16, 1.62, 0); k.rbox('blue', 0.86, 0.02, 0.98, 0.01, 0.16, 1.655, 0);
   k.cyl('amber', 0.05, 0.06, 0.09, -0.35, 1.68, 0.4, 0, 0, 0, 10); k.cyl('lamp', 0.06, 0.06, 0.05, 0.62, 1.6, 0, 0, 0, Math.PI / 2, 12);
   k.rbox('blue', 0.2, 0.44, 0.3, 0.05, 0.5, 0.3, 0);
@@ -175,7 +200,8 @@ const rampAng = (tau) => {
 const RAMP_PIV = [TX + 1.9 * SC, DECK_Y * SC + GY], RAMP_TIP = RAMP_PIV[0] + 1.62 * SC * Math.cos(RAMP_DN);
 // digger travel: returns {x, y, z, yaw, tilt}. Tracked machines turn on the spot, so the route is straight legs with pivots.
 const PI = Math.PI, LANE_X = 0.98, RAMP_TOP = RAMP_PIV[0];
-function diggerPath(tau) {
+function diggerPath(tau, rig = JEEP_STOP) {
+  const TX = rig + HJ + HT;   // the trailer moves with the jeep: the digger rides on it while it is carried
   const DECK = DECK_Y * SC + GY, onX = TX + 0.1 * SC, offX = TX - 0.02 * SC, tip = RAMP_TIP;
   const slope = (x, dir) => {   // on the ramp: height and pitch (dir +1 = going down towards +x, -1 = going up)
     const a = RAMP_TOP, s = clamp((x - a) / (tip - a)), y = x <= a ? DECK : (x >= tip ? GY : lerp(DECK, GY, s));
@@ -208,8 +234,15 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   sk.box('gravel', w - 0.02, 0.004, 0.32, 0, 0.0222, LANEZ); sk.box('soil', 1.5, 0.004, 0.8, 0.72, 0.0225, -0.22);
   [-1.25, -1.0, -0.75].forEach((x) => sk.cyl('cone', 0.005, 0.02, 0.06, x, 0.052, LANEZ + 0.2, 0, 0, 0, 10));
   sk.box('wood', 0.36, 0.2, 0.26, -1.15, 0.12, -0.6); sk.box('roof', 0.42, 0.02, 0.34, -1.15, 0.235, -0.6, 0, 0, 0); sk.box('dark', 0.08, 0.14, 0.02, -1.15, 0.1, -0.468); sk.box('lamp', 0.07, 0.06, 0.02, -1.28, 0.15, -0.468);
-  [[-0.55, -0.72, 1], [-0.05, -0.75, 1.2], [-1.35, -0.1, 0.9], [1.38, -0.72, 1.1], [0.35, -0.78, 0.8]].forEach(([x, z, s]) => { sk.cyl('trunk', 0.012 * s, 0.018 * s, 0.12 * s, x, 0.08 * s + 0.02, z, 0, 0, 0, 7); sk.ico('leaf', 0.085 * s, x, 0.22 * s + 0.02, z, 1, 1.15, 1, 1); sk.ico('leaf2', 0.06 * s, x + 0.03 * s, 0.3 * s + 0.02, z - 0.01, 1, 1, 1, 1); });
+  [[-0.55, -0.72, 1, 0], [-0.05, -0.75, 1.2, 1], [-1.35, -0.1, 0.9, 0], [1.38, -0.72, 1.1, 1], [0.35, -0.78, 0.8, 0]].forEach(([x, z, sc, pine]) => {
+    sk.cyl('trunk', 0.012 * sc, 0.02 * sc, 0.14 * sc, x, 0.09 * sc + 0.02, z, 0, 0, 0, 8);
+    if (pine) { [0, 1, 2].forEach((n) => sk.cyl(n % 2 ? 'leaf2' : 'leaf', 0.0, (0.11 - n * 0.026) * sc, 0.13 * sc, x, (0.2 + n * 0.085) * sc + 0.02, z, 0, 0, 0, 12)); }
+    else { sk.ico('leaf', 0.09 * sc, x, 0.24 * sc + 0.02, z, 1.1, 0.95, 1.05, 2); sk.ico('leaf2', 0.065 * sc, x + 0.05 * sc, 0.3 * sc + 0.02, z + 0.02 * sc, 1, 0.9, 1, 2); sk.ico('leaf', 0.06 * sc, x - 0.05 * sc, 0.29 * sc + 0.02, z - 0.02 * sc, 1, 0.9, 1, 2); sk.ico('leaf2', 0.05 * sc, x + 0.01 * sc, 0.35 * sc + 0.02, z, 1, 0.85, 1, 2); }
+  });
   for (let i = 0; i < 12; i++) sk.rbox('leaf2', 0.24, 0.07, 0.08, 0.02, -1.3 + i * 0.24, 0.055, -0.84);
+  // foreground: a low wooden fence with posts along the near edge of the grass, flowers and shrubs (fills the empty foreground)
+  { const fz = 0.8; for (let i = 0; i < 15; i++) { const x = -1.42 + i * 0.2; sk.box('wood', 0.028, 0.13, 0.028, x, 0.085, fz); } [0.075, 0.125].forEach((y) => sk.box('wood', 2.86, 0.018, 0.014, 0, y, fz + 0.012));
+    [[-1.2, 0.7], [-0.75, 0.72], [-0.3, 0.68], [0.25, 0.72], [0.7, 0.69], [1.15, 0.72]].forEach(([x, z], i) => { sk.ico('leaf2', 0.05, x, 0.055, z, 1.3, 0.8, 1, 1); sk.ico(i % 2 ? 'cone' : 'white', 0.014, x + 0.02, 0.085, z + 0.01, 1, 1, 1, 1); }); }
   [[0.7, -0.62], [1.35, -0.4], [0.62, 0.0], [-0.3, 0.1]].forEach(([x, z], i) => sk.ico('stone', 0.022 + i * 0.004, x, 0.03, z, 1, 0.7, 1.2, 0));
     sk.build(grp, M);
   // dynamic scenery
@@ -217,7 +250,8 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   const pk = Mk(); [0, 0.11, 0.22].forEach((x) => pk.cyl('pipe', 0.016, 0.016, 0.1, x, 0.034, 0, 0, 0, Math.PI / 2, 10));
   const pipes = pk.build(grp, M).pipe; pipes.position.set(SITE[0] - 0.62, 0, SITE[1]);
   // sky backdrop + calendar board
-  const sky = cvs(1024, 450), skyMat = new THREE.MeshBasicMaterial({ map: sky.t, color: 0xd8d8d8, toneMapped: false }), skyM = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.4, 2.6), skyMat); skyM.position.set(0, 0.02 + 1.3, -hd + 0.015); grp.add(skyM);
+  const sky = cvs(1024, 1000), skyMat = new THREE.MeshBasicMaterial({ map: sky.t, color: 0xd8d8d8, toneMapped: false }), skyM = new THREE.Mesh(new THREE.PlaneGeometry(w + 6.0, 7.0), skyMat); skyM.position.set(0, 0.02 + 3.5, -hd + 0.015);   // tall + wide: the phone story camera looks up and is wide (fov 100)
+  grp.add(skyM);
   const cal = cvs(512, 300), calMat = new THREE.MeshBasicMaterial({ map: cal.t, color: 0xdcdcdc, toneMapped: false }), calM = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.293), calMat); calM.position.set(0.3, 0.3, -0.5); grp.add(calM);
   const ck = Mk(); [-0.2, 0.2].forEach((x) => ck.box('frame', 0.025, 0.3, 0.025, x, 0.17, -0.55 - 0.02)); ck.box('frame', 0.54, 0.02, 0.03, 0.0, 0.452, -0.55); ck.box('frame', 0.54, 0.02, 0.03, 0.0, 0.147, -0.55); const ckm = ck.build(grp, M); Object.values(ckm).forEach((m) => { m.position.x += 0.12; });
   // vehicles
@@ -239,11 +273,11 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     const topN = [10, 18, 48], botN = [30, 40, 74], topD = [96, 168, 226], botD = [200, 226, 242], topS = [76, 70, 120], botS = [250, 160, 98];
     let t = mix(topN, topD, day), b = mix(botN, botD, day); t = mix(t, topS, s.dusk * 0.75); b = mix(b, botS, s.dusk * 0.9);
     g.addColorStop(0, rgb(t)); g.addColorStop(1, rgb(b)); x.fillStyle = g; x.fillRect(0, 0, W2, H2);
-    if (day < 0.75) { x.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { const px = (i * 97.3) % W2, py = ((i * 61.7) % (H2 * 0.62)); x.globalAlpha = (1 - day / 0.75) * (0.35 + 0.65 * ((i * 13) % 7) / 7); x.fillRect(px, py, 2, 2); } x.globalAlpha = 1; }
-    const orb = (u, col, r, glowCol) => { if (u < -0.05 || u > 1.05) return; const px = lerp(60, W2 - 60, u), py = H2 * 0.78 - Math.sin(Math.PI * clamp(u)) * H2 * 0.62; const gr = x.createRadialGradient(px, py, 2, px, py, r * 3.2); gr.addColorStop(0, glowCol); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(px - r * 3.2, py - r * 3.2, r * 6.4, r * 6.4); x.fillStyle = col; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
+    if (day < 0.75) { x.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { const px = (i * 97.3) % W2, py = ((i * 61.7) % (H2 * 0.86)); x.globalAlpha = (1 - day / 0.75) * (0.35 + 0.65 * ((i * 13) % 7) / 7); x.fillRect(px, py, 2, 2); } x.globalAlpha = 1; }
+    const orb = (u, col, r, glowCol) => { if (u < -0.05 || u > 1.05) return; const px = lerp(60, W2 - 60, u), py = H2 * 0.905 - Math.sin(Math.PI * clamp(u)) * H2 * 0.30; const gr = x.createRadialGradient(px, py, 2, px, py, r * 3.2); gr.addColorStop(0, glowCol); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(px - r * 3.2, py - r * 3.2, r * 6.4, r * 6.4); x.fillStyle = col; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
     orb((s.tod - 0.25) / 0.5, '#fff3c4', 26, 'rgba(255,230,150,0.55)'); const mu = ((s.tod < 0.25 ? s.tod + 1 : s.tod) - 0.75) / 0.5; orb(mu, '#eef2ff', 20, 'rgba(190,205,255,0.4)');
-    x.globalAlpha = 0.55 * (0.4 + 0.6 * day); x.fillStyle = '#fff'; [[0.2, 0.22, 90, 22], [0.62, 0.3, 120, 26], [0.86, 0.16, 80, 18]].forEach(([u, v, rw, rh], i) => { const px = ((u + dtm * 0.06 * (i + 1)) % 1.2 - 0.1) * W2; x.beginPath(); x.ellipse(px, v * H2, rw, rh, 0, 0, 7); x.fill(); }); x.globalAlpha = 1;
-    x.fillStyle = `rgb(${Math.round(lerp(18, 90, day))},${Math.round(lerp(28, 124, day))},${Math.round(lerp(40, 98, day))})`; x.beginPath(); x.moveTo(0, H2); x.lineTo(0, H2 * 0.78); for (let i = 0; i <= 24; i++) x.lineTo(i * W2 / 24, H2 * (0.8 - 0.07 * Math.sin(i * 0.9) - 0.04 * Math.sin(i * 2.3))); x.lineTo(W2, H2); x.fill();
+    x.globalAlpha = 0.55 * (0.4 + 0.6 * day); x.fillStyle = '#fff'; [[0.2, 0.62, 90, 22], [0.62, 0.68, 120, 26], [0.86, 0.56, 80, 18]].forEach(([u, v, rw, rh], i) => { const px = ((u + dtm * 0.06 * (i + 1)) % 1.2 - 0.1) * W2; x.beginPath(); x.ellipse(px, v * H2, rw, rh, 0, 0, 7); x.fill(); }); x.globalAlpha = 1;
+    x.fillStyle = `rgb(${Math.round(lerp(18, 90, day))},${Math.round(lerp(28, 124, day))},${Math.round(lerp(40, 98, day))})`; x.beginPath(); x.moveTo(0, H2); x.lineTo(0, H2 * 0.905); for (let i = 0; i <= 24; i++) x.lineTo(i * W2 / 24, H2 * (0.912 - 0.03 * Math.sin(i * 0.9) - 0.018 * Math.sin(i * 2.3))); x.lineTo(W2, H2); x.fill();
     sky.t.needsUpdate = true;
   }
   const DAYN = { en: ['Day', 'Mon Tue Wed Thu Fri Sat Sun'.split(' ')], pt: ['Dia', 'Seg Ter Qua Qui Sex Sáb Dom'.split(' ')] };
@@ -270,7 +304,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     // jeep + trailer
     place(jeep, jx, GY, LANEZ, Math.PI); place(tr.g, jx + HJ + HT, GY, LANEZ, Math.PI); tr.ramps.rotation.z = rampAng(tau);
     // digger
-    const dp = diggerPath(tau); place(dig.root, dp.x, dp.y, dp.z, dp.yaw); dig.tilt.rotation.z = dp.tilt;
+    const dp = diggerPath(tau, jx); place(dig.root, dp.x, dp.y, dp.z, dp.yaw); dig.tilt.rotation.z = dp.tilt;
     const wk = gate(tau), arrived = tau > 9.6 && tau < 44, cy = cyclePose(cumAt(tau) / 2.8), k = arrived ? wk : 0, P = REST.map((v, i) => lerp(v, cy[i], k));
     dig.boom.rotation.z = P[0]; dig.arm.rotation.z = P[1]; dig.bucket.rotation.z = P[2]; dig.upper.rotation.y = P[3]; dig.mound.visible = P[4] > 0.5 && wk > 0.3; dig.fixRams();
     // trench + heap + pipe grow with the work done
@@ -284,7 +318,9 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     // night work light glow in front of the digger
     const night = 1 - s.dl; glow.visible = night > 0.2 && tau > 10 && tau < 44; glow.material.opacity = 0.75 * night; glow.position.x = SITE[0] - 0.2; glow.position.z = SITE[1];
   }
-  const CAM = (t, fx, fz, dist, h = 0.6, look = 0.12) => [t, [fx, top + h, fz + dist], [fx, top + look, fz], 38];
-  const keys = [CAM(0, 0.3, 0.0, 1.5, 1.0, 0.1), CAM(2.5, 0.0, 0.35, 1.45, 1.0, 0.08), CAM(5, -0.05, 0.35, 1.25, 0.9, 0.1), CAM(7, 0.45, 0.25, 1.1, 0.8, 0.08), CAM(9, 0.95, 0.1, 1.05, 0.85, 0.08), CAM(11, 0.8, -0.1, 1.0, 0.8, 0.1), CAM(15, 0.78, -0.1, 0.95, 0.75, 0.12), CAM(19, 0.6, -0.3, 1.8, 0.65, 0.3), CAM(23, 0.6, -0.3, 1.85, 0.6, 0.32), CAM(27, 0.6, -0.3, 1.85, 0.65, 0.3), CAM(36, 0.6, -0.3, 1.8, 0.65, 0.28), CAM(42, 0.55, -0.1, 1.7, 0.85, 0.12), CAM(46, -0.1, 0.35, 1.45, 0.9, 0.1), CAM(49, -0.1, 0.35, 1.45, 0.9, 0.1), CAM(53, 0.1, 0.05, 1.8, 1.1, 0.1)];
+  const CAM = (t, fx, fz, dist, h = 0.6, look = 0.12, fov = 38) => [t, [fx, top + h, fz + dist], [fx, top + look, fz], fov];
+  // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
+  const F = Number(new URLSearchParams(location.search).get("rfov")) || 56;
+  const keys = [CAM(0, 0.0, 0.30, 2.2, 1.18, 0.95, F), CAM(3.5, 0.05, 0.30, 2.2, 1.18, 0.95, F), CAM(5.2, -0.25, 0.30, 2.2, 1.18, 0.95, F), CAM(6.5, -0.3, 0.30, 2.2, 1.18, 0.95, F), CAM(7.6, 0.0, 0.28, 2.2, 1.18, 0.95, F), CAM(9, 0.45, 0.15, 2.2, 1.18, 0.95, F), CAM(11, 0.5, 0.05, 2.2, 1.18, 0.95, F), CAM(19, 0.5, 0.0, 2.2, 1.18, 0.95, F), CAM(23, 0.5, 0.0, 2.2, 1.18, 0.95, F), CAM(36, 0.5, 0.0, 2.2, 1.18, 0.95, F), CAM(42, -0.1, 0.25, 2.2, 1.18, 0.95, F), CAM(45.4, -0.28, 0.30, 2.2, 1.18, 0.95, F), CAM(49.5, -0.28, 0.30, 2.2, 1.18, 0.95, F), CAM(53, -0.28, 0.30, 2.2, 1.18, 0.95, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }

@@ -8,7 +8,7 @@ const b = await launch();
 const ctx = await b.newContext(phone ? { viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } });
 await ctx.addInitScript(() => { const st = { calls: 0 }; window.__perf = st; const wrap = (P) => { for (const fn of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const o = P[fn]; if (o) P[fn] = function (...a) { st.calls++; return o.apply(this, a); }; } }; if (window.WebGL2RenderingContext) wrap(WebGL2RenderingContext.prototype); if (window.WebGLRenderingContext) wrap(WebGLRenderingContext.prototype); });
 const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push('console: ' + m.text()); });
-await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+await page.goto(BASE + 'index.html?nocards&' + (process.env.Q || '') + '_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
 await page.waitForSelector(`#landing button[data-l="${LANGX}"]`, { timeout: 150000 }); await page.click(`#landing button[data-l="${LANGX}"]`);
 await page.waitForFunction(() => window.__showroom && window.__showroom.S.ui === 'free' && document.getElementById('journeyPick').classList.contains('show'), null, { timeout: 90000 });
 await page.click('#jFree'); await page.waitForTimeout(800);

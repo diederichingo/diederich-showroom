@@ -7,3 +7,7 @@ AP-30 rental desk: serve on 8861 from /workspace/diederich-showroom-wt-rent (bra
 - Calendar clamp bug fixed (Day N now advances), camera keys reframed for the real room, text pages rebuilt.
 - Final shots in screens/v093-rental/rental-*.png. Draw calls: phone desk 273 (was 262), story 287-294 (old scene 305-423); desktop desk 449, story 165-473.
 - Integrator: version bump needed so regenerated voice mp3s are not served stale.
+- after fix
+
+## Review round 2 (14:05): framing + models
+- Findings: digger path uses fixed TX (stopped trailer) so during arrival the digger sits at the stop position while the trailer is still arriving -> not on the trailer. Fixed-position camera keys cut vehicles at phone edges.
