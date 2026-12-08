@@ -517,8 +517,6 @@ body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
 @media (max-width:600px){
   #daysCards .dcSpeak{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 46px);flex:none}
   #daysCards .dcHint{bottom:calc(136px + var(--safe-b))}
-  /* the Days cards have their own sound toggle: the global "Tap to hear" recovery pill sat on top of it */
-  body.cards #tapHear{display:none!important}
 }
 /* v0.9.3 draft: story bar on phones - the longer state label gets its own row above the other story buttons */
 @media (max-width:560px){
