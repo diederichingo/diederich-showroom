@@ -202,3 +202,4 @@ Tom approved going live (relayed by Aperto CEO, 7 Dec 22:36).
 ## v0.9.1 draft — start panel + digger wording (branch `v091-startpanel` from main 206bd37)
 
 Tom (7 Dec 22:52) approved publishing Part 2 as well, after the draft passes the full suite with draw calls in budget. Do not touch the Yard digger work tour or the roundhouse copy.
+- (01:20) v0.9.1 WIP committed: subtitle hidden in bottom start panel. Looked at screens/v091/nosub (p412/p360 EN+PT, tab 1024x768 EN+PT, desktop EN+PT): tiles top-left under the title card, bottom holds heading + two buttons, facade visible. Suite earlier (23:30-23:52) was green on 7acdc8e (regress d/p 34/34, nav d/p 68/68, platform d/p 40/40, voice-unlock 88/88); rerun needed after final changes. Now investigating Tom's no-sound report in the Platform room (PWA).
