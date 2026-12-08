@@ -25,6 +25,14 @@ const G = {
   roof: { x0: -6000, x1: 10500, y0: -6200, y1: 6200 }, tan: 0.1227845609029046,
 };
 const soffitAt = (y) => 2127.215 + (y + 6000) * G.tan;
+// v0.9.3 draft: knee braces. H() mirrors northing into world z, but the old Euler tilt used the unmirrored
+// `side`, so every N–S brace leaned the wrong way: its high end sat at the post and its low end stuck out
+// (pointing down and outward). Now the brace's long axis is aligned with the direction from the foot on the
+// post (below the soffit) up to the head out along the beam / roof edge, so every brace runs up from its post.
+const BRACE_UP = new THREE.Vector3(0, 1, 0);
+function braceQuaternion(ux, uz) {
+  return new THREE.Quaternion().setFromUnitVectors(BRACE_UP, new THREE.Vector3(ux, 1, uz).normalize());
+}
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -243,11 +251,10 @@ export function createRoundhouseHall(W, o) {
     const lenH = Math.hypot(dx, dz) || 1;
     const ux = dx / lenH, uz = dz / lenH;
     const midH = braceLen / Math.SQRT2 / 2;
-    return { x: lx + ux * midH, y: Y0 + mm(top) - midH, z: lz + uz * midH, rx: alongY ? side * Math.PI / 4 : 0, rz: alongX ? -side * Math.PI / 4 : 0 };
+    return { x: lx + ux * midH, y: Y0 + mm(top) - midH, z: lz + uz * midH, q: braceQuaternion(ux, uz) };
   });
   const bracesMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(braceSec, braceLen, braceSec), woodBrace, bracePose.length);
   bracesMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); gFrame.add(bracesMesh);
-  const qbr = new THREE.Quaternion(), eul = new THREE.Euler();
 
   // 5. ring beam (head plate) — after posts, before rafters
   const gRing = new THREE.Group(); root.add(gRing);
@@ -365,8 +372,7 @@ export function createRoundhouseHall(W, o) {
     for (let i = 0; i < bracePose.length; i++) {
       const k = stagger(brP, i, bracePose.length, 0.45);
       const b = bracePose[i];
-      eul.set(b.rx, 0, b.rz); qbr.setFromEuler(eul);
-      m4.compose(vp.set(b.x, b.y + (1 - k) * mm(900), b.z), qbr, vs.set(1, 1, 1));
+      m4.compose(vp.set(b.x, b.y + (1 - k) * mm(900), b.z), b.q, vs.set(1, 1, 1));
       bracesMesh.setMatrixAt(i, m4);
     }
     bracesMesh.instanceMatrix.needsUpdate = true;
@@ -595,8 +601,7 @@ export function createRoundhouseMaquette(W, o) {
     const midH = braceLen / Math.SQRT2 / 2;
     const m = new THREE.Mesh(new THREE.BoxGeometry(braceSec, braceLen, braceSec), woodM);
     m.position.set(lx + ux * midH, Y0 + mm(soffitAt(hy)) - midH, lz + uz * midH);
-    m.rotation.x = alongY ? side * Math.PI / 4 : 0;
-    m.rotation.z = alongX ? -side * Math.PI / 4 : 0;
+    m.quaternion.copy(braceQuaternion(ux, uz));
     woodBits.push(m);
   });
   house.add(merge(woodBits, woodM));

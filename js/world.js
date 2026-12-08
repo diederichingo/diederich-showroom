@@ -1010,7 +1010,17 @@ export function buildWorld(renderer) {
     });
   }
   // v0.7.9.1: architectural model display on the empty table by The idea board (look only)
-  createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
+  const tableMaq = createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
+  // v0.9.3 draft: the table model was an oval base (0.92 m half-length x 0.62 m) on a 1.86 x 1.28 m tray, turning about
+  // the vertical axis through the table centre. As it turned, the long ends swung past the tray's short side (0.64 m)
+  // and over the oak table's edge (0.80 m). Give the base a round footprint and shrink the turning part so its swept
+  // radius (~0.55 m) stays well inside the tray at every angle. Only this table copy changes: the wall screens build
+  // their own copy with createRoundhouseMaquette.
+  {
+    const spin = tableMaq.spin;
+    spin.children.forEach((c) => { if (c.isMesh && (c.material === tableMaq.mats.soilM || c.material === tableMaq.mats.grassM)) c.scale.z = c.scale.x; });
+    spin.scale.setScalar(0.60);
+  }
   // v0.8.5 (AP-15): the blank end panel of the House process room is now a raised screen with the Roundhouse project turning on it
   const houseScreen = createHouseScreen({ scene, M, colBox, center: [-15.25, -26.5], w: 3.6, bottom: 0.9, phone: (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600 });
   // v0.8.0 welded solar frame exhibit in the workshop (west side): frame + story, anvil on a stump, warm LED lines on the brick, floor pool
