@@ -327,7 +327,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   // phone portrait story camera: high and fairly steep (looks down on the table), root-local. CAM(t, fx, h, cz, lz, ly): x, height above the table top, camera z, look z, look height
   const CAM = (t, fx, h, cz, lz = -0.3, ly = 0.2, fov = 50) => [t, [fx, top + h, cz], [fx, top + ly, lz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
-  const F = 50;
-  const keys = [CAM(0, 0.0, 2.4, 1.0, -0.55, 0.3, F), CAM(3.5, 0.0, 2.4, 1.0, -0.55, 0.3, F), CAM(5.2, 0.0, 2.4, 1.0, -0.55, 0.3, F), CAM(6.5, 0.1, 2.4, 1.0, -0.55, 0.3, F), CAM(7.6, 0.3, 2.2, 1.0, -0.8, 0.3, F), CAM(9, 0.7, 1.8, 0.9, -0.7, 0.25, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(19, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(23, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.5, 1.9, 0.95, -0.7, 0.25, F), CAM(45.4, 0.05, 2.4, 1.0, -0.55, 0.3, F), CAM(49.5, 0.05, 2.4, 1.0, -0.55, 0.3, F), CAM(53, 0.0, 2.4, 1.0, -0.55, 0.3, F)];
+  const F = 56;   // portrait: x1.8, capped at 100 in main.js. stories3 narrows it in landscape
+  const keys = [CAM(0, 0.6, 0.9, 2.0, 0.46, 0.4, F), CAM(3.5, 0.0, 0.9, 2.0, 0.46, 0.4, F), CAM(5.2, -0.12, 0.9, 2.0, 0.46, 0.4, F), CAM(6.5, 0.3, 0.9, 2.0, 0.46, 0.35, F), CAM(7.4, 0.45, 0.9, 2.0, 0.4, 0.32, F), CAM(9, 0.6, 0.9, 1.7, 0.2, 0.3, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.2, 0.9, 1.9, 0.46, 0.4, F), CAM(45.4, -0.05, 0.9, 1.9, 0.46, 0.4, F), CAM(47.5, 0.3, 0.9, 1.9, 0.4, 0.35, F), CAM(49.5, -0.05, 0.9, 1.9, 0.46, 0.4, F), CAM(53, -0.6, 0.9, 1.9, 0.46, 0.4, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
