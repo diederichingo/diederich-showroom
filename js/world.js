@@ -13,6 +13,7 @@ import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v
 import { createForge } from './rooms/forge.js?v=0.9.2';
 import { createHouseScreen } from './rooms/house-screen.js?v=0.9.2';
 import { createAnimScreen } from './rooms/anim-screen.js?v=0.9.2';
+import { createWebScreen } from './rooms/web-story.js?v=0.9.2';
 const isPhoneish = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
 import { createPlatformWall } from './rooms/platform-wall.js?v=0.9.2';
 import { batchStatic } from './perf.js?v=0.9.2';
@@ -770,7 +771,7 @@ export function buildWorld(renderer) {
   });
 
   // ---------- ANIMATION room (R2): looping screen + storyboards ----------
-  const anim = {};
+  const anim = {}; let webScreen = null, webFrame = null;
   place('animation', () => {
     // v0.9.2: the screen shows the real Roundhouse project under a looping sun (js/rooms/anim-screen.js, its own scene + render target)
     const thumbs = [0, 1, 2, 3].map((i) => ({ canvas: Art.storyboard(i) }));
@@ -797,11 +798,15 @@ export function buildWorld(renderer) {
     view('roundhouse', c, n, { w: 1.6, h: 1.15 }, { sizeP: { w: 1.4, h: 1.6 }, minD: 1.6 }); marker('roundhouse', 0, new THREE.Vector3(-12.05, 1.75, -13.4)); }
   // ---------- WEBSITES room (R4) ----------
   place('websites', () => {
-    frame(Art.siteMock(), 2.8, 1.75, V(WALLW, 1.8, -27.0), Math.PI / 2, 'websites', { mat: M.copper }); frame(Art.aperto(), 1.2, 0.8, V(WALLW, 1.8, -29.3), Math.PI / 2, 'websites', { mat: M.copper });
+    // v0.9.3 (draft): the big screen behind the table plays "how a website is built" (js/rooms/web-story.js); the table keeps a small laptop that mirrors it
+    const wscr = createWebScreen({ phone: isPhoneish() }); webScreen = wscr;
+    const wfr = frame(null, 3.9, 2.19, V(WALLW, 2.05, -27.05), Math.PI / 2, 'websites', { mat: M.char, border: 0.08, tex: wscr.tex }); webFrame = wfr.g;
+    frame(Art.aperto(), 1.2, 0.8, V(WALLW, 1.8, -30.0), Math.PI / 2, 'websites', { mat: M.copper });
     rb(-19.6, 0.7, -29.6, -18.2, 0.75, -25.4, M.oakTop, 0.02); [[-19.5, -29.5], [-18.3, -29.5], [-19.5, -25.5], [-18.3, -25.5]].forEach(([x, z]) => rb(x - 0.025, 0, z - 0.025, x + 0.025, 0.7, z + 0.025, M.copper, 0.012)); colBox(-18.9, -27.5, 1.6, 4.4); blobAt(-18.9, -27.5, 2.2, 5.0);
-    { const mg = new THREE.Group(); mg.position.set(-19.15, 0.75, -27.5); mg.rotation.z = -0.06; scene.add(mg); rb(-0.03, 0.12, -0.5, 0.03, 0.72, 0.5, M.bezel, 0.025, mg); rb(-0.12, 0, -0.14, 0.12, 0.015, 0.14, M.bezel, 0.007, mg); rb(-0.02, 0.0, -0.03, 0.02, 0.2, 0.03, M.bezel, 0.01, mg);
-      const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.56), new THREE.MeshBasicMaterial({ map: tex(Art.siteMock()), toneMapped: false })); sc.rotation.y = Math.PI / 2; sc.position.set(0.032, 0.42, 0); mg.add(sc); }
-    rb(-18.9, 0.75, -26.75, -18.7, 0.77, -26.45, M.paper, 0.005); rb(-18.85, 0.75, -28.2, -18.55, 0.765, -27.95, M.bezel, 0.006);
+    { const lg = new THREE.Group(); lg.position.set(-19.0, 0.75, -27.5); scene.add(lg); rb(-0.12, 0, -0.2, 0.12, 0.012, 0.2, M.bezel, 0.005, lg);
+      const lid = new THREE.Group(); lid.position.set(-0.12, 0.012, 0); lid.rotation.z = 0.32; lg.add(lid); rb(-0.006, 0, -0.2, 0.006, 0.25, 0.2, M.bezel, 0.01, lid);
+      const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.208), new THREE.MeshBasicMaterial({ map: wscr.tex, toneMapped: false })); sc.rotation.y = Math.PI / 2; sc.position.set(0.0075, 0.13, 0); lid.add(sc); }
+    rb(-18.85, 0.75, -28.2, -18.55, 0.765, -27.95, M.bezel, 0.006);
     view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
     pushZone('websites');
   });
@@ -1039,5 +1044,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { platformWall, houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { platformWall, houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, webScreen, webFrame, phoneish: isPhoneish(), shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

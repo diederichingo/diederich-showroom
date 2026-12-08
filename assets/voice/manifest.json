@@ -2445,6 +2445,126 @@
         "pt": "assets/voice/tom/pt/platform-step-8-everyone.mp3"
       },
       "rate": "-15%"
+    },
+    {
+      "id": "web-step-1-customer",
+      "location": "data/rooms/websites.json",
+      "en": "First I get to know the customer: what they want, and what the company should stand for.",
+      "pt": "Primeiro conheço o cliente: o que quer, e o que a empresa deve representar.",
+      "files": {
+        "en": "assets/voice/en/web-step-1-customer.mp3",
+        "pt": "assets/voice/pt/web-step-1-customer.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-1-customer.mp3",
+        "pt": "assets/voice/tom/pt/web-step-1-customer.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-2-offer",
+      "location": "data/rooms/websites.json",
+      "en": "What is it, and what is offered? A service, or a product.",
+      "pt": "O que é, e o que se oferece? Um serviço, ou um produto.",
+      "files": {
+        "en": "assets/voice/en/web-step-2-offer.mp3",
+        "pt": "assets/voice/pt/web-step-2-offer.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-2-offer.mp3",
+        "pt": "assets/voice/tom/pt/web-step-2-offer.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-3-market",
+      "location": "data/rooms/websites.json",
+      "en": "Then I find the market it is meant for.",
+      "pt": "Depois identifico o mercado a que se destina.",
+      "files": {
+        "en": "assets/voice/en/web-step-3-market.mp3",
+        "pt": "assets/voice/pt/web-step-3-market.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-3-market.mp3",
+        "pt": "assets/voice/tom/pt/web-step-3-market.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-4-design",
+      "location": "data/rooms/websites.json",
+      "en": "Now, on the computer, I design a website that fits all of this: the layout first, then the look.",
+      "pt": "Agora, no computador, desenho um sítio web que encaixa em tudo isto: primeiro a estrutura, depois o aspeto.",
+      "files": {
+        "en": "assets/voice/en/web-step-4-design.mp3",
+        "pt": "assets/voice/pt/web-step-4-design.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-4-design.mp3",
+        "pt": "assets/voice/tom/pt/web-step-4-design.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-5-build",
+      "location": "data/rooms/websites.json",
+      "en": "Then I build it, in close contact with the customer. Aperto Plaza grew like this, room by room.",
+      "pt": "Depois construo-o, em contacto próximo com o cliente. O Aperto Plaza cresceu assim, divisão a divisão.",
+      "files": {
+        "en": "assets/voice/en/web-step-5-build.mp3",
+        "pt": "assets/voice/pt/web-step-5-build.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-5-build.mp3",
+        "pt": "assets/voice/tom/pt/web-step-5-build.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-6-deliver",
+      "location": "data/rooms/websites.json",
+      "en": "And I deliver a perfect fit for what the customer needs: a website for the new century.",
+      "pt": "E entrego à medida do que o cliente precisa: um sítio web para o novo século.",
+      "files": {
+        "en": "assets/voice/en/web-step-6-deliver.mp3",
+        "pt": "assets/voice/pt/web-step-6-deliver.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-6-deliver.mp3",
+        "pt": "assets/voice/tom/pt/web-step-6-deliver.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-7-years",
+      "location": "data/rooms/websites.json",
+      "en": "For more than fifteen years I have carried one idea: a website you step into, that pulls you in and gives you a feeling. Fifteen years ago it was not possible, at least not for me. Now it is.",
+      "pt": "Há mais de quinze anos que carrego uma ideia: um sítio web em que se entra, que nos puxa para dentro e nos dá uma sensação. Há quinze anos não era possível, pelo menos não para mim. Agora é.",
+      "files": {
+        "en": "assets/voice/en/web-step-7-years.mp3",
+        "pt": "assets/voice/pt/web-step-7-years.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-7-years.mp3",
+        "pt": "assets/voice/tom/pt/web-step-7-years.mp3"
+      },
+      "rate": "-15%"
+    },
+    {
+      "id": "web-step-8-proof",
+      "location": "data/rooms/websites.json",
+      "en": "This is the new way to make a website: not a flat page, but a place you go into. Aperto Plaza is the proof.",
+      "pt": "Esta é a nova maneira de fazer um sítio web: não uma página plana, mas um lugar onde se entra. O Aperto Plaza é a prova.",
+      "files": {
+        "en": "assets/voice/en/web-step-8-proof.mp3",
+        "pt": "assets/voice/pt/web-step-8-proof.mp3"
+      },
+      "tom": {
+        "en": "assets/voice/tom/en/web-step-8-proof.mp3",
+        "pt": "assets/voice/tom/pt/web-step-8-proof.mp3"
+      },
+      "rate": "-15%"
     }
   ],
   "note_hall": "v0.7.9 hall step lines were regenerated at -15% with short pauses; other lines stay at the manifest rate.",
