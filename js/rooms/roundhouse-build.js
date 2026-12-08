@@ -495,7 +495,7 @@ export function createRoundhouseHall(W, o) {
     const D = timing.dur, u = sm(seg(T, 0.25, Math.max(1, D - 1.8)));
     const portrait = (typeof innerWidth !== 'undefined' && innerWidth < 700);
     const az = -0.50 + 0.42 * u;                                   // about -29 deg .. -5 deg around due south
-    const r = portrait ? 8.2 : 7.3;
+    const r = portrait ? 8.2 : 6.5;
     const h = 1.15 + 0.45 * Math.pow(1 - u, 1.6);                  // starts a little higher to see the ground work, ends at standing eye height
     const lookY = portrait ? 0.8 : 0.75;
     const fov = portrait ? 54 : 50;
