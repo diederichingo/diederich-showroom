@@ -40,34 +40,6 @@
   "pieces": [
     {
       "type": "panel",
-      "painter": "banner",
-      "item": "reveal",
-      "w": 9.6,
-      "h": 0.78,
-      "pos": [
-        15,
-        3.72,
-        -37.845000000000006
-      ],
-      "rotY": 0,
-      "frame": "char",
-      "border": 0.04,
-      "px": 2048,
-      "data": {
-        "pal": "char",
-        "title": {
-          "en": "This building is itself a website I made.",
-          "pt": "Este edifício é, ele próprio, um sítio web que eu fiz."
-        },
-        "sub": {
-          "en": "Everything here runs in your browser: no app, nothing to install.",
-          "pt": "Tudo aqui corre no navegador: sem aplicação, sem nada para instalar."
-        }
-      },
-      "hang": true
-    },
-    {
-      "type": "panel",
       "painter": "browser",
       "item": "reveal",
       "w": 3.0,

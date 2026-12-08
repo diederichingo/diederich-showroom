@@ -9,7 +9,7 @@ import { clamp, sm, seg, V, lerp, back } from '../storykit.js?v=0.9.2';
 
 export const WEB_LEN = [9, 8, 9, 10, 10, 9, 13, 9];     // silent length of each caption beat (seconds); with voice: clip + 1 s
 const VOICE_BEAT = 1.0;
-const SW = 1280, SH = 720;
+const SW = 1280, SH = 720, CH = 960, OY = 46;   // canvas 1280x960 (4:3: a tall screen fills a phone held upright); the 720-high scenes sit between a header and a footer
 const STEP_OF = [0, 1, 2, 3, 4, 5, 5, 5];               // caption beat -> step 1..6 (step 6 has three beats: deliver, fifteen years, proof)
 const INK = '#161b21', PANEL = '#232a32', CREAM = '#f6f1e6', COPPER = '#c9814b', SAND = '#e7c9a8', BLUE = '#5f8fbf', GREEN = '#78b872', GLASS = '#9fd0ff', GOLD = '#f0c46a';
 const FONT = 'Inter, system-ui, sans-serif', SERIF = 'Georgia, serif';
@@ -91,22 +91,27 @@ function cover(x, src, dx, dy, dw, dh, zoom = 1, fx = 0.5, fy = 0.5) {
 }
 
 export function createWebScreen({ phone } = {}) {
-  const canvas = document.createElement('canvas'); const scale = phone ? 0.8 : 1; canvas.width = Math.round(SW * scale); canvas.height = Math.round(SH * scale);
+  const canvas = document.createElement('canvas'); const scale = phone ? 0.8 : 1; canvas.width = Math.round(SW * scale); canvas.height = Math.round(CH * scale);
   const x = canvas.getContext('2d'); const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const imgs = {}; let primed = false, L = 'pt', running = false, lastKey = '', plan = null, pageCache = null, pageL = '';
   const api = { canvas, tex, running: () => running };
   api.prime = () => { if (primed) return; primed = true; IMG_NAMES.forEach((n) => { const im = new Image(); im.onload = () => { imgs[n] = { im, wire: makeWire(im) }; lastKey = ''; if (!running) api.paintIdle(); }; im.src = new URL('../../assets/story-web/' + n + '.jpg', import.meta.url).href; }); };
   const I = (n) => imgs[n];
   const begin = () => { x.setTransform(scale, 0, 0, scale, 0, 0); x.globalAlpha = 1; x.textBaseline = 'alphabetic'; };
-  const bg = () => { const g = x.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, '#222a33'); g.addColorStop(1, '#131820'); x.fillStyle = g; x.fillRect(0, 0, SW, SH); };
-  function chrome(step, tl, beat, alpha = 1) {
+  const bg = () => { const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#222a33'); g.addColorStop(1, '#131820'); x.fillStyle = g; x.fillRect(0, 0, SW, CH); };
+  const SHORT = { en: ['Customer', 'Offer', 'Market', 'Design', 'Build', 'Fit'], pt: ['Cliente', 'Oferta', 'Mercado', 'Desenho', 'Obra', 'À medida'] };
+  function chrome(step, tl, beat, alpha = 1, prog = 0) {
     x.save(); x.globalAlpha = alpha;
-    x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(0, 0, SW, 88);
-    x.fillStyle = COPPER; x.beginPath(); x.arc(56, 44, 32, 0, 7); x.fill(); text(x, String(step + 1), 56, 44, 42, '#fff', { a: 'center', b: 'middle', w: 800 });
-    text(x, beat >= 6 ? TX.century[L] : TX.titles[L][step], 106, 44, 54, CREAM, { b: 'middle', w: 700, f: SERIF });
-    for (let i = 0; i < 6; i++) { x.fillStyle = i <= step ? COPPER : 'rgba(255,255,255,0.22)'; x.beginPath(); x.arc(1030 + i * 36, 44, i === step ? 11 : 8, 0, 7); x.fill(); }
+    x.fillStyle = 'rgba(0,0,0,0.32)'; x.fillRect(0, 0, SW, 130); x.fillStyle = COPPER; x.fillRect(0, 128, SW, 3);
+    x.fillStyle = COPPER; x.beginPath(); x.arc(70, 66, 40, 0, 7); x.fill(); text(x, String(step + 1), 70, 68, 52, '#fff', { a: 'center', b: 'middle', w: 800 });
+    text(x, beat >= 6 ? TX.century[L] : TX.titles[L][step], 132, 66, 66, CREAM, { b: 'middle', w: 700, f: SERIF });
+    x.fillStyle = 'rgba(0,0,0,0.32)'; x.fillRect(0, 800, SW, CH - 800);
+    for (let i = 0; i < 6; i++) { const sx = 30 + i * 206, f = i < step ? 1 : i === step ? prog : 0;
+      x.fillStyle = 'rgba(255,255,255,0.18)'; rr(x, sx, 836, 190, 14, 7); x.fill(); if (f > 0) { x.fillStyle = COPPER; rr(x, sx, 836, Math.max(14, 190 * f), 14, 7); x.fill(); }
+      text(x, `${i + 1}  ${SHORT[L][i]}`, sx + 95, 896, 36, i === step ? CREAM : 'rgba(255,255,255,0.45)', { a: 'center', w: i === step ? 800 : 600 }); }
+    text(x, TX.brand[L], 640, 944, 24, SAND, { a: 'center', w: 700 });
     x.restore();
-    if (tl < 0.45) { x.fillStyle = `rgba(19,24,32,${1 - sm(tl / 0.45)})`; x.fillRect(0, 88, SW, SH - 88); }
+    if (tl < 0.45) { x.fillStyle = `rgba(19,24,32,${1 - sm(tl / 0.45)})`; x.fillRect(0, 131, SW, 669); }
   }
   // ----- step 1: customer + ideas + sketch -----
   function s1(k) {
@@ -255,15 +260,15 @@ export function createWebScreen({ phone } = {}) {
   }
   // ----- step 6c: the page opens into the 3D Plaza -----
   function s8(k, tl) {
-    const wnd = { x: 200, y: 100, w: 880, h: 460 }, u = sm(seg(k, 0.08, 0.42)), go = sm(seg(k, 0.38, 0.72)), inn = sm(seg(k, 0.62, 0.92));
+    const wnd = { x: 200, y: 100 + OY, w: 880, h: 460 }, u = sm(seg(k, 0.08, 0.42)), go = sm(seg(k, 0.38, 0.72)), inn = sm(seg(k, 0.62, 0.92));
     const ex = I('exterior'), rc = I('reception');
-    const rx = lerp(wnd.x, 0, go), ry = lerp(wnd.y, 0, go), rw = lerp(wnd.w, SW, go), rh = lerp(wnd.h, SH, go);
+    const rx = lerp(wnd.x, 0, go), ry = lerp(wnd.y, 0, go), rw = lerp(wnd.w, SW, go), rh = lerp(wnd.h, CH, go);
     x.fillStyle = '#0d1116'; rr(x, rx - 6 * (1 - go), ry - 6 * (1 - go), rw + 12 * (1 - go), rh + 12 * (1 - go), 18 * (1 - go)); x.fill();
     x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip();
     if (ex) { const z = 1 + go * 0.55 + inn * 0.3; cover(x, ex.im, rx, ry, rw, rh, z, 0.5, 0.65); }
     if (rc && inn > 0) { x.globalAlpha = inn; cover(x, rc.im, rx, ry, rw, rh, 1.35 - inn * 0.35, 0.5, 0.6); x.globalAlpha = 1; }
     x.restore();
-    { const bl = Math.sin(Math.PI * clamp((k - 0.06) / 0.5)) * 0.55; if (bl > 0.01) { const g = x.createRadialGradient(640, 330, 10, 640, 330, 520); g.addColorStop(0, `rgba(255,214,150,${bl})`); g.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, SH); } }
+    { const bl = Math.sin(Math.PI * clamp((k - 0.06) / 0.5)) * 0.55; if (bl > 0.01) { const g = x.createRadialGradient(640, 376, 10, 640, 376, 640); g.addColorStop(0, `rgba(255,214,150,${bl})`); g.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, CH); } }
     if (u < 0.995) { // doors (drawn over the clip region in canvas coordinates)
       const pg = flatPage(); x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip(); const hw = rw / 2, sy = rh / wnd.h; void sy;
       door(pg, rx, wnd.w / 2, wnd.h, ry, 1, u); door(pg, rx + rw, wnd.w / 2, wnd.h, ry, -1, u); x.restore(); }
@@ -271,19 +276,21 @@ export function createWebScreen({ phone } = {}) {
     // 2D becomes 3D
     const flip = seg(k, 0.15, 0.4); if (flip < 1) { x.save(); x.translate(wnd.x + wnd.w - 95, wnd.y + 106 - 20 * go); x.scale(Math.abs(Math.cos(flip * Math.PI)) + 0.02, 1); x.globalAlpha = 1 - go; text(x, flip < 0.5 ? '2D' : '3D', 0, 0, 56, flip < 0.5 ? '#e9ecee' : GOLD, { a: 'center', b: 'middle', w: 800 }); x.restore(); }
     // vignette + title
-    const t = sm(seg(k, 0.74, 0.92)); if (t > 0) { const g = x.createLinearGradient(0, 330, 0, SH); g.addColorStop(0, 'rgba(10,12,16,0)'); g.addColorStop(1, `rgba(10,12,16,${0.88 * t})`); x.fillStyle = g; x.fillRect(0, 330, SW, SH - 330);
-      x.globalAlpha = t; text(x, TX.brand[L], 640, 560, 96, CREAM, { a: 'center', w: 700, f: SERIF }); text(x, TX.final[L], 640, 640, 50, SAND, { a: 'center', w: 500, i: true, f: SERIF });
-      x.strokeStyle = '#ffb36b'; x.lineWidth = 5; x.beginPath(); x.moveTo(640 - 340 * t, 668); x.lineTo(640 + 340 * t, 668); x.stroke(); x.globalAlpha = 1; }
+    const t = sm(seg(k, 0.74, 0.92)); if (t > 0) { const g = x.createLinearGradient(0, 430, 0, CH); g.addColorStop(0, 'rgba(10,12,16,0)'); g.addColorStop(1, `rgba(10,12,16,${0.9 * t})`); x.fillStyle = g; x.fillRect(0, 430, SW, CH - 430);
+      x.globalAlpha = t; text(x, TX.brand[L], 640, 760, 104, CREAM, { a: 'center', w: 700, f: SERIF }); text(x, TX.final[L], 640, 850, 58, SAND, { a: 'center', w: 500, i: true, f: SERIF });
+      x.strokeStyle = '#ffb36b'; x.lineWidth = 5; x.beginPath(); x.moveTo(640 - 360 * t, 886); x.lineTo(640 + 360 * t, 886); x.stroke(); x.globalAlpha = 1; }
   }
   const SCENES = [s1, s2, s3, s4, s5, s6, s7, s8];
   api.paintBeat = (i, tl, len) => {
-    begin(); bg(); const k = clamp(tl / len); SCENES[i](k, tl); chrome(STEP_OF[i], tl, i, i === 7 ? 1 - sm(seg(k, 0.36, 0.6)) : 1);
+    begin(); bg(); const k = clamp(tl / len);
+    if (i < 7) { x.save(); x.beginPath(); x.rect(0, 131, SW, 669); x.clip(); x.translate(0, OY); SCENES[i](k, tl); x.restore(); } else SCENES[i](k, tl);   // the ending uses the whole screen
+    chrome(STEP_OF[i], tl, i, i === 7 ? 1 - sm(seg(k, 0.36, 0.6)) : 1, i >= 5 ? ((i - 5) + k) / 3 : k);
     tex.needsUpdate = true;
   };
   api.paintIdle = () => {
-    begin(); bg(); const ex = I('exterior'); if (ex) { x.globalAlpha = 0.9; cover(x, ex.im, 0, 0, SW, SH); x.globalAlpha = 1; }
-    const g = x.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, 'rgba(10,12,16,0.35)'); g.addColorStop(0.55, 'rgba(10,12,16,0.2)'); g.addColorStop(1, 'rgba(10,12,16,0.82)'); x.fillStyle = g; x.fillRect(0, 0, SW, SH);
-    text(x, TX.idleTitle[L], 640, 520, 78, CREAM, { a: 'center', w: 700, f: SERIF }); x.fillStyle = COPPER; rr(x, 380, 568, 520, 76, 38); x.fill(); text(x, '▶  ' + TX.idleSub[L], 640, 606, 34, '#fff', { a: 'center', b: 'middle', w: 700 });
+    begin(); bg(); const ex = I('exterior'); if (ex) { x.globalAlpha = 0.9; cover(x, ex.im, 0, 0, SW, CH); x.globalAlpha = 1; }
+    const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, 'rgba(10,12,16,0.35)'); g.addColorStop(0.55, 'rgba(10,12,16,0.2)'); g.addColorStop(1, 'rgba(10,12,16,0.82)'); x.fillStyle = g; x.fillRect(0, 0, SW, CH);
+    text(x, TX.idleTitle[L], 640, 720, 84, CREAM, { a: 'center', w: 700, f: SERIF }); x.fillStyle = COPPER; rr(x, 340, 770, 600, 90, 45); x.fill(); text(x, '▶  ' + TX.idleSub[L], 640, 816, 40, '#fff', { a: 'center', b: 'middle', w: 700 });
     tex.needsUpdate = true;
   };
   api.setRunning = (r) => { running = r; };
@@ -310,7 +317,7 @@ export function createWebStory(W) {
     const g = W.webFrame; g.updateMatrixWorld(true); const c = g.localToWorld(_c.set(0, 0, 0.065)), n = g.localToWorld(_n.set(0, 0, 1)).sub(c).normalize();
     const side = V(0, 1, 0).cross(n).normalize(), asp = typeof innerWidth !== 'undefined' && innerHeight ? innerWidth / innerHeight : 1.78;
     const fovBase = 50, fovV = asp < 1 ? Math.min(100, fovBase * 1.8) : fovBase, tv = Math.tan(fovV * Math.PI / 360);
-    const d = Math.max(2.35 / (tv * asp), 2.05 / tv);   // fit width 4.7 m, and height 4.1 m (room for the caption on top and the buttons below)
+    const d = Math.max(2.8 / (tv * asp), 2.75 / tv);   // fit the 5 m x 3.75 m screen plus margin (caption on top, buttons below) (room for the caption on top and the buttons below)
     const start = timing.t[7] + timing.len[7] * 0.45, push = sm(seg(T, start, timing.dur - 0.4));
     const intro = sm(seg(T, 0, 3.5)), dist = d * lerp(1.45, 1.0, intro) * lerp(1, 0.78, push);
     const sway = Math.sin(T * 0.23) * 0.22 * (1 - push);

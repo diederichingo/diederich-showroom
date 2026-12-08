@@ -800,14 +800,13 @@ export function buildWorld(renderer) {
   place('websites', () => {
     // v0.9.3 (draft): the big screen behind the table plays "how a website is built" (js/rooms/web-story.js); the table keeps a small laptop that mirrors it
     const wscr = createWebScreen({ phone: isPhoneish() }); webScreen = wscr;
-    const wfr = frame(null, 3.9, 2.19, V(WALLW, 2.05, -27.05), Math.PI / 2, 'websites', { mat: M.char, border: 0.08, tex: wscr.tex }); webFrame = wfr.g;
-    frame(Art.aperto(), 1.2, 0.8, V(WALLW, 1.8, -30.0), Math.PI / 2, 'websites', { mat: M.copper });
+    const wfr = frame(null, 5.0, 3.75, V(WALLW, 2.25, -27.7), Math.PI / 2, 'websites', { mat: M.char, border: 0.08, tex: wscr.tex }); webFrame = wfr.g;
     rb(-19.6, 0.7, -29.6, -18.2, 0.75, -25.4, M.oakTop, 0.02); [[-19.5, -29.5], [-18.3, -29.5], [-19.5, -25.5], [-18.3, -25.5]].forEach(([x, z]) => rb(x - 0.025, 0, z - 0.025, x + 0.025, 0.7, z + 0.025, M.copper, 0.012)); colBox(-18.9, -27.5, 1.6, 4.4); blobAt(-18.9, -27.5, 2.2, 5.0);
     { const lg = new THREE.Group(); lg.position.set(-19.0, 0.75, -27.5); scene.add(lg); rb(-0.12, 0, -0.2, 0.12, 0.012, 0.2, M.bezel, 0.005, lg);
       const lid = new THREE.Group(); lid.position.set(-0.12, 0.012, 0); lid.rotation.z = 0.32; lg.add(lid); rb(-0.006, 0, -0.2, 0.006, 0.25, 0.2, M.bezel, 0.01, lid);
-      const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.208), new THREE.MeshBasicMaterial({ map: wscr.tex, toneMapped: false })); sc.rotation.y = Math.PI / 2; sc.position.set(0.0075, 0.13, 0); lid.add(sc); }
+      const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.225), new THREE.MeshBasicMaterial({ map: wscr.tex, toneMapped: false })); sc.rotation.y = Math.PI / 2; sc.position.set(0.0075, 0.13, 0); lid.add(sc); }
     rb(-18.85, 0.75, -28.2, -18.55, 0.765, -27.95, M.bezel, 0.006);
-    view('websites', V(-20.9, 1.8, -27.9), V(1, 0, 0), { w: 4.6, h: 2.0 }, { minD: 3 }); marker('websites', 0, V(-20.8, 2.95, -30.0));
+    view('websites', V(-20.9, 2.25, -27.7), V(1, 0, 0), { w: 5.0, h: 3.75 }, { minD: 4 }); marker('websites', 0, V(-20.8, 3.75, -25.4));
     pushZone('websites');
   });
   // v0.8.5 (AP-18) Aperto Platform wall; v0.8.8: in its own room at the far end of the office wing (west wall), sign at the hall door
