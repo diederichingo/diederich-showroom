@@ -9,7 +9,7 @@ const SC = 0.13, GY = 0.022;           // real metres -> table scale; ground top
 const LANEZ = 0.46, SITE = [0.92, -0.2], JEEP_STOP = -0.62;
 const HJ = 2.2 * SC, HT = 2.6 * SC, TX = JEEP_STOP + HJ + HT;   // jeep centre -> hitch -> trailer centre
 const EDGE = 1.45;                      // half width of the table: vehicles are cut at this line when they drive on / off
-const RAMP_UP = -Math.PI / 2, RAMP_DN = 0.398, DECK_Y = 0.66;
+const RAMP_UP = -Math.PI / 2, RAMP_DN = 0.291, DECK_Y = 0.66;
 // design timeline anchors (seconds): step starts + end. setTiming() stretches/compresses the steps to follow the voice.
 export const RENT_ANCH = [0.4, 11, 19, 27, 36, 43, 53];
 export const RENT_SILENT_LEN = RENT_ANCH.slice(1).map((t, i) => t - RENT_ANCH[i]);
@@ -132,8 +132,8 @@ function buildTrailer(M) {
   [-0.72, 0.72].forEach((z) => { k.rbox('tail', 0.05, 0.16, 0.22, 0.02, -1.96, 0.78, z); k.box('amber', 0.05, 0.08, 0.1, -1.96, 0.78, z * 0.7); });
   k.build(g, M);
   const ramps = new THREE.Group(); ramps.position.set(-1.95, 0.66, 0); g.add(ramps); const rk = Mk();   // hinged at the tail
-  [-0.5, 0.5].forEach((z) => { rk.rbox('deck', 1.62, 0.06, 0.56, 0.02, -0.81, -0.03, z); for (let i = 1; i < 8; i++) rk.box('dark', 0.03, 0.014, 0.5, -i * 0.2, 0.004, z);
-    [-0.3, 0.3].forEach((dz) => rk.box('galv', 1.6, 0.07, 0.03, -0.8, 0.02, z + dz)); });   // ramp side lips
+  [-0.5, 0.5].forEach((z) => { rk.rbox('deck', 2.3, 0.06, 0.56, 0.02, -1.15, -0.03, z); for (let i = 1; i < 11; i++) rk.box('dark', 0.03, 0.014, 0.5, -i * 0.2, 0.004, z);
+    [-0.3, 0.3].forEach((dz) => rk.box('galv', 2.28, 0.07, 0.03, -1.14, 0.02, z + dz)); });   // ramp side lips
   rk.build(ramps, M); g.scale.setScalar(SC); return { g, ramps };
 }
 function buildDigger(M) {
@@ -202,16 +202,16 @@ const rampAng = (tau) => {
   if (tau < 9) return up(5.2, 5.9, RAMP_UP, RAMP_DN); if (tau < 30) return up(9.2, 9.9, RAMP_DN, RAMP_UP);
   if (tau < 49) return up(45.5, 46.2, RAMP_UP, RAMP_DN); return up(49.4, 50.0, RAMP_DN, RAMP_UP);
 };
-const RAMP_PIV = [TX + 1.9 * SC, DECK_Y * SC + GY], RAMP_TIP = RAMP_PIV[0] + 1.62 * SC * Math.cos(RAMP_DN);
+const RAMP_PIV = [TX + 1.9 * SC, DECK_Y * SC + GY], RAMP_TIP = RAMP_PIV[0] + 2.3 * SC * Math.cos(RAMP_DN);
 // digger travel: returns {x, y, z, yaw, tilt}. Tracked machines turn on the spot, so the route is straight legs with pivots.
 const PI = Math.PI, LANE_X = 0.92, RAMP_TOP = RAMP_PIV[0];
 function diggerPath(tau, rig = JEEP_STOP) {
   const TX = rig + HJ + HT;   // the trailer moves with the jeep: the digger rides on it while it is carried
   const DECK = DECK_Y * SC + GY, onX = TX + 0.1 * SC, offX = TX - 0.02 * SC, tip = RAMP_TIP;
-  const slope = (x, dir) => {   // on the ramp: height and pitch (dir +1 = going down towards +x, -1 = going up)
-    const a = RAMP_TOP, s = clamp((x - a) / (tip - a)), y = x <= a ? DECK : (x >= tip ? GY : lerp(DECK, GY, s));
-    const ent = sm(seg(x, a - 0.045, a + 0.035)), ex = 1 - sm(seg(x, tip - 0.03, tip + 0.05));
-    return { y, tilt: -dir * RAMP_DN * Math.min(ent, ex) };
+  const slope = (x, dir) => {   // on the ramp: height and pitch (dir +1 = going down towards +x, -1 = going up). The height line is smoothed at both ends, the pitch follows its slope: no sudden tipping
+    const a = RAMP_TOP, line = (q) => (q <= a ? DECK : (q >= tip ? GY : lerp(DECK, GY, (q - a) / (tip - a)))), h = 0.07;
+    const y = (line(x - h) + line(x) + line(x + h)) / 3, dy = (line(x + h * 1.5) - line(x - h * 1.5)) / (3 * h);
+    return { y, tilt: -dir * Math.atan(-dy) };
   };
   if (tau < 5.9) return { x: onX, y: DECK, z: LANEZ, yaw: 0, tilt: 0 };
   if (tau < 7.2) { const x = lerp(onX, LANE_X, sm(seg(tau, 5.9, 7.2))), s = slope(x, 1); return { x, y: s.y, z: LANEZ, yaw: 0, tilt: s.tilt }; }
@@ -330,6 +330,6 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   const CAM = (t, fx, h, cz, lz = -0.3, ly = 0.2, fov = 50) => [t, [fx, top + h, cz], [fx, top + ly, lz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
   const F = 56;   // portrait: x1.8, capped at 100 in main.js. stories3 narrows it in landscape
-  const keys = [CAM(0, 0.6, 0.85, 2.0, 0.46, 1.0, F), CAM(3.5, 0.0, 0.85, 2.0, 0.46, 1.0, F), CAM(5.2, -0.12, 0.85, 2.0, 0.46, 1.0, F), CAM(6.3, 0.25, 0.6, 1.35, 0.46, 0.55, F), CAM(6.9, 0.55, 0.6, 1.35, 0.46, 0.55, F), CAM(7.6, 0.65, 0.7, 1.4, 0.3, 0.5, F), CAM(9, 0.65, 1.0, 1.4, 0.0, 0.3, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.35, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.35, F), CAM(42, 0.2, 0.85, 2.0, 0.46, 1.0, F), CAM(45.4, -0.05, 0.85, 2.0, 0.46, 1.0, F), CAM(46.4, 0.6, 0.8, 1.5, 0.0, 0.3, F), CAM(48.3, 0.55, 0.6, 1.35, 0.46, 0.55, F), CAM(49.4, 0.15, 0.6, 1.35, 0.46, 0.55, F), CAM(50.5, -0.05, 0.85, 2.0, 0.46, 1.0, F), CAM(53, -0.6, 0.85, 2.0, 0.46, 1.0, F)];
+  const keys = [CAM(0, 0.6, 0.85, 2.0, 0.46, 1.0, F), CAM(3.5, 0.0, 0.85, 2.0, 0.46, 1.0, F), CAM(5.2, -0.12, 0.85, 2.0, 0.46, 1.0, F), CAM(6.0, -0.12, 0.85, 2.0, 0.46, 1.0, F), CAM(6.8, 0.07, 1.0, 2.35, 0.46, 1.1, F), CAM(7.4, 0.07, 1.0, 2.35, 0.46, 1.1, F), CAM(8.4, 0.65, 0.7, 1.4, 0.3, 0.5, F), CAM(9.4, 0.65, 1.0, 1.4, 0.0, 0.3, F), CAM(11, 0.6, 1.2, 0.7, -0.6, 0.35, F), CAM(36, 0.6, 1.2, 0.7, -0.6, 0.35, F), CAM(42, 0.2, 0.85, 2.0, 0.46, 1.0, F), CAM(45.4, -0.12, 0.85, 2.0, 0.46, 1.0, F), CAM(46.4, 0.6, 0.8, 1.5, 0.0, 0.3, F), CAM(47.4, 0.55, 0.6, 1.35, 0.46, 0.55, F), CAM(48.0, 0.07, 1.0, 2.35, 0.46, 1.1, F), CAM(48.9, 0.07, 1.0, 2.35, 0.46, 1.1, F), CAM(49.5, -0.12, 0.85, 2.0, 0.46, 1.0, F), CAM(50.4, -0.12, 0.85, 2.0, 0.46, 1.0, F), CAM(53, -0.6, 0.85, 2.0, 0.46, 1.0, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
