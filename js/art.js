@@ -204,6 +204,15 @@ export function rentDays() {
   return c;
 }
 
+// v0.9.3: the sign over the rental desk (no prices)
+export function rentalSign() {
+  const [c, x] = mk(1400, 460); x.fillStyle = '#2b2e31'; x.fillRect(0, 0, 1400, 460); x.strokeStyle = '#e7c9a8'; x.lineWidth = 6; x.strokeRect(24, 24, 1352, 412);
+  x.fillStyle = COPPER; x.fillRect(24, 24, 1352, 18); x.textAlign = 'center'; x.fillStyle = '#e7c9a8'; x.font = '700 150px Georgia, serif'; x.fillText('Aluguer', 560, 205); x.font = 'italic 100px Georgia, serif'; x.fillText('Hire', 1085, 205);
+  x.fillStyle = COPPER; x.fillRect(900, 80, 6, 160);
+  x.fillStyle = '#e7c9a8'; x.font = '600 50px sans-serif'; x.fillText('Balcão de aluguer · Rental desk', 700, 300); x.font = '600 42px sans-serif'; x.fillStyle = '#b9a58d'; x.fillText('Ao dia · Per day', 700, 372);
+  return c;
+}
+
 export function siteMock() {
   const [c, x] = mk(1280, 800);
   x.fillStyle = '#d8d3c8'; x.fillRect(0, 0, 1280, 800);

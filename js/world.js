@@ -6,6 +6,7 @@ import * as Art from './art.js?v=0.9.2';
 import * as Look from './look.js?v=0.9.2';
 import { buildNursery } from './nursery.js?v=0.9.2';
 import { buildMiniPlaza } from './mini.js?v=0.9.2';
+import { makeDeskDigger } from './rooms/rental-sim.js?v=0.9.2';
 import { installDoors } from './doors.js?v=0.9.2';
 import { buildDaysRoom } from './days-room.js?v=0.9.2';
 import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.9.2';
@@ -834,13 +835,26 @@ export function buildWorld(renderer) {
   const snapF = snap();
   // ---------- RENTAL desk (R5) ----------
   place('rental', () => {
+    // v0.9.3 (AP-30): a proper rental desk. A counter with timber front, a sign, keys on a board, paperwork, a laptop showing the
+    // calendar days, a lamp, a leaflet stand and the blue mini digger on a plinth. Rental is by the day, so no hour meter.
     rb(-20.4, 0, -37.4, -19.0, 1.0, -31.6, M.white, 0.12, scene, 4); rb(-20.5, 1.0, -37.5, -18.9, 1.05, -31.5, M.oakTop, 0.025); bbox(-19.0, 0.03, -37.2, -18.97, 0.05, -31.8, M.led, ext); colBox(-19.7, -34.5, 1.6, 6); blobAt(-19.6, -34.5, 2.4, 7.0);
-    const small = makeDigger(); small.scale.setScalar(0.2); small.position.set(-19.7, 1.05, -34.7); small.rotation.y = Math.PI / 2; scene.add(small); pickAll(small, 'rental', 0);
-    // key board
-    bbox(-20.93, 1.55, -33.4, -20.88, 2.15, -32.3, M.timberDark); [0, 1, 2, 3].forEach((i) => { const k = cyl(-20.84, 1.9 - (i % 2) * 0.3, -33.25 + i * 0.25, 0.015, 0.015, 0.05, M.copper); k.rotation.z = Math.PI / 2; });
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Aluguer', 'Hire')), toneMapped: false })); sg.rotation.y = Math.PI / 2; sg.position.set(-20.86, 3.2, -35.2); scene.add(sg); pick(sg, 'rental', 0);
-    frame(Art.hourMeter(), 1.2, 0.48, V(WALLW, 1.8, -36.2), Math.PI / 2, 'rental', { mat: M.charInt, border: 0.04 }); frame(Art.attach(), 1.8, 0.75, V(WALLW, 2.05, -34.2), Math.PI / 2, 'rental', { mat: M.copper, border: 0.04 });
-    bbox(-19.5, 1.05, -32.4, -19.1, 1.07, -32.0, M.paper); box(-19.3, 1.15, -32.3, 0.1, 0.18, 0.1, M.orange);
+    for (let z = -37.18; z < -31.7; z += 0.2) bbox(-19.0, 0.12, z, -18.965, 0.94, z + 0.14, M.timberLight);   // timber slat front
+    bbox(-19.0, 0.9, -37.3, -18.955, 0.95, -31.7, M.copper); bbox(-19.0, 0.1, -37.3, -18.955, 0.14, -31.7, M.copper);
+    // behind the counter: stool, shelf with binders, key board, wall frames
+    cyl(-20.62, 0.36, -33.0, 0.17, 0.17, 0.04, M.charInt, scene, 14); cyl(-20.62, 0.17, -33.0, 0.025, 0.025, 0.34, M.steel, scene, 8); cyl(-20.62, 0.01, -33.0, 0.17, 0.17, 0.02, M.steel, scene, 14);
+    bbox(-20.93, 1.55, -33.4, -20.88, 2.15, -32.3, M.timberDark); [0, 1, 2, 3].forEach((i) => { const k = cyl(-20.84, 1.9 - (i % 2) * 0.3, -33.25 + i * 0.25, 0.015, 0.015, 0.05, M.copper); k.rotation.z = Math.PI / 2; bbox(-20.85, 1.84 - (i % 2) * 0.3, -33.28 + i * 0.25, -20.835, 1.9 - (i % 2) * 0.3, -33.22 + i * 0.25, i === 1 ? M.blueMachine : M.paper); });
+    bbox(-20.92, 1.2, -36.9, -20.6, 1.23, -36.2, M.timberDark); [[-36.85, M.orange], [-36.75, M.copper], [-36.65, M.charInt], [-36.55, M.paper], [-36.45, M.blueMachine]].forEach(([z, m]) => bbox(-20.9, 1.23, z, -20.7, 1.5, z + 0.07, m));
+    const sg = frame(Art.rentalSign(), 2.4, 0.78, V(WALLW, 3.0, -35.0), Math.PI / 2, 'rental', { mat: M.charInt, border: 0.05 });
+    frame(Art.rentDays(), 1.5, 0.733, V(WALLW, 1.75, -36.2), Math.PI / 2, 'rental', { mat: M.charInt, border: 0.04 }); frame(Art.attach(), 1.8, 0.75, V(WALLW, 2.05, -34.2), Math.PI / 2, 'rental', { mat: M.copper, border: 0.04 });
+    void sg;
+    // on the counter: the blue mini digger on a plinth, the counter card, paperwork, keys, laptop, lamp, leaflets
+    rb(-19.95, 1.05, -35.95, -19.4, 1.12, -35.15, M.timberDark, 0.02); const small = makeDeskDigger(0.2); small.position.set(-19.68, 1.12, -35.55); small.rotation.y = Math.PI / 2 + 0.25; scene.add(small); pickAll(small, 'rental', 0);
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: tex(Art.plainSign('Aluguer', 'Hire')), toneMapped: false })); card.position.set(-19.2, 1.2, -34.75); card.rotation.set(-0.22, Math.PI / 2, 0); scene.add(card); pick(card, 'rental', 0); bbox(-19.3, 1.05, -34.88, -19.25, 1.12, -34.62, M.timberDark);
+    rb(-19.55, 1.05, -33.95, -19.12, 1.065, -33.5, M.paper, 0.004); rb(-19.5, 1.065, -33.9, -19.1, 1.08, -33.46, M.paper, 0.004).rotation.y = 0.12; bbox(-19.62, 1.065, -33.9, -19.58, 1.075, -33.45, M.charInt); cyl(-19.3, 1.1, -33.4, 0.007, 0.007, 0.15, M.blueMachine, scene, 6).rotation.z = Math.PI / 2 - 0.2;   // pad, agreement, pen
+    rb(-19.5, 1.05, -33.2, -19.15, 1.062, -32.8, M.copper, 0.01); [0, 1].forEach((i) => { const k = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 6, 14), M.steel); k.rotation.x = Math.PI / 2; k.position.set(-19.4 + i * 0.1, 1.07, -33.0 + i * 0.03); scene.add(k); bbox(-19.38 + i * 0.1, 1.064, -33.0 + i * 0.03 - 0.005, -19.3 + i * 0.1, 1.07, -33.0 + i * 0.03 + 0.005, M.steel); }); rb(-19.3, 1.065, -32.92, -19.25, 1.072, -32.85, M.blueMachine, 0.003);   // key tray, two keys, blue tag
+    rb(-20.1, 1.05, -32.7, -19.7, 1.062, -32.25, M.char, 0.01); const lap = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.23), new THREE.MeshBasicMaterial({ map: tex(Art.rentDays()), toneMapped: false })); const lg = new THREE.Group(); lg.position.set(-20.1, 1.062, -32.47); lg.rotation.y = Math.PI / 2; scene.add(lg); const lb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.26, 0.012), M.char); lb.position.set(0, 0.13, 0); lb.rotation.x = -0.28; lg.add(lb); lap.position.set(0, 0.13, 0.008); lap.rotation.x = -0.28; lg.add(lap);
+    cyl(-20.25, 1.065, -34.45, 0.07, 0.07, 0.03, M.copper, scene, 14); cyl(-20.25, 1.25, -34.45, 0.008, 0.008, 0.36, M.steel, scene, 6); cyl(-20.2, 1.43, -34.45, 0.012, 0.09, 0.14, M.copper, scene, 12).rotation.z = 0.6; cyl(-20.165, 1.37, -34.45, 0.014, 0.014, 0.02, M.led, scene, 8);   // desk lamp
+    [-31.95, -32.15].forEach((z, i) => rb(-19.9, 1.05, z - 0.08, -19.75, 1.2 + i * 0.03, z + 0.08, i ? M.orange : M.paper, 0.01));   // leaflets
     // v0.8.4: the two copper bollards stayed behind when the stall moved into the yard
     poolAt(-19.0, -34.5, 3.4, 6.5);
     view('rental', V(-20.4, 1.2, -34.5), V(1, 0, 0), { w: 4.6, h: 2.3 }, { minD: 3 }); marker('rental', 0, V(-19.7, 1.75, -34.7));

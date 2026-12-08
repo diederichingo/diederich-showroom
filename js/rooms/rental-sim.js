@@ -56,21 +56,21 @@ function clipPatch(m) {
   };
   m.customProgramCacheKey = () => 'rentclip';
 }
-function makeMats() {
-  const M = {}, std = (k, c, o = {}) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0, emissive: 0xffb36b, emissiveIntensity: 0.06, ...o }); m.userData.base = new THREE.Color(c); clipPatch(m); return (M[k] = m); };
+function makeMats(clip = true) {
+  const M = {}, std = (k, c, o = {}) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0, emissive: c, emissiveIntensity: 0.42, ...o }); m.userData.base = new THREE.Color(c); if (clip) clipPatch(m); return (M[k] = m); };
   std('grass', 0x6f9650, { roughness: 1 }); std('grass2', 0x5d8444, { roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   std('gravel', 0xb9ad98, { roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); std('soil', 0x7a5a3c, { roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   std('spoil', 0x8a6644, { roughness: 1 }); std('trench', 0x3f2c1c, { roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   std('trunk', 0x6a4b33); std('leaf', 0x3f7a3a, { roughness: 0.9 }); std('leaf2', 0x558c45, { roughness: 0.9 }); std('wood', 0xb78b5c); std('roof', 0x7b4a36); std('stone', 0x9a9a94); std('cone', 0xe8741c, { roughness: 0.5 }); std('white', 0xf1efe8);
   std('frame', 0x7a5236); std('pipe', 0x8d96a0, { roughness: 0.4, metalness: 0.3 });
   // vehicles
-  std('jeep', 0xb4693a, { roughness: 0.38, metalness: 0.1 }); std('glass', 0x2c3a46, { roughness: 0.15, metalness: 0.4 }); std('dark', 0x1c1e22, { roughness: 0.7 }); std('tyre', 0x15161a, { roughness: 0.9 }); std('hub', 0xb9bec4, { roughness: 0.35, metalness: 0.6 });
-  std('galv', 0xa9b0b8, { roughness: 0.45, metalness: 0.45 }); std('deck', 0x7d858c, { roughness: 0.5, metalness: 0.4 }); std('tail', 0xc8211c, { roughness: 0.4 }); std('amber', 0xf1a21a, { roughness: 0.4 });
-  std('blue', 0x1f74d9, { roughness: 0.42, metalness: 0.08 }); std('rubber', 0x1b1c1f, { roughness: 0.95 }); std('steel', 0xc3c8cd, { roughness: 0.35, metalness: 0.6 }); std('bucket', 0x555a62, { roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
-  std('ram', 0x2a2c30, { roughness: 0.5, metalness: 0.4 }); std('rod', 0xdfe3e6, { roughness: 0.25, metalness: 0.7 }); std('mound', 0x6b4d33, { roughness: 1 });
+  std('jeep', 0xb4693a, { roughness: 0.38, metalness: 0.1 }); std('glass', 0x33465a, { roughness: 0.3, metalness: 0.1 }); std('dark', 0x1c1e22, { roughness: 0.7 }); std('tyre', 0x15161a, { roughness: 0.9 }); std('hub', 0xb9bec4, { roughness: 0.4, metalness: 0.25 });
+  std('galv', 0xb4bbc2, { roughness: 0.5, metalness: 0.2 }); std('deck', 0x8a9298, { roughness: 0.6, metalness: 0.15 }); std('tail', 0xc8211c, { roughness: 0.4 }); std('amber', 0xf1a21a, { roughness: 0.4 });
+  std('blue', 0x2a86f0, { roughness: 0.42, metalness: 0.0 }); std('rubber', 0x1b1c1f, { roughness: 0.95 }); std('steel', 0xc3c8cd, { roughness: 0.4, metalness: 0.25 }); std('bucket', 0x555a62, { roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
+  std('ram', 0x2a2c30, { roughness: 0.6, metalness: 0.2 }); std('rod', 0xdfe3e6, { roughness: 0.3, metalness: 0.3 }); std('mound', 0x6b4d33, { roughness: 1 });
   // lights (basic): brighter at night
-  const lamp = (k, c) => { const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); m.userData.base = new THREE.Color(c); clipPatch(m); return (M[k] = m); }; lamp('lamp', 0xfff1b8);
-  M.blob = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); clipPatch(M.blob);
+  const lamp = (k, c) => { const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); m.userData.base = new THREE.Color(c); if (clip) clipPatch(m); return (M[k] = m); }; lamp('lamp', 0xfff1b8);
+  M.blob = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); if (clip) clipPatch(M.blob);
   return M;
 }
 
@@ -148,6 +148,11 @@ function buildDigger(M) {
   const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
   function fixRams() { upper.updateWorldMatrix(true, true); rams.forEach(([pa, pb, R]) => { pa.getWorldPosition(_a); pb.getWorldPosition(_b); upper.worldToLocal(_a); upper.worldToLocal(_b); _d.subVectors(_b, _a); const L = _d.length() || 0.01; R.gr.position.copy(_a).addScaledVector(_d, 0.5); R.gr.quaternion.setFromUnitVectors(_y, _d.normalize()); R.b.scale.set(1, L * 0.55, 1); R.b.position.y = -L * 0.225; R.r.scale.set(1, L * 0.55, 1); R.r.position.y = L * 0.225; }); }
   return { root, tilt, upper, boom, arm, bucket, mound, fixRams, lights: [M.lamp], scale: SC };
+}
+
+// the same blue mini digger, small, for the display on the rental desk (its own materials, no table clipping)
+export function makeDeskDigger(scale = 0.2, pose = [0.5, -0.7, 0.1, 0.35]) {
+  const d = buildDigger(makeMats(false)); d.root.scale.setScalar(scale); d.boom.rotation.z = pose[0]; d.arm.rotation.z = pose[1]; d.bucket.rotation.z = pose[2]; d.upper.rotation.y = pose[3]; d.fixRams(); return d.root;
 }
 
 // ---------------- the diorama ----------------
@@ -253,7 +258,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   const mats = Object.values(M).filter((m) => m.userData.base), _c = new THREE.Color();
   function tone(s) {
     _c.copy(NIGHT).lerp(DAYC, s.dl); const w2 = s.dusk * 0.55 * Math.min(1, s.dl * 1.6 + 0.2), r = _c.r * lerp(1, WARM.r, w2), gg = _c.g * lerp(1, WARM.g, w2), bb = _c.b * lerp(1, WARM.b, w2);
-    mats.forEach((m) => { if (m.isMeshBasicMaterial) { m.color.copy(m.userData.base).multiplyScalar(lerp(1, 0.42, s.dl)); return; } m.color.copy(m.userData.base); m.color.r *= r; m.color.g *= gg; m.color.b *= bb; m.emissiveIntensity = 0.06 * (0.35 + 0.65 * s.dl); });
+    mats.forEach((m) => { if (m.isMeshBasicMaterial) { m.color.copy(m.userData.base).multiplyScalar(lerp(1, 0.42, s.dl)); return; } m.color.copy(m.userData.base); m.color.r *= r; m.color.g *= gg; m.color.b *= bb; m.emissive.copy(m.color); });
     skyMat.color.setScalar(1);
   }
   const place = (o, x, y, z, yaw) => { o.position.set(x, y, z); o.rotation.y = yaw; };
@@ -261,7 +266,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     clipU.uO.value.setFromMatrixPosition(root.matrixWorld); clipU.uA.value.set(1, 0, 0).transformDirection(root.matrixWorld);
     const dtm = dtimeAt(tau), s = skyAt(dtm), jx = rigX(tau);
     tone(s); const sk2 = Math.round(dtm * 50) + L; if (sk2 !== skyKey) { skyKey = sk2; drawSky(dtm, s); }
-    const dayIdx = clamp(Math.floor(dtm), 0, 6), ck2 = dayIdx + L; if (ck2 !== calKey) { calKey = ck2; drawCal(dayIdx); }
+    const dayIdx = Math.min(6, Math.max(0, Math.floor(dtm))), ck2 = dayIdx + L; if (ck2 !== calKey) { calKey = ck2; drawCal(dayIdx); }
     // jeep + trailer
     place(jeep, jx, GY, LANEZ, Math.PI); place(tr.g, jx + HJ + HT, GY, LANEZ, Math.PI); tr.ramps.rotation.z = rampAng(tau);
     // digger
@@ -279,7 +284,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     // night work light glow in front of the digger
     const night = 1 - s.dl; glow.visible = night > 0.2 && tau > 10 && tau < 44; glow.material.opacity = 0.75 * night; glow.position.x = SITE[0] - 0.2; glow.position.z = SITE[1];
   }
-  const CAM = (t, fx, fz, dist, h = 0.7, look = 0.12) => [t, [fx, top + h, fz + dist], [fx, top + look, fz], 50];
-  const keys = [CAM(0, 0.15, 0.1, 2.4, 0.95, 0.08), CAM(3, 0.1, 0.35, 1.6, 0.7), CAM(5.5, 0.15, 0.36, 1.3, 0.62), CAM(8, 0.55, 0.1, 1.35, 0.6), CAM(10.5, 0.9, -0.22, 1.2, 0.55), CAM(15, 0.85, -0.3, 1.15, 0.5), CAM(19, 0.7, -0.3, 1.7, 0.45, 0.3), CAM(23, 0.7, -0.3, 1.8, 0.4, 0.32), CAM(27, 0.6, -0.3, 1.8, 0.45, 0.3), CAM(36, 0.6, -0.3, 1.7, 0.45, 0.28), CAM(42, 0.45, 0.05, 2.1, 0.7, 0.1), CAM(46, 0.2, 0.35, 1.4, 0.62, 0.1), CAM(49, 0.2, 0.3, 1.5, 0.6, 0.1), CAM(53, 0.1, 0.1, 2.5, 1.0, 0.08)];
+  const CAM = (t, fx, fz, dist, h = 0.6, look = 0.12) => [t, [fx, top + h, fz + dist], [fx, top + look, fz], 38];
+  const keys = [CAM(0, 0.3, 0.0, 1.5, 1.0, 0.1), CAM(2.5, 0.0, 0.35, 1.45, 1.0, 0.08), CAM(5, -0.05, 0.35, 1.25, 0.9, 0.1), CAM(7, 0.45, 0.25, 1.1, 0.8, 0.08), CAM(9, 0.95, 0.1, 1.05, 0.85, 0.08), CAM(11, 0.85, -0.1, 0.9, 0.8, 0.1), CAM(15, 0.85, -0.1, 0.8, 0.7, 0.12), CAM(19, 0.55, -0.3, 1.35, 0.6, 0.3), CAM(23, 0.55, -0.3, 1.4, 0.55, 0.32), CAM(27, 0.55, -0.3, 1.4, 0.6, 0.3), CAM(36, 0.55, -0.3, 1.3, 0.6, 0.28), CAM(42, 0.5, 0.05, 1.5, 0.9, 0.12), CAM(46, -0.1, 0.35, 1.45, 0.9, 0.1), CAM(49, -0.1, 0.35, 1.45, 0.9, 0.1), CAM(53, 0.1, 0.05, 1.8, 1.1, 0.1)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
