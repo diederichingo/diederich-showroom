@@ -1190,6 +1190,23 @@ const JOY_DEAD = 0.18, LOOK_DEAD = 12, LOOK_MAX = 100;
 // v0.8.7: speed follows the deflection on a smooth curve (slow creep at a light touch, full speed at the rim)
 const speedCurve = (d) => (d <= 0 ? 0 : Math.min(1, 0.05 + 0.95 * Math.pow(Math.min(1, d), 1.8)));
 const kAx = { f: 0, s: 0 };   // keyboard virtual stick: ramps up like a finger easing the stick out
+// v0.9.3 draft joystick steering: the stick ANGLE decides turning. Within JOY_ANG_DEAD of straight ahead (or straight back)
+// the view does not turn at all, so small sideways wobble keeps you walking straight. Outside it the turn grows gently
+// (power JOY_TURN_EXP) up to the full sideways rate, which is unchanged. How far the stick is pushed still scales the turn
+// (radial magnitude, same 1.4 curve as before) and still sets the walking speed (unchanged, from the vertical deflection).
+const JOY_ANG_DEAD = 20 * Math.PI / 180, JOY_TURN_EXP = 1.5;
+// turn-rate smoothing for the joystick: eases in gently (rise 5/s), settles back faster (fall 16/s) so releasing the stick does not keep turning
+const JOY_TURN_RISE = 5, JOY_TURN_FALL = 16;
+let joyTurn = 0;
+function joyTurnTarget(x, y, turn) {
+  const m = axisFrom(Math.hypot(x, y), JOY_DEAD);
+  if (m <= 0 || x === 0) return 0;
+  const a = Math.atan2(x, -y);                                   // 0 = straight ahead, + = right, ±π = straight back
+  const off = Math.cos(a) >= 0 ? Math.abs(a) : Math.PI - Math.abs(a);   // angle away from the straight axis
+  if (off <= JOY_ANG_DEAD) return 0;
+  const u = Math.min(1, (off - JOY_ANG_DEAD) / (Math.PI / 2 - JOY_ANG_DEAD));
+  return -Math.sign(x) * Math.pow(u, JOY_TURN_EXP) * Math.pow(m, 1.4) * turn;
+}
 const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
 const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
 canvas.addEventListener('pointerup', (e) => { resumeFull(e); });   // v0.9.2: a tap back in the scene returns to full screen after the system bars were kept
@@ -1303,10 +1320,13 @@ function updateWalk(dt) {
   const turn = 1.05 * sens;
   if (keys.ArrowLeft) yawWant += turn; if (keys.ArrowRight) yawWant -= turn;
   if (joy) {
-    const jx = axisFrom(joy.x, JOY_DEAD), jy = axisFrom(joy.y, JOY_DEAD);
+    const jy = axisFrom(joy.y, JOY_DEAD);
     fz += Math.sign(jy) * speedCurve(Math.abs(jy));   // v0.8.7: speed proportional to deflection, smooth curve
-    yawWant -= Math.sign(jx) * Math.pow(Math.abs(jx), 1.4) * turn;
   }
+  // v0.9.3 draft: joystick turn from the stick angle (was: x axis, |jx|^1.4), smoothed on its own so keyboard / drag-look keep the shared smoothing below
+  { const jw = joy ? joyTurnTarget(joy.x, joy.y, turn) : 0;
+    const jk = 1 - Math.exp(-(Math.abs(jw) > Math.abs(joyTurn) ? JOY_TURN_RISE : JOY_TURN_FALL) * dt); joyTurn += (jw - joyTurn) * jk; }
+  yawWant += joyTurn;
   if (S.ui === 'free') {
     for (const p of ptrs.values()) {
       yawWant -= lookAxis(p.x - p.sx) * 1.15 * sens;
