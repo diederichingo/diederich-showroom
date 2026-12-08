@@ -275,5 +275,39 @@ async function walkStory(page, storyId, pose, label) {
   await b.close();
 }
 
+// --- 7. v0.9.1: Aperto Platform room on a phone, entry through the Info board (EN) and a start tile (PT), autoplay policy simulated.
+// The room intro must play on arrival, then Start the process must play all 8 story steps in order, from the right language folder.
+for (const [code, how] of [['en', 'board'], ['pt', 'tile']]) {
+  const { b, page } = await open();
+  await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+  await page.waitForSelector(`#landing button[data-l="${code}"]`, { timeout: 90000 });
+  await page.tap(`#landing button[data-l="${code}"]`);
+  await page.waitForFunction(() => document.getElementById('journeyPick').classList.contains('show') && __showroom.S.ui === 'free', null, { timeout: 90000 });
+  await page.waitForTimeout(1500);
+  if (how === 'board') {
+    await page.tap('#brandBoard');
+    await page.waitForSelector('#bdList .bdItem[data-k="platform"]', { timeout: 10000 });
+    await page.tap('#bdList .bdItem[data-k="platform"]');
+  } else {
+    await page.tap('#jGrid .jChip[data-k="platform"]');
+  }
+  await page.waitForFunction(() => __showroom.S.preset === 'platform' && __showroom.S.ui === 'free', null, { timeout: 30000 });
+  const intro = await waitUntil(page, (x) => x.id === 'platform-01-intro' && x.currentTime > 0.05, 15000);
+  check(`Platform ${code} via ${how}: the room intro plays on arrival (first tap was the unlock)`, !!intro && intro.id === 'platform-01-intro' && new RegExp('/voice/' + code + '/platform-01-intro').test(intro.src || ''), JSON.stringify({ id: intro && intro.id, t: intro && intro.currentTime, src: intro && intro.src, blocked: intro && intro.blocked, pill: intro && intro.pillHidden }));
+  check(`Platform ${code}: no "Tap to hear" recovery pill on arrival`, !!intro && intro.pillHidden === true && intro.blocked !== true, '');
+  await page.waitForFunction(() => { const x = document.getElementById('btnStart'); return x && !x.classList.contains('hidden') && x.dataset.id === 'platform'; }, null, { timeout: 20000 });
+  await page.tap('#btnStart');
+  await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
+  const ids = await page.evaluate(() => (__showroom.stories().platform.caps || []).map((c) => c.id));
+  check(`Platform ${code}: the story has 8 narrated steps`, ids.length === 8 && ids.every(Boolean), JSON.stringify(ids));
+  for (let i = 0; i < ids.length; i++) {
+    const st = await waitUntil(page, (x) => x.ui === 'story' && x.id === ids[i] && x.currentTime > 0.02, 25000);
+    const ok = !!st && st.id === ids[i] && st.currentTime > 0.02 && new RegExp('/voice/' + code + '/' + ids[i]).test(st.src || '');
+    check(`Platform ${code} step ${i + 1} (${ids[i]}) plays`, ok, JSON.stringify({ id: st && st.id, t: st && st.currentTime, src: st && st.src && st.src.split('/').slice(-2).join('/'), blocked: st && st.blocked, pill: st && st.pillHidden }));
+    if (ok) { await page.waitForTimeout(400); const st2 = await snapshot(page); check(`Platform ${code} step ${i + 1} keeps advancing, not paused`, st2.currentTime > st.currentTime || st2.id !== ids[i], `${st.currentTime.toFixed(2)} -> ${st2.currentTime.toFixed(2)}`); }
+  }
+  await b.close();
+}
+
 console.log(`\n${pass.length} passed, ${fail.length} failed`);
 if (fail.length) process.exit(1);
