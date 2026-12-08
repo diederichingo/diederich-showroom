@@ -208,3 +208,4 @@ Tom (7 Dec 22:52) approved publishing Part 2 as well, after the draft passes the
 
 ### (02:45) Platform arrival intro verified after tickRoomHook fix
 Probe tools/_audio091c.mjs (phone emu, autoplay blocked, EN, Info board -> Platform): ui flying -> free, `platform-01-intro` starts ~2.5 s after arrival, currentTime advances, not blocked. Earlier probe window (3.5 s) was simply too short under SwiftShader. Next: run voice-unlock (section 7), full suite, publish.
+### (03:05) voice-unlock: 126 passed, 0 failed (incl. Platform EN/PT intro + 8 steps)
