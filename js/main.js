@@ -1111,9 +1111,12 @@ function greetReception() {   // the receptionist welcomes the visitor on arriva
 }
 function tickRoomHook(z) {
   const id = z && z.id;
+  // v0.9.1: a board/tile jump flies into the room (ui 'flying'). Remembering the zone before the
+  // free-walk check used to swallow the room intro, so the Platform room arrived silent.
+  if (!id) { if (S.ui === 'free' && S.mode === 'walk') lastHookZone = null; return; }
+  if (S.ui !== 'free' || S.mode !== 'walk') return;
   if (id === lastHookZone) return;
-  lastHookZone = id || null;
-  if (!id || S.ui !== 'free' || S.mode !== 'walk') return;
+  lastHookZone = id;
   if (id === 'nursery') { speakNurserySign(S.lang); return; }
   if (id === 'reception' && !J.on && greetReception()) return;   // v0.8.7: 'Welcome to Aperto Plaza'
   speakRoomIntro(id, S.lang, { ui: S.ui, cardsOpen: cards && cards.state && cards.state().open, journeyOn: J.on });
