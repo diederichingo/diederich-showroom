@@ -221,3 +221,4 @@ Cause of Platform no-sound (best evidence): after a jump from the Info board/til
 ### (03:20) WIP: new js/rooms/anim-screen.js (real roundhouse in its own scene + RT, planar shadow, sun/night loop, thumbnails rendered from it); animation story now plays inside the screen (no world globe). Probing.
 ### (03:40) probe: wall + story steps render inside the screen; draw calls at the probe pose equal main (536 vs 529 wall, story 730-830 vs 756-878 on main; same pose, heavy view). Added fog/closer camera; Android bar logic in js/fullscreen.js + manifest standalone; fullscreen-check extended.
 ### (03:55) fixed screen visibility gate (frame group position), softer sun; tools/housewall-check.mjs (dome-leak check) written
+### (04:05) housewall-check phone 15/15 (dome-leak checks at T=3/7/13/19 pass). Camera-path overview widened.
