@@ -1,0 +1,14 @@
+import { launch } from './pw.mjs';
+const BASE = process.env.BASE;
+const b = await launch();
+const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+await page.waitForSelector('#landing button[data-l="en"]'); await page.click('#landing button[data-l="en"]');
+await page.waitForFunction(() => window.__showroom && window.__showroom.S.ui === 'free', null, { timeout: 90000 });
+await page.waitForTimeout(3000);
+await page.evaluate(() => __showroom.boardGo('platform'));
+await page.waitForTimeout(9000);
+console.log(JSON.stringify(await page.evaluate(() => { const s = __showroom.speakState(); return { v: window.APP_VERSION || null, id: s.id, spk: s.speaking, preset: __showroom.S.preset }; })));
+await page.screenshot({ path: 'screens/v091/live-platform-p.png', timeout: 60000, animations: 'disabled' });
+await b.close();

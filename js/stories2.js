@@ -30,7 +30,7 @@ export function createAnimationStory(W) {
     // beat 1: a still picture (frozen frame, morning light)
     if (T < 5) { s.setStory({ u: 0.16, cam: 'orbit', t: 0, freeze: true }); return; }
     // beat 2: the camera path draws itself around the house, a little camera rides it (seen from above)
-    const pd = sm(seg(T, 5, 9.5)), f = (T - 5) / 9;
+    const pd = sm(seg(T, 5, 7.6)), f = (T - 5) / 9;
     if (T < 10) { s.setStory({ u: 0.22, cam: 'over', k: sm(seg(T, 5, 7)), path: Math.max(0.002, pd), camIcon: T > 6, f }); return; }
     // beat 3: day turns to dusk, then night (still from above, the path stays)
     if (T < 17.5) { s.setStory({ u: 0.22 + 0.55 * sm(seg(T, 10, 17)), cam: 'over', k: 1 - 0.4 * sm(seg(T, 10, 13)), path: 1, camIcon: true, f }); return; }

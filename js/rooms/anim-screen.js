@@ -22,7 +22,7 @@ export function createAnimScreen(o) {
   const { M, phone } = o;
   const rs = new THREE.Scene();
   const skyTex = (() => { const c = document.createElement('canvas'); c.width = 2; c.height = 128; return c; })();
-  const skyCtx = skyTex.getContext('2d'); const bgT = new THREE.CanvasTexture(skyTex); bgT.colorSpace = THREE.SRGBColorSpace; rs.background = bgT; rs.fog = new THREE.Fog(0xe4ecf0, 4.5, 16);   // distant meadow melts into the horizon
+  const skyCtx = skyTex.getContext('2d'); const bgT = new THREE.CanvasTexture(skyTex); bgT.colorSpace = THREE.SRGBColorSpace; rs.background = bgT; rs.fog = new THREE.Fog(0xe4ecf0, 9, 34);   // distant meadow melts into the horizon
   const hemi = new THREE.HemisphereLight(0xdfeeff, 0x4a4030, 1.2); rs.add(hemi);
   const sunL = new THREE.DirectionalLight(0xfff0d8, 2.4); rs.add(sunL); rs.add(sunL.target);
   const nop = () => {};
@@ -103,8 +103,8 @@ export function createAnimScreen(o) {
 
   // ---- cameras ----
   const tgt = new THREE.Vector3(0, 0.2, 0);
-  function orbitCam(t, r = 2.25) { const a = -Math.PI / 2 + Math.sin(t * 0.09) * 0.6; cam.position.set(Math.cos(a) * r, 0.5 + Math.sin(t * 0.21) * 0.06, Math.sin(a) * r); cam.fov = 34; cam.lookAt(tgt.x, tgt.y + 0.1, tgt.z); }
-  function overCam(k) { const a = -Math.PI / 2 + 0.35; cam.position.set(Math.cos(a) * 3.4, 0.95 + 0.85 * k, Math.sin(a) * 3.4); cam.fov = 40; cam.lookAt(0, 0.05, 0.2); }
+  function orbitCam(t, r = 1.7) { const a = -Math.PI / 2 + Math.sin(t * 0.09) * 0.6; cam.position.set(Math.cos(a) * r, 0.4 + Math.sin(t * 0.21) * 0.05, Math.sin(a) * r); cam.fov = 34; cam.lookAt(tgt.x, tgt.y + 0.1, tgt.z); }
+  function overCam(k) { const a = -Math.PI / 2 + 0.35; cam.position.set(Math.cos(a) * (3.6 - 0.4 * k), 1.6 + 1.0 * k, Math.sin(a) * (3.6 - 0.4 * k)); cam.fov = 40; cam.lookAt(0, 0.1, 0); }   // high enough that the whole camera path shows around the house
   function rideCam(f) { const i = Math.floor(((f % 1) + 1) % 1 * PN); const p = pathPts[i]; cam.position.copy(p); cam.fov = 44; cam.lookAt(tgt); }
 
   let story = null, acc = 0, t = 0, frames = 0, lastU = 0;

@@ -1,0 +1,15 @@
+import { launch } from './pw.mjs';
+const b = await launch();
+const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+await page.goto('http://127.0.0.1:8765/index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+await page.waitForSelector('#landing button[data-l="en"]'); await page.tap('#landing button[data-l="en"]'); await page.waitForTimeout(1500);
+await page.evaluate(() => { window.__t = []; for (const k of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(k, (e) => __t.push(k + ':' + (e.touches[0] ? Math.round(e.touches[0].clientY) : '-')), { capture: true, passive: true }); });
+console.log(JSON.stringify(await page.evaluate(() => ({ ih: innerHeight, iw: innerWidth, full: !!document.fullscreenElement, sh: screen.height }))));
+const cdp = await ctx.newCDPSession(page);
+const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 206, y }] });
+await page.evaluate(() => { const o = document.exitFullscreen.bind(document); document.exitFullscreen = () => { window.__ex = (window.__ex || 0) + 1; return o(); }; });
+await touch('touchStart', 854); console.log('after start', JSON.stringify(await page.evaluate(() => import('./js/fullscreen.js?v=0.9.1').then((m) => ({ st: m.fsState(), z: m.inGestureZone(854) }))))); await touch('touchMove', 820); await touch('touchMove', 740); await touch('touchEnd');
+await page.waitForTimeout(500);
+console.log(JSON.stringify(await page.evaluate(() => ({ t: __t, fs: __showroom.fs(), bars: document.documentElement.dataset.bars, ex: window.__ex }))));
+await b.close();

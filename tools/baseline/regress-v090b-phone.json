@@ -1,0 +1,79 @@
+{
+ "tag": "v090b",
+ "vp": "phone",
+ "version": "0.9.0",
+ "tier": {
+  "quality": "smooth",
+  "level": "low",
+  "tier": "low",
+  "pr": 0.8,
+  "bloom": false,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "fps": 0.4,
+  "lod": 61,
+  "batches": {
+   "batches": 90,
+   "merged": 971
+  }
+ },
+ "calls": {
+  "reception": 321,
+  "hall": 128,
+  "nursery": 237,
+  "abundia": 178,
+  "work": 60,
+  "rental": 251,
+  "workshop": 327,
+  "websites": 75,
+  "platform": 93,
+  "days": 178
+ },
+ "journey": [
+  {
+   "want": "hall",
+   "at": "hall"
+  },
+  {
+   "want": "nursery",
+   "at": "(none)"
+  },
+  {
+   "want": "work",
+   "at": "work"
+  },
+  {
+   "want": "workshop",
+   "at": "workshop"
+  },
+  {
+   "want": "websites",
+   "at": "websites"
+  },
+  {
+   "want": "days",
+   "at": "days"
+  },
+  {
+   "want": "finale",
+   "at": "finale",
+   "fin": {
+    "ui": "zoom",
+    "item": "finale"
+   }
+  }
+ ],
+ "presets": [
+  "reception",
+  "hall",
+  "nursery",
+  "abundia",
+  "work",
+  "rental",
+  "workshop",
+  "websites",
+  "platform",
+  "days"
+ ],
+ "ok": 24,
+ "bad": []
+}
