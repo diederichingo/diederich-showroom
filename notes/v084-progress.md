@@ -229,3 +229,4 @@ Cause of Platform no-sound (best evidence): after a jump from the Info board/til
 ### (03:37) regress d/p 34/34 (desktop max 711, phone max 327), nav-d 68/68
 ### (03:42) resumed after interruption: nav-p 68/68, platform d/p 40/40 each; voice-unlock running
 ### (04:00) suite done: all green (regress 34/34 x2, nav 68/68 x2, platform 40/40 x2, voice 126/126, housewall 15/15 x2, fullscreen 12/12) BEFORE the framing tweaks (closer orbit cam, less horizon haze, higher camera-path view, path drawn by 7.6 s). Visual check of the 3D-model tour step: real roundhouse on the screen + 4 thumbs.
+### (04:36) resumed: rerunning subset after framing tweaks (regress d/p, housewall d/p, platform-p) - scratch/v092/logs/subset.txt
