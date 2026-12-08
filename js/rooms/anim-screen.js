@@ -82,7 +82,7 @@ export function createAnimScreen(o) {
     Ld.set(Math.cos(az), Math.max(0.16, elev), Math.sin(az) * 0.9 + 0.25).normalize();   // sun in the south (+z) sky
     sunL.position.copy(Ld).multiplyScalar(6); sunL.target.position.set(0, 0, 0);
     const day = up ? sm(el / 0.35) : 0, night = sm((u - 0.6) / 0.08) * (1 - sm((u - 0.93) / 0.06));
-    sunL.intensity = 2.6 * day; sunL.color.copy(tmp.set(0xffc58a)).lerp(C(0xfff4e2), sm(el / 0.5));
+    sunL.intensity = 1.9 * day; sunL.color.copy(tmp.set(0xffc58a)).lerp(C(0xfff4e2), sm(el / 0.5));
     hemi.intensity = 0.35 + 0.95 * Math.max(day, 0.25 * (1 - night)); hemi.color.copy(tmp.set(0xdfeeff)).lerp(C(0x4a5a8a), night);
     groundM.color.copy(tmp.set(0x6f9a4a)).lerp(C(0x1d2a1c), night * 0.85);
     // shadow: flatten along the sun, fades out near sunset
@@ -112,8 +112,8 @@ export function createAnimScreen(o) {
   const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere(new THREE.Vector3(), 2.6);
   let pic = null;
   function visible(camera) {
-    if (!pic) return true; pic.updateMatrixWorld(); sph.center.setFromMatrixPosition(pic.matrixWorld);
-    if (camera.position.distanceTo(sph.center) > 24) return false;
+    if (!pic) return true; sph.center.copy(pic.position);   // the wall frame group sits directly in the scene (already moved by the room transform)
+    if (camera.position.distanceTo(sph.center) > 16) return false;
     pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(pm); return fr.intersectsSphere(sph);
   }
   function render(renderer, target = rt) {
@@ -129,7 +129,7 @@ export function createAnimScreen(o) {
   }
   function update(renderer, camera, dt, on = true) {
     t += dt; acc += dt;
-    if (frames > 0 && (acc < every || !(on || story) || !visible(camera))) return false;
+    if (frames > 0 && (acc < every || !visible(camera))) return false;   // v0.9.2: distance + view gate only (the room has no zone of its own)
     acc = 0;
     if (story) { if (story.freeze && frames > 0 && story.done) return false; applyState(story); if (story.freeze) story.done = true; }
     else { pathL.visible = camI.visible = false; lastU = (t / CYCLE + 0.12) % 1; setTime(lastU); orbitCam(t); }

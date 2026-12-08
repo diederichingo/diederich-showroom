@@ -776,7 +776,7 @@ export function buildWorld(renderer) {
     const thumbs = [0, 1, 2, 3].map((i) => ({ canvas: Art.storyboard(i) }));
     const scr = createAnimScreen({ M, phone: isPhoneish(), thumbs }); anim.screen = scr; anim.tex = scr.rt.texture;
     const fr0 = frame(null, 3.6, 2.03, V(WALLW, 2.3, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.08, tex: scr.rt.texture });   // v0.7.4: smaller, it shares the 3D room
-    scr.setPic(fr0.art);
+    scr.setPic(fr0.g);
     thumbs.forEach((th, i) => { const f = frame(th.canvas, 0.8, 0.5, V(WALLW, 0.72, -12.075 - i * 0.95), Math.PI / 2, 'animation', { mat: M.copper, border: 0.03 }); th.tex = f.art.material.map; });
     { const h = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(4.8, 3.0), 0), glowM); h.rotation.y = Math.PI / 2; h.position.set(-21 + TZ / 2 + 0.008, 2.3, -13.5); h.renderOrder = 2; scene.add(h); }
     view('animation', V(-20.9, 1.6, -13.5), V(1, 0, 0), { w: 4.0, h: 3.0 }, { minD: 3 }); marker('animation', 0, V(-20.8, 3.55, -12.0));
