@@ -1,0 +1,3286 @@
+{
+ "UI": {
+  "pt": {
+   "brand": "Showroom de Serviços",
+   "draft": "rascunho",
+   "open": "Abrir detalhes",
+   "close": "Fechar",
+   "back": "Voltar",
+   "help": "Ande, ou toque no ponto de informação. Numa sala, comece o processo para a ver explicar-se.",
+   "helpTouch": "Segure o manípulo para andar e virar; no ecrã, deslize e mantenha para continuar a olhar. Toque no ponto de informação; numa sala, comece o processo.",
+   "walk": "Andar",
+   "orbit": "Orbitar",
+   "smooth": "Suave",
+   "fast": "Rápido",
+   "presentation": "Apresentação",
+   "quality": "Qualidade",
+   "settings": "Definições",
+   "sensitivity": "Sensibilidade",
+   "walkSpeed": "Velocidade a pé",
+   "guide": "Leve-me lá",
+   "start": "Começar o processo",
+   "tour": "Começar a visita",
+   "enterIn": "A entrar no modelo 3D em",
+   "stay": "Ficar aqui",
+   "soon": "Começar o processo · em breve",
+   "skip": "Saltar",
+   "replay": "Repetir",
+   "pause": "Pausa",
+   "resume": "Continuar",
+   "tapRoom": "Toque numa sala do modelo.",
+   "infoChoose": "Escolha uma sala",
+   "infoHint": "Toque numa sala no modelo.",
+   "infoGo": "Ir agora",
+   "infoWalk": "Ir a pé",
+   "presets": {
+    "exterior": "Exterior",
+    "reception": "Receção",
+    "hall": "Processo da casa",
+    "nursery": "Natureza",
+    "abundia": "Abundia",
+    "work": "Escavadora / Pátio",
+    "rental": "Aluguer",
+    "workshop": "Oficina",
+    "websites": "Sítios web",
+    "platform": "Plataforma",
+    "days": "365 Days"
+   },
+   "jFinale": "Final",
+   "journeyQ": "Como quer visitar?",
+   "journeySub": "Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.",
+   "journeyStart": "Começar a viagem",
+   "boardBtn": "Painel de informação",
+   "boardBack": "Voltar ao painel",
+   "boardBadge": "Painel",
+   "startOr": "Ou vá direto para",
+   "boardTitle": "Painel de informação",
+   "boardSub": "Para onde quer ir?",
+   "boardTour": "Visita",
+   "boardClose": "Fechar",
+   "greet": "Bem-vindo ao Aperto Plaza",
+   "boardDest": {
+    "reception": {
+     "t": "Receção",
+     "s": "Balcão de boas-vindas",
+     "i": "🛎️"
+    },
+    "hall": {
+     "t": "Processo da casa",
+     "s": "Da ideia ao modelo 3D",
+     "i": "🏠"
+    },
+    "roundhouse": {
+     "t": "Projeto casa redonda · 3D",
+     "s": "O ecrã e o modelo 3D",
+     "i": "🧊"
+    },
+    "websites": {
+     "t": "Sítios web",
+     "s": "Como este Plaza foi construído",
+     "i": "🌐"
+    },
+    "platform": {
+     "t": "Plataforma Aperto",
+     "s": "Artesãos e clientes, em segurança",
+     "i": "🤝"
+    },
+    "abundia": {
+     "t": "Abundia · pátio central",
+     "s": "O canto da comunidade",
+     "i": "🌼"
+    },
+    "nursery": {
+     "t": "Natureza",
+     "s": "Plantas, floresta comestível, água",
+     "i": "🌿"
+    },
+    "days": {
+     "t": "365 Days",
+     "s": "Rumo à liberdade e à abundância",
+     "i": "📅"
+    },
+    "workshop": {
+     "t": "Oficina",
+     "s": "Metalurgia e forja",
+     "i": "🔨"
+    },
+    "work": {
+     "t": "Pátio · escavadora",
+     "s": "Movimentação de terras com operador",
+     "i": "🚜"
+    },
+    "rental": {
+     "t": "Balcão de aluguer",
+     "s": "A mini-escavadora, sem operador",
+     "i": "🔑"
+    },
+    "exterior": {
+     "t": "Entrada",
+     "s": "A fachada, vista de fora",
+     "i": "🚪"
+    }
+   },
+   "journeyFree": "Explorar livremente",
+   "jNext": "Próxima sala",
+   "jInfo": "Ponto de informação",
+   "jEnd": "Terminar a viagem",
+   "jPaused": "Viagem em pausa · ande à vontade",
+   "jOn": "Viagem guiada",
+   "jDone": "Voltar ao início",
+   "infoNear": "Escolher uma sala no modelo",
+   "cards365": "Ver os cartões 365",
+   "infoPick": "Toque numa sala do modelo e escolha: ir agora ou ir a pé.",
+   "speakOn": "Ler em voz alta",
+   "speakOff": "Silenciar",
+   "tapHear": "Toque para ouvir 🔊",
+   "playLine": "Ouvir",
+   "playPause": "Pausa",
+   "playResume": "Continuar",
+   "playAgain": "Ouvir outra vez",
+   "soundOn": "Som ligado",
+   "soundOff": "Som desligado",
+   "enterHint": "🔊 Toque num idioma para entrar com som",
+   "flow": [
+    "Modelo 3D da casa",
+    "Desenhos",
+    "Lista de corte",
+    "Materiais"
+   ],
+   "hourmeter": "Conta-horas: as horas de aluguer leem-se no conta-horas da máquina.",
+   "rhOpen": "Entrar na casa redonda",
+   "rhDetails": "Detalhes",
+   "rhClose": "Voltar ao Aperto Plaza",
+   "rhLoading": "A abrir a casa redonda…",
+   "addBasket": "Adicionar ao cesto",
+   "inBasket": "No cesto",
+   "basket": "Cesto",
+   "basketEmpty": "O cesto está vazio. Toque numa planta do viveiro e adicione-a.",
+   "remove": "Remover",
+   "order": "Encomendar",
+   "orderTitle": "Pedido de encomenda",
+   "backBasket": "‹ Voltar ao cesto",
+   "fName": "Nome",
+   "fContact": "Telefone ou e-mail",
+   "fPlace": "Localidade",
+   "fWay": "Como prefere receber",
+   "fPick": "Levantar no viveiro",
+   "fDeliver": "Entrega (a combinar)",
+   "fNote": "Nota (opcional)",
+   "prepare": "Preparar pedido",
+   "summary": "Resumo do pedido",
+   "reqNote": "Isto é um pedido, não uma compra. Não há pagamento aqui. Confirmamos a disponibilidade por telefone ou e-mail.",
+   "sendMail": "Enviar este pedido por e-mail",
+   "newOrder": "Novo pedido",
+   "qty": "Quantidade",
+   "need": "Preencha o nome e um contacto, por favor.",
+   "welcomeQ": "Escolha a língua",
+   "enter": "Entrar",
+   "landingSub": "Uma visita ao edifício: escritórios, viveiro, oficina e pátio."
+  },
+  "en": {
+   "brand": "Services Showroom",
+   "draft": "draft",
+   "open": "Open details",
+   "close": "Close",
+   "back": "Back",
+   "help": "Walk, or tap the information point. In a room, start the process to see it explain itself.",
+   "helpTouch": "Hold the stick to walk and turn; on the screen, slide and hold to keep looking. Tap the information point; in a room, start the process.",
+   "walk": "Walk",
+   "orbit": "Orbit",
+   "smooth": "Smooth",
+   "fast": "Fast",
+   "presentation": "Presentation",
+   "quality": "Quality",
+   "settings": "Settings",
+   "sensitivity": "Sensitivity",
+   "walkSpeed": "Walking speed",
+   "guide": "Guide me",
+   "start": "Start the process",
+   "tour": "Start the tour",
+   "enterIn": "Entering the 3D model in",
+   "stay": "Stay here",
+   "soon": "Start the process · coming soon",
+   "skip": "Skip",
+   "replay": "Replay",
+   "pause": "Pause",
+   "resume": "Resume",
+   "tapRoom": "Tap a room on the model.",
+   "infoChoose": "Choose a room",
+   "infoHint": "Tap a room on the model.",
+   "infoGo": "Go there now",
+   "infoWalk": "Walk there",
+   "presets": {
+    "exterior": "Exterior",
+    "reception": "Reception",
+    "hall": "House process",
+    "nursery": "Nature",
+    "abundia": "Abundia",
+    "work": "Digger work / Yard",
+    "rental": "Digger rental",
+    "workshop": "Workshop",
+    "websites": "Websites",
+    "platform": "Platform",
+    "days": "365 Days"
+   },
+   "jFinale": "Finale",
+   "journeyQ": "How would you like to visit?",
+   "journeySub": "A guided journey through the rooms, or walk freely. You can switch at any time.",
+   "journeyStart": "Start the journey",
+   "boardBtn": "Info board",
+   "boardBack": "Back to info board",
+   "boardBadge": "Info board",
+   "startOr": "Or go straight to",
+   "boardTitle": "Info board",
+   "boardSub": "Where would you like to go?",
+   "boardTour": "Tour",
+   "boardClose": "Close",
+   "greet": "Welcome to Aperto Plaza",
+   "boardDest": {
+    "reception": {
+     "t": "Reception",
+     "s": "Welcome desk",
+     "i": "🛎️"
+    },
+    "hall": {
+     "t": "House process",
+     "s": "From the idea to the 3D model",
+     "i": "🏠"
+    },
+    "roundhouse": {
+     "t": "Roundhouse project · 3D",
+     "s": "The screen and the 3D model",
+     "i": "🧊"
+    },
+    "websites": {
+     "t": "Websites",
+     "s": "How this Plaza was built",
+     "i": "🌐"
+    },
+    "platform": {
+     "t": "Aperto Platform",
+     "s": "Craftsmen and clients, safely",
+     "i": "🤝"
+    },
+    "abundia": {
+     "t": "Abundia · centre court",
+     "s": "The community corner",
+     "i": "🌼"
+    },
+    "nursery": {
+     "t": "Nature",
+     "s": "Plants, food forest, water",
+     "i": "🌿"
+    },
+    "days": {
+     "t": "365 Days",
+     "s": "To freedom and abundance",
+     "i": "📅"
+    },
+    "workshop": {
+     "t": "Workshop",
+     "s": "Metalwork and the forge",
+     "i": "🔨"
+    },
+    "work": {
+     "t": "Yard · digger work",
+     "s": "Earthworks with an operator",
+     "i": "🚜"
+    },
+    "rental": {
+     "t": "Rental desk",
+     "s": "The mini-digger, no operator",
+     "i": "🔑"
+    },
+    "exterior": {
+     "t": "Entrance",
+     "s": "The facade, from outside",
+     "i": "🚪"
+    }
+   },
+   "journeyFree": "Explore freely",
+   "jNext": "Next room",
+   "jInfo": "Back to the info point",
+   "jEnd": "End the journey",
+   "jPaused": "Journey paused · walk freely",
+   "jOn": "Guided journey",
+   "jDone": "Back to the start",
+   "infoNear": "Choose a room on the model",
+   "cards365": "See the 365 cards",
+   "infoPick": "Tap a room on the model, then choose: go there now or walk there.",
+   "speakOn": "Read aloud",
+   "speakOff": "Mute",
+   "tapHear": "Tap to hear 🔊",
+   "playLine": "Listen",
+   "playPause": "Pause",
+   "playResume": "Resume",
+   "playAgain": "Listen again",
+   "soundOn": "Sound on",
+   "soundOff": "Sound off",
+   "enterHint": "🔊 Tap a language to enter with sound",
+   "flow": [
+    "3D house model",
+    "Drawings",
+    "Cut list",
+    "Materials"
+   ],
+   "hourmeter": "Hour meter: hire hours are read from the machine’s hour meter.",
+   "rhOpen": "Enter the roundhouse",
+   "rhDetails": "Details",
+   "rhClose": "Back to Aperto Plaza",
+   "rhLoading": "Opening the roundhouse…",
+   "addBasket": "Add to basket",
+   "inBasket": "In basket",
+   "basket": "Basket",
+   "basketEmpty": "Your basket is empty. Tap a plant in the nursery and add it.",
+   "remove": "Remove",
+   "order": "Order",
+   "orderTitle": "Order request",
+   "backBasket": "‹ Back to basket",
+   "fName": "Name",
+   "fContact": "Phone or e-mail",
+   "fPlace": "Town or village",
+   "fWay": "How would you like it",
+   "fPick": "Collect at the nursery",
+   "fDeliver": "Delivery (to agree)",
+   "fNote": "Note (optional)",
+   "prepare": "Prepare request",
+   "summary": "Request summary",
+   "reqNote": "This is a request, not a purchase. No payment is taken here. We will confirm availability by phone or e-mail.",
+   "sendMail": "Send this request by e-mail",
+   "newOrder": "New request",
+   "qty": "Quantity",
+   "need": "Please fill in your name and a contact.",
+   "welcomeQ": "Choose your language",
+   "enter": "Enter",
+   "landingSub": "A walk through the building: offices, garden nursery, workshop and yard."
+  }
+ },
+ "ROOMS": {
+  "reception": {
+   "en": "Reception",
+   "pt": "Receção"
+  },
+  "hall": {
+   "en": "House process hall",
+   "pt": "Sala do processo da casa"
+  },
+  "idea": {
+   "en": "The idea",
+   "pt": "A ideia"
+  },
+  "measure": {
+   "en": "Measuring",
+   "pt": "Medir"
+  },
+  "planning": {
+   "en": "Project planning",
+   "pt": "Planeamento de projeto"
+  },
+  "design": {
+   "en": "3D walkthrough & animation",
+   "pt": "Visita virtual 3D e animação"
+  },
+  "animation": {
+   "en": "Animation",
+   "pt": "Animação"
+  },
+  "built": {
+   "en": "The built house",
+   "pt": "A casa construída"
+  },
+  "nursery": {
+   "en": "Garden nursery (courtyard)",
+   "pt": "Viveiro (pátio)"
+  },
+  "abundia": {
+   "en": "Abundia corner (courtyard)",
+   "pt": "Canto Abundia (pátio)"
+  },
+  "work": {
+   "en": "Digger work & yard",
+   "pt": "Escavadora e pátio de trabalho"
+  },
+  "rental": {
+   "en": "Digger rental kiosk (yard)",
+   "pt": "Quiosque de aluguer da escavadora (pátio)"
+  },
+  "workshop": {
+   "en": "Metal workshop & story corner",
+   "pt": "Oficina de metal e canto da história"
+  },
+  "websites": {
+   "en": "Websites & Aperto",
+   "pt": "Sítios web e Aperto"
+  },
+  "platform": {
+   "en": "Aperto Platform",
+   "pt": "Plataforma Aperto"
+  },
+  "days": {
+   "en": "365 Days",
+   "pt": "365 Days"
+  },
+  "roundhouse": {
+   "en": "Roundhouse project (Design & 3D)",
+   "pt": "Projeto casa redonda (Desenho e 3D)"
+  }
+ },
+ "ROOM_TAG": {
+  "reception": {
+   "en": "Reception",
+   "pt": "Receção"
+  },
+  "hall": {
+   "en": "House process",
+   "pt": "Processo da casa"
+  },
+  "idea": {
+   "en": "1 · Idea",
+   "pt": "1 · Ideia"
+  },
+  "measure": {
+   "en": "2 · Measuring",
+   "pt": "2 · Medir"
+  },
+  "planning": {
+   "en": "3 · Plans",
+   "pt": "3 · Planos"
+  },
+  "design": {
+   "en": "4 · 3D & animation",
+   "pt": "4 · 3D e animação"
+  },
+  "animation": {
+   "en": "Animation",
+   "pt": "Animação"
+  },
+  "built": {
+   "en": "5 · Built",
+   "pt": "5 · Construída"
+  },
+  "nursery": {
+   "en": "Nature",
+   "pt": "Natureza"
+  },
+  "abundia": {
+   "en": "Abundia",
+   "pt": "Abundia"
+  },
+  "work": {
+   "en": "Yard",
+   "pt": "Pátio"
+  },
+  "rental": {
+   "en": "Rental",
+   "pt": "Aluguer"
+  },
+  "workshop": {
+   "en": "Workshop",
+   "pt": "Oficina"
+  },
+  "websites": {
+   "en": "Websites",
+   "pt": "Sítios web"
+  },
+  "platform": {
+   "en": "Aperto Platform",
+   "pt": "Plataforma Aperto"
+  },
+  "days": {
+   "en": "365 Days",
+   "pt": "365 Days"
+  }
+ },
+ "ROOM_LINE": {
+  "reception": {
+   "en": "Welcome desk and the way into Aperto Plaza.",
+   "pt": "A receção e a entrada do Aperto Plaza."
+  },
+  "hall": {
+   "en": "One hall: from the idea to the finished house, with the Roundhouse project building itself on the floor.",
+   "pt": "Uma sala: da ideia à casa acabada, com o Projeto casa redonda a construir-se no chão."
+  },
+  "idea": {
+   "en": "Step 1: how you want to live, what you have, what the land gives.",
+   "pt": "Passo 1: como quer viver, o que tem, o que a terra dá."
+  },
+  "measure": {
+   "en": "Step 2: the real sizes, on site.",
+   "pt": "Passo 2: as medidas reais, no local."
+  },
+  "planning": {
+   "en": "Drawings, licences and the path to a building permit.",
+   "pt": "Desenhos, licenças e o caminho até ao licenciamento."
+  },
+  "design": {
+   "en": "Step 4: walk the house in 3D before it is built.",
+   "pt": "Passo 4: percorra a casa em 3D antes de se construir."
+  },
+  "animation": {
+   "en": "Moving pictures that explain a house.",
+   "pt": "Imagens em movimento que explicam uma casa."
+  },
+  "built": {
+   "en": "Step 5: the real house, after you walked it in 3D.",
+   "pt": "Passo 5: a casa real, depois de percorrida em 3D."
+  },
+  "nursery": {
+   "en": "The middle of the building is nature: young plants, the food-forest edge, water and Abundia.",
+   "pt": "O meio do edifício é natureza: plantas jovens, a orla da floresta comestível, água e Abundia."
+  },
+  "abundia": {
+   "en": "A table-map of the land and the homestead idea.",
+   "pt": "Um mapa da terra e da ideia de autosuficiência."
+  },
+  "work": {
+   "en": "The digger at work in the yard.",
+   "pt": "A escavadora a trabalhar no pátio."
+  },
+  "rental": {
+   "en": "Hire the digger for a day or a job.",
+   "pt": "Aluguer da escavadora para um dia ou uma obra."
+  },
+  "workshop": {
+   "en": "Metal work, repairs and making things.",
+   "pt": "Trabalho em metal, reparações e fabrico."
+  },
+  "websites": {
+   "en": "Sites, the Aperto platform, and this building.",
+   "pt": "Sítios web, a plataforma Aperto, e este edifício."
+  },
+  "platform": {
+   "en": "Clients and real craftsmen, with the money protected.",
+   "pt": "Clientes e verdadeiros artesãos, com o dinheiro protegido."
+  },
+  "days": {
+   "en": "A year of food, water and simple living.",
+   "pt": "Um ano de comida, água e vida simples."
+  }
+ },
+ "ITEMS": {
+  "reception": {
+   "title": {
+    "en": "Reception",
+    "pt": "Receção"
+   },
+   "short": {
+    "en": "Welcome. I’m glad you’re here. This is Ingo Diederich’s workshop and office — friends call him Tom. The building itself is a 3D walkthrough, the same kind he makes for a house. The information point will show you the way: the five steps of a house on the left, nature in the courtyard, and my crafts, websites and 365 Days on the right.",
+    "pt": "Bem-vindos. É um gosto tê-los aqui. Esta é a oficina e o escritório de Ingo Diederich — os amigos chamam-lhe Tom. O próprio edifício é uma visita virtual 3D, do mesmo tipo que ele faz para uma casa. O ponto de informação mostra o caminho: os cinco passos de uma casa à esquerda, a natureza no pátio, e os meus ofícios, sítios web e 365 Dias à direita."
+   },
+   "sections": [
+    {
+     "k": "more",
+     "h": {
+      "en": "Welcome",
+      "pt": "Bem-vindos"
+     },
+     "b": {
+      "en": [
+       "Walk wherever you like, or tap a room on the information point and it will take you there. The west wing follows a house from the idea to measuring, plans, the 3D walkthrough and the built house. The courtyard is nature. Past it are the yard with the digger and the rental kiosk, the crafts hall, my websites and 365 Days. Click a picture or a tool and it comes forward; click again for the full story."
+      ],
+      "pt": [
+       "Andem por onde quiserem, ou toquem numa sala no ponto de informação e ele leva-vos lá. A ala oeste segue uma casa desde a ideia até à medição, aos planos, à visita 3D e à casa construída. O pátio é natureza. Depois dele ficam o pátio das máquinas com a escavadora e o quiosque de aluguer, a oficina, os meus sítios web e os 365 Dias. Cliquem num quadro ou numa ferramenta e ele aproxima-se; cliquem outra vez para a história completa."
+      ]
+     }
+    },
+    {
+     "k": "contact",
+     "h": {
+      "en": "Contact",
+      "pt": "Contacto"
+     },
+     "b": {
+      "en": [
+       "Ingo Diederich (Tom) · Beira Interior, Aldeia de João Pires, Penamacor · NIF 304071374 · Tel. +351 939 082 393 · info@echoofcoherence.world"
+      ],
+      "pt": [
+       "Ingo Diederich (Tom) · Beira Interior, Aldeia de João Pires, Penamacor · NIF 304071374 · Tel. +351 939 082 393 · info@echoofcoherence.world"
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "info": {
+   "title": {
+    "en": "Information point",
+    "pt": "Ponto de informação"
+   },
+   "short": {
+    "en": "This is a miniature of Aperto Plaza. Tap it to open the roofs and choose a room: go there at once, or walk with a guide. The house process on the left, nature in the middle, crafts, websites and 365 Days on the right.",
+    "pt": "Esta é uma miniatura do Aperto Plaza. Toquem para abrir os telhados e escolher uma sala: ir agora, ou ir a pé com um guia. O processo da casa à esquerda, a natureza ao meio, ofícios, sítios web e 365 Dias à direita."
+   },
+   "sections": [
+    {
+     "k": "dir",
+     "h": {
+      "en": "Directory",
+      "pt": "Diretório"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**West wing, the house in five steps:** 1 idea · 2 measuring · 3 plans · 4 3D walkthrough and animation · 5 the built house.",
+         "**Courtyard, nature:** the nursery, the food-forest edge, The Fountain, the Abundia corner and the six questions.",
+         "**Yard:** digger work (earthworks with an operator) and the rental kiosk (machine only).",
+         "**East wing:** the metal workshop and my story · websites (this building is one) · 365 Days, a journey toward self-sufficiency."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**Ala oeste, a casa em cinco passos:** 1 ideia · 2 medição · 3 planos · 4 visita 3D e animação · 5 a casa construída.",
+         "**Pátio, natureza:** o viveiro, a orla da floresta comestível, A Fonte, o canto Abundia e as seis perguntas.",
+         "**Pátio das máquinas:** trabalho com a escavadora (movimentação de terras com operador) e o quiosque de aluguer (só a máquina).",
+         "**Ala leste:** a oficina de metal e a minha história · sítios web (este edifício é um) · 365 Days, um caminho para a autosuficiência."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "design": {
+   "title": {
+    "en": "House and project design & 3D walkthroughs",
+    "pt": "Desenho de casas e projetos e visitas virtuais 3D"
+   },
+   "short": {
+    "en": "I design the project with the client, then build a full 3D model and a walkthrough you can open on a phone or a computer. You walk the rooms, check the light and the sizes, and agree the design before anyone builds.",
+    "pt": "Desenho o projeto com o cliente e depois construo um modelo 3D completo e uma visita virtual, que se abre no telemóvel ou no computador. Percorre-se as divisões, vê-se a luz e as medidas, e acorda-se o desenho antes de se começar a construir."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "I take the measurements when the job needs it, listen to the client, and work the project out in detail: layout, rooms, openings, materials and how it all fits together. Then I build a 3D model to scale and a walkthrough, so the client, an advisory office and the architect all look at the same thing. I also make still views and 3D floor plans. I am not an architect and I do not sign official plans."
+      ],
+      "pt": [
+       "Faço as medições quando o trabalho o pede, oiço o cliente e desenvolvo o projeto em pormenor: organização, divisões, vãos, materiais e o modo como tudo encaixa. Depois construo um modelo 3D à escala e uma visita virtual, para que o cliente, um escritório de aconselhamento e o arquiteto vejam a mesma coisa. Faço também imagens fixas e plantas 3D. Não sou arquiteto e não assino projetos oficiais."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "A 3D model and walkthrough built from drawings that already exist.",
+         "Design, drawings and 3D for a new house or an extension.",
+         "A full project: visits, measurements, design, walkthrough, and detailed planning.",
+         "Interiors, exteriors, and 3D floor plans.",
+         "Design studies so a client can compare two options from the inside."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Um modelo 3D e uma visita virtual a partir de desenhos que já existem.",
+         "Desenho, desenhos técnicos e 3D para uma casa nova ou uma ampliação.",
+         "Um projeto completo: visitas, medições, desenho, visita virtual e planeamento pormenorizado.",
+         "Interiores, exteriores e plantas 3D.",
+         "Estudos de desenho para o cliente comparar duas opções a partir do interior."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "official",
+     "h": {
+      "en": "Official plans",
+      "pt": "Projetos oficiais"
+     },
+     "b": {
+      "en": [
+       "A licensed architect reviews and signs the official project. A structural engineer is used when the project requires one. I adapt the model and the drawings if they ask for a change."
+      ],
+      "pt": [
+       "Um arquiteto habilitado revê e assina o projeto oficial. Recorre-se a um engenheiro estrutural quando o projeto o exigir. Adapto o modelo e os desenhos se pedirem uma alteração."
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "houseExt",
+    "houseInt",
+    "housePlan",
+    "phoneIcon"
+   ]
+  },
+  "animation": {
+   "title": {
+    "en": "Animation",
+    "pt": "Animação"
+   },
+   "short": {
+    "en": "I also make short 3D animations: a house turning in the light, a walk through the rooms, or a simple film of a site. It is a way to feel the project when you cannot be there.",
+    "pt": "Também faço animações 3D curtas: uma casa a girar na luz, um percurso pelas divisões, ou um pequeno filme de um terreno. É uma forma de sentir o projeto quando não se pode estar lá."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "Besides the interactive walkthrough, I produce short 3D films and moving views of a house or a plot. This sits in the same skill as the walkthroughs (video and animation production). A still, a 360° view, a walkthrough or a short animation can be chosen to suit the client."
+      ],
+      "pt": [
+       "Para além da visita virtual interativa, produzo filmes 3D curtos e vistas em movimento de uma casa ou de um lote. Isto pertence à mesma competência das visitas virtuais (produção de vídeo e animação). Pode escolher-se uma imagem fixa, uma vista a 360°, uma visita virtual ou uma animação curta, conforme o cliente."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       "A short orbit of the house, a walk-through film, a 360° view, or a simple site animation. Useful when a client or a colleague is far away and needs to feel the place in a few minutes."
+      ],
+      "pt": [
+       "Uma órbita curta da casa, um filme do percurso, uma vista a 360°, ou uma animação simples do terreno. Útil quando um cliente ou um colega está longe e precisa de sentir o lugar em poucos minutos."
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "houseExt",
+    "houseInt"
+   ]
+  },
+  "planning": {
+   "title": {
+    "en": "Project planning — drawings, cut lists, materials, tools",
+    "pt": "Planeamento de projeto — desenhos, listas de corte, materiais, ferramentas"
+   },
+   "short": {
+    "en": "I plan the project all the way through: detailed drawings, a cut list, and lists of materials and tools. The client, the carpenter and the architect can work from the same numbers.",
+    "pt": "Planeio o projeto de ponta a ponta: desenhos pormenorizados, lista de corte e listas de materiais e ferramentas. O cliente, o carpinteiro e o arquiteto podem trabalhar a partir dos mesmos números."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "After the design is agreed, I work out the construction in detail. That can include dimensioned drawings, a timber or materials cut list, a stock order, a connections and fixings list, a bill of materials, and a tools and consumables list. The aim is a buildable package, not just a pretty picture."
+      ],
+      "pt": [
+       "Depois de acordado o desenho, desenvolvo a construção em pormenor. Isso pode incluir desenhos cotados, uma lista de corte de madeira ou de materiais, uma encomenda de stock, uma lista de ligações e fixações, uma lista de materiais e uma lista de ferramentas e consumíveis. O objetivo é um conjunto construtível, e não apenas uma imagem bonita."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "A complete planning package with the 3D design, so the walkthrough and the lists match.",
+         "Planning only, if the design already exists and needs to be turned into lists and drawings.",
+         "A clear file for the architect and for quotes from suppliers or builders.",
+         "Updates when the client or the architect changes a size or a detail."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Um pacote completo de planeamento com o desenho 3D, para que a visita virtual e as listas coincidam.",
+         "Apenas o planeamento, se o desenho já existir e for preciso transformá-lo em listas e desenhos.",
+         "Um processo claro para o arquiteto e para orçamentos de fornecedores ou construtores.",
+         "Atualizações quando o cliente ou o arquiteto altera uma medida ou um pormenor."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "official",
+     "h": {
+      "en": "Official plans",
+      "pt": "Projetos oficiais"
+     },
+     "b": {
+      "en": [
+       "The architect remains responsible for the official project and for any structural calculation that the law requires."
+      ],
+      "pt": [
+       "O arquiteto continua responsável pelo projeto oficial e por qualquer cálculo estrutural que a lei exija."
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "sheetPlan",
+    "sheetCut",
+    "sheetMat",
+    "flow"
+   ]
+  },
+  "websites": {
+   "title": {
+    "en": "Websites and Aperto",
+    "pt": "Sítios web e Aperto"
+   },
+   "short": {
+    "en": "I design and build websites and web apps. Aperto is my platform for verified professional trades — a place to find people who actually trained for the work.",
+    "pt": "Desenho e construo sítios e aplicações web. Aperto é a minha plataforma para ofícios profissionais verificados — um sítio para encontrar pessoas que realmente se formaram para o trabalho."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "I plan, design and programme websites and web apps, from a clear one-page site to a small business site or a tool that works on a phone. Aperto is a separate brand I am building: a marketplace for verified trades and services, starting in Beira Interior. The idea is trust — a listed welder, carpenter or operator should have real training, not just a claim. Aperto is in private preview and is not launched yet. It is not the same thing as Abundia, which is a community map (you will see that in the courtyard)."
+      ],
+      "pt": [
+       "Planeio, desenho e programo sítios e aplicações web, desde um sítio de uma página até um sítio de pequena empresa ou uma ferramenta que funcione no telemóvel. Aperto é uma marca à parte que estou a construir: uma plataforma para ofícios e serviços verificados, a começar pela Beira Interior. A ideia é a confiança — um soldador, um carpinteiro ou um operador na lista deve ter formação real, e não apenas uma afirmação. O Aperto está em pré-visualização privada e ainda não foi lançado. Não é a mesma coisa que a Abundia, que é um mapa da comunidade (vê-se no pátio)."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "A simple one-page site for a small office or a tradesperson, in Portuguese and English if needed.",
+         "A small business website with several pages and a contact form, that works well on a phone.",
+         "A shop or a small web app, quoted after a clear brief.",
+         "In time, Aperto as a way to find verified people for a job. That is a future option, not something I am offering as live today."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Um sítio simples de uma página para um pequeno escritório ou um profissional, em português e inglês se for preciso.",
+         "Um sítio de pequena empresa, com várias páginas e um formulário de contacto, que funcione bem no telemóvel.",
+         "Uma loja ou uma pequena aplicação web, orçamentada após um briefing claro.",
+         "Com o tempo, o Aperto como forma de encontrar pessoas verificadas para um trabalho. É uma opção futura, não é algo que eu esteja a oferecer como já disponível."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "siteMock",
+    "aperto"
+   ]
+  },
+  "rental": {
+   "title": {
+    "en": "Digger rental desk (machine only)",
+    "pt": "Balcão de aluguer da escavadora (só a máquina)"
+   },
+   "short": {
+    "en": "Rent the digger on its own, or with Tom as your operator. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.",
+    "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "I rent a new Rippa R10 mini-digger, about 1 tonne, with a Kubota diesel engine. It comes with a digging bucket, a hydraulic grapple, a cleaning bucket and a rake. It is well suited to rural land, gardens and tight sites, and it arrives on a trailer. **Rent the digger on its own, or with Tom as your operator.** On its own, the renter drives the machine. Bare hire without an operator does not need a contractor’s licence. Insurance and a short written agreement are part of doing this properly; that side is still being put in place, and I will only hire the machine out when it is covered."
+      ],
+      "pt": [
+       "Alugo uma mini-escavadora Rippa R10 nova, de cerca de 1 tonelada, com motor diesel Kubota. Vem com balde de escavação, garra hidráulica, balde de limpeza e ancinho. Serve bem terrenos rurais, jardins e espaços apertados, e chega em reboque. **Pode alugar a escavadora sozinha, ou com o Tom como operador.** Sozinha, quem aluga é quem conduz a máquina. O aluguer sem operador não exige alvará de empreiteiro. O seguro e um acordo escrito curto fazem parte de o fazer bem; esse lado está a ser regularizado, e só alugo a máquina quando estiver coberta."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Hire by the hour or by the day, counted on the hour meter.",
+         "Delivery there and back, when agreed.",
+         "Attachments included as listed above.",
+         "If you need the work done for you, that is the digger work in the yard, right next to this kiosk."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Aluguer à hora ou ao dia, contado no conta-horas.",
+         "Entrega, ida e volta, quando se acordar.",
+         "Acessórios incluídos, como acima.",
+         "Se precisar que o trabalho seja feito por mim, isso é o trabalho com a escavadora no pátio, mesmo ao lado deste quiosque."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "attach",
+    "hourMeter"
+   ]
+  },
+  "abundia": {
+   "title": {
+    "en": "Abundia — community corner",
+    "pt": "Abundia — o canto da comunidade"
+   },
+   "short": {
+    "en": "Abundia brings community life together in one app. We share what the land gives, but also safety, knowledge and news. Abundance doesn't come from doing everything alone on our land. It comes from sharing what we do, every day.",
+    "pt": "A Abundia reúne a vida da comunidade numa só aplicação. Partilhamos o que a terra dá, mas também a segurança, o conhecimento e as notícias. A abundância não vem de fazermos tudo sozinhos na nossa terra. Vem de partilharmos o que fazemos, todos os dias."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "b": {
+      "en": [
+       "Abundia is more than a sharing map. It brings every part of community life together:",
+       {
+        "ul": [
+         "Sharing: food, plants, seeds, tools and help between neighbours.",
+         "Safety: a help button, so the community can respond when someone needs it.",
+         "Knowledge: a library of plants, explained for health, crafts and food.",
+         "News: a board for what's happening in the wider community."
+        ]
+       },
+       "Freedom and abundance don't come from each of us doing everything alone. They come when we share what we do and give our abundance to each other. Abundance + dia: a day full of abundance, every day."
+      ],
+      "pt": [
+       "A Abundia é mais do que um mapa de partilha. Reúne todas as partes da vida da comunidade:",
+       {
+        "ul": [
+         "Partilha: comida, plantas, sementes, ferramentas e ajuda entre vizinhos.",
+         "Segurança: um botão de ajuda, para a comunidade poder responder quando alguém precisa.",
+         "Conhecimento: uma biblioteca de plantas, explicadas para a saúde, os ofícios e a alimentação.",
+         "Notícias: um quadro do que se passa na comunidade mais alargada."
+        ]
+       },
+       "A liberdade e a abundância não vêm de cada um de nós fazer tudo sozinho. Vêm quando partilhamos o que fazemos e damos a nossa abundância uns aos outros. Abundance + dia: um dia cheio de abundância, todos os dias."
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "mapPic"
+   ]
+  },
+  "days": {
+   "title": {
+    "en": "365 Days to Freedom and Abundance",
+    "pt": "365 Days to Freedom and Abundance"
+   },
+   "short": {
+    "en": "365 Days to Freedom and Abundance is my homestead journey, here as a walkable room with the same content as the website: the day counter, the Ladder of Freedom, the eight journeys, every tracked item, this week’s news, and the needs list. Day by day, the dependence fades away.",
+    "pt": "365 Days to Freedom and Abundance é a minha jornada na quinta, aqui numa sala onde se anda, com o mesmo conteúdo do sítio: o contador dos dias, a Escada da Liberdade, as oito jornadas, todos os itens acompanhados, as notícias da semana e a lista de necessidades. Dia após dia, a dependência desvanece-se."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What it is",
+      "pt": "O que é"
+     },
+     "b": {
+      "en": [
+       "A real journey, started on 11 December 2026, toward more independence and healthier food, not as a story of sacrifice but as a way to regain choice. The motto is: “Day by day, the dependence fades away.” I grow and make food, learn from the land, and look for genuine alternatives — home-grown and home-produced food, local organic food, other homesteaders, seasonal resources, preservation, and cooperation. Every replacement should leave life richer, not poorer."
+      ],
+      "pt": [
+       "Uma jornada real, começada a 11 de dezembro de 2026, rumo a mais independência e a uma alimentação mais saudável, não como uma história de sacrifício, mas como uma forma de recuperar a escolha. O lema é: “Day by day, the dependence fades away.” (Dia após dia, a dependência desvanece-se.) Cultivo e faço comida, aprendo com a terra, e procuro alternativas genuínas — alimentos cultivados e feitos em casa, comida biológica local, outros quintas, recursos da estação, conservação e cooperação. Cada substituição deve deixar a vida mais rica, não mais pobre."
+      ]
+     }
+    },
+    {
+     "k": "land",
+     "h": {
+      "en": "On this land",
+      "pt": "Nesta terra"
+     },
+     "b": {
+      "en": [
+       "The homestead in the Monsanto area is about a hectare. Trees and plants already on the land include orange, grape, apple, pear, quince, pomegranate, blackberry, prickly pear, olive and Oldham’s bamboo, with herbs such as yarrow, mugwort, thyme and lemongrass. I have been studying biogas for cooking. A separate digester, fed with manure and kitchen scraps, looks more worthwhile than converting a small septic tank — that is a plan I am working with, not something I will show as already finished."
+      ],
+      "pt": [
+       "A quinta na zona de Monsanto tem cerca de um hectare. Árvores e plantas que já estão na terra incluem laranjeira, videira, macieira, pereira, marmeleiro, romãzeira, silva, figueira-da-índia, oliveira e bambu-de-Oldham, com ervas como milefólio, artemísia, tomilho e erva-príncipe. Tenho estudado o biogás para cozinhar. Um digestor à parte, alimentado com estrume e restos de cozinha, parece mais vantajoso do que converter uma fossa pequena — é um plano com o qual estou a trabalhar, não algo que eu vá mostrar como já concluído."
+      ]
+     }
+    },
+    {
+     "k": "ladder",
+     "h": {
+      "en": "The ladder",
+      "pt": "A escada"
+     },
+     "b": {
+      "en": [
+       "The public Ladder of Freedom has six rungs, from Awareness at the bottom up through Self-reliance, Resilience, Skills and Options to Freedom. Beside it is the Transformation meter — 48% on the published public snapshot. The aim is not to judge anyone. The aim is to see clearly, and to take the next honest step."
+      ],
+      "pt": [
+       "A Escada da Liberdade pública tem seis degraus, da Consciência no fundo, pela Autossuficiência, a Resiliência, as Competências e as Opções, até à Liberdade. Ao lado fica o medidor de Transformação — 48% no retrato público publicado. O objectivo não é julgar ninguém. É ver com clareza e dar o próximo passo honesto."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "workshop": {
+   "title": {
+    "en": "Workshop — welding, metalwork, blacksmithing, copper, mechanics",
+    "pt": "Oficina — soldadura, metalurgia, forja, cobre, mecânica"
+   },
+   "short": {
+    "en": "A full workshop: welding, metalwork, blacksmithing, copper and mechanics. I trained as a welder and a coppersmith, and I have worked on machines all my life. What is designed in the office can also be made by hand here.",
+    "pt": "Uma oficina completa: soldadura, metalurgia, forja, cobre e mecânica. Formei-me como soldador e latoeiro de cobre, e trabalho em máquinas há toda a vida. O que se desenha no escritório também se pode fazer à mão aqui."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "I am a trained welder and coppersmith, and a mechanic. In this hall I can weld and fabricate, work metal at the forge, make and repair copper work, and mend machines. That making knowledge also goes back into the way I design and plan a building. I only take work I am qualified and insured to do."
+      ],
+      "pt": [
+       "Sou soldador e latoeiro de cobre de formação, e mecânico. Nesta nave posso soldar e fabricar, trabalhar o metal na forja, fazer e reparar trabalhos em cobre, e arranjar máquinas. Esse saber de oficina também volta à forma como desenho e planeio uma construção. Só aceito trabalho para o qual esteja habilitado e segurado."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Custom metal parts and repairs for a building project.",
+         "Blacksmithing and general metalwork.",
+         "Copper work.",
+         "Mechanical repairs on tools and machines.",
+         "A detail that has to be made, not only drawn — then handed to the architect if it belongs in an official project."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Peças metálicas à medida e reparações para um projeto de construção.",
+         "Forja e metalurgia em geral.",
+         "Trabalho em cobre.",
+         "Reparações mecânicas de ferramentas e máquinas.",
+         "Um pormenor que tem de ser feito, e não apenas desenhado — e depois entregue ao arquiteto se pertencer a um projeto oficial."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "work": {
+   "title": {
+    "en": "Digger work stall and yard (with operator)",
+    "pt": "Baía da escavadora e pátio (com operador)"
+   },
+   "short": {
+    "en": "Rent the digger on its own, or with Tom as your operator. Here the digger works: earthworks and site preparation. Trenches, access, gardens, moving soil, gravel or rubble, and getting a plot ready.",
+    "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. Aqui a escavadora trabalha: movimentação de terras e preparação de terreno. Valas, acessos, jardins, movimentação de terra, gravilha ou entulho, e preparação de um lote."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "I do earthworks and site preparation with the same new Rippa R10, about 1 tonne, operating it myself (or with a trained operator). **Rent the digger on its own, or with Tom as your operator.** The machine is suited to rural land, gardens and tight sites, and it comes on a trailer. This work is offered within the activity I have registered. Some construction work may need further licences or insurance, which I am putting in place. I will only take a job I am properly covered to do."
+      ],
+      "pt": [
+       "Faço movimentação de terras e preparação de terreno com a mesma Rippa R10 nova, de cerca de 1 tonelada, operando-a eu próprio (ou com um operador habilitado). **Pode alugar a escavadora sozinha, ou com o Tom como operador.** A máquina serve terrenos rurais, jardins e espaços apertados, e vem em reboque. Este trabalho é oferecido no âmbito da atividade que tenho registada. Alguns trabalhos de construção podem exigir licenças ou seguros adicionais, que estou a regularizar. Só aceito um trabalho para o qual esteja devidamente coberto."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "Possibilities",
+      "pt": "Possibilidades"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Trenches, small platforms and access.",
+         "Gardens and tight sites.",
+         "Moving soil, gravel or rubble, and clearing.",
+         "Getting land ready for a later build, once the permits allow work on site."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Valas, pequenas plataformas e acessos.",
+         "Jardins e espaços apertados.",
+         "Movimentação de terra, gravilha ou entulho, e limpeza.",
+         "Preparação do terreno para uma obra posterior, quando as licenças permitirem trabalho no local."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": [
+    "attach"
+   ]
+  },
+  "finale": {
+   "title": {
+    "en": "This whole building is a website",
+    "pt": "Este edifício inteiro é um sítio web"
+   },
+   "short": {
+    "en": "You have walked through the whole Plaza: the five steps of a house, nature in the courtyard, the yard, the crafts hall, my websites and the 365 Days. All of it is one website that I made, and it opens on a phone or a computer.",
+    "pt": "Percorreu a Plaza inteira: os cinco passos de uma casa, a natureza no pátio, o pátio das máquinas, a oficina, os meus sítios web e os 365 Dias. Tudo isto é um único sítio web que eu fiz, e abre no telemóvel ou no computador."
+   },
+   "sections": [
+    {
+     "k": "poss",
+     "h": {
+      "en": "What you walked through",
+      "pt": "O que percorreu"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**West wing**: idea, measuring, plans, 3D walkthrough and animation, the built house.",
+         "**Courtyard**: nursery, food-forest edge, The Fountain, Abundia and the six questions.",
+         "**Yard**: the digger and the rental kiosk.",
+         "**East wing**: crafts and my story, websites, 365 Days."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**Ala oeste**: ideia, medição, planos, visita 3D e animação, a casa construída.",
+         "**Pátio**: viveiro, orla da floresta comestível, A Fonte, Abundia e as seis perguntas.",
+         "**Pátio das máquinas**: a escavadora e o quiosque de aluguer.",
+         "**Ala leste**: ofícios e a minha história, sítios web, 365 Dias."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "cta",
+     "h": {
+      "en": "A website like this?",
+      "pt": "Um sítio web como este?"
+     },
+     "b": {
+      "en": [
+       "For your house, your land or your work: ask me. The contact is at the bottom of the screen."
+      ],
+      "pt": [
+       "Para a sua casa, o seu terreno ou o seu trabalho: pergunte-me. O contacto está no fundo do ecrã."
+      ]
+     }
+    },
+    {
+     "k": "text",
+     "h": {
+      "en": "Text version",
+      "pt": "Versão em texto"
+     },
+     "b": {
+      "en": [
+       "The whole Plaza as one plain page, in the order of the journey: for screen readers, slow connections or printing.",
+       {
+        "textLink": "Open the text version ›"
+       }
+      ],
+      "pt": [
+       "A Plaza inteira numa página simples, pela ordem da visita: para leitores de ecrã, ligações lentas ou para imprimir.",
+       {
+        "textLink": "Abrir a versão em texto ›"
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "hall": {
+   "title": {
+    "en": "The house process",
+    "pt": "O processo da casa"
+   },
+   "short": {
+    "en": "This hall follows a house from the first idea to the finished building: the idea, measuring, the design and the 3D model. Press Start the tour to walk from sign to sign. At the end the Roundhouse project builds itself on the platform in the centre, and you can walk inside the 3D model.",
+    "pt": "Esta sala segue uma casa desde a primeira ideia até ao edifício acabado: a ideia, medir, o desenho e o modelo 3D. Carregue em Começar a visita para andar de placa em placa. No fim, o Projeto casa redonda constrói-se na plataforma ao centro, e pode entrar no modelo 3D."
+   },
+   "sections": [
+    {
+     "k": "poss",
+     "h": {
+      "en": "In this hall",
+      "pt": "Nesta sala"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**The idea**: the first wall, where every project starts.",
+         "**Measuring**: on site, or from the client's existing technical drawings.",
+         "**The drawing board**: the Roundhouse project, a project I'm working on now. Tap the drawing to walk inside it in 3D.",
+         "**Plans and 3D**: drawings, still views and the animation on the walls.",
+         "**The built house**: the last wall, with photos to come."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**A ideia**: a primeira parede, onde cada projeto começa.",
+         "**Medir**: no terreno, ou a partir dos desenhos técnicos que o cliente já tem.",
+         "**A prancheta de desenho**: o Projeto casa redonda, um projeto em curso. Toque no desenho para entrar nele em 3D.",
+         "**Planos e 3D**: desenhos, imagens e a animação nas paredes.",
+         "**A casa construída**: a última parede, com fotografias em breve."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "maquette": {
+   "title": {
+    "en": "How it will look",
+    "pt": "Como vai ficar"
+   },
+   "short": {
+    "en": "A model of the finished Roundhouse project in its landscape.",
+    "pt": "Uma maquete do Projeto casa redonda acabado, na sua paisagem."
+   },
+   "sections": [],
+   "visuals": []
+  },
+  "idea": {
+   "title": {
+    "en": "Step 1 · The idea",
+    "pt": "Passo 1 · A ideia"
+   },
+   "short": {
+    "en": "Every project starts with listening: how you want to live, what you already have, and what the land is like. From there we sketch, quickly and roughly, until the idea is clear.",
+    "pt": "Cada projeto começa por ouvir: como quer viver, o que já tem e como é o terreno. A partir daí esboçamos, depressa e sem pormenor, até a ideia ficar clara."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "What I do",
+      "pt": "O que faço"
+     },
+     "b": {
+      "en": [
+       "I listen to the client and work out what the project really needs before anything is drawn to scale. A sketch, a photo of the land or a list of wishes is enough to begin."
+      ],
+      "pt": [
+       "Oiço o cliente e percebo o que o projeto realmente precisa antes de desenhar à escala. Um esboço, uma fotografia do terreno ou uma lista de desejos chega para começar."
+      ]
+     }
+    },
+    {
+     "k": "next",
+     "h": {
+      "en": "Next step",
+      "pt": "Passo seguinte"
+     },
+     "b": {
+      "en": [
+       "Measuring: the real sizes of the land and of anything already standing."
+      ],
+      "pt": [
+       "Medir: as medidas reais do terreno e de tudo o que já existe."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "measure": {
+   "title": {
+    "en": "Step 2 · Measuring",
+    "pt": "Passo 2 · Medir"
+   },
+   "short": {
+    "en": "I take the measurements on site when the job needs it: the plot, the levels and anything already standing. Everything after this, from the drawings to the 3D walkthrough, is built on these numbers.",
+    "pt": "Faço as medições no local quando o trabalho o pede: o terreno, os níveis e tudo o que já existe. Tudo o que vem depois, dos desenhos à visita 3D, assenta nestes números."
+   },
+   "sections": [
+    {
+     "k": "next",
+     "h": {
+      "en": "Next step",
+      "pt": "Passo seguinte"
+     },
+     "b": {
+      "en": [
+       "Plans: drawings, licences and the path to a building permit."
+      ],
+      "pt": [
+       "Planos: desenhos, licenças e o caminho até ao licenciamento."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "built": {
+   "title": {
+    "en": "Step 5 · The built house",
+    "pt": "Passo 5 · A casa construída"
+   },
+   "short": {
+    "en": "The last step is the real house. The 3D model, the drawings and the cut list all come from the same measurements, so what you walked through is what gets built.",
+    "pt": "O último passo é a casa real. O modelo 3D, os desenhos e a lista de corte vêm todos das mesmas medidas, para que o que percorreu seja o que se constrói."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "On this wall",
+      "pt": "Nesta parede"
+     },
+     "b": {
+      "en": [
+       "Photos of finished work will hang here when they are ready. Until then the frames are marked as placeholders: nothing here pretends to be a finished house."
+      ],
+      "pt": [
+       "Aqui vão ficar fotografias de trabalho terminado, quando estiverem prontas. Até lá as molduras estão marcadas como espaços reservados: nada aqui finge ser uma casa terminada."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "nature": {
+   "title": {
+    "en": "Nature in the middle",
+    "pt": "Natureza ao centro"
+   },
+   "short": {
+    "en": "The courtyard is the nature part of the Plaza: the nursery of young plants, the edge of a food forest, water and Abundia. The aim, as in my 365 Days: a layered landscape in which what is needed can increasingly be harvested nearby.",
+    "pt": "O pátio é a parte de natureza da Plaza: o viveiro de plantas jovens, a orla de uma floresta comestível, água e Abundia. O objetivo, como nos meus 365 Dias: uma paisagem em camadas onde o que é preciso se pode colher cada vez mais perto."
+   },
+   "sections": [
+    {
+     "k": "poss",
+     "h": {
+      "en": "In this courtyard",
+      "pt": "Neste pátio"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**Nursery**: young plants along the west side.",
+         "**Six questions**: at the end of the pool.",
+         "**The Fountain**: water, and the copper spiral I plan for it.",
+         "**Abundia**: the map table on the east side."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**Viveiro**: plantas jovens do lado oeste.",
+         "**Seis perguntas**: ao fundo do lago.",
+         "**A Fonte**: a água, e a espiral de cobre que planeio para ela.",
+         "**Abundia**: a mesa-mapa do lado leste."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "questions": {
+   "title": {
+    "en": "Six questions",
+    "pt": "Seis perguntas"
+   },
+   "short": {
+    "en": "Before I buy something, I ask: Can I grow this? Can I make it? Can I repair it? Can I preserve it? Can I find it locally? Can I exchange it with someone?",
+    "pt": "Antes de comprar alguma coisa, pergunto: Posso cultivar isto? Posso fazê-lo? Posso repará-lo? Posso conservá-lo? Posso encontrá-lo cá perto? Posso trocá-lo com alguém?"
+   },
+   "sections": [
+    {
+     "k": "why",
+     "h": {
+      "en": "Why",
+      "pt": "Porquê"
+     },
+     "b": {
+      "en": [
+       "We buy instead of grow. Replace instead of repair. Consume instead of create. These six questions are my checklist from the 365 Days journey."
+      ],
+      "pt": [
+       "Compramos em vez de cultivar. Substituímos em vez de reparar. Consumimos em vez de criar. Estas seis perguntas são a minha lista do caminho dos 365 Dias."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "forest": {
+   "title": {
+    "en": "Food-forest edge",
+    "pt": "Orla da floresta comestível"
+   },
+   "short": {
+    "en": "A food forest grows in layers: tall trees, smaller fruit trees, and useful plants below. On my land these include holm oak, olive, fig, pomegranate, comfrey, St John's wort and cardoon.",
+    "pt": "Uma floresta comestível cresce em camadas: árvores altas, árvores de fruto mais pequenas e plantas úteis por baixo. No meu terreno incluem azinheira, oliveira, figueira, romãzeira, consolda, hipericão e cardo."
+   },
+   "sections": [
+    {
+     "k": "uses",
+     "h": {
+      "en": "What they give",
+      "pt": "O que dão"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Holm oak acorns can be processed for food and flour.",
+         "Comfrey for a skin cream.",
+         "Cardoon flowers as a rennet for cheese."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "As bolotas da azinheira podem ser transformadas em alimento e farinha.",
+         "Consolda para um creme de pele.",
+         "Flores de cardo como coalho para queijo."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "fountain": {
+   "title": {
+    "en": "The Fountain",
+    "pt": "A Fonte"
+   },
+   "short": {
+    "en": "My land in Central Portugal is traditionally called “The Fountain”, reflecting its relationship with water. A planned project: a copper spiral for living water, where coppersmithing meets water.",
+    "pt": "O meu terreno no centro de Portugal chama-se tradicionalmente “A Fonte”, pela sua relação com a água. Um projeto planeado: uma espiral de cobre para água viva, onde o trabalho do cobre encontra a água."
+   },
+   "sections": [
+    {
+     "k": "status",
+     "h": {
+      "en": "Status",
+      "pt": "Estado"
+     },
+     "b": {
+      "en": [
+       "Planned, not yet built."
+      ],
+      "pt": [
+       "Planeado, ainda não construído."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "story": {
+   "title": {
+    "en": "My story · Ingo Diederich",
+    "pt": "A minha história · Ingo Diederich"
+   },
+   "short": {
+    "en": "I trained in welding and metal work and in copper work, and I know my way around older vehicles, tractors and motorcycles. Today I build, repair and grow on a homestead in Central Portugal, and I share the journey as 365 Days.",
+    "pt": "Tenho formação em soldadura e serralharia e em trabalho de cobre, e conheço bem veículos antigos, tratores e motas. Hoje construo, reparo e cultivo numa quinta no Centro de Portugal, e partilho o caminho no 365 Days."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "In this corner",
+      "pt": "Neste canto"
+     },
+     "b": {
+      "en": [
+       "Photos and short clips of my own work will hang here: welds, copper, the forge, the land. Until they arrive, the frames are marked as placeholders."
+      ],
+      "pt": [
+       "Aqui vão ficar fotografias e pequenos vídeos do meu próprio trabalho: soldaduras, cobre, a forja, a terra. Até chegarem, as molduras estão marcadas como espaços reservados."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "solar": {
+   "title": {
+    "en": "Welded solar frame",
+    "pt": "Estrutura solar soldada"
+   },
+   "short": {
+    "en": "Welded frame for a 16-panel array, built for a customer in the region. Electrical installation also available.",
+    "pt": "Estrutura soldada para um sistema de 16 painéis, feita para um cliente da região. Instalação elétrica também disponível."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "The frame",
+      "pt": "A estrutura"
+     },
+     "b": {
+      "en": [
+       "Galvanised square steel tube, welded at every joint, with the legs welded to steel base plates on concrete feet. Nothing is bolted. This model carries four panels; the real job carried sixteen.",
+       "Every practical skill you learn gives you a little more freedom."
+      ],
+      "pt": [
+       "Tubo quadrado de aço galvanizado, soldado em todas as juntas, com as pernas soldadas a placas de aço sobre pés de betão. Nada é aparafusado. Este modelo leva quatro painéis; o trabalho real levou dezasseis.",
+       "Cada competência prática que aprende dá-lhe um pouco mais de liberdade."
+      ]
+     }
+    },
+    {
+     "k": "possibilities",
+     "h": {
+      "en": "What I can make for you",
+      "pt": "O que posso fazer por si"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Custom welded steel structures for a building or a plot, including mounts for solar panels.",
+         "Electrical installation for solar systems is also available."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Estruturas de aço soldado à medida para um edifício ou um terreno, incluindo suportes para painéis solares.",
+         "Instalação elétrica para sistemas solares também disponível."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "reveal": {
+   "title": {
+    "en": "How Aperto Plaza was built",
+    "pt": "Como o Aperto Plaza foi construído"
+   },
+   "short": {
+    "en": "Aperto Plaza goes beyond a website. It is the website of the future: an immersive 3D place where people can feel, see and step into what is offered before they ever call. This building is itself a website I made. It runs in your browser, on a phone or a computer, with nothing to install.",
+    "pt": "O Aperto Plaza vai além de um sítio web. É o sítio web do futuro: um lugar 3D imersivo onde as pessoas sentem, veem e entram naquilo que é oferecido antes de ligarem. Este edifício é, ele próprio, um sítio web que eu fiz. Corre no navegador, no telemóvel ou no computador, sem nada para instalar."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "Beyond a website",
+      "pt": "Para além de um sítio web"
+     },
+     "b": {
+      "en": [
+       "A site can be a page you read, or a place you walk through. This one is the second kind: you look around, step inside and see the work before you pick up the phone. That is the next level, and the same plans can show your own house, workshop or garden."
+      ],
+      "pt": [
+       "Um sítio pode ser uma página que se lê, ou um lugar que se percorre. Este é do segundo tipo: olha à volta, entra e vê o trabalho antes de pegar no telefone. É o nível seguinte, e os mesmos planos podem mostrar a sua casa, oficina ou jardim."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "On this wall",
+      "pt": "Nesta parede"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**Aperto Plaza**: this building, in 3D, in your browser.",
+         "**365 Days**: a year toward self-sufficiency, tracked in public (echoofcoherence.world/365-days).",
+         "**Echo of Coherence**: my site for the book and the journey (echoofcoherence.world)."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**Aperto Plaza**: este edifício, em 3D, no seu navegador.",
+         "**365 Days**: um ano rumo à autossuficiência, acompanhado em público (echoofcoherence.world/365-days).",
+         "**Echo of Coherence**: o meu sítio para o livro e para o caminho (echoofcoherence.world)."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "cta",
+     "h": {
+      "en": "A website like this?",
+      "pt": "Um sítio web como este?"
+     },
+     "b": {
+      "en": [
+       "Ask me. The contact is at the bottom of the screen."
+      ],
+      "pt": [
+       "Pergunte-me. O contacto está no fundo do ecrã."
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "platform": {
+   "title": {
+    "en": "Aperto Platform",
+    "pt": "Plataforma Aperto"
+   },
+   "short": {
+    "en": "Aperto Platform brings clients and real craftsmen together, with the money protected. A client posts a project, a craftsman responds, they talk and agree, and the client pays into a protected account. The craftsman works knowing the money is there, and it is released only when the agreed work is done. The handshake is worth something.",
+    "pt": "A Plataforma Aperto junta clientes e verdadeiros artesãos, com o dinheiro protegido. O cliente publica um projeto, um artesão responde, falam e chegam a acordo, e o cliente paga para uma conta protegida. O artesão trabalha sabendo que o dinheiro está lá, e só é libertado quando o trabalho combinado está feito. O aperto de mão vale alguma coisa."
+   },
+   "sections": [
+    {
+     "k": "flow",
+     "h": {
+      "en": "How it works",
+      "pt": "Como funciona"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "The client posts a project: the work and the outcome, specified upfront.",
+         "A craftsman responds.",
+         "They talk and agree.",
+         "The client pays into a protected account.",
+         "The craftsman works, knowing the money is there.",
+         "The money is released when the agreed work is done."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "O cliente publica um projeto: o trabalho e o resultado, especificados à partida.",
+         "Um artesão responde.",
+         "Falam e chegam a acordo.",
+         "O cliente paga para uma conta protegida.",
+         "O artesão trabalha, sabendo que o dinheiro está lá.",
+         "O dinheiro é libertado quando o trabalho combinado está feito."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "client",
+     "h": {
+      "en": "For the client",
+      "pt": "Para o cliente"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Not the cheapest. The best.",
+         "Cheap work disappoints, gets redone or falls apart.",
+         "Real craftsmen who know and love the job work faster and better, so it is not necessarily dearer, and it comes out much better."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Não o mais barato. O melhor.",
+         "O trabalho barato desilude, é refeito ou desfaz-se.",
+         "Artesãos a sério, que conhecem e amam o ofício, trabalham mais depressa e melhor, por isso não fica necessariamente mais caro, e fica muito melhor."
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "craft",
+     "h": {
+      "en": "For the craftsman",
+      "pt": "Para o artesão"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "Pay protected: the money is already set aside.",
+         "Fair terms for skilled work.",
+         "Pick the jobs as they appear.",
+         "More chances to earn than working alone.",
+         "No chasing payments."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "Pagamento protegido: o dinheiro já está reservado.",
+         "Condições justas para trabalho de qualidade.",
+         "Escolha os trabalhos à medida que surgem.",
+         "Mais oportunidades de ganho do que a trabalhar sozinho.",
+         "Sem andar a perseguir pagamentos."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "roundhouse": {
+   "title": {
+    "en": "Roundhouse project",
+    "pt": "Projeto casa redonda"
+   },
+   "short": {
+    "en": "A round house with a wide, sloping roof, planned in Beira Baixa. Step through the door: turn it, zoom it, watch it go up piece by piece, and see how it is done.",
+    "pt": "Uma casa redonda com um telhado amplo e inclinado, planeada na Beira Baixa. Entre pela porta: rode-a, amplie-a, veja-a a crescer peça a peça e perceba como é feita."
+   },
+   "sections": [
+    {
+     "k": "what",
+     "h": {
+      "en": "The project",
+      "pt": "O projeto"
+     },
+     "b": {
+      "en": [
+       "A round house with a 10 m wall of earth on a timber frame, under a large green mono-pitch roof that stands on its own posts. It is a real design for Beira Baixa, shown here as a 3D model you can turn and walk into. It is a model for presentation, not for construction."
+      ],
+      "pt": [
+       "Uma casa redonda com uma parede de terra de 10 m sobre estrutura de madeira, sob um grande telhado verde de uma só água, assente em pilares próprios. É um projeto real para a Beira Baixa, mostrado aqui como um modelo 3D que se pode rodar e percorrer. É um modelo para apresentação, não para construção."
+      ]
+     }
+    },
+    {
+     "k": "poss",
+     "h": {
+      "en": "How it is done",
+      "pt": "Como é feito"
+     },
+     "b": {
+      "en": [
+       {
+        "ul": [
+         "**Measured:** the place and the main sizes are agreed with the client.",
+         "**Designed:** the sizes become a timber frame, a round wall and a roof.",
+         "**Modelled:** a full 3D model to scale, with rooms, doors and furniture.",
+         "**Brought to life:** it goes up piece by piece, the sun crosses it, the doors open."
+        ]
+       }
+      ],
+      "pt": [
+       {
+        "ul": [
+         "**Medido:** o local e as medidas principais são combinados com o cliente.",
+         "**Desenhado:** as medidas tornam-se uma estrutura de madeira, uma parede redonda e um telhado.",
+         "**Modelado:** um modelo 3D completo, à escala, com divisões, portas e móveis.",
+         "**Posto a viver:** cresce peça a peça, o sol atravessa-o, as portas abrem-se."
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "visuals": []
+  },
+  "plant_olive": {
+   "title": {
+    "en": "Olive tree",
+    "pt": "Oliveira"
+   },
+   "short": {
+    "en": "The tree of this landscape. Silver leaves, olives in autumn, and it lives for centuries.",
+    "pt": "A árvore desta paisagem. Folhas prateadas, azeitonas no outono, e vive séculos."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "An evergreen tree with silver-green leaves. It gives olives for the table and for oil, and it gives shade all year."
+      ],
+      "pt": [
+       "Uma árvore de folha persistente, verde-prateada. Dá azeitona para a mesa e para azeite, e dá sombra o ano inteiro."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It loves the granite slopes, the sun and the dry summers of the Beira Baixa. Once rooted, it needs very little water."
+      ],
+      "pt": [
+       "Gosta das encostas de granito, do sol e dos verões secos da Beira Baixa. Depois de enraizada, precisa de muito pouca água."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Full sun, soil that drains well. Water it in the first two summers. Prune lightly at the end of winter."
+      ],
+      "pt": [
+       "Sol pleno, solo que drene bem. Regar nos dois primeiros verões. Podar ligeiramente no fim do inverno."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "olive",
+    "kind": "olive",
+    "latin": "Olea europaea",
+    "title": {
+     "en": "Olive tree",
+     "pt": "Oliveira"
+    },
+    "short": {
+     "en": "The tree of this landscape. Silver leaves, olives in autumn, and it lives for centuries.",
+     "pt": "A árvore desta paisagem. Folhas prateadas, azeitonas no outono, e vive séculos."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "An evergreen tree with silver-green leaves. It gives olives for the table and for oil, and it gives shade all year."
+       ],
+       "pt": [
+        "Uma árvore de folha persistente, verde-prateada. Dá azeitona para a mesa e para azeite, e dá sombra o ano inteiro."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It loves the granite slopes, the sun and the dry summers of the Beira Baixa. Once rooted, it needs very little water."
+       ],
+       "pt": [
+        "Gosta das encostas de granito, do sol e dos verões secos da Beira Baixa. Depois de enraizada, precisa de muito pouca água."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Full sun, soil that drains well. Water it in the first two summers. Prune lightly at the end of winter."
+       ],
+       "pt": [
+        "Sol pleno, solo que drene bem. Regar nos dois primeiros verões. Podar ligeiramente no fim do inverno."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_lavender": {
+   "title": {
+    "en": "Lavender (rosmaninho)",
+    "pt": "Rosmaninho (lavanda)"
+   },
+   "short": {
+    "en": "Wild lavender of the Beira hills: purple flowers in spring, loved by bees.",
+    "pt": "A lavanda brava dos montes da Beira: flores roxas na primavera, adorada pelas abelhas."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A small, scented shrub with purple flower heads and little “ears” on top. It flowers from early spring."
+      ],
+      "pt": [
+       "Um arbusto pequeno e perfumado, com espigas roxas e pequenas “orelhas” no topo. Floresce desde o início da primavera."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It grows wild on the poor, stony soils of the region. It likes heat and dry ground."
+      ],
+      "pt": [
+       "Cresce espontâneo nos solos pobres e pedregosos da região. Gosta de calor e de terra seca."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun, poor soil, little water. Trim after flowering to keep it compact."
+      ],
+      "pt": [
+       "Sol, solo pobre, pouca água. Aparar depois da floração para se manter compacto."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "lavender",
+    "kind": "lavender",
+    "latin": "Lavandula stoechas",
+    "title": {
+     "en": "Lavender (rosmaninho)",
+     "pt": "Rosmaninho (lavanda)"
+    },
+    "short": {
+     "en": "Wild lavender of the Beira hills: purple flowers in spring, loved by bees.",
+     "pt": "A lavanda brava dos montes da Beira: flores roxas na primavera, adorada pelas abelhas."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A small, scented shrub with purple flower heads and little “ears” on top. It flowers from early spring."
+       ],
+       "pt": [
+        "Um arbusto pequeno e perfumado, com espigas roxas e pequenas “orelhas” no topo. Floresce desde o início da primavera."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It grows wild on the poor, stony soils of the region. It likes heat and dry ground."
+       ],
+       "pt": [
+        "Cresce espontâneo nos solos pobres e pedregosos da região. Gosta de calor e de terra seca."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun, poor soil, little water. Trim after flowering to keep it compact."
+       ],
+       "pt": [
+        "Sol, solo pobre, pouca água. Aparar depois da floração para se manter compacto."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_fig": {
+   "title": {
+    "en": "Fig tree",
+    "pt": "Figueira"
+   },
+   "short": {
+    "en": "Big leaves, deep shade and sweet figs at the end of summer.",
+    "pt": "Folhas grandes, sombra fresca e figos doces no fim do verão."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A generous, fast-growing tree. Many varieties give a small early crop and a main crop in late summer."
+      ],
+      "pt": [
+       "Uma árvore generosa e de crescimento rápido. Muitas variedades dão uma primeira colheita pequena e a principal no fim do verão."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "Figs have grown by homestead houses here for generations. It takes the summer heat well."
+      ],
+      "pt": [
+       "As figueiras crescem junto às casas da quinta, aqui, há gerações. Aguenta bem o calor do verão."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun and a little shelter. Deep watering in the first summers. Give it room: the roots travel."
+      ],
+      "pt": [
+       "Sol e algum abrigo. Rega profunda nos primeiros verões. Dar-lhe espaço: as raízes vão longe."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "fig",
+    "kind": "fig",
+    "latin": "Ficus carica",
+    "title": {
+     "en": "Fig tree",
+     "pt": "Figueira"
+    },
+    "short": {
+     "en": "Big leaves, deep shade and sweet figs at the end of summer.",
+     "pt": "Folhas grandes, sombra fresca e figos doces no fim do verão."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A generous, fast-growing tree. Many varieties give a small early crop and a main crop in late summer."
+       ],
+       "pt": [
+        "Uma árvore generosa e de crescimento rápido. Muitas variedades dão uma primeira colheita pequena e a principal no fim do verão."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "Figs have grown by homestead houses here for generations. It takes the summer heat well."
+       ],
+       "pt": [
+        "As figueiras crescem junto às casas da quinta, aqui, há gerações. Aguenta bem o calor do verão."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun and a little shelter. Deep watering in the first summers. Give it room: the roots travel."
+       ],
+       "pt": [
+        "Sol e algum abrigo. Rega profunda nos primeiros verões. Dar-lhe espaço: as raízes vão longe."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_rosemary": {
+   "title": {
+    "en": "Rosemary",
+    "pt": "Alecrim"
+   },
+   "short": {
+    "en": "The kitchen herb that also makes a tough, evergreen hedge.",
+    "pt": "A erva da cozinha que também faz uma sebe resistente e sempre verde."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "An evergreen herb with needle leaves and pale blue flowers in winter and spring."
+      ],
+      "pt": [
+       "Uma erva aromática de folha persistente, em agulha, com flores azul-claras no inverno e na primavera."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It loves the sun and the dry summers here, and it handles the cold nights."
+      ],
+      "pt": [
+       "Gosta do sol e dos verões secos daqui, e aguenta as noites frias."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Full sun, well-drained soil, very little water once established. Cut sprigs often."
+      ],
+      "pt": [
+       "Sol pleno, solo bem drenado, muito pouca água depois de instalado. Cortar raminhos com frequência."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "rosemary",
+    "kind": "rosemary",
+    "latin": "Salvia rosmarinus",
+    "title": {
+     "en": "Rosemary",
+     "pt": "Alecrim"
+    },
+    "short": {
+     "en": "The kitchen herb that also makes a tough, evergreen hedge.",
+     "pt": "A erva da cozinha que também faz uma sebe resistente e sempre verde."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "An evergreen herb with needle leaves and pale blue flowers in winter and spring."
+       ],
+       "pt": [
+        "Uma erva aromática de folha persistente, em agulha, com flores azul-claras no inverno e na primavera."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It loves the sun and the dry summers here, and it handles the cold nights."
+       ],
+       "pt": [
+        "Gosta do sol e dos verões secos daqui, e aguenta as noites frias."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Full sun, well-drained soil, very little water once established. Cut sprigs often."
+       ],
+       "pt": [
+        "Sol pleno, solo bem drenado, muito pouca água depois de instalado. Cortar raminhos com frequência."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_pomegranate": {
+   "title": {
+    "en": "Pomegranate",
+    "pt": "Romãzeira"
+   },
+   "short": {
+    "en": "Red flowers in early summer, then red fruit full of seeds in autumn.",
+    "pt": "Flores vermelhas no início do verão e, no outono, romãs cheias de bagos."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A small tree or large shrub with glossy leaves, bright red-orange flowers and round fruit."
+      ],
+      "pt": [
+       "Uma árvore pequena ou arbusto grande, de folhas brilhantes, flores vermelho-alaranjadas e frutos redondos."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It likes hot summers and does well in the dry interior. Leaves turn yellow in autumn."
+      ],
+      "pt": [
+       "Gosta de verões quentes e dá-se bem no interior seco. As folhas ficam amarelas no outono."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun. Regular water while the fruit grows helps it not to split. Remove suckers at the base."
+      ],
+      "pt": [
+       "Sol. Rega regular enquanto o fruto cresce, para não rachar. Tirar os rebentos da base."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "pomegranate",
+    "kind": "pomegranate",
+    "latin": "Punica granatum",
+    "title": {
+     "en": "Pomegranate",
+     "pt": "Romãzeira"
+    },
+    "short": {
+     "en": "Red flowers in early summer, then red fruit full of seeds in autumn.",
+     "pt": "Flores vermelhas no início do verão e, no outono, romãs cheias de bagos."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A small tree or large shrub with glossy leaves, bright red-orange flowers and round fruit."
+       ],
+       "pt": [
+        "Uma árvore pequena ou arbusto grande, de folhas brilhantes, flores vermelho-alaranjadas e frutos redondos."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It likes hot summers and does well in the dry interior. Leaves turn yellow in autumn."
+       ],
+       "pt": [
+        "Gosta de verões quentes e dá-se bem no interior seco. As folhas ficam amarelas no outono."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun. Regular water while the fruit grows helps it not to split. Remove suckers at the base."
+       ],
+       "pt": [
+        "Sol. Rega regular enquanto o fruto cresce, para não rachar. Tirar os rebentos da base."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_thyme": {
+   "title": {
+    "en": "Thyme (bela-luz)",
+    "pt": "Tomilho (bela-luz)"
+   },
+   "short": {
+    "en": "A small native thyme with a fresh, lemony scent. Good for the kitchen and for bees.",
+    "pt": "Um tomilho nativo, pequeno, de cheiro fresco a limão. Bom para a cozinha e para as abelhas."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A low, woody herb with tiny grey-green leaves and small white flower heads in late spring."
+      ],
+      "pt": [
+       "Uma erva baixa e lenhosa, com folhas miúdas verde-acinzentadas e pequenas flores brancas no fim da primavera."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It grows wild in the granite and scrub of the Beira Interior."
+      ],
+      "pt": [
+       "Cresce espontâneo no granito e no mato da Beira Interior."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun, stony soil, almost no water. Do not over-feed it."
+      ],
+      "pt": [
+       "Sol, solo pedregoso, quase sem água. Não adubar em excesso."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "thyme",
+    "kind": "thyme",
+    "latin": "Thymus mastichina",
+    "title": {
+     "en": "Thyme (bela-luz)",
+     "pt": "Tomilho (bela-luz)"
+    },
+    "short": {
+     "en": "A small native thyme with a fresh, lemony scent. Good for the kitchen and for bees.",
+     "pt": "Um tomilho nativo, pequeno, de cheiro fresco a limão. Bom para a cozinha e para as abelhas."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A low, woody herb with tiny grey-green leaves and small white flower heads in late spring."
+       ],
+       "pt": [
+        "Uma erva baixa e lenhosa, com folhas miúdas verde-acinzentadas e pequenas flores brancas no fim da primavera."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It grows wild in the granite and scrub of the Beira Interior."
+       ],
+       "pt": [
+        "Cresce espontâneo no granito e no mato da Beira Interior."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun, stony soil, almost no water. Do not over-feed it."
+       ],
+       "pt": [
+        "Sol, solo pedregoso, quase sem água. Não adubar em excesso."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_loquat": {
+   "title": {
+    "en": "Loquat",
+    "pt": "Nespereira"
+   },
+   "short": {
+    "en": "Evergreen, big leathery leaves, and the first fresh fruit of spring.",
+    "pt": "Sempre verde, de folhas grandes e coriáceas, e a primeira fruta fresca da primavera."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A handsome small tree. It flowers in autumn and winter and gives orange fruit in spring."
+      ],
+      "pt": [
+       "Uma árvore pequena e bonita. Floresce no outono e no inverno e dá frutos cor de laranja na primavera."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "Common in Portuguese gardens. Plant it in a sunny spot sheltered from hard frost."
+      ],
+      "pt": [
+       "Comum nos quintais portugueses. Plantar num sítio soalheiro e abrigado das geadas fortes."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun, some shelter, regular water in the dry months. Thin the fruit for bigger loquats."
+      ],
+      "pt": [
+       "Sol, algum abrigo, rega regular nos meses secos. Desbastar os frutos para nêsperas maiores."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "loquat",
+    "kind": "loquat",
+    "latin": "Eriobotrya japonica",
+    "title": {
+     "en": "Loquat",
+     "pt": "Nespereira"
+    },
+    "short": {
+     "en": "Evergreen, big leathery leaves, and the first fresh fruit of spring.",
+     "pt": "Sempre verde, de folhas grandes e coriáceas, e a primeira fruta fresca da primavera."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A handsome small tree. It flowers in autumn and winter and gives orange fruit in spring."
+       ],
+       "pt": [
+        "Uma árvore pequena e bonita. Floresce no outono e no inverno e dá frutos cor de laranja na primavera."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "Common in Portuguese gardens. Plant it in a sunny spot sheltered from hard frost."
+       ],
+       "pt": [
+        "Comum nos quintais portugueses. Plantar num sítio soalheiro e abrigado das geadas fortes."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun, some shelter, regular water in the dry months. Thin the fruit for bigger loquats."
+       ],
+       "pt": [
+        "Sol, algum abrigo, rega regular nos meses secos. Desbastar os frutos para nêsperas maiores."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_yarrow": {
+   "title": {
+    "en": "Yarrow",
+    "pt": "Milefólio (mil-folhas)"
+   },
+   "short": {
+    "en": "Feathery leaves and flat flower heads that bring in the useful insects.",
+    "pt": "Folhas rendilhadas e flores em prato que atraem os insetos úteis."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A tough perennial with fine, fern-like leaves and flat clusters of small flowers in summer."
+      ],
+      "pt": [
+       "Uma vivaz resistente, de folhas finas como fetos e cachos achatados de pequenas flores no verão."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It handles drought and poor soil, and it fills gaps in dry beds and meadows."
+      ],
+      "pt": [
+       "Aguenta a seca e o solo pobre, e preenche espaços em canteiros secos e prados."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun, little water. Cut the old flower stems to get more flowers."
+      ],
+      "pt": [
+       "Sol, pouca água. Cortar as hastes velhas para dar mais flores."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "yarrow",
+    "kind": "yarrow",
+    "latin": "Achillea millefolium",
+    "title": {
+     "en": "Yarrow",
+     "pt": "Milefólio (mil-folhas)"
+    },
+    "short": {
+     "en": "Feathery leaves and flat flower heads that bring in the useful insects.",
+     "pt": "Folhas rendilhadas e flores em prato que atraem os insetos úteis."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A tough perennial with fine, fern-like leaves and flat clusters of small flowers in summer."
+       ],
+       "pt": [
+        "Uma vivaz resistente, de folhas finas como fetos e cachos achatados de pequenas flores no verão."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It handles drought and poor soil, and it fills gaps in dry beds and meadows."
+       ],
+       "pt": [
+        "Aguenta a seca e o solo pobre, e preenche espaços em canteiros secos e prados."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun, little water. Cut the old flower stems to get more flowers."
+       ],
+       "pt": [
+        "Sol, pouca água. Cortar as hastes velhas para dar mais flores."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_bamboo": {
+   "title": {
+    "en": "Bamboo",
+    "pt": "Bambu"
+   },
+   "short": {
+    "en": "Fast green screens and canes for the garden. We suggest clumping kinds.",
+    "pt": "Ecrãs verdes rápidos e canas para a horta. Sugerimos variedades que não alastram."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "Tall, evergreen grass with hollow canes. Clumping kinds stay where you plant them; running kinds spread."
+      ],
+      "pt": [
+       "Uma gramínea alta e sempre verde, de canas ocas. As variedades de touceira ficam onde se plantam; as alastrantes espalham-se."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It needs water in the summer here. Good for shade, a wind screen, or canes for beans and tomatoes."
+      ],
+      "pt": [
+       "Aqui precisa de água no verão. Bom para sombra, quebra-vento, ou canas para feijão e tomate."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Part shade to sun, regular water. Running kinds only with a root barrier."
+      ],
+      "pt": [
+       "Meia-sombra a sol, rega regular. As alastrantes só com barreira de raízes."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "bamboo",
+    "kind": "bamboo",
+    "latin": "Fargesia / Phyllostachys",
+    "title": {
+     "en": "Bamboo",
+     "pt": "Bambu"
+    },
+    "short": {
+     "en": "Fast green screens and canes for the garden. We suggest clumping kinds.",
+     "pt": "Ecrãs verdes rápidos e canas para a horta. Sugerimos variedades que não alastram."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "Tall, evergreen grass with hollow canes. Clumping kinds stay where you plant them; running kinds spread."
+       ],
+       "pt": [
+        "Uma gramínea alta e sempre verde, de canas ocas. As variedades de touceira ficam onde se plantam; as alastrantes espalham-se."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It needs water in the summer here. Good for shade, a wind screen, or canes for beans and tomatoes."
+       ],
+       "pt": [
+        "Aqui precisa de água no verão. Bom para sombra, quebra-vento, ou canas para feijão e tomate."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Part shade to sun, regular water. Running kinds only with a root barrier."
+       ],
+       "pt": [
+        "Meia-sombra a sol, rega regular. As alastrantes só com barreira de raízes."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "plant_lemongrass": {
+   "title": {
+    "en": "Lemongrass",
+    "pt": "Erva-príncipe"
+   },
+   "short": {
+    "en": "A fountain of fresh, lemon-scented leaves for tea and cooking.",
+    "pt": "Uma fonte de folhas frescas a cheirar a limão, para chá e cozinha."
+   },
+   "sections": [
+    {
+     "h": {
+      "en": "The plant",
+      "pt": "A planta"
+     },
+     "b": {
+      "en": [
+       "A clumping grass with long, scented leaves. Cut the leaves for tea or the base for cooking."
+      ],
+      "pt": [
+       "Uma gramínea em touceira de folhas longas e perfumadas. Cortam-se as folhas para chá ou a base para cozinhar."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "For your homestead",
+      "pt": "Para a sua quinta"
+     },
+     "b": {
+      "en": [
+       "It loves the summer heat but not the frost: grow it in a big pot and shelter it in winter."
+      ],
+      "pt": [
+       "Adora o calor do verão mas não a geada: cultivar num vaso grande e abrigar no inverno."
+      ]
+     }
+    },
+    {
+     "h": {
+      "en": "Care",
+      "pt": "Cuidados"
+     },
+     "b": {
+      "en": [
+       "Sun, regular water in summer, a dry rest in winter."
+      ],
+      "pt": [
+       "Sol, rega regular no verão, descanso seco no inverno."
+      ]
+     }
+    }
+   ],
+   "visuals": [],
+   "plant": {
+    "id": "lemongrass",
+    "kind": "lemongrass",
+    "latin": "Cymbopogon citratus",
+    "title": {
+     "en": "Lemongrass",
+     "pt": "Erva-príncipe"
+    },
+    "short": {
+     "en": "A fountain of fresh, lemon-scented leaves for tea and cooking.",
+     "pt": "Uma fonte de folhas frescas a cheirar a limão, para chá e cozinha."
+    },
+    "sections": [
+     {
+      "h": {
+       "en": "The plant",
+       "pt": "A planta"
+      },
+      "b": {
+       "en": [
+        "A clumping grass with long, scented leaves. Cut the leaves for tea or the base for cooking."
+       ],
+       "pt": [
+        "Uma gramínea em touceira de folhas longas e perfumadas. Cortam-se as folhas para chá ou a base para cozinhar."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "For your homestead",
+       "pt": "Para a sua quinta"
+      },
+      "b": {
+       "en": [
+        "It loves the summer heat but not the frost: grow it in a big pot and shelter it in winter."
+       ],
+       "pt": [
+        "Adora o calor do verão mas não a geada: cultivar num vaso grande e abrigar no inverno."
+       ]
+      }
+     },
+     {
+      "h": {
+       "en": "Care",
+       "pt": "Cuidados"
+      },
+      "b": {
+       "en": [
+        "Sun, regular water in summer, a dry rest in winter."
+       ],
+       "pt": [
+        "Sol, rega regular no verão, descanso seco no inverno."
+       ]
+      }
+     }
+    ],
+    "visuals": []
+   }
+  },
+  "nursery": {
+   "title": {
+    "en": "Garden nursery",
+    "pt": "Viveiro"
+   },
+   "short": {
+    "en": "Plants chosen and grown by a trained gardener for your homestead. Tap a plant to see it closer.",
+    "pt": "Plantas escolhidas e criadas com formação em jardinagem, para a sua quinta. Toque numa planta para a ver de perto."
+   },
+   "sections": [],
+   "visuals": []
+  }
+ },
+ "HOOK_LINES": [
+  {
+   "id": "landing-01-slogan",
+   "kind": "landing",
+   "location": "Landing screen slogan (also on the façade and the car-park totem)",
+   "en": "Aperto Plaza, a handshake that matters.",
+   "pt": "Aperto Plaza, um aperto de mão que conta."
+  },
+  {
+   "id": "landing-02-sub",
+   "kind": "landing",
+   "location": "UI.landingSub — intended landing subtitle",
+   "en": "A walk through the building: offices, garden nursery, workshop and yard.",
+   "pt": "Uma visita ao edifício: escritórios, viveiro, oficina e pátio."
+  },
+  {
+   "id": "reception-welcome",
+   "kind": "room-greeting",
+   "location": "Receptionist greeting when the visitor reaches the reception (walk-in or info board jump; not during the guided journey)",
+   "draftPT": true,
+   "en": "Welcome to Aperto Plaza.",
+   "pt": "Bem-vindo ao Aperto Plaza."
+  },
+  {
+   "id": "room-reception-intro",
+   "kind": "room-intro",
+   "location": "Reception zoom-card short (tap the desk / receptionist)",
+   "en": "Welcome. I’m glad you’re here. This is Ingo Diederich’s workshop and office — friends call him Tom. The building itself is a 3D walkthrough, the same kind he makes for a house. The information point will show you the way: offices to one side, the workshop and yard to the other.",
+   "pt": "Bem-vindos. É um gosto tê-los aqui. Esta é a oficina e o escritório de Ingo Diederich — os amigos chamam-lhe Tom. O próprio edifício é uma visita virtual 3D, do mesmo tipo que ele faz para uma casa. O ponto de informação mostra o caminho: os escritórios de um lado, a oficina e o pátio do outro."
+  },
+  {
+   "id": "journey-01-question",
+   "kind": "journey-pick",
+   "location": "After language choice: “How would you like to visit?” heading",
+   "en": "How would you like to visit?",
+   "pt": "Como quer visitar?"
+  },
+  {
+   "id": "journey-02-subtitle",
+   "kind": "journey-pick",
+   "location": "Journey picker subtitle",
+   "en": "A guided journey through the rooms, or walk freely. You can switch at any time.",
+   "pt": "Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento."
+  },
+  {
+   "id": "journey-03-info",
+   "kind": "info",
+   "location": "Information-point zoom-card short. Journey start glides here and opens the model (js/main.js:836–838).",
+   "en": "This is a miniature of Aperto Plaza. Tap it to open the roofs and choose a room: go there at once, or walk with a guide. Offices on the left, courtyard in the middle, workshop and yard on the right.",
+   "pt": "Esta é uma miniatura do Aperto Plaza. Toquem para abrir os telhados e escolher uma sala: ir agora, ou ir a pé com um guia. Escritórios à esquerda, pátio ao meio, oficina e pátio de trabalho à direita."
+  },
+  {
+   "id": "journey-04-design",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “design” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.design.",
+   "en": "House design and 3D walkthroughs.",
+   "pt": "Desenho de casas e visitas virtuais 3D."
+  },
+  {
+   "id": "journey-05-animation",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “animation” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.animation.",
+   "en": "Moving pictures that explain a house.",
+   "pt": "Imagens em movimento que explicam uma casa."
+  },
+  {
+   "id": "journey-06-planning",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “planning” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.planning.",
+   "en": "Drawings, licences and the path to a building permit.",
+   "pt": "Desenhos, licenças e o caminho até ao licenciamento."
+  },
+  {
+   "id": "journey-07-websites",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “websites” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.websites.",
+   "en": "Sites and the Aperto platform.",
+   "pt": "Sítios web e a plataforma Aperto."
+  },
+  {
+   "id": "journey-08-rental",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “rental” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.rental.",
+   "en": "Hire the digger for a day or a job.",
+   "pt": "Aluguer da escavadora para um dia ou uma obra."
+  },
+  {
+   "id": "journey-09-nursery",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “nursery” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.nursery.",
+   "en": "Young plants in the courtyard garden.",
+   "pt": "Plantas jovens no jardim do pátio."
+  },
+  {
+   "id": "journey-10-abundia",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “abundia” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.abundia.",
+   "en": "A table-map of the land and the homestead idea.",
+   "pt": "Um mapa da terra e da ideia de autosuficiência."
+  },
+  {
+   "id": "journey-11-days",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “days” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.days.",
+   "en": "A year of food, water and simple living.",
+   "pt": "Um ano de comida, água e vida simples."
+  },
+  {
+   "id": "journey-12-workshop",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “workshop” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.workshop.",
+   "en": "Metal work, repairs and making things.",
+   "pt": "Trabalho em metal, reparações e fabrico."
+  },
+  {
+   "id": "journey-13-work",
+   "kind": "journey-arrive",
+   "location": "Guided journey next-room stop “work” (JOURNEY_ROOMS order in js/main.js:798, keys from js/mini.js:7). Arrival line from ROOM_LINE.work.",
+   "en": "The digger at work in the yard.",
+   "pt": "A escavadora a trabalhar no pátio."
+  },
+  {
+   "id": "room-design-intro",
+   "kind": "room-intro",
+   "location": "House design office zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "I design the project with the client, then build a full 3D model and a walkthrough you can open on a phone or a computer. You walk the rooms, check the light and the sizes, and agree the design before anyone builds.",
+   "pt": "Desenho o projeto com o cliente e depois construo um modelo 3D completo e uma visita virtual, que se abre no telemóvel ou no computador. Percorre-se as divisões, vê-se a luz e as medidas, e acorda-se o desenho antes de se começar a construir."
+  },
+  {
+   "id": "room-animation-intro",
+   "kind": "room-intro",
+   "location": "Animation room zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "I also make short 3D animations: a house turning in the light, a walk through the rooms, or a simple film of a site. It is a way to feel the project when you cannot be there.",
+   "pt": "Também faço animações 3D curtas: uma casa a girar na luz, um percurso pelas divisões, ou um pequeno filme de um terreno. É uma forma de sentir o projeto quando não se pode estar lá."
+  },
+  {
+   "id": "room-planning-intro",
+   "kind": "room-intro",
+   "location": "Project planning zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "I plan the project all the way through: detailed drawings, a cut list, and lists of materials and tools. The client, the carpenter and the architect can work from the same numbers.",
+   "pt": "Planeio o projeto de ponta a ponta: desenhos pormenorizados, lista de corte e listas de materiais e ferramentas. O cliente, o carpinteiro e o arquiteto podem trabalhar a partir dos mesmos números."
+  },
+  {
+   "id": "room-websites-intro",
+   "kind": "room-intro",
+   "location": "Websites & Aperto zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "I design and build websites and web apps. Aperto is my platform for verified professional trades — a place to find people who actually trained for the work.",
+   "pt": "Desenho e construo sítios e aplicações web. Aperto é a minha plataforma para ofícios profissionais verificados — um sítio para encontrar pessoas que realmente se formaram para o trabalho."
+  },
+  {
+   "id": "room-rental-intro",
+   "kind": "room-intro",
+   "location": "Digger rental desk zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "Rent the digger on its own, or with Tom as your operator. Hours are read from the hour meter when you take it and when you bring it back. Fuel is on the renter.",
+   "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. As horas leem-se no conta-horas quando se leva e quando se devolve. O combustível fica a cargo de quem aluga."
+  },
+  {
+   "id": "room-abundia-intro",
+   "kind": "room-intro",
+   "location": "Abundia courtyard zoom-card short (tap a hotspot / after “go there now”)",
+   "draftPT": true,
+   "en": "Abundia brings community life together in one app. We share what the land gives, but also safety, knowledge and news. Abundance doesn't come from doing everything alone on our land. It comes from sharing what we do, every day.",
+   "pt": "A Abundia reúne a vida da comunidade numa só aplicação. Partilhamos o que a terra dá, mas também a segurança, o conhecimento e as notícias. A abundância não vem de fazermos tudo sozinhos na nossa terra. Vem de partilharmos o que fazemos, todos os dias."
+  },
+  {
+   "id": "room-days-intro",
+   "kind": "room-intro",
+   "location": "365 Days room zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "365 Days to Freedom and Abundance is my homestead journey, here as a walkable room with the same content as the website: the day counter, the Ladder of Freedom, the eight journeys, every tracked item, this week’s news, and the needs list. Day by day, the dependence fades away.",
+   "pt": "365 Days to Freedom and Abundance é a minha jornada na quinta, aqui numa sala onde se anda, com o mesmo conteúdo do sítio: o contador dos dias, a Escada da Liberdade, as oito jornadas, todos os itens acompanhados, as notícias da semana e a lista de necessidades. Dia após dia, a dependência desvanece-se."
+  },
+  {
+   "id": "room-workshop-intro",
+   "kind": "room-intro",
+   "location": "Metal workshop zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "A full workshop: welding, metalwork, blacksmithing, copper and mechanics. I trained as a welder and a coppersmith, and I have worked on machines all my life. What is designed in the office can also be made by hand here.",
+   "pt": "Uma oficina completa: soldadura, metalurgia, forja, cobre e mecânica. Formei-me como soldador e latoeiro de cobre, e trabalho em máquinas há toda a vida. O que se desenha no escritório também se pode fazer à mão aqui."
+  },
+  {
+   "id": "room-work-intro",
+   "kind": "room-intro",
+   "location": "Digger work / yard zoom-card short (tap a hotspot / after “go there now”)",
+   "en": "Rent the digger on its own, or with Tom as your operator. Here the digger works: earthworks and site preparation. Trenches, access, gardens, moving soil, gravel or rubble, and getting a plot ready.",
+   "pt": "Pode alugar a escavadora sozinha, ou com o Tom como operador. Aqui a escavadora trabalha: movimentação de terras e preparação de terreno. Valas, acessos, jardins, movimentação de terra, gravilha ou entulho, e preparação de um lote."
+  },
+  {
+   "id": "room-nursery-intro",
+   "kind": "room-intro",
+   "location": "Nursery zoom / room short (NURSERY.short). There is no ITEMS.nursery and no process story.",
+   "en": "Plants chosen and grown by a trained gardener for your homestead. Tap a plant to see it closer.",
+   "pt": "Plantas escolhidas e criadas com formação em jardinagem, para a sua quinta. Toque numa planta para a ver de perto."
+  },
+  {
+   "id": "nursery-sign",
+   "kind": "nursery-sign",
+   "location": "Courtyard nursery sign tagline (under “Garden nursery” / “Viveiro”)",
+   "en": "Plants for abundance",
+   "pt": "Plantas para a abundância"
+  },
+  {
+   "id": "nursery-olive",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_olive` (name stake: Olive tree / Oliveira)",
+   "en": "The tree of this landscape. Silver leaves, olives in autumn, and it lives for centuries.",
+   "pt": "A árvore desta paisagem. Folhas prateadas, azeitonas no outono, e vive séculos."
+  },
+  {
+   "id": "nursery-lavender",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_lavender` (name stake: Lavender (rosmaninho) / Rosmaninho (lavanda))",
+   "en": "Wild lavender of the Beira hills: purple flowers in spring, loved by bees.",
+   "pt": "A lavanda brava dos montes da Beira: flores roxas na primavera, adorada pelas abelhas."
+  },
+  {
+   "id": "nursery-fig",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_fig` (name stake: Fig tree / Figueira)",
+   "en": "Big leaves, deep shade and sweet figs at the end of summer.",
+   "pt": "Folhas grandes, sombra fresca e figos doces no fim do verão."
+  },
+  {
+   "id": "nursery-rosemary",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_rosemary` (name stake: Rosemary / Alecrim)",
+   "en": "The kitchen herb that also makes a tough, evergreen hedge.",
+   "pt": "A erva da cozinha que também faz uma sebe resistente e sempre verde."
+  },
+  {
+   "id": "nursery-pomegranate",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_pomegranate` (name stake: Pomegranate / Romãzeira)",
+   "en": "Red flowers in early summer, then red fruit full of seeds in autumn.",
+   "pt": "Flores vermelhas no início do verão e, no outono, romãs cheias de bagos."
+  },
+  {
+   "id": "nursery-thyme",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_thyme` (name stake: Thyme (bela-luz) / Tomilho (bela-luz))",
+   "en": "A small native thyme with a fresh, lemony scent. Good for the kitchen and for bees.",
+   "pt": "Um tomilho nativo, pequeno, de cheiro fresco a limão. Bom para a cozinha e para as abelhas."
+  },
+  {
+   "id": "nursery-loquat",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_loquat` (name stake: Loquat / Nespereira)",
+   "en": "Evergreen, big leathery leaves, and the first fresh fruit of spring.",
+   "pt": "Sempre verde, de folhas grandes e coriáceas, e a primeira fruta fresca da primavera."
+  },
+  {
+   "id": "nursery-yarrow",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_yarrow` (name stake: Yarrow / Milefólio (mil-folhas))",
+   "en": "Feathery leaves and flat flower heads that bring in the useful insects.",
+   "pt": "Folhas rendilhadas e flores em prato que atraem os insetos úteis."
+  },
+  {
+   "id": "nursery-bamboo",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_bamboo` (name stake: Bamboo / Bambu)",
+   "en": "Fast green screens and canes for the garden. We suggest clumping kinds.",
+   "pt": "Ecrãs verdes rápidos e canas para a horta. Sugerimos variedades que não alastram."
+  },
+  {
+   "id": "nursery-lemongrass",
+   "kind": "nursery-plant",
+   "location": "Nursery plant zoom-card short, item `plant_lemongrass` (name stake: Lemongrass / Erva-príncipe)",
+   "en": "A fountain of fresh, lemon-scented leaves for tea and cooking.",
+   "pt": "Uma fonte de folhas frescas a cheirar a limão, para chá e cozinha."
+  }
+ ]
+}
