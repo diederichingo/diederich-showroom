@@ -8,7 +8,7 @@ import { buildWorld } from './world.js?v=0.9.2';
 import { makeComposer } from './look.js?v=0.9.2';
 import { installLOD } from './perf.js?v=0.9.2';
 import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.9.2';
-import { createWebsitesStory, createRentalStory, createAbundiaStory } from './stories3.js?v=0.9.2';
+import { createRentalStory, createAbundiaStory } from './stories3.js?v=0.9.2';
 import { createDaysStory, createWorkStory } from './stories4.js?v=0.9.2';
 import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.9.2';
 import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.9.2';
@@ -17,6 +17,7 @@ import { createDaysSite, daysSiteTab } from './days-site.js?v=0.9.2';
 import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.9.2';
 import { createHouseTour } from './rooms/house-tour.js?v=0.9.2';
 import { createPlatformStory } from './rooms/platform-story.js?v=0.9.2';
+import { createWebStory } from './rooms/web-story.js?v=0.9.2';
 import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported, resumeFull, inGestureZone, fsState } from './fullscreen.js?v=0.9.2';
 import { storyLine } from './voice-script.js?v=0.9.2';
 import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.9.2';
@@ -690,10 +691,11 @@ function enterCountdown() {
   enterCD = { el, iv: setInterval(() => { n--; if (n <= 0) { cancelEnter(); if (S.ui === 'free' || S.ui === 'flying') openRoundhouse(); } else draw(); }, 1000) };
 }
 tour.onEnd = enterCountdown;
-const STORIES = { hall: tour, design: tour, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), websites: placeStory('websites', () => createWebsitesStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
+const STORIES = { hall: tour, design: tour, animation: placeStory('animation', () => createAnimationStory(W)), planning: placeStory('planning', () => createPlanningStory(W)), rental: placeStory('rental', () => createRentalStory(W)), abundia: placeStory('abundia', () => createAbundiaStory(W)), days: placeStory('days', () => createDaysStory(W)), work: placeStory('work', () => createWorkStory(W)) };   // other rooms: "coming soon" (not built yet)
 // v0.8.0: the welded solar frame builds itself (js/rooms/solar-frame.js); captions + voice ids in data/rooms/workshop.json "solarStory"
 W.solar.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).solarStory || []; STORIES.solar = W.solar;
 // v0.8.8: the Aperto Platform room has its own guided presentation (two chapters); captions + voice ids in data/rooms/platform.json
+STORIES.websites = createWebStory(W); STORIES.websites.caps = (DATA_ROOMS.find((r) => r.id === 'websites') || {}).webStory || [];   // v0.9.3 draft: plays on the big wall screen
 STORIES.platform = createPlatformStory(W); STORIES.platform.caps = (DATA_ROOMS.find((r) => r.id === 'platform') || {}).platformStory || [];
 // v0.8.2: the traditional forge (js/rooms/forge.js): a bar heats, is hammered on the anvil and becomes a sprocket; captions + voice ids in "forgeStory"
 W.forge.caps = (DATA_ROOMS.find((r) => r.id === 'workshop') || {}).forgeStory || []; STORIES.forge = W.forge; STORIES.workshop = W.forge;   // v0.8.4
@@ -1461,6 +1463,7 @@ function frame() {
   if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   // v0.8.8: the stage stands ready in the Platform room (separate from the flight/walk chain, or flying and roaming freeze)
+  if (STORIES.websites && S.ui !== 'story') { const c = camera.position; STORIES.websites.idle(c.x > 8 && c.x < 22 && c.z > -39 && c.z < -26); }
   if (STORIES.platform && S.ui !== 'story') { const c = camera.position; STORIES.platform.idle(c.x > -21 && c.x < -9 && c.z > -38 && c.z < -25.6); }
   if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design' || z.id === 'hall')) || S.item === 'animation'; tickRoomHook(z); }

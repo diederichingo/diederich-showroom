@@ -40,34 +40,6 @@
   "pieces": [
     {
       "type": "panel",
-      "painter": "banner",
-      "item": "reveal",
-      "w": 9.6,
-      "h": 0.78,
-      "pos": [
-        15,
-        3.72,
-        -37.845000000000006
-      ],
-      "rotY": 0,
-      "frame": "char",
-      "border": 0.04,
-      "px": 2048,
-      "data": {
-        "pal": "char",
-        "title": {
-          "en": "This building is itself a website I made.",
-          "pt": "Este edifício é, ele próprio, um sítio web que eu fiz."
-        },
-        "sub": {
-          "en": "Everything here runs in your browser: no app, nothing to install.",
-          "pt": "Tudo aqui corre no navegador: sem aplicação, sem nada para instalar."
-        }
-      },
-      "hang": true
-    },
-    {
-      "type": "panel",
       "painter": "browser",
       "item": "reveal",
       "w": 3.0,
@@ -257,5 +229,95 @@
     23.4,
     4.2,
     -33
+  ],
+  "webStory": [
+    {
+      "t": 0.6,
+      "id": "web-step-1-customer",
+      "draftPT": true,
+      "en": "First I get to know the customer: what they want, and what the company should stand for.",
+      "pt": "Primeiro conheço o cliente: o que quer, e o que a empresa deve representar.",
+      "audioSec": {
+        "en": 6.43,
+        "pt": 5.52
+      }
+    },
+    {
+      "t": 8.6,
+      "id": "web-step-2-offer",
+      "draftPT": true,
+      "en": "What is it, and what is offered? A service, or a product.",
+      "pt": "O que é, e o que se oferece? Um serviço, ou um produto.",
+      "audioSec": {
+        "en": 6.17,
+        "pt": 5.88
+      }
+    },
+    {
+      "t": 16.6,
+      "id": "web-step-3-market",
+      "draftPT": true,
+      "en": "Then I find the market it is meant for.",
+      "pt": "Depois identifico o mercado a que se destina.",
+      "audioSec": {
+        "en": 3.48,
+        "pt": 3.48
+      }
+    },
+    {
+      "t": 24.6,
+      "id": "web-step-4-design",
+      "draftPT": true,
+      "en": "Now, on the computer, I design a website that fits all of this: the layout first, then the look.",
+      "pt": "Agora, no computador, desenho um sítio web que encaixa em tudo isto: primeiro a estrutura, depois o aspeto.",
+      "audioSec": {
+        "en": 7.85,
+        "pt": 7.92
+      }
+    },
+    {
+      "t": 32.6,
+      "id": "web-step-5-build",
+      "draftPT": true,
+      "en": "Then I build it, in close contact with the customer. Aperto Plaza grew like this, room by room.",
+      "pt": "Depois construo-o, em contacto próximo com o cliente. O Aperto Plaza cresceu assim, divisão a divisão.",
+      "audioSec": {
+        "en": 8.66,
+        "pt": 8.54
+      }
+    },
+    {
+      "t": 40.6,
+      "id": "web-step-6-deliver",
+      "draftPT": true,
+      "en": "And I deliver a perfect fit for what the customer needs: a website for the new century.",
+      "pt": "E entrego à medida do que o cliente precisa: um sítio web para o novo século.",
+      "audioSec": {
+        "en": 6.53,
+        "pt": 5.69
+      }
+    },
+    {
+      "t": 48.6,
+      "id": "web-step-7-years",
+      "draftPT": true,
+      "en": "For more than fifteen years I have carried one idea: a website should be something you experience, dive into, immerse yourself in. Now it is possible to make it happen.",
+      "pt": "Há mais de quinze anos que tenho uma ideia: um sítio web deve ser algo que se vive, onde se mergulha, onde nos envolvemos por inteiro. Agora é possível torná-lo realidade.",
+      "audioSec": {
+        "en": 13.1,
+        "pt": 11.86
+      }
+    },
+    {
+      "t": 56.6,
+      "id": "web-step-8-proof",
+      "draftPT": true,
+      "en": "Now it is possible to make a website that is not just a flat page, but a place you experience. Aperto Plaza is an example of this.",
+      "pt": "Agora é possível fazer um sítio web que não é apenas uma página plana, mas um lugar que se vive. O Aperto Plaza é um exemplo disso.",
+      "audioSec": {
+        "en": 10.87,
+        "pt": 9.29
+      }
+    }
   ]
 }
