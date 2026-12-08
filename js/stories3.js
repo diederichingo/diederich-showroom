@@ -81,13 +81,15 @@ export function createRentalStory(W) {
   retime(RENT_SILENT_LEN);
   // story clock -> design clock: each step plays over its (voice-stretched) length but covers its fixed share of the simulation
   const tauOf = (T) => { const n = timing.t.length; if (T <= timing.t[0]) return T * (RENT_ANCH[0] / timing.t[0]); let i = 0; while (i < n - 1 && T >= timing.t[i + 1]) i++; return RENT_ANCH[i] + clamp((T - timing.t[i]) / timing.len[i]) * (RENT_ANCH[i + 1] - RENT_ANCH[i]); };
-  function apply(T) { const on = T > 0 && T < timing.dur; root.visible = on; if (!on) return; root.updateWorldMatrix(true, false); sim.apply(tauOf(T), root); }
+  // the yard digger (work tour machine) stands where the phone camera sits: hide it only while this story plays
+  const yard = () => (W.items && W.items.work && W.items.work.machine) || null;
+  function apply(T) { const on = T > 0 && T < timing.dur; root.visible = on; const ym = yard(); if (ym) ym.visible = !on; if (!on) return; root.updateWorldMatrix(true, false); sim.apply(tauOf(T), root); }
   function setTiming({ voice, lang, caps } = {}) {
     const list = caps || api.caps || [];
     const lens = RENT_SILENT_LEN.map((base, i) => { const c = list[i], spoken = voice && c && c.audioSec && c.audioSec[lang || 'en']; return spoken ? Math.max(base * 0.9, spoken + RENT_VOICE_BEAT) : base; });
     retime(lens); list.forEach((c, i) => { if (timing.t[i] != null) c.t = timing.t[i]; }); return timing.dur;
   }
-  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => keyPath(sim.keys, tauOf(T), root), setLang: (l) => sim.setLang(l), end() { root.visible = false; }, sim };
+  const api = { timing, caps: RENT_CAPS, apply, setTiming, path: (T) => keyPath(sim.keys, tauOf(T), root), setLang: (l) => sim.setLang(l), end() { root.visible = false; const ym = yard(); if (ym) ym.visible = true; }, sim };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
   return api;
 }
