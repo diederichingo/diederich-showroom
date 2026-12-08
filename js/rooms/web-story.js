@@ -317,7 +317,7 @@ export function createWebStory(W) {
     const g = W.webFrame; g.updateMatrixWorld(true); const c = g.localToWorld(_c.set(0, 0, 0.065)), n = g.localToWorld(_n.set(0, 0, 1)).sub(c).normalize();
     const side = V(0, 1, 0).cross(n).normalize(), asp = typeof innerWidth !== 'undefined' && innerHeight ? innerWidth / innerHeight : 1.78;
     const fovBase = 50, fovV = asp < 1 ? Math.min(100, fovBase * 1.8) : fovBase, tv = Math.tan(fovV * Math.PI / 360);
-    const d = Math.max(2.8 / (tv * asp), 2.75 / tv);   // fit the 5 m x 3.75 m screen plus margin (caption on top, buttons below) (room for the caption on top and the buttons below)
+    const d = Math.max(2.68 / (tv * asp), 2.75 / tv);   // fit the 5 m x 3.75 m screen plus margin (caption on top, buttons below) (room for the caption on top and the buttons below)
     const start = timing.t[7] + timing.len[7] * 0.45, push = sm(seg(T, start, timing.dur - 0.4));
     const intro = sm(seg(T, 0, 3.5)), dist = d * lerp(1.45, 1.0, intro) * lerp(1, 0.78, push);
     const sway = Math.sin(T * 0.23) * 0.22 * (1 - push);
