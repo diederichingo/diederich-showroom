@@ -106,6 +106,11 @@ function buildJeep(M) {
   k.rbox('dark', 0.24, 0.2, 1.92, 0.06, 2.1, 0.62, 0); k.rbox('dark', 0.24, 0.2, 1.92, 0.06, -2.1, 0.62, 0);   // bumpers
   [-0.66, 0.66].forEach((z) => { k.rbox('tail', 0.05, 0.26, 0.18, 0.02, -2.06, 1.04, z * 1.3); });
   k.box('dark', 0.3, 0.1, 0.1, -2.3, 0.58, 0); k.cyl('hub', 0.045, 0.045, 0.12, -2.42, 0.66, 0, 0, 0, 0, 8);   // towbar + ball
+  // spare wheel on the tailgate, light bar on the roof rack, bull bar + winch at the front, snorkel
+  { const sx = -2.22, sy = 1.32; k.add('tyre', new THREE.TorusGeometry(0.3, 0.12, 8, 20), sx, sy, 0, 0, Math.PI / 2, 0); k.cyl('hub', 0.2, 0.2, 0.1, sx - 0.02, sy, 0, 0, 0, Math.PI / 2, 14); k.cyl('dark', 0.1, 0.1, 0.14, sx - 0.04, sy, 0, 0, 0, Math.PI / 2, 10); k.box('dark', 0.1, 0.1, 0.5, -2.12, sy - 0.32, 0); }
+  k.rbox('dark', 0.12, 0.1, 1.0, 0.03, 0.2, 2.3, 0); [-0.35, 0, 0.35].forEach((z) => k.cyl('lamp', 0.06, 0.06, 0.05, 0.28, 2.3, z, 0, 0, Math.PI / 2, 10));
+  k.rbox('dark', 0.1, 0.08, 1.7, 0.03, 2.26, 0.62, 0); k.box('dark', 0.1, 0.5, 0.06, 2.18, 0.9, 0.62); k.box('dark', 0.1, 0.5, 0.06, 2.18, 0.9, -0.62); k.cyl('steel', 0.07, 0.07, 0.22, 2.2, 0.62, 0, Math.PI / 2, 0, 0, 10);
+  k.cyl('dark', 0.05, 0.05, 0.8, 0.5, 1.85, 0.92, 0, 0, 0, 8);
   // mirrors, door handles, side steps
   [-0.98, 0.98].forEach((z) => { k.box('dark', 0.05, 0.05, 0.16, 0.42, 1.5, z * 0.98); k.rbox('dark', 0.06, 0.2, 0.14, 0.02, 0.42, 1.52, z * 1.08); k.box('dark', 0.2, 0.04, 0.03, -0.35, 1.28, z * 0.92); k.rbox('dark', 1.3, 0.06, 0.16, 0.02, 0.05, 0.5, z * 0.98); });
   wx.forEach((x) => [-0.98, 0.98].forEach((z) => { wheel(k, x, 0.42, z, 0.42, 0.32); k.add('dark', new THREE.TorusGeometry(0.5, 0.07, 6, 16, Math.PI), x, 0.46, z * 0.93, 0, 0, 0); }));   // wheels + arches
@@ -322,6 +327,6 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   const CAM = (t, fx, h, cz, lz = -0.3, ly = 0.2, fov = 50) => [t, [fx, top + h, cz], [fx, top + ly, lz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
   const F = 50;
-  const keys = [CAM(0, 0.0, 2.4, 1.0, -0.3, 0.2, F), CAM(3.5, 0.0, 2.4, 1.0, -0.3, 0.2, F), CAM(5.2, 0.0, 2.4, 1.0, -0.3, 0.2, F), CAM(6.5, 0.1, 2.4, 1.0, -0.3, 0.2, F), CAM(7.6, 0.3, 2.2, 1.0, -0.3, 0.2, F), CAM(9, 0.7, 1.8, 0.9, -0.3, 0.2, F), CAM(11, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(19, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(23, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(36, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(42, 0.5, 1.9, 0.95, -0.3, 0.2, F), CAM(45.4, 0.05, 2.4, 1.0, -0.3, 0.2, F), CAM(49.5, 0.05, 2.4, 1.0, -0.3, 0.2, F), CAM(53, 0.0, 2.4, 1.0, -0.3, 0.2, F)];
+  const keys = [CAM(0, 0.0, 2.4, 1.0, -0.85, 0.35, F), CAM(3.5, 0.0, 2.4, 1.0, -0.85, 0.35, F), CAM(5.2, 0.0, 2.4, 1.0, -0.85, 0.35, F), CAM(6.5, 0.1, 2.4, 1.0, -0.85, 0.35, F), CAM(7.6, 0.3, 2.2, 1.0, -0.8, 0.3, F), CAM(9, 0.7, 1.8, 0.9, -0.7, 0.25, F), CAM(11, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(19, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(23, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(36, 0.8, 1.2, 0.7, -0.6, 0.1, F), CAM(42, 0.5, 1.9, 0.95, -0.7, 0.25, F), CAM(45.4, 0.05, 2.4, 1.0, -0.85, 0.35, F), CAM(49.5, 0.05, 2.4, 1.0, -0.85, 0.35, F), CAM(53, 0.0, 2.4, 1.0, -0.85, 0.35, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
