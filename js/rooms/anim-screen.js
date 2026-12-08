@@ -110,10 +110,10 @@ export function createAnimScreen(o) {
   let story = null, acc = 0, t = 0, frames = 0, lastU = 0;
   const every = phone ? 1 / 10 : 1 / 30, CYCLE = 36;
   const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere(new THREE.Vector3(), 2.6);
-  let pic = null;
+  let pic = null, dist = 0; const NEAR = 6.5, FAR = 11;
   function visible(camera) {
     if (!pic) return true; sph.center.copy(pic.position);   // the wall frame group sits directly in the scene (already moved by the room transform)
-    if (camera.position.distanceTo(sph.center) > 16) return false;
+    dist = camera.position.distanceTo(sph.center); if (dist > FAR) return false;   // from across the hall the picture is tiny: keep the last frame
     pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(pm); return fr.intersectsSphere(sph);
   }
   function render(renderer, target = rt) {
@@ -129,7 +129,7 @@ export function createAnimScreen(o) {
   }
   function update(renderer, camera, dt, on = true) {
     t += dt; acc += dt;
-    if (frames > 0 && (acc < every || !visible(camera))) return false;   // v0.9.2: distance + view gate only (the room has no zone of its own)
+    if (frames > 0 && (acc < every || !visible(camera) || (dist > NEAR && acc < every * 2.5))) return false;   // distance + view gate (the room has no zone of its own); slower when not close
     acc = 0;
     if (story) { if (story.freeze && frames > 0 && story.done) return false; applyState(story); if (story.freeze) story.done = true; }
     else { pathL.visible = camI.visible = false; lastU = (t / CYCLE + 0.12) % 1; setTime(lastU); orbitCam(t); }
