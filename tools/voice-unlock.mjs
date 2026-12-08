@@ -13,7 +13,7 @@ async function open(storage) {
   const b = await launch();
   const ctx = await b.newContext(phone);
   await blockAutoplay(ctx);
-  if (storage !== undefined) await ctx.addInitScript((v) => { if (!sessionStorage.getItem('__seeded')) { try { localStorage.setItem('ds-speak', v); sessionStorage.setItem('__seeded', '1'); } catch (e) {} } }, storage);
+  if (storage !== undefined) await ctx.addInitScript((v) => { if (!sessionStorage.getItem('__seeded')) { try { localStorage.setItem('ds-speak', v); if (v === '0') localStorage.setItem('ds-speak-v', '2'); sessionStorage.setItem('__seeded', '1'); } catch (e) {} } }, storage);
   const page = await ctx.newPage();
   return { b, ctx, page };
 }
@@ -113,6 +113,32 @@ async function gotoHall(page) {
   await page.evaluate(() => document.getElementById('setSpeak').click());
   s = await snapshot(page);
   check('Settings toggle turns Sound off again (stored)', s.muted === true && /Sound off/.test(s.setSpeak), s.setSpeak);
+  await b.close();
+}
+
+// --- 2b. v0.9.4: an OFF saved with the old action-label button (no ds-speak-v marker) is reset to ON once; landing language tap turns sound on ---
+{
+  const b = await launch();
+  const ctx = await b.newContext(phone);
+  await blockAutoplay(ctx);
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('__seeded')) { try { localStorage.setItem('ds-speak', '0'); localStorage.removeItem('ds-speak-v'); sessionStorage.setItem('__seeded', '1'); } catch (e) {} } });
+  const page = await ctx.newPage();
+  await bootShowroom(page, 'lang=en&nocards');
+  const s = await snapshot(page);
+  const ls = await page.evaluate(() => [localStorage.getItem('ds-speak'), localStorage.getItem('ds-speak-v')]);
+  check('old OFF (pre-0.9.3 button, no marker) is reset to ON once', s.muted === false && ls[0] === '1' && ls[1] === '2', JSON.stringify({ muted: s.muted, ls }));
+  await b.close();
+}
+for (const code of ['pt', 'en']) {
+  const { b, page } = await open('0');
+  await page.goto(BASE + 'index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+  await page.waitForFunction(() => document.body.classList.contains('landing'), null, { timeout: 90000 });
+  let s = await snapshot(page);
+  check(`landing ${code} with sound saved OFF (new button): starts muted, chip shown`, s.muted === true && await page.evaluate(() => !document.getElementById('sndOffChip').hidden), JSON.stringify({ muted: s.muted }));
+  await page.click(`#landing button[data-l="${code}"]`);
+  const first = await page.evaluate(() => new Promise((ok) => { const t0 = performance.now(); const step = () => { const a = __showroom.audioEl(), st = __showroom.speakState(); if (a && !a.paused && !a.muted && a.currentTime > 0 && st.id === 'landing-01-slogan') ok({ t: a.currentTime }); else if (performance.now() - t0 > 15000) ok(null); else setTimeout(step, 50); }; step(); }));
+  s = await snapshot(page);
+  check(`landing ${code}: language tap ("enter with sound") turns sound on and the slogan plays`, s.muted === false && !!first && await page.evaluate(() => localStorage.getItem('ds-speak') === '1'), JSON.stringify({ muted: s.muted, first }));
   await b.close();
 }
 

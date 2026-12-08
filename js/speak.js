@@ -19,8 +19,16 @@ const canSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSy
 // 0.05s silent wav — used only to unlock the shared element inside a user gesture
 const SILENT = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+const STORE_V = 'ds-speak-v';   // v0.9.4: '2' = the saved choice was made with the state-showing button (0.9.3+)
 function loadPref() {
-  try { const v = localStorage.getItem(STORE); if (v === '0') return true; if (v === '1') return false; } catch (e) { /* ignore */ }
+  try {
+    let v = localStorage.getItem(STORE);
+    // v0.9.4: up to 0.9.2 the button showed the ACTION ('🔇 Mute' while sound was ON), so many visitors switched sound off by mistake
+    // and the site then stayed silent on that device. Reset such an old OFF once; choices made with the new button are respected.
+    if (v === '0' && localStorage.getItem(STORE_V) !== '2') { localStorage.setItem(STORE, '1'); v = '1'; }
+    localStorage.setItem(STORE_V, '2');
+    if (v === '0') return true; if (v === '1') return false;
+  } catch (e) { /* ignore */ }
   return false;   // v0.7.9.3: default ON for new visitors. A stored OFF ('0') is respected.
 }
 
@@ -168,7 +176,7 @@ export function primeLine(id, lang, maxMs = 6000) {
 
 export function setMuted(v) {
   muted = !!v;
-  try { localStorage.setItem(STORE, muted ? '0' : '1'); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(STORE, muted ? '0' : '1'); localStorage.setItem(STORE_V, '2'); } catch (e) { /* ignore */ }
   if (muted) { blocked = false; pending = null; userPaused = false; clearStall(); stopSpeak(); }
   emit();
 }
