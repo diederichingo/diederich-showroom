@@ -27,7 +27,7 @@ for (const [name, ctxOpts, lang] of [['phone', phone, 'en'], ['desktop', desk, '
   const b = await launch();
   const ctx = await b.newContext(ctxOpts);
   await blockAutoplay(ctx);
-  await ctx.addInitScript(() => { try { localStorage.setItem('ds-speak', '0'); } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('ds-speak', '0'); localStorage.setItem('ds-speak-v', '2'); } catch (e) {} });
   const page = await ctx.newPage();
   await bootShowroom(page, `lang=${lang}&nocards`);
   await page.evaluate(() => { __showroom.teleportTo('hall'); });
@@ -71,7 +71,7 @@ for (const [name, ctxOpts, lang] of [['phone', phone, 'en'], ['desktop', desk, '
   const b = await launch();
   const ctx = await b.newContext(phone);
   await blockAutoplay(ctx);
-  await ctx.addInitScript(() => { try { localStorage.setItem('ds-speak', '0'); } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('ds-speak', '0'); localStorage.setItem('ds-speak-v', '2'); } catch (e) {} });
   const page = await ctx.newPage();
   await bootShowroom(page, 'lang=en');
   await page.evaluate(() => __showroom.showJourneyPick());

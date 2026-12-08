@@ -611,7 +611,8 @@ function chooseLang(code) {
   };
   S.ui = 'flying';
 }
-$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { goFull(); stopHook(); armSpeak(); chooseLang(b.dataset.l); setTimeout(iosHint, 6000); } });   // v0.8.4: full screen inside the same tap
+// v0.9.4: the landing promises 'Tap a language to enter with sound', so a language tap turns sound on (it stayed silent if sound was saved off)
+$('landing').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { goFull(); stopHook(); if (isMuted()) { setMuted(false); labelSpeak(); labelSetSpeak(); labelTapHear(); } armSpeak(); chooseLang(b.dataset.l); setTimeout(iosHint, 6000); } });   // v0.8.4: full screen inside the same tap
 
 // ---------------- language ----------------
 function applyLang() {
@@ -729,7 +730,7 @@ function labelSndChip() {
     b.textContent = '🔇  ' + UI.pt.soundOffChip + ' · ' + UI.en.soundOffChip;
     b.setAttribute('aria-label', UI.pt.soundOffTap + ' · ' + UI.en.soundOffTap);
   } else {
-    const u = U(); b.textContent = '🔇  ' + u.soundOffChip; b.setAttribute('aria-label', u.soundOffTap);
+    const u = U(); b.textContent = '🔇  ' + u.soundOffTap; b.setAttribute('aria-label', u.soundOffTap);   // v0.9.4: say that a tap turns it on
   }
   b.classList.toggle('hidden', !show); b.hidden = !show;
   b.classList.toggle('onLanding', onLanding);
