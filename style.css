@@ -503,3 +503,6 @@ body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
   #journeyPick .jbox{padding:10px 12px 10px}
   #journeyPick .jbtns button{min-height:46px}
 }
+/* v0.9.1: bottom start panel holds only the heading and the two buttons (subtitle hidden; it is still spoken) */
+#journeyPick .js{display:none!important}
+#journeyPick .jq{margin-bottom:10px}
