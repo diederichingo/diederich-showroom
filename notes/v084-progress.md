@@ -218,8 +218,10 @@ Cause of Platform no-sound (best evidence): after a jump from the Info board/til
 
 ## v0.9.2 (draft, branch v092-housewall)
 ### (02:55) branch created off main (614bd19 + local notes commit 54cf138)
-### (03:20) WIP: new js/rooms/anim-screen.js (real roundhouse in its own scene + RT, planar shadow, sun/night loop, thumbnails rendered from it); animation story now plays inside the screen (no world globe). Probing.
-### (03:40) probe: wall + story steps render inside the screen; draw calls at the probe pose equal main (536 vs 529 wall, story 730-830 vs 756-878 on main; same pose, heavy view). Added fog/closer camera; Android bar logic in js/fullscreen.js + manifest standalone; fullscreen-check extended.
-### (03:55) fixed screen visibility gate (frame group position), softer sun; tools/housewall-check.mjs (dome-leak check) written
-### (04:05) housewall-check phone 15/15 (dome-leak checks at T=3/7/13/19 pass). Camera-path overview widened.
-### (04:15) fullscreen-check 12/12: swipe up from the bottom gesture zone leaves full screen (bars stay, still out 1.5 s later), next tap in the scene returns; the swiping finger itself never re-enters; no preventDefault in the gesture zone.
+### WIP: new js/rooms/anim-screen.js (real roundhouse in its own scene + RT, planar shadow, sun/night loop, thumbnails rendered from it); animation story now plays inside the screen (no world globe). Probing.
+### probe: wall + story steps render inside the screen; draw calls at the probe pose equal main (536 vs 529 wall, story 730-830 vs 756-878 on main; same pose, heavy view). Added fog/closer camera; Android bar logic in js/fullscreen.js + manifest standalone; fullscreen-check extended.
+### fixed screen visibility gate (frame group position), softer sun; tools/housewall-check.mjs (dome-leak check) written
+### housewall-check phone 15/15 (dome-leak checks at T=3/7/13/19 pass). Camera-path overview widened.
+### fullscreen-check 12/12: swipe up from the bottom gesture zone leaves full screen (bars stay, still out 1.5 s later), next tap in the scene returns; the swiping finger itself never re-enters; no preventDefault in the gesture zone.
+### full suite started (scratch/v092/run-suite.sh, one test at a time, + housewall d/p + fullscreen)
+### (03:18 box time) note: earlier v0.9.2 entry times removed (they were estimates); suite started 03:17
