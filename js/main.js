@@ -871,7 +871,7 @@ function stepStory(dt) {
   const bIn = sm(T / 1.6), bOut = sm((T - (D - 2.0)) / 2.0);
   let pos = P.pos.clone(), qq = q.clone(), fov = camera.aspect < 1 ? Math.min(100, P.fov * 1.8) : P.fov;
   const fr = SP.from; pos.lerpVectors(fr.pos, pos, bIn); qq.slerpQuaternions(fr.quat, q, bIn); fov = fr.fov + (fov - fr.fov) * bIn;
-  if (bOut > 0) { const sv = SP.saved; pos.lerp(sv.pos, bOut); qq.slerp(sv.quat, bOut); fov += (sv.fov - fov) * bOut; }
+  if (bOut > 0 && !cs.holdEnd) { const sv = SP.saved; pos.lerp(sv.pos, bOut); qq.slerp(sv.quat, bOut); fov += (sv.fov - fov) * bOut; }   // v0.9.4 draft: stories with holdEnd keep their own framing to the end (no pull-back blend)
   camera.position.copy(pos); camera.quaternion.copy(qq); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const c = capNow(); if (c && c[S.lang] !== $('caption').textContent) showCaption();
 }

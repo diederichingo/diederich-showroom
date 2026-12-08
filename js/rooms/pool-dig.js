@@ -274,8 +274,9 @@ export function createPoolDig(W, caps) {
 
   // ---------- camera (design time), portrait + landscape ----------
   const keysP = [[0, [35.8, 3.4, -29.4], [39.2, 0.4, -33.6]], [5.2, [36.4, 3.8, -29.2], [40.4, 0.0, -35.0]], [7.4, [31.4, 3.4, -28.6], [33.6, 0.6, -33.6]], [11.0, [34.6, 4.0, -29.4], [38.6, 0.2, -36.8]], [13.4, [38.6, 3.8, -29.8], [41.2, -0.4, -36.9]],
-    [21.6, [39.6, 3.6, -30.0], [41.4, -0.5, -36.4]], [28.4, [39.0, 3.4, -30.2], [41.8, -0.5, -36.0]], [32.0, [38.4, 3.0, -30.4], [42.0, -0.4, -35.8]], [36.4, [38.4, 2.7, -30.6], [42.2, -0.3, -35.7]], [44, [37.6, 2.6, -30.8], [42.6, -0.2, -35.6]]];
-  const keysL = keysP.map(([t, p, l]) => [t, l.map((v, i) => v + (p[i] - v) * (i === 1 ? 1.5 : 1.4)), l.map((v, i) => i === 1 ? v + 0.5 : v)]);   // landscape is a wide, short frame: stand further back and higher
+    [21.6, [39.6, 3.6, -30.0], [41.4, -0.5, -36.4]], [28.4, [39.0, 3.4, -30.2], [41.8, -0.5, -36.0]], [32.0, [38.4, 3.0, -30.4], [42.0, -0.4, -35.8]], [36.4, [38.4, 2.7, -30.6], [42.2, -0.3, -35.7]], [40.5, [34.3, 4.6, -29.9], [41.0, -0.2, -35.5]], [44, [34.3, 4.6, -29.9], [41.0, -0.2, -35.5]]];
+  const keysL = keysP.filter((k) => k[0] !== 40.5 && k[0] !== 44).map(([t, p, l]) => [t, l.map((v, i) => v + (p[i] - v) * (i === 1 ? 1.5 : 1.4)), l.map((v, i) => i === 1 ? v + 0.5 : v)]);   // landscape is a wide, short frame: stand further back and higher
+  keysL.push([40.5, [37.0, 3.24, -30.22], [42.6, -0.2, -35.6]], [44, [37.0, 3.24, -30.22], [42.6, -0.2, -35.6]]);   // v0.9.4 draft: landscape end framing of the finished pool
 
   // ---------- timing (voice-stretched steps -> design clock) ----------
   const timing = { t: [], len: [], dur: 0 };
@@ -299,7 +300,7 @@ export function createPoolDig(W, caps) {
   let groundU = null; const findGround = () => { if (groundU) return groundU; W.scene.traverse((m) => { if (!groundU && m.isMesh && m.material && m.material.uniforms && m.material.uniforms.uHole && m.material.uniforms.uP) groundU = m.material.uniforms.uHole; }); return groundU; };
   const swapBed = (on) => { const b = findBed(); if (b) b.visible = !on; bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); };
   function applyT(T) { const on = T > 0 && T < timing.dur; root.visible = on; swapBed(on); const o = orig(); if (o) o.visible = !on; if (!on) return; apply(tauOf(T)); }
-  const api = { timing, caps, apply: applyT, setTiming, tauOf,
+  const api = { timing, caps, holdEnd: true, apply: applyT, setTiming, tauOf,   // v0.9.4 draft: hold the finished-pool framing to the end
     path: (T) => { if (globalThis.__poolCam) { const c = globalThis.__poolCam; return { pos: V(...c[0]), look: V(...c[1]), fov: c[2] || 50 }; } const land = typeof innerWidth === 'number' && innerWidth >= innerHeight; return keyPath(land ? keysL : keysP, tauOf(T)); },
     setLang() {}, end() { root.visible = false; swapBed(false); const o = orig(); if (o) o.visible = true; } };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
