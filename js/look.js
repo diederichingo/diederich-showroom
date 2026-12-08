@@ -52,13 +52,14 @@ export function groundMaterial(pave) {
   while (P.length < 6) P.push(new THREE.Vector4(9999, 9999, 0, 0));
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uP: { value: P }, uFog: { value: new THREE.Color(0x26324a) }, uT: { value: 0 }, uRefl: { value: 0.80 } },
+    uniforms: { uP: { value: P }, uFog: { value: new THREE.Color(0x26324a) }, uT: { value: 0 }, uRefl: { value: 0.80 }, uHole: { value: new THREE.Vector4(0, 0, 0, 0) } },   // v0.9.4 draft: uHole (x,z centre, x,z half axes): the yard pool story digs below ground; off when z = 0
     vertexShader: `varying vec3 vW; varying float vDist; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vec4 mv = viewMatrix*w; vDist = -mv.z; gl_Position = projectionMatrix*mv; }`,
     fragmentShader: NOISE + `
-      uniform vec4 uP[6]; uniform vec3 uFog; uniform float uT, uRefl; varying vec3 vW; varying float vDist;
+      uniform vec4 uP[6]; uniform vec4 uHole; uniform vec3 uFog; uniform float uT, uRefl; varying vec3 vW; varying float vDist;
       float sdRR(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.)) + min(max(q.x,q.y),0.) - r; }
       void main(){
         vec2 p = vW.xz;
+        if (uHole.z > 0.0 && length((p - uHole.xy) / uHole.zw) < 1.0) discard;
         float d = 1e5; for (int i=0;i<6;i++){ d = min(d, sdRR(p - uP[i].xy, uP[i].zw, 3.0)); }
         float paved = 1.0 - smoothstep(-0.05, 0.05, d);
         // v0.6: pale limestone pavers 1.2 x 0.6 m, running bond, anti-aliased joints (no shimmer far away)
