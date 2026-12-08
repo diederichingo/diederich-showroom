@@ -211,3 +211,7 @@ Probe tools/_audio091c.mjs (phone emu, autoplay blocked, EN, Info board -> Platf
 ### (03:05) voice-unlock: 126 passed, 0 failed (incl. Platform EN/PT intro + 8 steps)
 ### (02:25) suite rerun started (after main.js change); screens/v091/start-* now final no-subtitle layout
 ### (02:40) full suite green: regress d/p 34/34 (draw calls max 711 desktop, 327 phone), nav d/p 68/68, platform d/p 40/40, voice-unlock 126/126. Bumping to 0.9.1.
+
+### (02:55) v0.9.1 PUBLISHED
+main 614bd19 pushed. Live version.json 0.9.1; livecheck: desktop 34/0, phone 34/0 (draw-call WARNs are vs the old v070 baseline, as in earlier releases; local max 711 desktop / 327 phone). Live shots: screens/v091/live-start-p.png, live-start-tab.png, live-digger-p.png (+ -pt), live-platform-p.png (Platform intro playing live: id platform-01-intro, speaking true).
+Cause of Platform no-sound (best evidence): after a jump from the Info board/tile, tickRoomHook remembered the zone during the flight, so the arrival "room intro" never fired -> Platform opened silent until Start the process was tapped. Fixed in js/main.js. No missing files/404/SW/?v= problems found; a device-only cause could not be reproduced on the box.
