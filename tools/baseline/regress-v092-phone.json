@@ -9,7 +9,7 @@
   "pr": 0.8,
   "bloom": true,
   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "fps": 0.9,
+  "fps": 1.9,
   "lod": 60,
   "batches": {
    "batches": 90,
@@ -18,14 +18,14 @@
  },
  "calls": {
   "reception": 321,
-  "hall": 124,
+  "hall": 128,
   "nursery": 236,
   "abundia": 178,
   "work": 60,
   "rental": 251,
   "workshop": 327,
-  "websites": 74,
-  "platform": 96,
+  "websites": 72,
+  "platform": 93,
   "days": 178
  },
  "journey": [
