@@ -2539,8 +2539,8 @@
     {
       "id": "web-step-7-years",
       "location": "data/rooms/websites.json",
-      "en": "For more than fifteen years I have carried one idea: a website you step into, that pulls you in and gives you a feeling. Fifteen years ago it was not possible, at least not for me. Now it is.",
-      "pt": "Há mais de quinze anos que carrego uma ideia: um sítio web em que se entra, que nos puxa para dentro e nos dá uma sensação. Há quinze anos não era possível, pelo menos não para mim. Agora é.",
+      "en": "For more than fifteen years I have carried one idea: a website should be something you experience, dive into, immerse yourself in. Now it is possible to make it happen.",
+      "pt": "Há mais de quinze anos que tenho uma ideia: um sítio web deve ser algo que se vive, onde se mergulha, onde nos envolvemos por inteiro. Agora é possível torná-lo realidade.",
       "files": {
         "en": "assets/voice/en/web-step-7-years.mp3",
         "pt": "assets/voice/pt/web-step-7-years.mp3"
@@ -2554,8 +2554,8 @@
     {
       "id": "web-step-8-proof",
       "location": "data/rooms/websites.json",
-      "en": "This is the new way to make a website: not a flat page, but a place you go into. Aperto Plaza is the proof.",
-      "pt": "Esta é a nova maneira de fazer um sítio web: não uma página plana, mas um lugar onde se entra. O Aperto Plaza é a prova.",
+      "en": "Now it is possible to make a website that is not just a flat page, but a place you experience. Aperto Plaza is an example of this.",
+      "pt": "Agora é possível fazer um sítio web que não é apenas uma página plana, mas um lugar que se vive. O Aperto Plaza é um exemplo disso.",
       "files": {
         "en": "assets/voice/en/web-step-8-proof.mp3",
         "pt": "assets/voice/pt/web-step-8-proof.mp3"
