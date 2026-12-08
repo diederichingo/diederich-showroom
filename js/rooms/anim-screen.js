@@ -104,7 +104,7 @@ export function createAnimScreen(o) {
   // ---- cameras ----
   const tgt = new THREE.Vector3(0, 0.2, 0);
   function orbitCam(t, r = 2.25) { const a = -Math.PI / 2 + Math.sin(t * 0.09) * 0.6; cam.position.set(Math.cos(a) * r, 0.5 + Math.sin(t * 0.21) * 0.06, Math.sin(a) * r); cam.fov = 34; cam.lookAt(tgt.x, tgt.y + 0.1, tgt.z); }
-  function overCam(k) { const a = -Math.PI / 2 + 0.35; cam.position.set(Math.cos(a) * 2.6, 1.15 + 1.2 * k, Math.sin(a) * 2.6); cam.fov = 40; cam.lookAt(0, 0.1, 0.1); }
+  function overCam(k) { const a = -Math.PI / 2 + 0.35; cam.position.set(Math.cos(a) * 3.4, 0.95 + 0.85 * k, Math.sin(a) * 3.4); cam.fov = 40; cam.lookAt(0, 0.05, 0.2); }
   function rideCam(f) { const i = Math.floor(((f % 1) + 1) % 1 * PN); const p = pathPts[i]; cam.position.copy(p); cam.fov = 44; cam.lookAt(tgt); }
 
   let story = null, acc = 0, t = 0, frames = 0, lastU = 0;
