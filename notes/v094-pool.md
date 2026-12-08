@@ -1,0 +1,6 @@
+# v0.9.4 draft: yard digger story builds a natural pool (branch v094-pool, worktree /workspace/diederich-showroom-wt-pool)
+- Old: js/stories4.js createWorkStory: static blue digger, a flat trench dug and levelled into an orange pad, nothing built. Replaced by js/rooms/pool-dig.js (createPoolDig).
+- New: mark out outline with pegs + chalk line; trailer delivers blue digger; scoops dig a pool (deep zone + shelf, spoil heap); trim slopes; stone edge, gravel, deck, reeds/lily pads/grass, water fills; digger parked; Tom walks to the deck. Stays to the end, nothing refilled.
+- Captions: steps 1, 2, 6 keep the old words/clips. Steps 3-5 new EN+PT words, ids story-work-pool-03..05, voice:false = caption only (no new audio made; main.js skips voice for voice:false steps). js/voice-script.js and assets/voice untouched.
+- js/look.js: ground shader uHole (off by default) so the pit is visible; pool-dig swaps the yard gravel bed for one with a hole while it plays.
+- Tests (served from this worktree, port 8871, box load ~15): regress phone 34/0 (work 60, workshop 328), regress desktop 34/0 (work 107), nav phone 68/0, nav desktop 65 pass then boot timeout of its 2nd page under load (identical on main 9533746), voice-audit fails 103 identically on release worktree (pre-existing).
