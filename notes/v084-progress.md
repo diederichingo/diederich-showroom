@@ -218,3 +218,4 @@ Cause of Platform no-sound (best evidence): after a jump from the Info board/til
 
 ## v0.9.2 (draft, branch v092-housewall)
 ### (02:55) branch created off main (614bd19 + local notes commit 54cf138)
+### (03:20) WIP: new js/rooms/anim-screen.js (real roundhouse in its own scene + RT, planar shadow, sun/night loop, thumbnails rendered from it); animation story now plays inside the screen (no world globe). Probing.

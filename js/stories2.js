@@ -18,65 +18,33 @@ export const ANIM_CAPS = [
   { t: 27.5, en: 'A short film you can feel from far away.', pt: 'Um filme curto que se sente à distância.' },
 ];
 export function createAnimationStory(W) {
-  const DUR = 33, cx = -15.6, cz = -13.5, cy = 0.95;
-  const root = new THREE.Group(); root.position.set(cx, 0, cz); W.scene.add(root); root.visible = false;
-  // plinth + globe
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.35, cy, 40), W.M.whiteInt); plinth.position.y = cy / 2; root.add(plinth);
-  const led = new THREE.Mesh(new THREE.TorusGeometry(1.27, 0.02, 6, 60), W.M.led); led.rotation.x = Math.PI / 2; led.position.y = cy; root.add(led);
-  const stage = new THREE.Group(); stage.position.y = cy; root.add(stage);
-  const skyM = new THREE.MeshBasicMaterial({ color: 0x8cc0ea, side: THREE.BackSide, transparent: true, opacity: 0.92, depthWrite: false });
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(1.2, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), skyM); stage.add(globe);
-  const grassM = new THREE.MeshStandardMaterial({ color: 0x6f9a4a, roughness: 1 }); const lawn = new THREE.Mesh(new THREE.CircleGeometry(1.2, 40), grassM); lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.005; stage.add(lawn);
-  const wallM = new THREE.MeshStandardMaterial({ color: 0xece4d4, roughness: 0.8 }), roofM = new THREE.MeshStandardMaterial({ color: 0x8a4e32, roughness: 0.8 });
-  const winM = new THREE.MeshBasicMaterial({ color: 0x2a3440 });
-  const house = new THREE.Group(); stage.add(house);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.55), wallM); body.position.y = 0.21; house.add(body);
-  const rs = new THREE.Shape([new THREE.Vector2(-0.33, 0), new THREE.Vector2(0.33, 0), new THREE.Vector2(0, 0.3)]); const roofG = new THREE.ExtrudeGeometry(rs, { depth: 1.0, bevelEnabled: false }); roofG.translate(0, 0, -0.5); roofG.rotateY(Math.PI / 2); const roof = new THREE.Mesh(roofG, roofM); roof.position.y = 0.42; house.add(roof);
-  [[-0.25, 0.22, 0.276], [0.12, 0.22, 0.276], [0.3, 0.22, 0.276], [-0.25, 0.22, -0.276], [0.25, 0.22, -0.276]].forEach(([x, y, z]) => { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.16), winM); w.position.set(x, y, z); if (z < 0) w.rotation.y = Math.PI; house.add(w); });
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.25), new THREE.MeshBasicMaterial({ color: 0x4a3426 })); door.position.set(-0.05, 0.125, 0.277); house.add(door);
-  const leafM = new THREE.MeshStandardMaterial({ color: 0x4f7d3a, roughness: 1, flatShading: true });
-  [[0.75, 0.3], [-0.7, -0.45], [-0.75, 0.4]].forEach(([x, z], i) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.3, 6), W.M.bark); t.position.set(x, 0.15, z); stage.add(t); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17 + i * 0.03, 0), leafM); c.position.set(x, 0.38, z); stage.add(c); });
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe8a0).multiplyScalar(2) })); stage.add(sun);
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 10), new THREE.MeshBasicMaterial({ color: 0xdfe8ff })); stage.add(moon);
-  const sunL = new THREE.PointLight(0xfff0d0, 0, 3.5, 1.2); stage.add(sunL);
-  const winL = new THREE.PointLight(0xffb060, 0, 1.6, 1.4); winL.position.set(0, 0.25, 0.45); house.add(winL);
-  // the "still" picture that hangs in the air at the start
-  const still = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(Art.storyboard(0)), transparent: true, toneMapped: false })); still.material.map.colorSpace = THREE.SRGBColorSpace; still.position.set(0, cy + 0.75, 0); still.rotation.y = Math.PI / 2; root.add(still);
-  // camera path line (ellipse) that draws itself, with a little camera riding on it
-  const N = 120, pts = []; for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * 1.0, 0.55 + Math.sin(a * 2) * 0.08, Math.sin(a) * 0.95)); }
-  const pathG = new THREE.BufferGeometry().setFromPoints(pts); const pathL = new THREE.Line(pathG, new THREE.LineBasicMaterial({ color: new THREE.Color(0xffc070).multiplyScalar(1.6) })); stage.add(pathL);
-  const camI = new THREE.Group(); const cb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.07), W.M.char); const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.06, 10), W.M.copper); lens.rotation.z = Math.PI / 2; lens.position.x = -0.07; camI.add(cb, lens); stage.add(camI);
-  const day = C(0x8cc0ea), dusk = C(0xe58a5a), night = C(0x101a38), gDay = C(0x6f9a4a), gNight = C(0x1c2a1c), wDay = C(0xece4d4), wNight = C(0x5a5a68);
-  const sky = new THREE.Color(), tmp = new THREE.Color();
-  function lightAt(u) { // u: 0 day .. 0.5 dusk .. 1 night
-    if (u < 0.5) sky.copy(day).lerp(dusk, u * 2); else sky.copy(dusk).lerp(night, (u - 0.5) * 2);
-    skyM.color.copy(sky); grassM.color.copy(gDay).lerp(gNight, u); wallM.color.copy(wDay).lerp(wNight, u * 0.9);
-    const a = Math.PI * (0.15 + 0.85 * Math.min(1, u * 1.25)); sun.position.set(Math.cos(a) * 1.0, Math.sin(a) * 0.95, -0.2); sun.visible = u < 0.8; sunL.position.copy(sun.position); sunL.intensity = 3 * (1 - sm(u / 0.75));
-    moon.visible = u > 0.6; moon.position.set(-0.6 + (u - 0.6) * 1.5, 0.8, -0.4);
-    const lit = sm((u - 0.45) / 0.3); winM.color.copy(tmp.set(0x2a3440).lerp(C(0xffc880).multiplyScalar(2.2), lit)); winL.intensity = lit * 1.2;
-  }
+  // v0.9.2: the whole demo now plays INSIDE the wall screen (js/rooms/anim-screen.js renders its own scene into a
+  // render target). Nothing is added to the showroom scene, so the demo sky and ground can never cover the room.
+  // The camera simply stands in front of the house design wall and drifts closer; end() hands the screen back to its loop.
+  const DUR = 33, scr = () => W.anim && W.anim.screen;
+  const WX = -21 + 0.4, WY = 2.2, WZ = -13.5;   // the screen on the west wall (home coordinates, moved by the room transform)
   function apply(T) {
-    const on = T > 0 && T < DUR; root.visible = on;
-    W.anim.storyOn = on && T > 17;
-    if (!on) return;
-    // beat 1: still hangs, then dissolves as the globe appears
-    const sv = 1 - sm(seg(T, 3.5, 5.5)); still.visible = sv > 0.01; still.material.opacity = sv; still.position.y = cy + 0.75 + (1 - sv) * 0.4;
-    const g = sm(seg(T, 2.5, 5)) * (1 - sm(seg(T, 26.2, 27.6))); stage.scale.setScalar(0.001 + g * 0.999); led.visible = plinth.visible = T < 27.6;
-    // beat 2: path draws on, camera rides
-    const pd = sm(seg(T, 5, 9.5)); pathG.setDrawRange(0, Math.floor(pd * (N + 1))); pathL.visible = T < 27;
-    const ca = ((T - 5) / 9) * Math.PI * 2; const ci = Math.max(0, Math.min(N, Math.floor(((ca / (Math.PI * 2)) % 1) * N)));
-    camI.visible = T > 6 && T < 27; camI.position.copy(pts[ci]); camI.lookAt(stage.localToWorld(V(0, 0.2, 0)));
-    // beat 3+5: light from day to night, then a second, slower cycle back to dusk for the orbit
-    let u = sm(seg(T, 10, 17)); if (T > 22) u = 1 - 0.55 * sm(seg(T, 22, 27)); lightAt(u);
+    const s = scr(); if (!s) return;
+    const on = T > 0 && T < DUR; W.anim.storyOn = on;
+    if (!on) { s.setStory(null); return; }
+    // beat 1: a still picture (frozen frame, morning light)
+    if (T < 5) { s.setStory({ u: 0.16, cam: 'orbit', t: 0, freeze: true }); return; }
+    // beat 2: the camera path draws itself around the house, a little camera rides it (seen from above)
+    const pd = sm(seg(T, 5, 9.5)), f = (T - 5) / 9;
+    if (T < 10) { s.setStory({ u: 0.22, cam: 'over', k: sm(seg(T, 5, 7)), path: Math.max(0.002, pd), camIcon: T > 6, f }); return; }
+    // beat 3: day turns to dusk, then night (still from above, the path stays)
+    if (T < 17.5) { s.setStory({ u: 0.22 + 0.55 * sm(seg(T, 10, 17)), cam: 'over', k: 1 - 0.4 * sm(seg(T, 10, 13)), path: 1, camIcon: true, f }); return; }
+    // beat 4: the stills begin to move: we look through the little camera as it rides the path
+    if (T < 22) { s.setStory({ u: 0.77 + 0.1 * sm(seg(T, 17.5, 22)), cam: 'ride', f: 0.62 + (T - 17.5) * 0.05 }); return; }
+    // beat 5+6: light, time and space: night -> dawn -> day while the camera orbits; then the normal loop
+    s.setStory({ u: (0.87 + 0.35 * sm(seg(T, 22, 30))) % 1, cam: 'orbit', t: (T - 22) * 1.6 });
   }
   function path(T) {
-    const c = V(cx, cy + 0.35, cz);
-    const r = 3.0 - 0.6 * sm(seg(T, 4, 10)), a = -0.15 + 0.35 * Math.sin(T * 0.11) + (T > 20 ? (T - 20) * 0.32 * sm(seg(T, 20, 22)) : 0);
-    let pos = V(cx + Math.cos(a) * r, cy + 1.25 - 0.3 * sm(seg(T, 10, 18)), cz + Math.sin(a) * r * 0.85), look = c.clone(), fov = 50;
-    if (T > 26.5) { const k = sm(seg(T, 26.5, 29)); const p2 = V(-15.2, 1.95, -13.5), l2 = V(-21, 2.05, -13.5); pos.lerp(p2, k); look.lerp(l2, k); }
+    const k = sm(seg(T, 3, 9));
+    const pos = V(WX + 3.9 - 0.7 * k, 1.75 + Math.sin(T * 0.2) * 0.04, WZ + Math.sin(T * 0.11) * 0.35), look = V(WX - 0.4, WY - 0.05, WZ), fov = 55;
     return { pos, look, fov };
   }
-  return { dur: DUR, caps: ANIM_CAPS, apply, path, setLang() {}, end() { root.visible = false; W.anim.storyOn = false; } };
+  return { dur: DUR, caps: ANIM_CAPS, apply, path, setLang() {}, end() { W.anim.storyOn = false; const s = scr(); if (s) s.setStory(null); } };
 }
 
 // ============ PROJECT PLANNING: a living blueprint, three lists, a ghost frame ============

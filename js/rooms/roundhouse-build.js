@@ -682,5 +682,5 @@ export function createRoundhouseMaquette(W, o) {
   view('maquette', new THREE.Vector3(TX, TY + 0.22, TZ), new THREE.Vector3(1, 0.22, 0.12), { w: 1.9, h: 0.9 }, { minD: 2.35 });
   // no i-marker: zoom sits close, and a distance-scaled sprite would cover the model
   blobAt(TX, TZ, 2.4, 1.9);
-  return { root, spin };
+  return { root, spin, house, arm, tray, mats: { glassM, cobM, roofM, grassM, soilM } };   // v0.9.2: the house-wall screen reuses the house and its materials
 }

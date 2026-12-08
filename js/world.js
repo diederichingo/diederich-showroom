@@ -12,6 +12,8 @@ import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhou
 import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.9.1';
 import { createForge } from './rooms/forge.js?v=0.9.1';
 import { createHouseScreen } from './rooms/house-screen.js?v=0.9.1';
+import { createAnimScreen } from './rooms/anim-screen.js?v=0.9.1';
+const isPhoneish = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
 import { createPlatformWall } from './rooms/platform-wall.js?v=0.9.1';
 import { batchStatic } from './perf.js?v=0.9.1';
 import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.9.1';
@@ -770,13 +772,15 @@ export function buildWorld(renderer) {
   // ---------- ANIMATION room (R2): looping screen + storyboards ----------
   const anim = {};
   place('animation', () => {
-    const c = document.createElement('canvas'); c.width = 960; c.height = 540; anim.canvas = c; Art.drawAnimFrame(c, 0);
-    const t = tex(c); anim.tex = t; frame(c, 3.6, 2.03, V(WALLW, 2.3, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.08, tex: t });   // v0.7.4: smaller, it shares the 3D room
-    [0, 1, 2, 3].forEach((i) => frame(Art.storyboard(i), 0.8, 0.5, V(WALLW, 0.72, -12.075 - i * 0.95), Math.PI / 2, 'animation', { mat: M.copper, border: 0.03 }));
+    // v0.9.2: the screen shows the real Roundhouse project under a looping sun (js/rooms/anim-screen.js, its own scene + render target)
+    const thumbs = [0, 1, 2, 3].map((i) => ({ canvas: Art.storyboard(i) }));
+    const scr = createAnimScreen({ M, phone: isPhoneish(), thumbs }); anim.screen = scr; anim.tex = scr.rt.texture;
+    const fr0 = frame(null, 3.6, 2.03, V(WALLW, 2.3, -13.5), Math.PI / 2, 'animation', { mat: M.char, border: 0.08, tex: scr.rt.texture });   // v0.7.4: smaller, it shares the 3D room
+    scr.setPic(fr0.art);
+    thumbs.forEach((th, i) => { const f = frame(th.canvas, 0.8, 0.5, V(WALLW, 0.72, -12.075 - i * 0.95), Math.PI / 2, 'animation', { mat: M.copper, border: 0.03 }); th.tex = f.art.material.map; });
     { const h = new THREE.Mesh(fxUV(new THREE.PlaneGeometry(4.8, 3.0), 0), glowM); h.rotation.y = Math.PI / 2; h.position.set(-21 + TZ / 2 + 0.008, 2.3, -13.5); h.renderOrder = 2; scene.add(h); }
     view('animation', V(-20.9, 1.6, -13.5), V(1, 0, 0), { w: 4.0, h: 3.0 }, { minD: 3 }); marker('animation', 0, V(-20.8, 3.55, -12.0));
     pushZone('animation');
-    let acc = 0; tickers.push((dt, t) => { acc += dt; if (acc > 0.1 && anim.on) { acc = 0; Art.drawAnimFrame(c, t); anim.tex.needsUpdate = true; } });
   });
 
   // ---------- PLANNING room (R3) ----------
