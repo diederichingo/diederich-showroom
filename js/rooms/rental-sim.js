@@ -320,7 +320,7 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
   }
   const CAM = (t, fx, fz, dist, h = 0.6, look = 0.12, fov = 38) => [t, [fx, top + h, fz + dist], [fx, top + look, fz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
-  const F = Number(new URLSearchParams(location.search).get("rfov")) || 56;
-  const keys = [CAM(0, 0.0, 0.30, 2.2, 1.18, 0.95, F), CAM(3.5, 0.05, 0.30, 2.2, 1.18, 0.95, F), CAM(5.2, -0.25, 0.30, 2.2, 1.18, 0.95, F), CAM(6.5, -0.3, 0.30, 2.2, 1.18, 0.95, F), CAM(7.6, 0.0, 0.28, 2.2, 1.18, 0.95, F), CAM(9, 0.45, 0.15, 2.2, 1.18, 0.95, F), CAM(11, 0.5, 0.05, 2.2, 1.18, 0.95, F), CAM(19, 0.5, 0.0, 2.2, 1.18, 0.95, F), CAM(23, 0.5, 0.0, 2.2, 1.18, 0.95, F), CAM(36, 0.5, 0.0, 2.2, 1.18, 0.95, F), CAM(42, -0.1, 0.25, 2.2, 1.18, 0.95, F), CAM(45.4, -0.28, 0.30, 2.2, 1.18, 0.95, F), CAM(49.5, -0.28, 0.30, 2.2, 1.18, 0.95, F), CAM(53, -0.28, 0.30, 2.2, 1.18, 0.95, F)];
+  const F = 44;
+  const keys = [CAM(0, 0.2, 0.3, 2.6, 0.9, 0.3, F), CAM(3.5, 0.2, 0.3, 2.6, 0.9, 0.3, F), CAM(5.2, 0.12, 0.3, 2.6, 0.9, 0.3, F), CAM(6.5, 0.15, 0.3, 2.6, 0.9, 0.3, F), CAM(7.6, 0.3, 0.3, 2.5, 0.9, 0.3, F), CAM(9, 0.55, 0.2, 2.3, 0.9, 0.3, F), CAM(11, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(19, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(23, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(36, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(42, 0.4, 0.3, 2.3, 0.9, 0.3, F), CAM(45.4, 0.15, 0.3, 2.6, 0.9, 0.3, F), CAM(49.5, 0.15, 0.3, 2.6, 0.9, 0.3, F), CAM(53, 0.15, 0.3, 2.6, 0.9, 0.3, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
