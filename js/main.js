@@ -1192,7 +1192,7 @@ const speedCurve = (d) => (d <= 0 ? 0 : Math.min(1, 0.05 + 0.95 * Math.pow(Math.
 const kAx = { f: 0, s: 0 };   // keyboard virtual stick: ramps up like a finger easing the stick out
 const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
 const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
-canvas.addEventListener('pointerup', () => { resumeFull(); });   // v0.9.2: a tap back in the scene returns to full screen after the system bars were kept
+canvas.addEventListener('pointerup', (e) => { resumeFull(e); });   // v0.9.2: a tap back in the scene returns to full screen after the system bars were kept
 canvas.addEventListener('pointerdown', (e) => {
   if (!(e.pointerType === 'touch' && inGestureZone(e.clientY))) e.preventDefault();   // v0.9.2: leave the bottom gesture zone to the system
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or stale pointer ids */ }
