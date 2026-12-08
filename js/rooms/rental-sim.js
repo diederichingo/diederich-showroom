@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { clamp, sm, seg, lerp, V, bxm, cvs } from '../storykit.js?v=0.9.2';
 
 const SC = 0.13, GY = 0.022;           // real metres -> table scale; ground top on the table
-const LANEZ = 0.46, SITE = [1.0, -0.2], JEEP_STOP = -0.62;
+const LANEZ = 0.46, SITE = [0.92, -0.2], JEEP_STOP = -0.62;
 const HJ = 2.2 * SC, HT = 2.6 * SC, TX = JEEP_STOP + HJ + HT;   // jeep centre -> hitch -> trailer centre
 const EDGE = 1.45;                      // half width of the table: vehicles are cut at this line when they drive on / off
 const RAMP_UP = -Math.PI / 2, RAMP_DN = 0.398, DECK_Y = 0.66;
@@ -199,7 +199,7 @@ const rampAng = (tau) => {
 };
 const RAMP_PIV = [TX + 1.9 * SC, DECK_Y * SC + GY], RAMP_TIP = RAMP_PIV[0] + 1.62 * SC * Math.cos(RAMP_DN);
 // digger travel: returns {x, y, z, yaw, tilt}. Tracked machines turn on the spot, so the route is straight legs with pivots.
-const PI = Math.PI, LANE_X = 0.98, RAMP_TOP = RAMP_PIV[0];
+const PI = Math.PI, LANE_X = 0.92, RAMP_TOP = RAMP_PIV[0];
 function diggerPath(tau, rig = JEEP_STOP) {
   const TX = rig + HJ + HT;   // the trailer moves with the jeep: the digger rides on it while it is carried
   const DECK = DECK_Y * SC + GY, onX = TX + 0.1 * SC, offX = TX - 0.02 * SC, tip = RAMP_TIP;
@@ -318,9 +318,10 @@ export function createRentalSim(S, { top = 0.82, w = 2.9, d = 1.8 } = {}) {
     // night work light glow in front of the digger
     const night = 1 - s.dl; glow.visible = night > 0.2 && tau > 10 && tau < 44; glow.material.opacity = 0.75 * night; glow.position.x = SITE[0] - 0.2; glow.position.z = SITE[1];
   }
-  const CAM = (t, fx, fz, dist, h = 0.6, look = 0.12, fov = 38) => [t, [fx, top + h, fz + dist], [fx, top + look, fz], fov];
+  // phone portrait story camera: high and fairly steep (looks down on the table), root-local. CAM(t, fx, h, cz, lz, ly): x, height above the table top, camera z, look z, look height
+  const CAM = (t, fx, h, cz, lz = -0.3, ly = 0.2, fov = 50) => [t, [fx, top + h, cz], [fx, top + ly, lz], fov];
   // phone portrait: vertical fov up to 100 (key fov 56) so the whole jeep + trailer fits across the narrow screen; camera higher and looking down a little
-  const F = 44;
-  const keys = [CAM(0, 0.2, 0.3, 2.6, 0.9, 0.3, F), CAM(3.5, 0.2, 0.3, 2.6, 0.9, 0.3, F), CAM(5.2, 0.12, 0.3, 2.6, 0.9, 0.3, F), CAM(6.5, 0.15, 0.3, 2.6, 0.9, 0.3, F), CAM(7.6, 0.3, 0.3, 2.5, 0.9, 0.3, F), CAM(9, 0.55, 0.2, 2.3, 0.9, 0.3, F), CAM(11, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(19, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(23, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(36, 0.65, 0.3, 2.0, 0.9, 0.3, F), CAM(42, 0.4, 0.3, 2.3, 0.9, 0.3, F), CAM(45.4, 0.15, 0.3, 2.6, 0.9, 0.3, F), CAM(49.5, 0.15, 0.3, 2.6, 0.9, 0.3, F), CAM(53, 0.15, 0.3, 2.6, 0.9, 0.3, F)];
+  const F = 50;
+  const keys = [CAM(0, 0.0, 2.4, 1.0, -0.3, 0.2, F), CAM(3.5, 0.0, 2.4, 1.0, -0.3, 0.2, F), CAM(5.2, 0.0, 2.4, 1.0, -0.3, 0.2, F), CAM(6.5, 0.1, 2.4, 1.0, -0.3, 0.2, F), CAM(7.6, 0.3, 2.2, 1.0, -0.3, 0.2, F), CAM(9, 0.7, 1.8, 0.9, -0.3, 0.2, F), CAM(11, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(19, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(23, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(36, 0.8, 1.4, 0.8, -0.3, 0.2, F), CAM(42, 0.5, 1.9, 0.95, -0.3, 0.2, F), CAM(45.4, 0.05, 2.4, 1.0, -0.3, 0.2, F), CAM(49.5, 0.05, 2.4, 1.0, -0.3, 0.2, F), CAM(53, 0.0, 2.4, 1.0, -0.3, 0.2, F)];
   return { apply, keys, setLang(l) { L = l === 'pt' ? 'pt' : 'en'; skyKey = calKey = ''; }, group: grp, parts: { jeep, tr, dig, M } };
 }
