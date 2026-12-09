@@ -18,7 +18,7 @@ const visCount = () => page.evaluate(() => { let n = 0; const rh = __showroom.W.
 const n0 = await visCount();
 await page.evaluate(() => document.getElementById('btnStart').click());
 await page.waitForFunction(() => __showroom.S.ui === 'story' && __showroom.SP.cur === 'hall', null, { timeout: 15000 });
-const stops = await page.evaluate(() => { const t = __showroom.tour; return t.caps.map((c) => ({ id: c.id, t: c.t, cap: c.en })); });
+const stops = await page.evaluate(() => { const t = __showroom.tour; return t.caps.map((c) => ({ id: c.id, t: c.t, cap: c.en || "" })); });
 check('tour has the five sign/model stops + build + board, named (no numbers)', stops.length === 7 && stops.every((x) => !/step\s*\d|\d\s*of\s*\d/i.test(x.cap)), JSON.stringify(stops.map((x) => x.id)));
 const names = ['idea', 'model', 'measure', 'design', '3d', 'build', 'board'];
 let nEmpty = null;
