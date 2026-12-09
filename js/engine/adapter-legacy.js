@@ -1,6 +1,6 @@
 // v0.7 adapter: gives the old module-level tables (ROOMS, ROOM_TAG, PRESETS, INFO_ROOMS, ...) from the registry,
 // so existing code keeps its names while the data moves to data/rooms/*.json.
-import { ROOM, ROOM_IDS, SITE, JOURNEY, roomField, resolveRoom } from './registry.js?v=0.9.3';
+import { ROOM, ROOM_IDS, SITE, JOURNEY, roomField, resolveRoom } from './registry.js?v=0.9.4';
 const pairs = (f) => Object.fromEntries(Object.entries(roomField(f)).map(([k, v]) => [k, { en: v.en, pt: v.pt }]));
 export const ROOMS = pairs('title');
 export const ROOM_TAG = pairs('tag');
