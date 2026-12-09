@@ -140,6 +140,6 @@ export const WORK_CAPS = [
   { t: POOL_ANCH[2], id: 'story-work-pool-03', voice: false, en: 'We dig a natural pool, with a deep zone for swimming.', pt: 'Escavamos uma piscina natural, com uma zona funda para nadar.' },
   { t: POOL_ANCH[3], id: 'story-work-pool-04', voice: false, en: 'Around it, a shallow shelf for the water plants.', pt: 'À volta, uma margem rasa para as plantas aquáticas.' },
   { t: POOL_ANCH[4], id: 'story-work-pool-05', voice: false, en: 'Stone edges, gravel, plants, and then clear water.', pt: 'Pedras na borda, gravilha, plantas, e depois água limpa.' },
-  { t: POOL_ANCH[5], id: 'story-work-06', audioSec: { en: 3.41, pt: 3.17 }, en: 'This is the work, with me on the machine.', pt: 'Este é o trabalho, comigo à máquina.' },
+  { t: POOL_ANCH[5], id: 'story-work-06', audioSec: { en: 3.41, pt: 3.17 }, voice: false, en: 'And here is the finished natural pool.', pt: 'E aqui está a piscina natural terminada.' },   // v0.9.6: new words, the recorded clip still says the old sentence: caption only
 ];
 export function createWorkStory(W) { return createPoolDig(W, WORK_CAPS); }

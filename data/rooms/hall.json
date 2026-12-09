@@ -28,8 +28,8 @@
     "pt": "Processo da casa"
   },
   "line": {
-    "en": "One hall: from the idea to the finished house, with the Roundhouse project building itself on the floor.",
-    "pt": "Uma sala: da ideia à casa acabada, com o Projeto casa redonda a construir-se no chão."
+    "en": "One hall: from the idea to the finished house, with the assembly of the Roundhouse project on the floor.",
+    "pt": "Uma sala: da ideia à casa acabada, com a montagem do Projeto casa redonda no chão."
   },
   "preset": {
     "en": "House process",
@@ -111,8 +111,8 @@
         "pt": "O processo da casa"
       },
       "short": {
-        "en": "This hall follows a house from the first idea to the finished building: the idea, measuring, the design and the 3D model. Press Start the tour to walk from sign to sign. At the end the Roundhouse project builds itself on the platform in the centre, and you can walk inside the 3D model.",
-        "pt": "Esta sala segue uma casa desde a primeira ideia até ao edifício acabado: a ideia, medir, o desenho e o modelo 3D. Carregue em Começar a visita para andar de placa em placa. No fim, o Projeto casa redonda constrói-se na plataforma ao centro, e pode entrar no modelo 3D."
+        "en": "This hall follows a house from the first idea to the finished building: the idea, measuring, the design and the 3D model. Press Start the tour to walk from sign to sign. At the end you see the assembly of the Roundhouse project on the platform in the centre, and you can walk inside the 3D model.",
+        "pt": "Esta sala segue uma casa desde a primeira ideia até ao edifício acabado: a ideia, medir, o desenho e o modelo 3D. Carregue em Começar a visita para andar de placa em placa. No fim, vê a montagem do Projeto casa redonda na plataforma ao centro, e pode entrar no modelo 3D."
       },
       "sections": [
         {
@@ -265,13 +265,14 @@
     {
       "id": "tour-06-build",
       "draftPT": true,
-      "en": "Here in the centre, the Roundhouse project builds itself: the foundation, the wood frames, the walls, and the roof last.",
-      "pt": "Aqui no centro, o Projeto casa redonda constrói-se sozinho: a fundação, a estrutura de madeira, as paredes e, por último, o telhado.",
+      "en": "Here in the centre, you see the assembly of the Roundhouse project: the foundation, the wood frames, the walls, and the roof last.",
+      "pt": "Aqui no centro, vê a montagem do Projeto casa redonda: a fundação, a estrutura de madeira, as paredes e, por último, o telhado.",
       "t": 0,
       "audioSec": {
         "en": 9.29,
         "pt": 9.91
-      }
+      },
+      "voice": false
     },
     {
       "id": "tour-07-enter",
