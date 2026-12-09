@@ -79,5 +79,21 @@ const w0 = await page.evaluate(() => [__showroom.walk.x, __showroom.walk.z]);
 await page.evaluate(() => __showroom.setJoy(0, 1)); await page.waitForTimeout(2500); await page.evaluate(() => __showroom.clearJoy());
 const w1 = await page.evaluate(() => [__showroom.walk.x, __showroom.walk.z, __showroom.S.ui]);
 check('free roaming still works after the tour', w1[2] === 'free' && Math.hypot(w1[0] - w0[0], w1[1] - w0[1]) > 0.2, JSON.stringify({ w0, w1 }));
+// v0.9.6: wording + muted-voice data checks (cheap, no extra page load)
+const v096 = await page.evaluate(() => {
+  const tc = (__showroom.tour.caps || []).map((c) => ({ id: c.id, en: c.en, pt: c.pt, voice: c.voice, audioSec: c.audioSec }));
+  const w = __showroom.STORIES && __showroom.STORIES.work; const wc = ((w && w.caps) || []).map((c) => ({ id: c.id, en: c.en, pt: c.pt, voice: c.voice, audioSec: c.audioSec }));
+  return { tc, wc };
+});
+const byId = (l, id) => l.find((c) => c.id === id) || {};
+const m2 = byId(v096.tc, 'tour-02-model');
+check('v0.9.6 tour-02-model: no EN/PT text, voice false, audioSec kept (EN 7.51 / PT 6.55)', !m2.en && !m2.pt && m2.voice === false && m2.audioSec && m2.audioSec.en === 7.51 && m2.audioSec.pt === 6.55, JSON.stringify(m2));
+const b6 = byId(v096.tc, 'tour-06-build');
+check('v0.9.6 tour-06-build: assembly wording EN/PT, voice false, audioSec kept (EN 9.29 / PT 9.91)', b6.en === 'Here in the centre, you see the assembly of the Roundhouse project: the foundation, the wood frames, the walls, and the roof last.' && b6.pt === 'Aqui no centro, vê a montagem do Projeto casa redonda: a fundação, a estrutura de madeira, as paredes e, por último, o telhado.' && b6.voice === false && b6.audioSec && b6.audioSec.en === 9.29 && b6.audioSec.pt === 9.91, JSON.stringify(b6));
+const selfRe = /builds? itself|building itself|constr[oó]i-se|construir-se|se constr[oó]i/i;
+const selfHits = v096.tc.filter((c) => selfRe.test(c.en || '') || selfRe.test(c.pt || '')).map((c) => c.id);
+check('v0.9.6 no tour stop says the house builds itself', selfHits.length === 0, JSON.stringify(selfHits));
+const w6 = byId(v096.wc, 'story-work-06');
+check('v0.9.6 story-work-06: finished natural pool wording EN/PT, voice false, audioSec kept (EN 3.41 / PT 3.17)', w6.en === 'And here is the finished natural pool.' && w6.pt === 'E aqui está a piscina natural terminada.' && w6.voice === false && w6.audioSec && w6.audioSec.en === 3.41 && w6.audioSec.pt === 3.17, JSON.stringify(w6));
 console.log(`${pass} passed, ${fail} failed`);
 await b.close(); process.exit(fail ? 1 : 0);
