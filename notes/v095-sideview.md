@@ -18,3 +18,11 @@ Files changed: js/rooms/roundhouse-build.js (build camera path), js/rooms/house-
   Everything after the build stop (tour-07-enter caption + voice, countdown) moves 2.4 s later with it (caps[].t are computed in setTiming); tour length 79.0 -> 81.4 s. The build voice line (9.3 s) still starts at the build stop.
 - tour-check.mjs: two new checks (camera held still for ~3 s at the end of the build; camera on the east side above the roof edge). No old assertion was changed.
 - Not touched: tour-02-model, the two waiting wordings, assets/voice/**, no other project's files.
+
+## Checks (local draft, BASE 127.0.0.1:8931, one at a time; box load ~19 because other drafts ran suites at the same time)
+- tour desktop 19/0, tour phone 19/0 (17 old checks + 2 new: finished house held still for ~3 s, camera on the east side above the roof edge)
+- housewall desktop 15/0, phone 15/0; nav desktop 68/0, phone 68/0
+- regress desktop 24/0 (nursery 711, budget 737), regress phone 24/0 (workshop 328, budget 333)
+- No existing assertion was changed.
+## Screenshots (local, git-ignored) screens/v095/
+before/live094_phone_*.png (live 0.9.4), after/v095_{phone,land,desk}_*.png (draft), v095_before_after_phone.png, v095_after_phone_sheet.png, v095_after_land_sheet.png, v095_after_desk_sheet.png
