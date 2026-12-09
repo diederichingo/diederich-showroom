@@ -28,7 +28,7 @@ base = draft: EN 02-model@15.04 -> 03-measure@26.85; PT 02-model@14.63 -> 03-mea
 - regress desktop 34/0, regress phone 34/0 (first runs crashed on page.reload networkidle timeout under load)
 - nav phone 68/0; nav desktop 68/0 on rerun (earlier: 67/1 PT greeting flake, then goto networkidle timeout)
 - housewall desktop 15/0, housewall phone 15/0
-- voice-unlock: 130/1, FAIL "Platform en: no 'Tap to hear' recovery pill on arrival" (platform room intro; unrelated to this change). Rerun started 10:12.
+- voice-unlock: 131/0 on rerun (10:12-10:28). Earlier run 130/1: FAIL "Platform en: no 'Tap to hear' recovery pill on arrival" (platform room intro; unrelated to this change, passed on rerun).
 - lint-data: 7 problems, same as base 0.9.4.
 
 ## Silence evidence (phone portrait 390x844, sound on, real-time tour, tools/_silent095.mjs untracked)
