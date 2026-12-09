@@ -22,3 +22,20 @@ Muted lines (voice: false): tour-02-model (EN+PT), tour-06-build (EN+PT), story-
 data/site.bundle.json rebuilt with tools/build-data.mjs.
 tools/tour-check.mjs: +4 data checks (silent model stop, assembly wording + muted build stop, no tour stop says builds itself, finished-pool wording + muted story-work-06).
 Version: 0.9.6 (tools/bump.mjs), sw.js cache ap-0.9.6-1, text pages rebuilt (version line + hall card wording).
+
+## Checks (local, BASE 127.0.0.1:8966, one at a time; box load 0.3-7.5)
+- regress desktop 24/0 (nursery 711, budget 737); regress phone 24/0 (workshop 328, budget 333)
+- nav desktop 68/0, nav phone 68/0
+- platform desktop 40/0, platform phone 40/0
+- voice-unlock 131/0
+- housewall desktop 15/0, housewall phone 15/0
+- tour desktop 23/0 and tour phone 23/0 on rerun (rerun2, 22:53-22:57). First runs 22/1: FAIL "v0.9.6 story-work-06 ..." because the new check read __showroom.STORIES (undefined; the page exposes __showroom.stories()). Check fixed, no site change.
+- lint-data: 7 problems, same as c0dee56.
+
+## Local silence / wording evidence (phone portrait 390x844, sound on, real time; tools/_silent096.mjs, tools/_pool096.mjs, untracked)
+- House tour EN: tour-02-model window T 15.04-26.85 caption "" no voice; tour-06-build from T 64.19 caption "Here in the centre, you see the assembly..." no voice.
+  play() calls: landing, journey, room-hall-intro, tour-01-idea, tour-03-measure, tour-04-design. No tour-02-model, no tour-06-build.
+- House tour PT: tour-02-model window T 14.63-25.48 caption "" no voice; tour-06-build from T 61.19 caption "Aqui no centro, vê a montagem..." no voice. Same play() sequence in PT. No tour-02-model, no tour-06-build.
+- Pool story EN/PT: story-work-06 caption "And here is the finished natural pool." / "E aqui está a piscina natural terminada." from T 34.6 / 34.2, no voice; no story-work-06 mp3 requested.
+  Timing (voice on): EN starts 0.4, 4.04, 10.54, 20.04, 26.54, 34.54 dur 42.04.
+- Screens: screens/v096/local/{mini,build,pool-T2,pool-T20,work06}-local-{en,pt}-p.png. Pool T2 shows the white marking line continuous; T20 ground without blotches.
