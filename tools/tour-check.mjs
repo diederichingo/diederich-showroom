@@ -82,7 +82,7 @@ check('free roaming still works after the tour', w1[2] === 'free' && Math.hypot(
 // v0.9.6: wording + muted-voice data checks (cheap, no extra page load)
 const v096 = await page.evaluate(() => {
   const tc = (__showroom.tour.caps || []).map((c) => ({ id: c.id, en: c.en, pt: c.pt, voice: c.voice, audioSec: c.audioSec }));
-  const w = __showroom.STORIES && __showroom.STORIES.work; const wc = ((w && w.caps) || []).map((c) => ({ id: c.id, en: c.en, pt: c.pt, voice: c.voice, audioSec: c.audioSec }));
+  const ST = typeof __showroom.stories === 'function' ? __showroom.stories() : __showroom.stories; const w = ST && ST.work; const wc = ((w && w.caps) || []).map((c) => ({ id: c.id, en: c.en, pt: c.pt, voice: c.voice, audioSec: c.audioSec }));
   return { tc, wc };
 });
 const byId = (l, id) => l.find((c) => c.id === id) || {};
