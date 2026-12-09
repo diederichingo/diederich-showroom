@@ -489,19 +489,22 @@ export function createRoundhouseHall(W, o) {
   }
 
   const lookC = new THREE.Vector3(C[0], 0, C[1] - mm(2250));
-  // v0.9.4 draft: the build is watched from the south, well back and at standing eye height, swinging gently from the south-west
-  // round to almost due south. From there the house shows its narrow side (4.2 m of its 5.6 m footprint across), so the whole of it
-  // fits a portrait phone, and the eye is level with the eaves so the walls show under the roof (before: close, high and from the
-  // east, where the roof filled the screen). On a phone the story multiplies the fov by 1.8, hence 54 -> ~98.
-  // The camera stays inside the hall: east glass x -9, west wall x -21, drawing table at z -13 (it ends west of the table).
+  // v0.9.5 draft: the build is watched from the SIDE. The house is long along the hall's north-south line (round part + open covered
+  // extension) and its door and the low edge of the roof face the east walkway, so the camera stands south-east / east of it and
+  // swings round from south-south-east to east-south-east. It is also higher (about 3.4 m, above the roof edge) so the green roof
+  // deck shows from above instead of a dark sloping edge, and looks down at the house. v0.9.4 stood due south, at eye height,
+  // so the roof was edge-on and the finished house read as a front view with the roof missing.
+  // The camera stays inside the hall: east glass x -9 (we keep x <= -10), west wall x -21, drawing table at (-12.7, -13.0).
+  // On a phone the story multiplies the fov by 1.8 (cap 100), hence 55 -> 99.
   function path(T) {
     const D = timing.dur, u = sm(seg(T, 0.25, Math.max(1, D - 1.8)));
     const portrait = (typeof innerWidth !== 'undefined' && innerWidth < 700);
-    const az = -0.50 + 0.42 * u;                                   // about -29 deg .. -5 deg around due south
-    const r = portrait ? 8.2 : 6.5;
-    const h = 1.15 + 0.45 * Math.pow(1 - u, 1.6);                  // starts a little higher to see the ground work, ends at standing eye height
-    const lookY = portrait ? 0.8 : 0.75;
-    const fov = portrait ? 54 : 50;
+    const az = 0.30 + 0.52 * u;                                    // angle from due south towards east: about 17 deg .. 47 deg (SSE -> SE)
+    const r0 = portrait ? 7.4 : 6.4, xMax = -10.0;
+    const r = Math.min(r0, (xMax - lookC.x) / Math.max(0.2, Math.sin(az)));
+    const h = 3.5 - 0.3 * u;                                       // high enough to see onto the roof; a little lower at the end
+    const lookY = portrait ? 1.1 : 1.2;
+    const fov = portrait ? 55 : 50;
     return { pos: new THREE.Vector3(lookC.x + Math.sin(az) * r, h, lookC.z + Math.cos(az) * r), look: new THREE.Vector3(lookC.x, lookY, lookC.z), fov };
   }
 

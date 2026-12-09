@@ -7,6 +7,7 @@ import * as THREE from 'three';
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const TRAVEL = 3.4, BEAT = 0.9;
+const BUILD_HOLD = 2.4;   // v0.9.5 draft: extra seconds the camera stays on the FINISHED house (roof on) before it moves to the drawing board; the build itself keeps its old pace
 
 export function createHouseTour(rh, o = {}) {
   const PLAT = o.platform || 0;
@@ -33,7 +34,7 @@ export function createHouseTour(rh, o = {}) {
       const c = caps.find((x) => x.id === s.id) || {}; const spoken = voice && c.audioSec && c.audioSec[lang || 'en'];
       const travel = i === 0 ? 2.6 : TRAVEL;
       seg.push({ k: 'move', t0: t, t1: t + travel, a: i - 1, b: i }); t += travel;
-      const dwell = Math.max(s.base, spoken ? spoken + BEAT : 0);
+      const dwell = Math.max(s.base, spoken ? spoken + BEAT : 0) + (s.build ? BUILD_HOLD : 0);
       c.t = t - 0.3; seg.push({ k: 'stay', t0: t, t1: t + dwell, a: i, b: i }); t += dwell;
     });
     this.dur = t + 0.6; return this.dur;
@@ -41,7 +42,7 @@ export function createHouseTour(rh, o = {}) {
   let buildT0 = 0, buildT1 = 1;
   tour.apply = function (T) {
     const bs = seg.find((x) => x.k === 'stay' && STOPS[x.a].build);
-    if (bs) { buildT0 = bs.t0 - 0.6; buildT1 = bs.t1 - 1.2; }
+    if (bs) { buildT0 = bs.t0 - 0.6; buildT1 = bs.t1 - 1.2 - BUILD_HOLD; }   // v0.9.5: the build ends BUILD_HOLD s before the stop does
     // the centre is EMPTY until the build stop; then it builds (roof last) and stays built
     const u = bs ? Math.max(0, Math.min(1, (T - buildT0) / (buildT1 - buildT0))) : 1;
     rh.apply(T <= 0.001 ? 0 : u * rh.dur);
