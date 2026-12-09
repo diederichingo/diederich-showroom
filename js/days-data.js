@@ -1,5 +1,5 @@
 // 365 Days public snapshot (copied from the Echo of Coherence site, 24 Nov 2026).
-import { FOLLOW_CARD } from './follow-links.js?v=0.9.6';
+import { FOLLOW_CARD } from './follow-links.js?v=0.9.7';
 // Official Day 1 for the showroom counter is 11 December 2026 (not the snapshot startDate).
 // Figures are the published public totals; do not invent newer ones.
 export const SNAPSHOT_DATE = '2026-11-24';

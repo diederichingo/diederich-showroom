@@ -7,7 +7,7 @@
 // Shadows are planar (the house flattened onto the ground along the sun direction, one draw call, stencil so overlaps do
 // not double up) — no shadow maps, so the main renderer and its draw calls are untouched.
 import * as THREE from 'three';
-import { createRoundhouseMaquette } from './roundhouse-build.js?v=0.9.6';
+import { createRoundhouseMaquette } from './roundhouse-build.js?v=0.9.7';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
