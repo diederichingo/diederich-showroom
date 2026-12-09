@@ -95,5 +95,11 @@ const selfHits = v096.tc.filter((c) => selfRe.test(c.en || '') || selfRe.test(c.
 check('v0.9.6 no tour stop says the house builds itself', selfHits.length === 0, JSON.stringify(selfHits));
 const w6 = byId(v096.wc, 'story-work-06');
 check('v0.9.6 story-work-06: finished natural pool wording EN/PT, voice false, audioSec kept (EN 3.41 / PT 3.17)', w6.en === 'And here is the finished natural pool.' && w6.pt === 'E aqui está a piscina natural terminada.' && w6.voice === false && w6.audioSec && w6.audioSec.en === 3.41 && w6.audioSec.pt === 3.17, JSON.stringify(w6));
+// v0.9.7 draft: hall intro wording + muted
+const hallData = JSON.parse(fs.readFileSync(new URL('../data/rooms/hall.json', import.meta.url), 'utf8'));
+const hi = (hallData.voice || []).find((v) => v.id === 'room-hall-intro') || {};
+check('v0.9.7 room-hall-intro: assembly wording EN/PT, voice false', hi.en === 'This hall follows a house from the idea to the finished building. Watch the assembly of the Roundhouse project on the floor, in six steps.' && hi.pt === 'Esta sala segue uma casa desde a ideia até ao edifício acabado. Veja a montagem do Projeto casa redonda no chão, em seis passos.' && hi.voice === false, JSON.stringify(hi));
+const hooksSrc = fs.readFileSync(new URL('../js/voice-hooks.js', import.meta.url), 'utf8');
+check('v0.9.7 voice hooks skip data lines with "voice": false', /export function speakHook[\s\S]*?hl\.voice === false\) return false;/.test(hooksSrc) && /speakHookQueue[\s\S]*?hl\.voice === false\) \{ run\(i \+ 1\)/.test(hooksSrc), '');
 console.log(`${pass} passed, ${fail} failed`);
 await b.close(); process.exit(fail ? 1 : 0);
