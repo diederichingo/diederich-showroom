@@ -23,3 +23,9 @@ Base 9533746 (live 0.9.3). Tom's OK to publish: 8 Dec 23:08, "when everything is
 - tour phone: failed twice earlier under load (build/roof/free-roam checks). Side-by-side phone run at 01:09-01:14: release 17/0, roundhouse draft rh2 17/0, main 9533746 17/0.
   Paused-timeline screenshots (scratch/v094/tour-shots.mjs, screens/v094/tour-build-*.png): build+4 and build+7.5 show posts and frame with no roof; build+11 shows walls up and the roof only just arriving; board-3.6 shows the finished house with roof (33 meshes, roof group visible). The roof is hidden mid-build and on at the end, so the build is correct and the earlier failures were load/timing flakes.
 - Load flakes seen: regress phone and voice-unlock crashed once each on page.reload networkidle timeout; both passed on rerun.
+
+## Step 5 push and live
+- Pushed 201c104 to origin/main (fast-forward from 9533746).
+- Live at 01:41 (Lisbon): version.json 0.9.4, sw.js cache ap-0.9.4-1.
+- Live regress desktop 34/0 (nursery 711, budget 737), live regress phone 34/0 (workshop 328, budget 333). Logs: scratch/v094/logs/live-d.log, live-p.log.
+- Screenshots (local, git-ignored): screens/v094/rh-*, pool/{p,l}-T*, table-mini-p, animwall-*, landing-oldoff-reset-p, tour-build-*.
