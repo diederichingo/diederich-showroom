@@ -27,6 +27,8 @@ export function hookActive() { return lastId; }
 
 export function speakHook(id, lang, opts = {}) {
   if (!id) return false;
+  // v0.9.7 draft: a data voice line with "voice": false is caption-only / muted (new words, recorded clip still says the old sentence): never play it.
+  const hl = hookLine(id); if (hl && hl.voice === false) return false;
   const text = hookText(id, lang);
   if (!text) return false;
   if (isMuted()) { rememberLine(text, lang, { id, hook: true }); return false; }
@@ -52,6 +54,7 @@ export function speakHookQueue(ids, lang) {
   const run = (i) => {
     if (chainToken !== my || i >= list.length) return;
     const id = list[i];
+    const hl = hookLine(id); if (hl && hl.voice === false) { run(i + 1); return; }   // v0.9.7 draft: muted data line
     const text = hookText(id, lang);
     if (!text) { run(i + 1); return; }
     lastId = id;

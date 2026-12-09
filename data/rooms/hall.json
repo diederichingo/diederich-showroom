@@ -166,8 +166,9 @@
     {
       "id": "room-hall-intro",
       "intro": "hall",
-      "en": "This hall follows a house from the idea to the finished building. Watch the Roundhouse project build itself on the floor, in six steps.",
-      "pt": "Esta sala segue uma casa desde a ideia até ao edifício acabado. Veja o Projeto casa redonda a construir-se no chão, em seis passos."
+      "en": "This hall follows a house from the idea to the finished building. Watch the assembly of the Roundhouse project on the floor, in six steps.",
+      "pt": "Esta sala segue uma casa desde a ideia até ao edifício acabado. Veja a montagem do Projeto casa redonda no chão, em seis passos.",
+      "voice": false
     },
     {
       "id": "journey-arrive-hall",
