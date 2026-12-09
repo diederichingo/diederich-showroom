@@ -222,13 +222,14 @@
     {
       "id": "tour-02-model",
       "draftPT": true,
-      "en": "On the table, the Roundhouse project as a small model: the idea, already taking shape.",
-      "pt": "Na mesa, o Projeto casa redonda como pequena maqueta: a ideia, já a ganhar forma.",
+      "en": "",
+      "pt": "",
       "t": 0,
       "audioSec": {
         "en": 7.51,
         "pt": 6.55
-      }
+      },
+      "voice": false
     },
     {
       "id": "tour-03-measure",
