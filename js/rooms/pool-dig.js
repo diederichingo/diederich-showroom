@@ -298,7 +298,24 @@ export function createPoolDig(W, caps) {
   const bed2 = new THREE.Mesh(bedGeo, W.M.gravel); bed2.position.y = 0.02; bed2.visible = false; W.scene.add(bed2);
   // ...and the wet ground shader under it (drawn after, over anything below y = 0) skips the same ellipse (js/look.js uHole)
   let groundU = null; const findGround = () => { if (groundU) return groundU; W.scene.traverse((m) => { if (!groundU && m.isMesh && m.material && m.material.uniforms && m.material.uniforms.uHole && m.material.uniforms.uP) groundU = m.material.uniforms.uHole; }); return groundU; };
-  const swapBed = (on) => { const b = findBed(); if (b) b.visible = !on; bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); };
+  // v0.9.5 draft: the yard lamp's warm light-pool decal (additive, world.js poolAt(38, -38, 7, 7)) lies at y = 0.03, exactly the
+  // height of the flat story terrain. The two coplanar surfaces z-fight: a blotchy, checkered patch on the garden ground on the
+  // lamp side, which crawls when the camera moves. While the story plays the decal is lifted 1.2 cm, just above the flat terrain
+  // (and above the shallow outer slope of its rim), so it draws cleanly on top. Outside the story it goes back to y = 0.03.
+  const LAMP_LIFT = 0.012;
+  let lampFx = null; const wv = new THREE.Vector3();
+  const findLampFx = () => {
+    if (lampFx !== null) return lampFx; lampFx = false; W.scene.updateMatrixWorld(true);
+    W.scene.traverse((m) => {
+      if (lampFx || !m.isMesh) return; const mm = Array.isArray(m.material) ? m.material[0] : m.material; if (!mm || mm.blending !== THREE.AdditiveBlending) return;
+      const p = m.geometry && m.geometry.attributes.position; if (!p) return; const ids = [];
+      for (let i = 0; i < p.count; i++) { wv.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (Math.abs(wv.y - 0.03) < 0.002 && wv.x > 34.4 && wv.x < 41.6 && wv.z > -41.6 && wv.z < -34.4) ids.push(i); }
+      if (ids.length) { const sy = new THREE.Vector3().setFromMatrixScale(m.matrixWorld).y || 1; lampFx = { mesh: m, ids, y0: ids.map((i) => p.getY(i)), sy, on: false }; }
+    });
+    return lampFx;
+  };
+  const liftLamp = (on) => { const f = findLampFx(); if (!f || f.on === on) return; const p = f.mesh.geometry.attributes.position; f.ids.forEach((i, k) => p.setY(i, f.y0[k] + (on ? LAMP_LIFT / f.sy : 0))); p.needsUpdate = true; f.on = on; };
+  const swapBed = (on) => { const b = findBed(); if (b) b.visible = !on; bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); liftLamp(on); };
   function applyT(T) { const on = T > 0 && T < timing.dur; root.visible = on; swapBed(on); const o = orig(); if (o) o.visible = !on; if (!on) return; apply(tauOf(T)); }
   const api = { timing, caps, holdEnd: true, apply: applyT, setTiming, tauOf,   // v0.9.4 draft: hold the finished-pool framing to the end
     path: (T) => { if (globalThis.__poolCam) { const c = globalThis.__poolCam; return { pos: V(...c[0]), look: V(...c[1]), fov: c[2] || 50 }; } const land = typeof innerWidth === 'number' && innerWidth >= innerHeight; return keyPath(land ? keysL : keysP, tauOf(T)); },
