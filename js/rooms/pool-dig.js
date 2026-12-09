@@ -124,8 +124,11 @@ export function createPoolDig(W, caps) {
   const grass = new THREE.InstancedMesh(grassGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), grassList.length); grassList.forEach((g, i) => grass.setColorAt(i, new THREE.Color(g.lav ? 0x8a6fb8 : g.c))); root.add(grass);
   // marking-out: pegs + a white line drawn along the outline
   const pegs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.42, 0.05), W.M.timberDark || mat(0x6d4d33), 8); root.add(pegs);
+  // v0.9.5 draft: the white marking line was at y = 0.03, exactly on the flat story terrain (y = 0.03): z-fighting broke it into
+  // dashes. 6 mm above the terrain it draws as one continuous line; it only exists inside the story.
+  const LINE_Y = 0.036;
   const NL = 120, lineP = new Float32Array(NL * 6 * 3);
-  for (let i = 0; i < NL; i++) { const a0 = (i / NL) * Math.PI * 2, a1 = ((i + 1) / NL) * Math.PI * 2; const [x0, z0] = rim(a0, 1.0), [x1, z1] = rim(a1, 1.0); const nx = -(z1 - z0), nz = x1 - x0, nl = Math.hypot(nx, nz) || 1, w = 0.035; const ox = (nx / nl) * w, oz = (nz / nl) * w; const q = [[x0 - ox, z0 - oz], [x0 + ox, z0 + oz], [x1 - ox, z1 - oz], [x1 + ox, z1 + oz]]; [0, 2, 1, 1, 2, 3].forEach((t, m) => { lineP[(i * 6 + m) * 3] = q[t][0]; lineP[(i * 6 + m) * 3 + 1] = 0.03; lineP[(i * 6 + m) * 3 + 2] = q[t][1]; }); }
+  for (let i = 0; i < NL; i++) { const a0 = (i / NL) * Math.PI * 2, a1 = ((i + 1) / NL) * Math.PI * 2; const [x0, z0] = rim(a0, 1.0), [x1, z1] = rim(a1, 1.0); const nx = -(z1 - z0), nz = x1 - x0, nl = Math.hypot(nx, nz) || 1, w = 0.035; const ox = (nx / nl) * w, oz = (nz / nl) * w; const q = [[x0 - ox, z0 - oz], [x0 + ox, z0 + oz], [x1 - ox, z1 - oz], [x1 + ox, z1 + oz]]; [0, 2, 1, 1, 2, 3].forEach((t, m) => { lineP[(i * 6 + m) * 3] = q[t][0]; lineP[(i * 6 + m) * 3 + 1] = LINE_Y; lineP[(i * 6 + m) * 3 + 2] = q[t][1]; }); }
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lineP, 3)); lg.computeVertexNormals();
   const line = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0xe9e3d4, side: THREE.DoubleSide })); root.add(line);
 
