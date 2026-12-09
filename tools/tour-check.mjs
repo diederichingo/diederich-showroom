@@ -42,6 +42,14 @@ for (let i = 0; i < stops.length; i++) {
     check('the roundhouse builds itself in the centre', full > nEmpty + 10 && mid >= nEmpty, `empty ${nEmpty} mid ${mid} full ${full}`);
     check('roof comes last (hidden mid-build, on at the end)', roofMid === false && roofEnd === true, `mid ${roofMid} end ${roofEnd}`);
     await page.screenshot({ path: `${dir}/tour-6c-build-done-${tag}.png` });
+    // v0.9.5: the build is watched from the side (south-east / east, above the roof edge) and the FINISHED house is held ~4 s before the camera leaves for the drawing board
+    await page.evaluate(() => { __showroom.SP.paused = true; });
+    const camAt = async (T) => { await page.evaluate((T) => { __showroom.SP.T = T; }, T); await page.waitForTimeout(1200); return page.evaluate(() => __showroom.camera.position.toArray()); };
+    const buildEnd = stops[i + 1].t + 0.3 - 3.4;   // end of the build stay; the move to the board takes 3.4 s
+    const cA = await camAt(buildEnd - 3.2), cB = await camAt(buildEnd - 0.2), dd = Math.hypot(cA[0] - cB[0], cA[1] - cB[1], cA[2] - cB[2]);
+    check('finished house is held still for about 3 s before the move to the drawing board', dd < 0.05, 'moved ' + dd.toFixed(3) + ' m');
+    check('build camera stands to the side (east of the house) and above the roof edge', cB[0] > -11.5 && cB[1] > 2.8, JSON.stringify(cB.map((v) => +v.toFixed(2))));
+    await page.evaluate(() => { __showroom.SP.paused = false; });
   }
 }
 // end: countdown + Stay here
