@@ -27,7 +27,9 @@ for (let i = 0; i < stops.length; i++) {
   await page.evaluate((T) => { __showroom.SP.T = T; }, T);
   await page.waitForFunction((want) => (document.getElementById('caption').textContent || '').slice(0, 20) === want, stops[i].cap.slice(0, 20), { timeout: 5000 }).catch(() => {});
   s = await st();
-  check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), (s.cap || '').slice(0, 50));
+  // v0.9.5 draft: tour-02-model is silent (Tom, 9 Dec): no caption and no voice while the camera looks at the table miniature
+  if (stops[i].id === 'tour-02-model') check(`stop ${names[i]}: silent, no caption about the table miniature`, !s.cap && !stops[i].cap, JSON.stringify(s.cap || ''));
+  else check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), (s.cap || '').slice(0, 50));
   if (i === 0) { nEmpty = await visCount(); check('centre is empty while the tour visits the signs', nEmpty <= 4, `visible meshes ${nEmpty} (idle ${n0})`); }
   await page.screenshot({ path: `${dir}/tour-${String(i + 1)}-${names[i]}-${tag}.png` });
   if (names[i] === 'build') {
