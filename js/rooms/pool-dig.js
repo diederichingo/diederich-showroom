@@ -3,7 +3,7 @@
 // water. The finished pool stays in view to the end, the digger parked beside it. Nothing is filled back in.
 // Design clock (seconds) = POOL_ANCH; setTiming() stretches the voiced steps to their clips (same scheme as the rental desk story).
 import * as THREE from 'three';
-import { sm, seg, V, lerp, mat, figure, keyPath } from '../storykit.js?v=0.9.4';
+import { sm, seg, V, lerp, mat, figure, keyPath } from '../storykit.js?v=0.9.5';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));   // (storykit's clamp is 0..1 only)
 
 export const POOL_ANCH = [0.4, 6.0, 12.5, 22.0, 28.5, 36.5, 44.0];

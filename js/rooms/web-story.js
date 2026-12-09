@@ -4,8 +4,8 @@
 // ideas and a sketch, the real floor plan from the data files, real pictures of the real rooms building up, and at the end the flat 2D page
 // opens like a door into the 3D Plaza. Everything is a 2D canvas shown on ONE plane (no extra draw calls); steps follow the voice (setTiming).
 import * as THREE from 'three';
-import { DATA_ROOMS } from '../engine/adapter-legacy.js?v=0.9.4';
-import { clamp, sm, seg, V, lerp, back } from '../storykit.js?v=0.9.4';
+import { DATA_ROOMS } from '../engine/adapter-legacy.js?v=0.9.5';
+import { clamp, sm, seg, V, lerp, back } from '../storykit.js?v=0.9.5';
 
 export const WEB_LEN = [9, 8, 9, 10, 10, 9, 13, 9];     // silent length of each caption beat (seconds); with voice: clip + 1 s
 const VOICE_BEAT = 1.0;
