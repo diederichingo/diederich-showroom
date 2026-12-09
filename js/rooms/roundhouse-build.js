@@ -499,12 +499,12 @@ export function createRoundhouseHall(W, o) {
   function path(T) {
     const D = timing.dur, u = sm(seg(T, 0.25, Math.max(1, D - 1.8)));
     const portrait = (typeof innerWidth !== 'undefined' && innerWidth < 700);
-    const az = 0.30 + 0.52 * u;                                    // angle from due south towards east: about 17 deg .. 47 deg (SSE -> SE)
-    const r0 = portrait ? 7.4 : 6.4, xMax = -10.0;
+    const az = 0.32 + 0.48 * u;                                    // angle from due south towards east: about 18 deg .. 46 deg (SSE -> SE)
+    const r0 = portrait ? 7.4 : 7.4, xMax = -9.95;
     const r = Math.min(r0, (xMax - lookC.x) / Math.max(0.2, Math.sin(az)));
     const h = 3.5 - 0.3 * u;                                       // high enough to see onto the roof; a little lower at the end
-    const lookY = portrait ? 1.1 : 1.2;
-    const fov = portrait ? 55 : 50;
+    const lookY = portrait ? 1.1 : 0.95;
+    const fov = portrait ? 55 : 58;                                // wide landscape screens (phone sideways, desktop) need the wider lens to keep the platform in frame
     return { pos: new THREE.Vector3(lookC.x + Math.sin(az) * r, h, lookC.z + Math.cos(az) * r), look: new THREE.Vector3(lookC.x, lookY, lookC.z), fov };
   }
 
