@@ -1,5 +1,5 @@
 // v0.8.4 minimal service worker: lets Android offer "Install". Network first, no offline cache of the 3D assets.
-const V = 'ap-0.9.5-1';   // bump to drop anything an older worker cached (e.g. the removed temporary song)
+const V = 'ap-0.9.6-1';   // bump to drop anything an older worker cached (e.g. the removed temporary song)
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

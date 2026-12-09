@@ -1,7 +1,7 @@
 // v0.7 data-driven room pieces. A room's "pieces" in data/rooms/<id>.json become wall panels, labelled photo placeholders,
 // browser frames and simple furniture, with no room-specific JavaScript. Coordinates are world metres (x, y, z).
 import * as THREE from 'three';
-import { PAINTERS } from './art2.js?v=0.9.5';
+import { PAINTERS } from './art2.js?v=0.9.6';
 const MATS = { copper: 'copper', timber: 'timberDark', char: 'charInt', steel: 'steel', oak: 'oakTop', white: 'whiteInt', stone: 'stone', paper: 'paper', light: 'timberLight' };
 export function buildPieces(ctx, room) {
   const { scene, M, frame, view, marker, colBox, blobAt, tex, langDraw, rb } = ctx; const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
