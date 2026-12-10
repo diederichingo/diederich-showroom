@@ -29,3 +29,6 @@ Base 1c45d82 (live 0.9.6). DRAFT ONLY: not pushed; push waits for Tom's OK.
 - platform desktop 40/0; platform phone 40/0
 - voice-unlock 131/0 (with the PT Start the process wait 25 s)
 - housewall desktop: running; housewall phone, tour desktop/phone: pending
+- housewall desktop 15/0; housewall phone 15/0
+- tour desktop 29/0; tour phone 29/0 (stops = 6, glide: no stop, max turn 3.56 deg/0.1 s, miniature in frame mid-pass, no caption during pass, EN length 85.23 s, Tom's intro wording)
+- All checks green. Not pushed; origin/main still 1c45d82.
