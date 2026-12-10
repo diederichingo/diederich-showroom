@@ -17,3 +17,8 @@ Base 1c45d82 (live 0.9.6). DRAFT ONLY: not pushed; push waits for Tom's OK.
 - Tour length EN 85.23 s (0.9.6: 93.64), PT 82.13 s (0.9.6: 89.58).
 - Bug fixed during the draft: bez() was called without the eased u (camera NaN).
 - tools/voice-unlock.mjs: the PT "Start the process" wait raised 9 -> 25 s. On 0.9.6 the blocked hall intro made the tour jump to T~25 on the first click (side quirk); with the intro muted the tour runs from 0, and on the slow 800x1280@2x software render the first clip starts later than 9 s.
+
+## Screens (10 Dec 02:35)
+- EN frame strip of the table pass, 8 phone frames (390x844), T 11.94 (end of stop 1) to 18.74 (measuring stop): screens/v097/pass-strip-en.jpg (224 KB). No caption during the pass; frame 8 is the measuring stop and shows its caption.
+- PT mid-pass frame (T 14.44), miniature in view, no caption: screens/v097/pass-mid-pt.jpg (106 KB).
+- Optional mp4 of the pass (EN): screens/v097/pass-en.mp4 (267 KB).
