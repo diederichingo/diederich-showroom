@@ -18,18 +18,18 @@ const visCount = () => page.evaluate(() => { let n = 0; const rh = __showroom.W.
 const n0 = await visCount();
 await page.evaluate(() => document.getElementById('btnStart').click());
 await page.waitForFunction(() => __showroom.S.ui === 'story' && __showroom.SP.cur === 'hall', null, { timeout: 15000 });
-const stops = await page.evaluate(() => { const t = __showroom.tour; return t.caps.map((c) => ({ id: c.id, t: c.t, cap: c.en || "" })); });
-check('tour has the five sign/model stops + build + board, named (no numbers)', stops.length === 7 && stops.every((x) => !/step\s*\d|\d\s*of\s*\d/i.test(x.cap)), JSON.stringify(stops.map((x) => x.id)));
-const names = ['idea', 'model', 'measure', 'design', '3d', 'build', 'board'];
+const allCaps = await page.evaluate(() => { const t = __showroom.tour; return t.caps.map((c) => ({ id: c.id, t: c.t, cap: c.en || "" })); });
+// v0.9.7 draft: tour-02-model is no longer a stop (silent caption gap while the camera glides past the table)
+const stops = allCaps.filter((c) => c.id !== 'tour-02-model');
+check('tour has the four sign stops + build + board, named (no numbers); the table miniature is not a stop', stops.length === 6 && stops.map((x) => x.id).join() === 'tour-01-idea,tour-03-measure,tour-04-design,tour-05-3d,tour-06-build,tour-07-enter' && stops.every((x) => !/step\s*\d|\d\s*of\s*\d/i.test(x.cap)), JSON.stringify(allCaps.map((x) => x.id)));
+const names = ['idea', 'measure', 'design', '3d', 'build', 'board'];
 let nEmpty = null;
 for (let i = 0; i < stops.length; i++) {
   const T = stops[i].t + (names[i] === 'build' ? 4 : 1.6);
   await page.evaluate((T) => { __showroom.SP.T = T; }, T);
   await page.waitForFunction((want) => (document.getElementById('caption').textContent || '').slice(0, 20) === want, stops[i].cap.slice(0, 20), { timeout: 5000 }).catch(() => {});
   s = await st();
-  // v0.9.5 draft: tour-02-model is silent (Tom, 9 Dec): no caption and no voice while the camera looks at the table miniature
-  if (stops[i].id === 'tour-02-model') check(`stop ${names[i]}: silent, no caption about the table miniature`, !s.cap && !stops[i].cap, JSON.stringify(s.cap || ''));
-  else check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), (s.cap || '').slice(0, 50));
+  check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), (s.cap || '').slice(0, 50));
   if (i === 0) { nEmpty = await visCount(); check('centre is empty while the tour visits the signs', nEmpty <= 4, `visible meshes ${nEmpty} (idle ${n0})`); }
   await page.screenshot({ path: `${dir}/tour-${String(i + 1)}-${names[i]}-${tag}.png` });
   if (names[i] === 'build') {
@@ -87,7 +87,7 @@ const v096 = await page.evaluate(() => {
 });
 const byId = (l, id) => l.find((c) => c.id === id) || {};
 const m2 = byId(v096.tc, 'tour-02-model');
-check('v0.9.6 tour-02-model: no EN/PT text, voice false, audioSec kept (EN 7.51 / PT 6.55)', !m2.en && !m2.pt && m2.voice === false && m2.audioSec && m2.audioSec.en === 7.51 && m2.audioSec.pt === 6.55, JSON.stringify(m2));
+check('v0.9.7 tour-02-model is a silent caption gap (no EN/PT text, voice false), not a camera stop', !m2.en && !m2.pt && m2.voice === false && m2.audioSec && m2.audioSec.en === 7.51 && m2.audioSec.pt === 6.55, JSON.stringify(m2));
 const b6 = byId(v096.tc, 'tour-06-build');
 check('v0.9.6 tour-06-build: assembly wording EN/PT, voice false, audioSec kept (EN 9.29 / PT 9.91)', b6.en === 'Here in the centre, you see the assembly of the Roundhouse project: the foundation, the wood frames, the walls, and the roof last.' && b6.pt === 'Aqui no centro, vê a montagem do Projeto casa redonda: a fundação, a estrutura de madeira, as paredes e, por último, o telhado.' && b6.voice === false && b6.audioSec && b6.audioSec.en === 9.29 && b6.audioSec.pt === 9.91, JSON.stringify(b6));
 const selfRe = /builds? itself|building itself|constr[oó]i-se|construir-se|se constr[oó]i/i;
@@ -95,10 +95,46 @@ const selfHits = v096.tc.filter((c) => selfRe.test(c.en || '') || selfRe.test(c.
 check('v0.9.6 no tour stop says the house builds itself', selfHits.length === 0, JSON.stringify(selfHits));
 const w6 = byId(v096.wc, 'story-work-06');
 check('v0.9.6 story-work-06: finished natural pool wording EN/PT, voice false, audioSec kept (EN 3.41 / PT 3.17)', w6.en === 'And here is the finished natural pool.' && w6.pt === 'E aqui está a piscina natural terminada.' && w6.voice === false && w6.audioSec && w6.audioSec.en === 3.41 && w6.audioSec.pt === 3.17, JSON.stringify(w6));
+// v0.9.7 draft: the glide past the table miniature (paused timeline, sampled every 0.1 s)
+const gap = allCaps.find((c) => c.id === 'tour-02-model'), ideaC = stops.find((c) => c.id === 'tour-01-idea'), measC = stops.find((c) => c.id === 'tour-03-measure');
+const passEnd = measC.t + 0.3;   // measuring stay starts 0.3 s after its caption time
+await page.evaluate(() => { __showroom.SP.paused = true; });
+const samp = [];
+for (let T = ideaC.t + 1.0; T <= measC.t + 2.0; T += 0.1) {
+  await page.evaluate((T) => { __showroom.SP.T = T; __showroom.tour.apply(T); const P = __showroom.tour.path(T); __showroom.camera.position.copy(P.pos); __showroom.camera.lookAt(P.look); __showroom.camera.updateMatrixWorld(true); }, T);
+  const r = await page.evaluate(() => {
+    const c = __showroom.camera; const mini = new c.position.constructor(-16.3, 0.95, -6.5); const v = mini.clone().project(c);
+    const e = c.matrixWorld.elements; const cap = document.getElementById('caption');
+    return { pos: c.position.toArray(), dir: [-e[8], -e[9], -e[10]], ndc: [v.x, v.y, v.z], cap: cap.classList.contains('hidden') ? '' : cap.textContent };
+  });
+  samp.push({ T: +T.toFixed(2), ...r });
+}
+const sp = [];
+for (let i = 1; i < samp.length; i++) {
+  const a = samp[i - 1], c = samp[i];
+  const v = Math.hypot(c.pos[0] - a.pos[0], c.pos[1] - a.pos[1], c.pos[2] - a.pos[2]) / 0.1;
+  const dot = Math.max(-1, Math.min(1, a.dir[0] * c.dir[0] + a.dir[1] * c.dir[1] + a.dir[2] * c.dir[2]));
+  sp.push({ T: c.T, v, turn: Math.acos(dot) * 180 / Math.PI, cap: c.cap, inFrame: Math.abs(c.ndc[0]) < 0.9 && Math.abs(c.ndc[1]) < 0.9 && c.ndc[2] < 1 });
+}
+const inPass = sp.filter((x) => x.T > gap.t + 0.05 && x.T < passEnd - 0.05);
+// the whole move from leaving the idea stop to arriving at the measuring stop (smoothstep eases only at the two stops)
+const midMove = sp.filter((x) => x.T > gap.t + 0.4 && x.T < passEnd - 0.4);
+const minV = Math.min(...inPass.map((x) => x.v)), maxTurn = Math.max(...inPass.map((x) => x.turn));
+const mid = samp.reduce((b, x) => (Math.abs(x.T - (gap.t + passEnd) / 2) < Math.abs(b.T - (gap.t + passEnd) / 2) ? x : b), samp[0]);
+const midIn = Math.abs(mid.ndc[0]) < 0.9 && Math.abs(mid.ndc[1]) < 0.9 && mid.ndc[2] < 1;
+const minMid = Math.min(...midMove.map((x) => x.v));
+let slowRun = 0, maxSlowRun = 0; for (const x of inPass) { if (x.v <= 0.05) { slowRun++; maxSlowRun = Math.max(maxSlowRun, slowRun); } else slowRun = 0; }
+check('v0.9.7 glide past the table: camera never stops between the idea stop and the measuring stop', midMove.length > 10 && minMid > 0.5 && maxSlowRun <= 2, `min speed mid-move ${minMid.toFixed(3)} m/s, longest slow (<=0.05 m/s) stretch ${(maxSlowRun * 0.1).toFixed(1)} s, pass ${gap.t}-${passEnd.toFixed(2)}`);
+check('v0.9.7 glide past the table: no jump or snap (view turns < 6 deg per 0.1 s)', maxTurn < 6, `max turn ${maxTurn.toFixed(2)} deg/0.1 s`);
+check('v0.9.7 glide past the table: miniature in frame at mid-pass', midIn, JSON.stringify({ T: mid.T, ndc: mid.ndc.map((v) => +v.toFixed(2)), cam: mid.pos.map((v) => +v.toFixed(2)) }));
+check('v0.9.7 glide past the table: no caption during the pass', inPass.every((x) => !x.cap), JSON.stringify([...new Set(inPass.map((x) => x.cap))]));
+const tourDur = await page.evaluate(() => __showroom.tour.dur);
+check('v0.9.7 tour length EN is 85.23 s (0.9.6: 93.64 s; shorter by the removed 8.41 s miniature dwell, the 6.8 s glide replaces the two 3.4 s travels)', Math.abs(tourDur - 85.23) < 0.05, String(tourDur));
+await page.evaluate(() => { __showroom.SP.paused = false; });
 // v0.9.7 draft: hall intro wording + muted
 const hallData = JSON.parse(fs.readFileSync(new URL('../data/rooms/hall.json', import.meta.url), 'utf8'));
 const hi = (hallData.voice || []).find((v) => v.id === 'room-hall-intro') || {};
-check('v0.9.7 room-hall-intro: assembly wording EN/PT, voice false', hi.en === 'This hall follows a house from the idea to the finished building. Watch the assembly of the Roundhouse project on the floor, in six steps.' && hi.pt === 'Esta sala segue uma casa desde a ideia até ao edifício acabado. Veja a montagem do Projeto casa redonda no chão, em seis passos.' && hi.voice === false, JSON.stringify(hi));
+check('v0.9.7 room-hall-intro: Tom\'s wording EN/PT (no "in six steps"), voice false', hi.en === 'Watch the assembly of the Roundhouse project on the floor.' && hi.pt === 'Veja a montagem do Projeto casa redonda no chão.' && hi.voice === false, JSON.stringify(hi));
 const hooksSrc = fs.readFileSync(new URL('../js/voice-hooks.js', import.meta.url), 'utf8');
 check('v0.9.7 voice hooks skip data lines with "voice": false', /export function speakHook[\s\S]*?hl\.voice === false\) return false;/.test(hooksSrc) && /speakHookQueue[\s\S]*?hl\.voice === false\) \{ run\(i \+ 1\)/.test(hooksSrc), '');
 console.log(`${pass} passed, ${fail} failed`);

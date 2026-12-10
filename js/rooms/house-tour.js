@@ -62,9 +62,9 @@ export function createHouseTour(rh, o = {}) {
     const Via = { pos: V(PASS_VIA.cam), look: V(PASS_VIA.look), fov: PASS_VIA.fov };
     const e = sm(k), ctrl = (P0, V0, P1) => 2 * V0 - 0.5 * P0 - 0.5 * P1;   // quadratic Bezier at u = 0.5 is (P0 + 2C + P1) / 4 = V0
     return {
-      pos: new THREE.Vector3(bez(A.pos.x, ctrl(A.pos.x, Via.pos.x, B.pos.x), B.pos.x), bez(A.pos.y, ctrl(A.pos.y, Via.pos.y, B.pos.y), B.pos.y), bez(A.pos.z, ctrl(A.pos.z, Via.pos.z, B.pos.z), B.pos.z)),
-      look: new THREE.Vector3(bez(A.look.x, ctrl(A.look.x, Via.look.x, B.look.x), B.look.x), bez(A.look.y, ctrl(A.look.y, Via.look.y, B.look.y), B.look.y), bez(A.look.z, ctrl(A.look.z, Via.look.z, B.look.z), B.look.z)),
-      fov: bez(A.fov, ctrl(A.fov, Via.fov, B.fov), B.fov),
+      pos: new THREE.Vector3(bez(A.pos.x, ctrl(A.pos.x, Via.pos.x, B.pos.x), B.pos.x, e), bez(A.pos.y, ctrl(A.pos.y, Via.pos.y, B.pos.y), B.pos.y, e), bez(A.pos.z, ctrl(A.pos.z, Via.pos.z, B.pos.z), B.pos.z, e)),
+      look: new THREE.Vector3(bez(A.look.x, ctrl(A.look.x, Via.look.x, B.look.x), B.look.x, e), bez(A.look.y, ctrl(A.look.y, Via.look.y, B.look.y), B.look.y, e), bez(A.look.z, ctrl(A.look.z, Via.look.z, B.look.z), B.look.z, e)),
+      fov: bez(A.fov, ctrl(A.fov, Via.fov, B.fov), B.fov, e),
     };
   }
   tour.path = function (T) {
