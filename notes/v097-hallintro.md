@@ -22,3 +22,10 @@ Base 1c45d82 (live 0.9.6). DRAFT ONLY: not pushed; push waits for Tom's OK.
 - EN frame strip of the table pass, 8 phone frames (390x844), T 11.94 (end of stop 1) to 18.74 (measuring stop): screens/v097/pass-strip-en.jpg (224 KB). No caption during the pass; frame 8 is the measuring stop and shows its caption.
 - PT mid-pass frame (T 14.44), miniature in view, no caption: screens/v097/pass-mid-pt.jpg (106 KB).
 - Optional mp4 of the pass (EN): screens/v097/pass-en.mp4 (267 KB).
+
+## Checks at 037198d (local, BASE 127.0.0.1:8977), one at a time
+- regress desktop 24/0 (nursery 711 ≤ 737); regress phone 24/0 (workshop 328 ≤ 333)
+- nav desktop 68/0; nav phone 68/0
+- platform desktop 40/0; platform phone 40/0
+- voice-unlock 131/0 (with the PT Start the process wait 25 s)
+- housewall desktop: running; housewall phone, tour desktop/phone: pending
