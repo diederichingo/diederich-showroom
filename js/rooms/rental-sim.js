@@ -3,7 +3,7 @@
 // and at the end the trailer comes back for it. Words only, no prices. No person, no hour counter: rental is by the day.
 // Everything is a pure function of the story clock (apply(T)); static parts are merged per material to keep draw calls low.
 import * as THREE from 'three';
-import { clamp, sm, seg, lerp, V, bxm, cvs } from '../storykit.js?v=0.9.8';
+import { clamp, sm, seg, lerp, V, bxm, cvs } from '../storykit.js?v=0.9.9';
 
 const SC = 0.13, GY = 0.022;           // real metres -> table scale; ground top on the table
 const LANEZ = 0.46, SITE = [0.92, -0.2], JEEP_STOP = -0.62;
