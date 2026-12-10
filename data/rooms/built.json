@@ -65,7 +65,7 @@
     },
     {
       "type": "panel",
-      "painter": "placeholder",
+      "painter": "photoSlot",
       "item": "built",
       "w": 2.0,
       "h": 1.3,
@@ -78,10 +78,16 @@
       "frame": "char",
       "px": 1024,
       "data": {
+        "src": "assets/built/beam-connections.jpg",
         "label": {
-          "en": "A finished house",
-          "pt": "Uma casa terminada"
-        }
+          "en": "Beam connections",
+          "pt": "Ligações das vigas"
+        },
+        "caption": {
+          "en": "Beam connections",
+          "pt": "Ligações das vigas"
+        },
+        "draftPT": false
       }
     },
     {

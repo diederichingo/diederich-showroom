@@ -130,7 +130,12 @@ export function photoSlot(c, d, L) {
     const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
     if (!iw || !ih) { /* still decoding */ } else {
       const k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;   // cover-fit: fill the frame, crop overflow, never stretch
-      x.fillStyle = '#111'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); return;
+      x.fillStyle = '#111'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      if (d.caption) {   // v0.9.8: optional caption strip along the bottom edge (text only)
+        const cap = T(d.caption, L), bh = Math.round(H * 0.105); x.fillStyle = 'rgba(34,31,27,0.82)'; x.fillRect(0, H - bh, W, bh);
+        x.fillStyle = '#f3ece0'; x.textAlign = 'left'; x.textBaseline = 'middle'; fitFont(x, cap, W * 0.9, Math.round(bh * 0.52), 12, SANS, '600'); x.fillText(cap, Math.round(W * 0.035), H - bh / 2); x.textBaseline = 'alphabetic';
+      }
+      return;
     }
   }
   const x = c.getContext('2d'), W = c.width, H = c.height, P = PAL.char;
