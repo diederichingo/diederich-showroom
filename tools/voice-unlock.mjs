@@ -32,8 +32,8 @@ async function snapshot(page) {
   });
 }
 async function waitUntil(page, pred, ms = 8000) { const t0 = Date.now(); let last = null; while (Date.now() - t0 < ms) { last = await snapshot(page); if (pred(last)) return last; await page.waitForTimeout(120); } return last; }
-async function assertPlays(page, label) {
-  const a = await waitUntil(page, (s) => s.currentTime > 0.05, 9000);
+async function assertPlays(page, label, ms = 9000) {
+  const a = await waitUntil(page, (s) => s.currentTime > 0.05, ms);
   check(label + ': currentTime started', a && a.currentTime > 0.05, JSON.stringify({ t: a && a.currentTime, src: a && a.src, blocked: a && a.blocked, muted: a && a.muted, id: a && a.id, ap: a && a.ap }));
   if (!(a && a.currentTime > 0.05)) return a;
   await page.waitForTimeout(500);
@@ -178,7 +178,7 @@ for (const code of ['pt', 'en']) {
   await page.waitForFunction(() => { const b = document.getElementById('btnStart'); return b && !b.classList.contains('hidden') && !b.classList.contains('disabled'); }, null, { timeout: 20000 });
   await page.click('#btnStart');
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
-  const st = await assertPlays(page, 'PT after Start the process');
+  const st = await assertPlays(page, 'PT after Start the process', 25000);   // v0.9.7 draft: the muted hall intro no longer jumps the tour ahead, so the first clip (tour-01-idea, story time ~2.7 s) starts later on this slow 800x1280 @2x software render
   if (st && st.src) check('PT plays a Portuguese file', /\/voice\/pt\//.test(st.src), st.src);
   const url = await page.evaluate(() => __showroom.resolveVoiceUrl('rh-step-1-measure', 'pt'));
   check('PT tom 404 falls back to the interim file', /assets\/voice\/pt\/rh-step-1-measure/.test(url || '') && !/\/tom\//.test(url || ''), url);

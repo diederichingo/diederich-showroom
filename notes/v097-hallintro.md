@@ -10,3 +10,10 @@ Base 1c45d82 (live 0.9.6). DRAFT ONLY: not pushed; push waits for Tom's OK.
   speakHookQueue() skips such a line and continues with the next. Only room-hall-intro carries "voice": false, so every other intro/hook is unchanged.
 - data/site.bundle.json rebuilt. Version 0.9.7 (bump.mjs), sw.js ap-0.9.7-1, text pages rebuilt (version line only).
 - tools/tour-check.mjs: +2 checks (hall intro assembly wording + voice false; voice hooks contain the voice:false skip).
+
+## Update 10 Dec (Tom's exact wording + table pass)
+- room-hall-intro now exactly EN "Watch the assembly of the Roundhouse project on the floor." PT "Veja a montagem do Projeto casa redonda no chão." (no "in six steps"), "voice": false. Intro was voice-only, no caption, no audioSec: nothing to time. Probe: 0 play() calls, 0 mp3 requests for room-hall-intro (EN+PT, phone).
+- tour-02-model is no longer a camera stop (js/rooms/house-tour.js). One smooth glide idea -> measuring (6.8 s, one quadratic Bezier through the old miniature viewpoint at mid-time, smoothstep eased only at the two stops). tour-02-model stays as a silent empty caption in data only to clear the idea caption during the glide. Tap card/miniature untouched.
+- Tour length EN 85.23 s (0.9.6: 93.64), PT 82.13 s (0.9.6: 89.58).
+- Bug fixed during the draft: bez() was called without the eased u (camera NaN).
+- tools/voice-unlock.mjs: the PT "Start the process" wait raised 9 -> 25 s. On 0.9.6 the blocked hall intro made the tour jump to T~25 on the first click (side quirk); with the intro muted the tour runs from 0, and on the slow 800x1280@2x software render the first clip starts later than 9 s.
