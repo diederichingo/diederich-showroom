@@ -10,17 +10,18 @@ let pass = 0, fail = 0; const check = (n, ok, d = '') => { ok ? pass++ : fail++;
 const b = await launch();
 const ctx = await b.newContext(phone ? { viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } });
 const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 }); await page.waitForFunction(() => window.__showroom && (!__showroom.warm || __showroom.warm().done), null, { timeout: 240000, polling: 500 }).catch(() => {});   // v0.9.10: wait for the start-up warm-up
 await page.waitForSelector('#landing button[data-l="en"]', { timeout: 90000 }); await page.click('#landing button[data-l="en"]');
 await page.waitForFunction(() => window.__showroom && __showroom.S.ui === 'free' && document.getElementById('journeyPick').classList.contains('show'), null, { timeout: 90000 });
 await page.click('#jFree'); await page.waitForTimeout(600);
-await page.evaluate(() => { __showroom.setMuted(true); __showroom.teleportPose({ x: -13.0, z: -22.5, yaw: -Math.PI / 2, pitch: 0.05 }, 'design'); });
+await page.evaluate(() => { __showroom.setMuted(true); __showroom.teleportPose({ x: -13.0, z: -22.5, yaw: -Math.PI / 2, pitch: 0.05 }, 'design'); }); await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 90000 });   // v0.9.10: glide
 await page.waitForTimeout(3500);
 const i0 = await page.evaluate(() => __showroom.animScreen());
 check('wall screen renders its own scene into a render target', i0 && i0.frames > 0 && !i0.story, JSON.stringify(i0));
 check('render target is small on phone, larger on desktop', phone ? i0.size[0] <= 512 && i0.every >= 0.1 : i0.size[0] <= 1024, JSON.stringify(i0.size));
 check('the four thumbnails were rendered from the same scene', i0.thumbs === true);
-const geo = await page.evaluate(() => { const s = __showroom.W.anim.screen.scene; let house = 0, shadow = 0; s.traverse((o) => { if (o.isMesh && o.visible && o.geometry && o.geometry.attributes.position) { if (o.matrixAutoUpdate === false) shadow++; else house++; } }); return { house, shadow }; });
+const geo = await page.evaluate(() => { __showroom.W.anim.screen.setTime(0.3); const s = __showroom.W.anim.screen.scene;   // v0.9.10: the shadow only exists by day; the idle loop's time of day depends on how long the page has run, so pin it to day first
+     let house = 0, shadow = 0; s.traverse((o) => { if (o.isMesh && o.visible && o.geometry && o.geometry.attributes.position) { if (o.matrixAutoUpdate === false) shadow++; else house++; } }); return { house, shadow }; });
 check('screen scene holds the roundhouse model and its planar shadow', geo.house >= 6 && geo.shadow === 1, JSON.stringify(geo));
 // sun cycle: day has a shadow, night has warm windows and no shadow
 const cyc = await page.evaluate(() => { const s = __showroom.W.anim.screen; const d = s.setTime(0.3), n = s.setTime(0.78); return { d, n }; });

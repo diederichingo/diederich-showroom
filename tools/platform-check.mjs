@@ -37,7 +37,7 @@ check('all Platform frames are in the Platform room or at its door (none left in
 check('platform item: a view, a marker and 5 clickable frames (flow, 2 panels, 2 name plates)', geo.item.views === 1 && geo.item.markers === 1 && geo.item.frames === 5, JSON.stringify(geo.item));
 check('info board: Aperto Platform goes to the new room and offers the tour', geo.board && geo.board.preset === 'platform' && geo.board.tour === true && !!geo.preset, JSON.stringify(geo.board));
 // stand in the room
-await page.evaluate(() => __showroom.teleportTo('platform')); await page.waitForTimeout(1600);
+await page.evaluate(() => __showroom.teleportTo('platform')); await page.waitForFunction(() => __showroom.S.ui === 'free' && __showroom.S.preset === 'platform', null, { timeout: 90000 }); await page.waitForTimeout(1600);   // v0.9.10: the jump is now a 1-2 s glide
 const sig = () => page.evaluate(() => { const f = __showroom.W.platformWall.frames[0].art.material.map.image; const x = f.getContext('2d'); const d = x.getImageData(0, 330, 1280, 60).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return h; });
 const s1 = await sig(); await page.waitForTimeout(4000); const s2 = await sig(); await page.waitForTimeout(4000); const s3 = await sig();
 check('flow diagram animates while you are in the Platform room', s1 !== s2 || s2 !== s3, [s1, s2, s3].join(','));

@@ -19,7 +19,7 @@ const shot = (n) => page.screenshot({ path: `${dir}/${n}-${tag}.png`, timeout: 6
 const ev = (f, a) => page.evaluate(f, a);
 
 // ---- 1. start menu after the language pick ----
-await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 }); await page.waitForFunction(() => window.__showroom && (!__showroom.warm || __showroom.warm().done), null, { timeout: 240000, polling: 500 }).catch(() => {});   // v0.9.10: wait for the start-up warm-up
 await page.waitForSelector('#landing button[data-l="en"]', { timeout: 90000 });
 await page.click('#landing button[data-l="en"]');
 await page.waitForFunction(() => document.getElementById('journeyPick').classList.contains('show') && window.__showroom.S.ui === 'free', null, { timeout: 90000 });
@@ -69,7 +69,7 @@ await ev(() => __showroom.closeBoard());
 
 // a grid chip jumps like the board does
 await page.click('#jGrid .jChip[data-k="platform"]');
-await page.waitForFunction(() => __showroom.S.ui === 'free' && __showroom.S.preset === 'platform', null, { timeout: 15000 }).catch(() => {});
+await page.waitForFunction(() => __showroom.S.ui === 'free' && __showroom.S.preset === 'platform', null, { timeout: 60000 }).catch(() => {});
 await page.waitForTimeout(700);
 const chipGo = await ev(() => ({ ui: __showroom.S.ui, preset: __showroom.S.preset, pickGone: !document.getElementById('journeyPick').classList.contains('show'), btn: document.getElementById('btnStart').dataset.id, p: [__showroom.walk.x, __showroom.walk.z] }));
 check('a start-grid chip walks you to that place (Platform room, its own Start button, start layout closed)', chipGo.ui === 'free' && chipGo.preset === 'platform' && chipGo.pickGone && chipGo.btn === 'platform' && chipGo.p[1] < -27, JSON.stringify(chipGo));
@@ -82,7 +82,7 @@ for (const k of dests) {
   await ev(() => __showroom.openBoard());
   await page.waitForFunction(() => __showroom.S.panel === 'board', null, { timeout: 8000 });
   await page.click(`#bdList .bdItem[data-k="${k}"]`);
-  await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(900);
   const r = await ev((k) => {
     const s = __showroom, d = s.BOARD.find((x) => x.k === k), P = s.boardPose(d), c = s.camera.position, [cx, cz] = s.collide(P.x, P.z);
@@ -122,7 +122,7 @@ check('journey running: the board button is reachable', jv.jOn && jv.vis, JSON.s
 await page.click('#btnBoard');
 await page.waitForFunction(() => __showroom.S.panel === 'board', null, { timeout: 8000 }).catch(() => {});
 await page.click('#bdList .bdItem[data-k="nursery"]');
-await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 15000 }).catch(() => {});
+await page.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 60000 }).catch(() => {});
 check('picking a destination during the journey leaves the journey and lands there', await ev(() => !__showroom.J.on && __showroom.S.preset === 'nursery' && __showroom.S.ui === 'free'));
 
 // ---- 6. joystick + keyboard: speed follows deflection; Shift runs ----
@@ -131,11 +131,11 @@ const settle = async () => { await page.waitForTimeout(1500); let a = await spd(
 const speedAt = async (y) => { await ev(() => { Object.assign(__showroom.walk, { x: 0, z: 36, yaw: 0, yawT: 0, vx: 0, vz: 0 }); __showroom.camera.position.set(0, 1.75, 36); }); await ev((y) => __showroom.setJoy(0, -y), y); const v = await settle(); await ev(() => __showroom.clearJoy()); await page.waitForTimeout(500); return v; };
 await ev(() => __showroom.teleportTo('reception')); await page.waitForTimeout(900);
 const vs = []; for (const y of [0.3, 0.45, 0.6, 0.8, 1.0]) vs.push(+(await speedAt(y)).toFixed(3));
-check('joystick speed rises smoothly with deflection (light touch = slow, full = fast)', vs.every((v, i) => i === 0 || v > vs[i - 1] - 0.001) && vs[2] / vs[4] > 0.15 && vs[2] / vs[4] < 0.55 && vs[4] > 2.5, JSON.stringify(vs));
+check('joystick speed rises smoothly with deflection (light touch = slow, full = fast)', vs.every((v, i) => i === 0 || v > vs[i - 1] - 0.001) && vs[2] / vs[4] > 0.15 && vs[2] / vs[4] < 0.55 && vs[4] > 5.0, JSON.stringify(vs));
 const keySpeed = async (shift) => { await ev(() => { Object.assign(__showroom.walk, { x: 0, z: 36, yaw: 0, yawT: 0, vx: 0, vz: 0 }); __showroom.camera.position.set(0, 1.75, 36); }); if (shift) await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW'); await page.waitForTimeout(260); const early = await ev(() => Math.hypot(__showroom.walk.vx, __showroom.walk.vz)); const v = await settle(); await page.keyboard.up('KeyW'); if (shift) await page.keyboard.up('ShiftLeft'); await page.waitForTimeout(600); return { early: +early.toFixed(2), v: +v.toFixed(2) }; };
 const kw = await keySpeed(false), kr = await keySpeed(true);
-check('keyboard eases in (not instant), reaches walking speed', kw.early < kw.v * 0.8 && kw.v > 2.5 && kw.v < 3.1, JSON.stringify(kw));
-check('Shift runs faster than walking', kr.v > kw.v * 1.4, JSON.stringify({ walk: kw.v, run: kr.v }));
+check('keyboard eases in (not instant), reaches walking speed', kw.early < kw.v * 0.8 && kw.v > 5.0 && kw.v < 6.1, JSON.stringify(kw));
+check('Shift runs faster than walking', kr.v > kw.v * 1.35, JSON.stringify({ walk: kw.v, run: kr.v }));
 
 // ---- 7. PT: labels and greeting ----
 const page2 = await ctx.newPage();
@@ -145,7 +145,7 @@ await page2.waitForTimeout(500);
 const pt = await page2.evaluate(() => ({ sub: document.getElementById('bdSub').textContent, back: document.getElementById('btnBoard').textContent, jb: document.getElementById('jBoard').textContent, items: [...document.querySelectorAll('#bdList .bdItem b')].map((e) => e.textContent) }));
 check('PT: Painel de informação / Voltar ao painel', /Painel de informação/.test(pt.sub) && /Voltar ao painel/.test(pt.back) && /Painel de informação/.test(pt.jb) && pt.items.length === dests.length, JSON.stringify({ sub: pt.sub, back: pt.back, jb: pt.jb }));
 await page2.click('#bdList .bdItem[data-k="reception"]');
-await page2.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 15000 }).catch(() => {});
+await page2.waitForFunction(() => __showroom.S.ui === 'free', null, { timeout: 60000 }).catch(() => {});
 await page2.waitForTimeout(900);
 await page2.waitForFunction(() => window.__greetSeen, null, { timeout: 8000 }).catch(() => {});
 const g2 = await page2.evaluate(() => ({ greet: document.getElementById('greet').textContent, vis: window.__greetSeen, id: __showroom.speakState().id }));

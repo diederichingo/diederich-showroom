@@ -101,3 +101,31 @@ export function installLOD(scene, o = {}) {
     },
   };
 }
+
+
+// v0.9.10: three.js rebuilds the shader of EVERY lit material whenever the number of active lights changes, and the distance LOD
+// switched whole groups on and off that own lights (28 -> 29 -> 26 lights = a burst of ~22 shader recompiles, a freeze mid-walk).
+// Fix: every point / spot light that sits inside a group gets a permanent proxy light in the scene root. The original is switched
+// off for the renderer (its owner can still animate it) and the proxy copies its position, colour, range and intensity every frame;
+// when the original is hidden (itself or any parent, e.g. LOD) the proxy gets intensity 0. The light COUNT never changes, the look does not.
+export function installLightProxies(scene) {
+  scene.updateMatrixWorld(true);
+  const pairs = [];
+  const found = []; scene.traverse((o) => { if ((o.isPointLight || o.isSpotLight) && o.parent !== scene) found.push(o); });
+  for (const o of found) {
+    const p = o.isSpotLight ? new THREE.SpotLight(o.color.clone(), o.intensity, o.distance, o.angle, o.penumbra, o.decay) : new THREE.PointLight(o.color.clone(), o.intensity, o.distance, o.decay);
+    p.name = 'lightProxy'; scene.add(p); if (o.isSpotLight) scene.add(p.target);
+    pairs.push({ o, p, own: o.visible }); o.visible = false;
+  }
+  const hidden = (o, own) => { if (!own) return true; for (let n = o.parent; n; n = n.parent) if (!n.visible) return true; return false; };
+  function update() {
+    for (const { o, p, own } of pairs) {
+      p.intensity = hidden(o, own) ? 0 : o.intensity;
+      p.color.copy(o.color); p.distance = o.distance; p.decay = o.decay;
+      const e = o.matrixWorld.elements; p.position.set(e[12], e[13], e[14]);
+      if (o.isSpotLight) { p.angle = o.angle; p.penumbra = o.penumbra; const t = o.target.matrixWorld.elements; p.target.position.set(t[12], t[13], t[14]); p.target.updateMatrixWorld(); }
+    }
+  }
+  update();
+  return { update, count: pairs.length };
+}

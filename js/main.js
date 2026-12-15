@@ -1,26 +1,26 @@
 import * as THREE from 'three';
-import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.9.9';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.9.9';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.9.9';
-import { INFO_ROOMS } from './mini.js?v=0.9.9';
-import * as Art from './art.js?v=0.9.9';
-import { buildWorld } from './world.js?v=0.9.9';
-import { makeComposer } from './look.js?v=0.9.9';
-import { installLOD } from './perf.js?v=0.9.9';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.9.9';
-import { createRentalStory, createAbundiaStory } from './stories3.js?v=0.9.9';
-import { createDaysStory, createWorkStory } from './stories4.js?v=0.9.9';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.9.9';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.9.9';
-import { createDaysCards } from './days-cards.js?v=0.9.9';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.9.9';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.9.9';
-import { createHouseTour } from './rooms/house-tour.js?v=0.9.9';
-import { createPlatformStory } from './rooms/platform-story.js?v=0.9.9';
-import { createWebStory } from './rooms/web-story.js?v=0.9.9';
-import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported, resumeFull, inGestureZone, fsState } from './fullscreen.js?v=0.9.9';
-import { storyLine } from './voice-script.js?v=0.9.9';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.9.9';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.9.10';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.9.10';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.9.10';
+import { INFO_ROOMS } from './mini.js?v=0.9.10';
+import * as Art from './art.js?v=0.9.10';
+import { buildWorld } from './world.js?v=0.9.10';
+import { makeComposer } from './look.js?v=0.9.10';
+import { installLightProxies, installLOD } from './perf.js?v=0.9.10';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.9.10';
+import { createRentalStory, createAbundiaStory } from './stories3.js?v=0.9.10';
+import { createDaysStory, createWorkStory } from './stories4.js?v=0.9.10';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.9.10';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.9.10';
+import { createDaysCards } from './days-cards.js?v=0.9.10';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.9.10';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.9.10';
+import { createHouseTour } from './rooms/house-tour.js?v=0.9.10';
+import { createPlatformStory } from './rooms/platform-story.js?v=0.9.10';
+import { createWebStory } from './rooms/web-story.js?v=0.9.10';
+import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported, resumeFull, inGestureZone, fsState } from './fullscreen.js?v=0.9.10';
+import { storyLine } from './voice-script.js?v=0.9.10';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.9.10';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -34,10 +34,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 let quality = qs.get('quality') || localStorage.getItem('ds-quality') || 'smooth';
 // v0.4.2: look sensitivity and walking speed are separate. Old ds-sens (0.75 default)
 // also scaled walk speed and made the joystick feel very slow — reset on prefs version change.
-const PREFS_VER = '2';
+const PREFS_VER = '3';   // v0.9.10: walking speed doubled, so the saved slider values are reset once
 try { if (localStorage.getItem('ds-prefs-ver') !== PREFS_VER) { localStorage.removeItem('ds-sens'); localStorage.removeItem('ds-walk'); localStorage.setItem('ds-prefs-ver', PREFS_VER); } } catch (e) { /* ignore */ }
 const SENS_MIN = 0.4, SENS_MAX = 2.0, SENS_DEF = 1.0;
-const WALK_MIN = 0.5, WALK_MAX = 4.0, WALK_DEF = 1.0, WALK_BASE = 2.8; // m/s at full stick, multiplier 1
+const WALK_MIN = 0.5, WALK_MAX = 2.0, WALK_DEF = 1.0, WALK_BASE = 5.6, RUN_MUL = 1.5; // v0.9.10: m/s at full stick, multiplier 1 (was 2.8, run x1.7)
 const clampNum = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const loadSens = () => clampNum(parseFloat(localStorage.getItem('ds-sens')), SENS_MIN, SENS_MAX, SENS_DEF);
 const loadWalk = () => clampNum(parseFloat(localStorage.getItem('ds-walk')), WALK_MIN, WALK_MAX, WALK_DEF);
@@ -114,7 +114,7 @@ const S = { lang: qs.get('lang') || localStorage.getItem('ds-lang') || 'pt', mod
 if (!LANGS.some((l) => l.code === S.lang)) S.lang = 'pt';
 const U = () => UI[S.lang] ?? UI.en;
 const orbit = { az: 0.35, el: 0.3, r: 78, tx: 12, ty: 2, tz: -14, vaz: 0, vel: 0, vr: 0 };
-const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 };
+const walk = { x: 0, z: 13.5, yaw: 0, pitch: 0, yawT: 0, pitchT: 0, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 };
 const PRESETS = { exterior: null, ...POSES };   // v0.7: poses from data/rooms/*.json
 // Hero arrival after language choice (and when switching from orbit to walk):
 // far enough back that the whole facade, "Aperto Plaza" and the tagline stay readable on a 390x844 phone and on desktop.
@@ -151,7 +151,8 @@ function orbitPose(o = orbit) {
   const m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(o.tx, o.ty, o.tz), new THREE.Vector3(0, 1, 0));
   return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(m), fov: orbitFov() };
 }
-const walkQuat = (yaw, pitch) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+const _wqE = new THREE.Euler(0, 0, 0, 'YXZ');   // v0.9.10: shared scratch, walkQuat(..., out) writes into 'out' (no new objects every frame)
+const walkQuat = (yaw, pitch, out = new THREE.Quaternion()) => out.setFromEuler(_wqE.set(pitch, yaw, 0, 'YXZ'));
 const lookQuat = (pos, look) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, look, new THREE.Vector3(0, 1, 0)));
 const zoneAt = (x, z) => W.zones.find((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1);
 
@@ -200,10 +201,10 @@ function goPreset(key, arrive) {
   } else {
     if (arrive) {
       const H = heroPose();
-      fly(H.pos, H.quat, H.fov, 2.1, () => { Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: H.pitch, pitchT: H.pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
+      fly(H.pos, H.quat, H.fov, 1.7, () => { Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: H.pitch, pitchT: H.pitch, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
     } else {
       const P = PRESETS[key]; const q = walkQuat(P.yaw, 0);
-      fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.5, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
+      fly(new THREE.Vector3(P.x, EYE, P.z), q, walkFov, 1.2, () => { Object.assign(walk, { x: P.x, z: P.z, yaw: P.yaw, yawT: P.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 }); S.mode = 'walk'; setUI('free'); });
     }
   }
   setUI('flying');
@@ -426,20 +427,18 @@ function showFade(on) {
   if (on) { el.hidden = false; el.classList.remove('on'); requestAnimationFrame(() => el.classList.add('on')); }
   else { el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 420); }
 }
-function teleportPose(P, room) {   // v0.8.7: quick fade to any walking pose (presets and info board destinations)
+function teleportPose(P, room) {   // v0.9.10: no cut and no fade - a smooth 1.1 - 2 s magic carpet glide to any pose (info board, room links); was a fade + jump
   if (!P) return;
-  showFade(true);
-  setTimeout(() => {
-    closeInfoUi();
-    $('card').classList.add('hidden'); S.item = null; S.room = null; S.saved = null;
-    document.body.classList.remove('zoom', 'infoZoom'); F = null;
-    const yaw = P.yaw ?? 0, pitch = P.pitch ?? 0;
-    Object.assign(walk, { x: P.x, z: P.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
-    camera.position.set(P.x, EYE, P.z); camera.quaternion.copy(walkQuat(yaw, pitch));
-    camera.fov = walkFov; camera.updateProjectionMatrix();
-    S.mode = 'walk'; if (room) S.preset = room; markPreset(); setUI('free'); startBtn();
-    requestAnimationFrame(() => showFade(false));
-  }, 380);
+  closeInfoUi();
+  $('card').classList.add('hidden'); document.body.classList.remove('zoom', 'infoZoom');
+  const yaw = P.yaw ?? 0, pitch = P.pitch ?? 0;
+  const arrive = () => { S.mode = 'walk'; setUI('free'); startBtn(); };
+  S.item = null; S.room = null;
+  if (S.mode === 'walk' && !F && startGuide(room, P, () => startBtn(), { timed: true })) { S.saved = null; return; }
+  // from the outside view, or a spot with no route: eased flight straight to the pose
+  S.saved = null; if (room) S.preset = room; markPreset();
+  fly(new THREE.Vector3(P.x, EYE, P.z), walkQuat(yaw, pitch), walkFov, 1.6, () => {
+    Object.assign(walk, { x: P.x, z: P.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 }); arrive(); });
 }
 function teleportTo(room) { const P = PRESETS[room]; if (!P) return; teleportPose(P, room); }
 function walkToRoom(room) {
@@ -449,10 +448,8 @@ function walkToRoom(room) {
   closeInfoUi();
   $('card').classList.add('hidden');
   S.item = null; S.room = null; document.body.classList.remove('zoom', 'infoZoom');
-  if (saved) {
-    camera.position.copy(saved.pos); camera.quaternion.copy(saved.quat);
-    if (saved.fov) { camera.fov = saved.fov; camera.updateProjectionMatrix(); }
-    Object.assign(walk, { x: saved.pos.x, z: saved.pos.z, yaw: walk.yaw, yawT: walk.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+  if (saved) {   // v0.9.10: the camera is no longer snapped back to the saved spot first; the carpet starts from the current view
+    Object.assign(walk, { x: saved.pos.x, z: saved.pos.z, yaw: walk.yaw, yawT: walk.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 });
   }
   S.saved = saved;
   startGuide(room);
@@ -601,7 +598,7 @@ function chooseLang(code) {
     p1: H.pos.clone(), q1: walkQuat(H.yaw, H.pitch), f1: H.fov,
     look0, look1: H.look.clone(), t: 0, dur: 5, t0: performance.now(),
     cb: () => {
-      Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: H.pitch, pitchT: H.pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+      Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: H.pitch, pitchT: H.pitch, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 });
       camera.position.set(H.x, EYE, H.z);
       camera.quaternion.copy(walkQuat(H.yaw, H.pitch));
       camera.fov = walkFov; camera.updateProjectionMatrix();
@@ -855,7 +852,7 @@ function endStory(skip) {
   const s = skip && SP.saved && SP.saved.walkTo && SP.orig ? SP.orig : SP.saved;
   if (!s || !s.pos) { setUI('free'); return; }
   fly(s.pos, s.quat, s.fov, skip ? 0.9 : 0.5, () => {
-    if (s.walkTo) { const e = s.walkTo, yaw = Math.atan2(-(e.look.x - e.pos.x), -(e.look.z - e.pos.z)), pitch = Math.atan2(e.look.y - e.pos.y, Math.hypot(e.look.x - e.pos.x, e.look.z - e.pos.z)); Object.assign(walk, { x: e.pos.x, z: e.pos.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0 }); S.mode = 'walk'; }
+    if (s.walkTo) { const e = s.walkTo, yaw = Math.atan2(-(e.look.x - e.pos.x), -(e.look.z - e.pos.z)), pitch = Math.atan2(e.look.y - e.pos.y, Math.hypot(e.look.x - e.pos.x, e.look.z - e.pos.z)); Object.assign(walk, { x: e.pos.x, z: e.pos.z, yaw, yawT: yaw, pitch, pitchT: pitch, vx: 0, vz: 0, ux: 0, uz: 0 }); S.mode = 'walk'; }
     setUI('free'); camera.fov = s.fov; camera.updateProjectionMatrix(); });
 }
 function stepStory(dt) {
@@ -888,7 +885,9 @@ function buildGrid() {
 function findPath(ax, az, bx, bz) {
   buildGrid(); const { c, x0, z0, nx, nz, blocked } = GRID; const idx = (x, z) => Math.round((z - z0) / c) * nx + Math.round((x - x0) / c);
   const nearestFree = (x, z) => { let i = idx(x, z); if (!blocked[i]) return i; for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const k = i + dj * nx + di; if (k >= 0 && k < blocked.length && !blocked[k]) return k; } return i; };
-  const s = nearestFree(ax, az), e = nearestFree(bx, bz); const prev = new Int32Array(blocked.length).fill(-1), dist = new Float32Array(blocked.length).fill(1e9);
+  const s = nearestFree(ax, az), e = nearestFree(bx, bz);
+  if (!(s >= 0 && s < blocked.length && e >= 0 && e < blocked.length)) return null;   // v0.9.10: a start or goal outside the walk grid (car park) used to loop forever in the path rebuild
+  const prev = new Int32Array(blocked.length).fill(-1), dist = new Float32Array(blocked.length).fill(1e9);
   const hq = [[0, s]]; dist[s] = 0; const h = (k) => Math.hypot((k % nx) - (e % nx), Math.floor(k / nx) - Math.floor(e / nx));
   // A* with a simple binary-less open list (grid is small enough)
   const open = new Map([[s, h(s)]]);
@@ -928,53 +927,80 @@ function makeCarpet(route) {
   return { tot, at(d) { const u = THREE.MathUtils.clamp(d / Math.max(tot, 1e-6), 0, 1); return { p: curve.getPointAt(u), t: curve.getTangentAt(u) }; } };
 }
 function carpetSpeed(d, tot, cruise = CARPET_CRUISE) {
-  const ain = Math.min(2.8, tot * 0.22), aout = Math.min(3.2, tot * 0.22);
+  const ain = Math.min(4.5, tot * 0.25), aout = Math.min(5.5, tot * 0.25);   // v0.9.10: longer ease at the faster cruise (was 2.8 / 3.2 m)
   if (d <= 0) return cruise * 0.08;
   if (d < ain) { const t = d / ain, e = t * t * (3 - 2 * t); return cruise * (0.08 + 0.92 * e); }
   if (d > tot - aout) { const t = THREE.MathUtils.clamp((tot - d) / aout, 0, 1), e = t * t * (3 - 2 * t); return cruise * Math.max(0.06, e); }
   return cruise;
 }
-function startGuide(room, P = PRESETS[room], onDone = null) {
-  if (!P) return; F = null;
-  const from = S.saved ? S.saved.pos : camera.position;
-  let route = findPath(from.x, from.z, P.x, P.z);
+// v0.9.10 magic carpet glide: a jump to another place (info board, room links) now travels along the walking route in 1.1 - 2 s
+// on one smooth ease (no cut, no fade), arriving exactly on the target pose.
+const glideSecs = (tot) => THREE.MathUtils.clamp(0.9 + tot / 30, 1.1, 2.0);
+const smoother = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (t * 6 - 15) + 10); };
+// returns true when a guide / glide started. o.timed = glide in glideSecs() instead of cruising at carpet speed
+function startGuide(room, P = PRESETS[room], onDone = null, o = {}) {
+  if (!P) return false; F = null;
+  const saved = S.saved, from = saved ? saved.pos : camera.position;
+  // v0.9.10: the walk grid ends at z 18 (the entrance); a goal outside it (the car park view) goes in through the entrance point
+  const inGrid = (x, z) => { buildGrid(); return x > GRID.x0 && x < 52 && z > GRID.z0 && z < 18; };
+  let route = null;
+  if (!inGrid(P.x, P.z)) { const lead = inGrid(from.x, from.z) ? findPath(from.x, from.z, 0, 15.5) : [new THREE.Vector3(from.x, 0, from.z)]; route = lead ? [...lead] : null; }
+  else route = findPath(from.x, from.z, P.x, P.z);
   if (!route) {
-    const rest = findPath(0, 15.5, P.x, P.z); if (!rest) return;
+    const rest = findPath(0, 15.5, P.x, P.z); if (!rest) return false;
     route = [new THREE.Vector3(from.x, 0, from.z), new THREE.Vector3(0, 0, 15.5), ...rest];
   }
   route = route.map((p) => p.clone()); route[0].set(from.x, 0, from.z); route.push(new THREE.Vector3(P.x, 0, P.z));
-  const carpet = makeCarpet(softenRoute(route)); if (!carpet || carpet.tot < 0.05) return;
-  S.preset = room; markPreset(); closeCard();
+  // v0.9.10: start gliding from where the camera is now (e.g. a zoomed card view), not from a restored walking spot
+  if (saved && Math.hypot(camera.position.x - from.x, camera.position.z - from.z) > 0.08) route.unshift(new THREE.Vector3(camera.position.x, 0, camera.position.z));
+  const carpet = makeCarpet(softenRoute(route)); if (!carpet || carpet.tot < 0.05) return false;
+  if (room) { S.preset = room; markPreset(); } closeCard();
   const tot = carpet.tot, n = Math.max(2, Math.floor(tot / 0.55));
-  if (trail) { W.scene.remove(trail); trail.geometry.dispose(); }
-  const g = new THREE.CircleGeometry(0.07, 14); g.rotateX(-Math.PI / 2);
-  trail = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffb25e, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }), n);
-  trail.frustumCulled = false;
-  const m4 = new THREE.Matrix4();
-  for (let k = 0; k < n; k++) { const p = carpet.at(((k + 1) / (n + 0.5)) * tot).p; m4.setPosition(p.x, 0.035, p.z); trail.setMatrixAt(k, m4); }
-  W.scene.add(trail);
-  let yaw0 = walk.yaw;
-  if (S.mode !== 'walk') { const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); yaw0 = e.y; }
-  G = { carpet, tot, d: 0, yaw: yaw0, yaw0, P, onDone };
-  walk.yaw = yaw0; S.mode = 'walk'; setUI('guide'); document.body.classList.add('guiding');
+  if (trail) { W.scene.remove(trail); trail.geometry.dispose(); trail = null; }
+  if (!o.timed) {
+    const g = new THREE.CircleGeometry(0.07, 14); g.rotateX(-Math.PI / 2);
+    trail = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffb25e, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }), n);
+    trail.frustumCulled = false;
+    const m4 = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { const p = carpet.at(((k + 1) / (n + 0.5)) * tot).p; m4.setPosition(p.x, 0.035, p.z); trail.setMatrixAt(k, m4); }
+    W.scene.add(trail);
+  }
+  const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');   // v0.9.10: start from the real camera view (no snap)
+  G = { carpet, tot, d: 0, yaw: e.y, yaw0: e.y, pitch: e.x, y: camera.position.y, P, onDone, timed: o.timed ? { dur: glideSecs(tot), tm: 0, t: 0 } : null };
+  walk.yaw = e.y; S.mode = 'walk';
+  if (o.timed) setUI('flying'); else { setUI('guide'); document.body.classList.add('guiding'); }
+  return true;
 }
 function stopGuide() { G = null; document.body.classList.remove('guiding'); if (trail) { W.scene.remove(trail); trail = null; } }
 function stepGuide(dt) {
   if (!G || !G.carpet) return;
-  G.d = Math.min(G.tot, G.d + dt * carpetSpeed(G.d, G.tot));
-  const cur = G.carpet.at(G.d), ahead = G.carpet.at(Math.min(G.tot, G.d + 1.6));
-  const fin = G.d >= G.tot - 0.002;
-  const endBlend = THREE.MathUtils.smoothstep(G.d, G.tot - Math.min(2.6, G.tot * 0.2), G.tot);
+  const T = G.timed; let u;
+  if (T) {   // wall-clock like fly(): a 1.5 s glide lasts about 1.5 s, but never jumps a big chunk after a hitch
+    const now = performance.now(); if (T.t0 == null) T.t0 = now;
+    const wall = (now - T.t0) / 1000, cap = T.tm + Math.min(Math.max(dt, 1 / 120), 0.12) * 2.2;
+    if (T.skip) T.tm = T.dur; else { T.tm = Math.min(wall, cap); if (T.tm < wall) T.t0 = now - T.tm * 1000; }
+    u = smoother(T.tm / T.dur); G.d = u * G.tot; }
+  else { G.d = Math.min(G.tot, G.d + dt * carpetSpeed(G.d, G.tot)); u = G.d / G.tot; }
+  const cur = G.carpet.at(G.d), ahead = G.carpet.at(Math.min(G.tot, G.d + (T ? Math.max(1.6, G.tot * 0.08) : 1.6)));
+  const fin = T ? T.tm >= T.dur : G.d >= G.tot - 0.002;
+  const endBlend = T ? THREE.MathUtils.smoothstep(u, 0.45, 1) : THREE.MathUtils.smoothstep(G.d, G.tot - Math.min(2.6, G.tot * 0.2), G.tot);
   let ty = Math.atan2(-ahead.t.x, -ahead.t.z);
   if (endBlend > 0) { let dy = G.P.yaw - ty; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); ty += dy * endBlend; }
-  let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-4.2 * dt));
-  camera.position.set(cur.p.x, EYE, cur.p.z); camera.quaternion.copy(walkQuat(G.yaw, 0));
-  if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
+  let dy = ty - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += dy * (1 - Math.exp(-(T ? 9 : 6) * dt));   // v0.9.10: follows the route a little tighter at the faster speed (was 4.2)
+  if (T) { let dz = G.P.yaw - G.yaw; dz = Math.atan2(Math.sin(dz), Math.cos(dz)); G.yaw += dz * THREE.MathUtils.smoothstep(u, 0.75, 1); }
+  // view height and tilt ease to the standing view (was an instant snap)
+  const tp = G.P.pitch ?? 0;
+  G.pitch += (tp - G.pitch) * (T ? THREE.MathUtils.smoothstep(u, 0.2, 1) * 0.35 + 0.02 : 1 - Math.exp(-4 * dt));
+  const yk = T ? smoother(u * 1.4) : THREE.MathUtils.smoothstep(G.d, 0, Math.min(3, G.tot * 0.5));
+  const yy = G.y + (EYE - G.y) * yk;
+  camera.position.set(cur.p.x, yy, cur.p.z); walkQuat(G.yaw, G.pitch, camera.quaternion);
+  if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov += (walkFov - camera.fov) * (1 - Math.exp(-7 * dt)); if (Math.abs(camera.fov - walkFov) < 0.05) camera.fov = walkFov; camera.updateProjectionMatrix(); }
   if (fin) {
-    Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
-    camera.position.set(G.P.x, EYE, G.P.z); camera.quaternion.copy(walkQuat(G.yaw, 0));
+    const fy = T ? G.P.yaw : G.yaw, fp = T ? tp : 0;
+    Object.assign(walk, { x: G.P.x, z: G.P.z, yaw: fy, yawT: fy, pitch: fp, pitchT: fp, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 });
+    camera.position.set(G.P.x, EYE, G.P.z); camera.quaternion.copy(walkQuat(fy, fp)); camera.fov = walkFov; camera.updateProjectionMatrix();
     const done = G.onDone; G = null; document.body.classList.remove('guiding'); setUI('free');
-    const tr = trail; setTimeout(() => { if (tr && tr.parent) W.scene.remove(tr); }, 4000);
+    const tr = trail; if (tr) setTimeout(() => { if (tr.parent) W.scene.remove(tr); }, 4000);
     if (done) done();
   }
 }
@@ -1032,7 +1058,7 @@ function startJourney() {
   hideJourneyPick(); hideHelp(); J.on = true; J.paused = false; J.atFinale = false;
   if (S.ui === 'zoom') closeCard();
   if (S.ui !== 'free' && S.ui !== 'guide') return;
-  if (S.mode !== 'walk') { const H = heroPose(); Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0 }); S.mode = 'walk'; }
+  if (S.mode !== 'walk') { const H = heroPose(); Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, yawT: H.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, ux: 0, uz: 0 }); S.mode = 'walk'; }
   journeyInfo();
 }
 function journeyInfo() {
@@ -1049,7 +1075,7 @@ function journeyNext() {
 function endJourney() { J.on = false; J.paused = false; J.atFinale = false; if (S.ui === 'guide') interruptGuide(); updateJBar(); }
 function interruptGuide() {
   if (S.ui !== 'guide' || !G) return; const c = camera.position;
-  Object.assign(walk, { x: c.x, z: c.z, yaw: G.yaw, yawT: G.yaw, pitch: 0, pitchT: 0, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 }); stopGuide(); setUI('free');
+  Object.assign(walk, { x: c.x, z: c.z, yaw: G.yaw, yawT: G.yaw, pitch: G.pitch, pitchT: G.pitch, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 }); stopGuide(); setUI('free');
   if (J.on) J.paused = true; updateJBar();
 }
 // walking up to the model on your own pops the same room prompt (once per approach)
@@ -1214,9 +1240,9 @@ function onTap(x, y) {
 // ---------------- input ----------------
 const ptrs = new Map(); const keys = {};
 let joy = null;
-const JOY_DEAD = 0.18, LOOK_DEAD = 12, LOOK_MAX = 100;
+const JOY_DEAD = 0.18, LOOK_DEAD = 12, LOOK_MAX = 90;   // v0.9.10: look max was 100 px
 // v0.8.7: speed follows the deflection on a smooth curve (slow creep at a light touch, full speed at the rim)
-const speedCurve = (d) => (d <= 0 ? 0 : Math.min(1, 0.05 + 0.95 * Math.pow(Math.min(1, d), 1.8)));
+const speedCurve = (d) => (d <= 0 ? 0 : Math.min(1, 0.08 + 0.92 * Math.pow(Math.min(1, d), 1.5)));   // v0.9.10: a bit more response at a light touch (was 0.05 + 0.95 d^1.8)
 const kAx = { f: 0, s: 0 };   // keyboard virtual stick: ramps up like a finger easing the stick out
 // v0.9.3 draft joystick steering: the stick ANGLE decides turning. Within JOY_ANG_DEAD of straight ahead (or straight back)
 // the view does not turn at all, so small sideways wobble keeps you walking straight. Outside it the turn grows gently
@@ -1224,7 +1250,7 @@ const kAx = { f: 0, s: 0 };   // keyboard virtual stick: ramps up like a finger 
 // (radial magnitude, same 1.4 curve as before) and still sets the walking speed (unchanged, from the vertical deflection).
 const JOY_ANG_DEAD = 20 * Math.PI / 180, JOY_TURN_EXP = 1.5;
 // turn-rate smoothing for the joystick: eases in gently (rise 5/s), settles back faster (fall 16/s) so releasing the stick does not keep turning
-const JOY_TURN_RISE = 5, JOY_TURN_FALL = 16;
+const JOY_TURN_RISE = 7, JOY_TURN_FALL = 16;   // v0.9.10: rise was 5
 let joyTurn = 0;
 function joyTurnTarget(x, y, turn) {
   const m = axisFrom(Math.hypot(x, y), JOY_DEAD);
@@ -1236,7 +1262,9 @@ function joyTurnTarget(x, y, turn) {
   return -Math.sign(x) * Math.pow(u, JOY_TURN_EXP) * Math.pow(m, 1.4) * turn;
 }
 const axisFrom = (v, dead) => { const a = Math.abs(v); if (a <= dead) return 0; return Math.sign(v) * Math.min(1, (a - dead) / (1 - dead)); };
-const lookAxis = (delta) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)); };
+const lookAxis = (delta, curve = 1) => { const a = Math.abs(delta); if (a <= LOOK_DEAD) return 0; return Math.sign(delta) * Math.pow(Math.min(1, (a - LOOK_DEAD) / (LOOK_MAX - LOOK_DEAD)), curve); };
+// v0.9.10: walking look follows a curve (fine control near the middle, quick at the rim); orbit look stays linear
+const LOOK_CURVE = 1.35, LOOK_YAW = 2.1, LOOK_PITCH = 1.7;
 canvas.addEventListener('pointerup', (e) => { resumeFull(e); });   // v0.9.2: a tap back in the scene returns to full screen after the system bars were kept
 canvas.addEventListener('pointerdown', (e) => {
   if (!(e.pointerType === 'touch' && inGestureZone(e.clientY))) e.preventDefault();   // v0.9.2: leave the bottom gesture zone to the system
@@ -1339,13 +1367,14 @@ function collide(nx, nz) {
   nx = Math.max(-26, Math.min(52, nx)); nz = Math.max(-46, Math.min(44, nz));
   return [nx, nz];
 }
+function anyDragged() { for (const p of ptrs.values()) if (p.moved > 14) return true; return false; }   // v0.9.10: no array copy every frame
 function updateWalk(dt) {
   let fx = 0, fz = 0, yawWant = 0, pitchWant = 0;
   { const tf = (keys.KeyW || keys.ArrowUp ? -1 : 0) + (keys.KeyS || keys.ArrowDown ? 1 : 0), ts = (keys.KeyA ? -1 : 0) + (keys.KeyD ? 1 : 0);
-    const ramp = (v, t) => { const r = (t !== 0 && Math.sign(t) === Math.sign(v || t) ? 2.2 : 5) * dt; return Math.abs(t - v) <= r ? t : v + Math.sign(t - v) * r; };
+    const ramp = (v, t) => { const r = (t !== 0 && Math.sign(t) === Math.sign(v || t) ? 5 : 9) * dt; return Math.abs(t - v) <= r ? t : v + Math.sign(t - v) * r; };
     kAx.f = ramp(kAx.f, tf); kAx.s = ramp(kAx.s, ts);
     fz += Math.sign(kAx.f) * speedCurve(Math.abs(kAx.f)); fx += Math.sign(kAx.s) * speedCurve(Math.abs(kAx.s)); }
-  const turn = 1.05 * sens;
+  const turn = 1.7 * sens;   // v0.9.10: was 1.05 rad/s
   if (keys.ArrowLeft) yawWant += turn; if (keys.ArrowRight) yawWant -= turn;
   if (joy) {
     const jy = axisFrom(joy.y, JOY_DEAD);
@@ -1357,24 +1386,30 @@ function updateWalk(dt) {
   yawWant += joyTurn;
   if (S.ui === 'free') {
     for (const p of ptrs.values()) {
-      yawWant -= lookAxis(p.x - p.sx) * 1.15 * sens;
+      yawWant -= lookAxis(p.x - p.sx, LOOK_CURVE) * LOOK_YAW * sens;
       // Finger UP (clientY decreases) → look UP (positive Euler X: look dir Y = sin(pitch)).
-      pitchWant -= lookAxis(p.y - p.sy) * 1.45 * sens;
+      pitchWant -= lookAxis(p.y - p.sy, LOOK_CURVE) * LOOK_PITCH * sens;
     }
   }
   const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
-  const speed = WALK_BASE * walkMul * (keys.ShiftLeft || keys.ShiftRight ? 1.7 : 1);
+  const speed = WALK_BASE * walkMul * (keys.ShiftLeft || keys.ShiftRight ? RUN_MUL : 1);
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
   const tx = (fx * cy + fz * sy) * speed, tz = (-fx * sy + fz * cy) * speed;
-  const ak = 1 - Math.exp(-8 * dt); walk.vx += (tx - walk.vx) * ak; walk.vz += (tz - walk.vz) * ak;
-  const rk = 1 - Math.exp(-8 * dt);
+  // v0.9.10: two cascaded easings (speeding up 11/s, slowing down 16/s): no jump in speed, starts at once, stops softly
+  walk.ux ??= 0; walk.uz ??= 0;
+  { const up = Math.hypot(tx, tz) >= Math.hypot(walk.ux, walk.uz) - 1e-4; const k1 = 1 - Math.exp(-(up ? 11 : 16) * dt);
+    walk.ux += (tx - walk.ux) * k1; walk.uz += (tz - walk.uz) * k1;
+    const up2 = Math.hypot(walk.ux, walk.uz) >= Math.hypot(walk.vx, walk.vz) - 1e-4; const k2 = 1 - Math.exp(-(up2 ? 11 : 16) * dt);
+    walk.vx += (walk.ux - walk.vx) * k2; walk.vz += (walk.uz - walk.vz) * k2; }
+  const rk = 1 - Math.exp(-9 * dt);
   walk.yawRate += (yawWant - walk.yawRate) * rk;
   walk.pitchRate += (pitchWant - walk.pitchRate) * rk;
   walk.yawT += walk.yawRate * dt;
   walk.pitchT = THREE.MathUtils.clamp(walk.pitchT + walk.pitchRate * dt, -1.396, 1.396);
-  const [nx, nz] = collide(walk.x + walk.vx * dt, walk.z + walk.vz * dt); walk.x = nx; walk.z = nz;
+  { const mx = walk.vx * dt, mz = walk.vz * dt, n = Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.1));   // v0.9.10: steps of at most 10 cm, so the faster walk cannot pass through a thin wall
+    for (let i = 0; i < n; i++) { const [nx, nz] = collide(walk.x + mx / n, walk.z + mz / n); walk.x = nx; walk.z = nz; } }
   const lk = 1 - Math.exp(-14 * dt); walk.yaw += (walk.yawT - walk.yaw) * lk; walk.pitch += (walk.pitchT - walk.pitch) * lk;
-  camera.position.set(walk.x, EYE, walk.z); camera.quaternion.copy(walkQuat(walk.yaw, walk.pitch));
+  camera.position.set(walk.x, EYE, walk.z); walkQuat(walk.yaw, walk.pitch, camera.quaternion);
   if (Math.abs(camera.fov - walkFov) > 0.01) { camera.fov = walkFov; camera.updateProjectionMatrix(); }
 }
 function updateOrbit(dt) {
@@ -1476,11 +1511,46 @@ window.addEventListener('message', (e) => { if (e.origin === location.origin && 
 
 // ---------------- loop ----------------
 const clock = new THREE.Clock(); let t0 = 0, zt = 0; let lod = null;
+// v0.9.10 warm-up: shaders compile and textures / geometry upload the first time something is DRAWN, so walking into a room used to freeze for
+// a moment. After start-up, one room group at a time (every 4th frame) is drawn once with frustum culling off and its LOD switch forced on,
+// so by the time anyone walks there the GPU already has it. Off with ?nowarm.
+const warm = { q: [], undo: [], done: false, started: false, skip: 0 };
+function warmStart() {
+  if (warm.started) return;
+  if (qs.has('nowarm') || !lod) { warm.started = warm.done = true; return; }
+  warm.started = true;
+  const wraps = lod.items.map((it) => it.w);
+  const queue = () => { warm.q = [...wraps.map((w) => [w]), W.scene.children.filter((c) => !wraps.includes(c) && !c.isLight)]; };
+  // 1) compile every material's shader program of the whole scene (hidden rooms included), in parallel where the browser can. With the
+  // post-processing chain the scene renders into a render target, so compile against that target (other colour / tone-map variant).
+  if (renderer.compileAsync) {
+    try {
+      const prev = renderer.getRenderTarget(); if (comp && quality !== 'fast' && !bloomOff) renderer.setRenderTarget(comp.renderTarget1);
+      const pr = renderer.compileAsync(W.scene, camera); renderer.setRenderTarget(prev);
+      pr.then(queue, queue); return;
+    } catch (e) { console.warn('compile', e.message); }
+  }
+  queue();
+}
+function warmBefore() {
+  if (!warm.started || warm.done) return;
+  if (warm.skip-- > 0) return;
+  const objs = warm.q.shift(); if (!objs) { warm.done = true; return; }
+  warm.skip = 3;
+  for (const root of objs) { warm.undo.push([root, root.visible]); root.visible = true; root.traverse((o) => { if (o.frustumCulled) { warm.undo.push([o, null]); o.frustumCulled = false; } }); }
+}
+function warmAfter() {
+  if (!warm.undo.length) return;
+  for (const [o, was] of warm.undo) { if (was === null) o.frustumCulled = true; else o.visible = was; }
+  warm.undo.length = 0;
+}
 function frame() {
   if (rhOpen) { clock.getDelta(); requestAnimationFrame(frame); return; }   // the roundhouse overlay has the GPU
   const rawDt = clock.getDelta(); governFps(rawDt); const dt = Math.min(rawDt, 0.08); t0 += dt; zt += dt;
   if (lod) lod.update(camera.position);
-  if (S.ui === 'guide' && (joy || [...ptrs.values()].some((p) => p.moved > 14))) interruptGuide();
+  if (lightFix) lightFix.update();
+  warmBefore();
+  if (S.ui === 'guide' && (joy || anyDragged())) interruptGuide();
   if (W.updateDoors && S.ui !== 'shot') {
     const dests = [];
     if (F && F.p1) dests.push(F.p1);
@@ -1493,7 +1563,7 @@ function frame() {
   // v0.8.8: the stage stands ready in the Platform room (separate from the flight/walk chain, or flying and roaming freeze)
   if (STORIES.websites && S.ui !== 'story') { const c = camera.position; STORIES.websites.idle(c.x > 8 && c.x < 22 && c.z > -39 && c.z < -26); }
   if (STORIES.platform && S.ui !== 'story') { const c = camera.position; STORIES.platform.idle(c.x > -21 && c.x < -9 && c.z > -38 && c.z < -25.6); }
-  if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide') stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
+  if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide' || (G && G.timed)) stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design' || z.id === 'hall')) || S.item === 'animation'; tickRoomHook(z); }
   // v0.9.3 draft: the Roundhouse model built in the hall stands right where the Animation zoom camera is (inside it) and its roof edge
   // sits in front of the camera on the tour, so it hid the lower part of the wall screen. Hide it only while the wall screen is the subject.
@@ -1505,6 +1575,7 @@ function frame() {
   const pulse = 1 + Math.sin(t0 * 2.6) * 0.1;
   for (const id in W.items) (W.items[id].markers || []).forEach((s) => { s.visible = show; const d = camera.position.distanceTo(s.position); const sc = s.userData.base * pulse * Math.max(1, d / 9); s.scale.set(sc, sc, 1); });
   if (comp && quality !== 'fast' && !bloomOff) comp.render(); else renderer.render(W.scene, camera);
+  warmAfter();
   requestAnimationFrame(frame);
 }
 
@@ -1518,17 +1589,18 @@ initFullscreen(() => S.lang);
 if (landing.on) showLanding();
 else if (qs.has('lang')) {
   const H = heroPose();
-  Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, pitch: H.pitch, yawT: H.yaw, pitchT: H.pitch, vx: 0, vz: 0, yawRate: 0, pitchRate: 0 });
+  Object.assign(walk, { x: H.x, z: H.z, yaw: H.yaw, pitch: H.pitch, yawT: H.yaw, pitchT: H.pitch, vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0 });
   camera.position.set(H.x, EYE, H.z);
   camera.quaternion.copy(H.quat);
   camera.fov = H.fov; camera.updateProjectionMatrix();
   S.mode = 'walk'; setUI('free');
   setTimeout(showHelp, 800);
 } else setTimeout(showHelp, 800);
-window.__showroom = { openBoard, closeBoard, boardGo, BOARD, boardPose, teleportPose, endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, stories: () => STORIES, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, audioEl, prefetchIds, houseScreen: () => W.houseScreen && W.houseScreen.info(), animScreen: () => W.anim && W.anim.screen && W.anim.screen.info(), tour, enterCountdown, cancelEnter, enterState: () => !!enterCD, fs: () => ({ ...fsState(), supported: fsSupported(), full: isFull(), btnVisible: !document.getElementById('btnFull').hidden }), CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; return 'G'; } return ''; } };
+window.__showroom = { warm: () => ({ started: warm.started, done: warm.done, left: warm.q.length }), openBoard, closeBoard, boardGo, BOARD, boardPose, teleportPose, endStory, storyStep, SP, comp: () => comp, tier: () => ({ quality, level: quality === 'presentation' ? 'high' : TIER, tier: TIER, pr: curPR, bloom: !!comp && !bloomOff && quality !== 'fast', gpu: gpuName, fps: gov.lastFps ?? null, lod: lod ? lod.items.length : 0, batches: W.batchInfo }), lodInfo: () => lod, openRoundhouse, closeRoundhouse, chooseLang, heroPose, addToBasket, openBasket, clearBasket, bCount, basket: () => basket, sens: () => sens, setSens, walkMul: () => walkMul, setWalkMul, setQuality, joyState: () => joy && { x: joy.x, y: joy.y }, setJoy: (x, y) => { joy = { id: 'test', x, y }; const s = $('stick'); if (s) s.style.transform = `translate(${x * 38}px,${y * 38}px)`; }, clearJoy: () => { joy = null; const s = $('stick'); if (s) s.style.transform = ''; }, setBView: (v) => { bView = v; if (S.panel === 'basket') renderPanel(); }, S, SP, walk, orbit, camera, goPreset, zoomTo, exitZoom, openPanel, closePanel, startStory, endStory, stories: () => STORIES, startGuide, selectRoom, findPath, collide, pickAt, onTap, story, W, applyLang, PRESETS, openInfo, closeInfoUi, teleportTo, walkToRoom, zoomPose, infoCam, applyInfoCam, resetInfoCam, daysCard, openPanel, isDaysId, J, startJourney, journeyNext, journeyInfo, endJourney, interruptGuide, showJourneyPick, infoStand, cards, openCards, closeCards, cardsGo: (dd) => cards.go(cards.state().cur + dd), cardsOpenDeep: () => cards.deep(), cardsState: () => cards.state(), daysSite, openDaysSite, closeDaysSite, daysSiteTab, daysSiteURL, speakState, toggleSpeak, armSpeak, setMuted, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, audioEl, prefetchIds, houseScreen: () => W.houseScreen && W.houseScreen.info(), animScreen: () => W.anim && W.anim.screen && W.anim.screen.info(), tour, enterCountdown, cancelEnter, enterState: () => !!enterCD, fs: () => ({ ...fsState(), supported: fsSupported(), full: isFull(), btnVisible: !document.getElementById('btnFull').hidden }), CARPET_CRUISE, carpetSpeed, speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook, skipMotion: () => { if (F) { const f = F; F = null; camera.position.copy(f.p1); camera.quaternion.copy(f.q1); camera.fov = f.f1; camera.updateProjectionMatrix(); f.cb && f.cb(); return 'F'; } if (G) { G.d = G.tot; if (G.timed) G.timed.skip = true; return 'G'; } return ''; } };
 // v0.6: far-away detail groups (room props, stories) are hidden; the lobby is always kept
 lod = installLOD(W.scene, { exclude: [W.ext, W.mirror], dist: TS.lod, keep: (b) => b.intersectsBox(new THREE.Box3(new THREE.Vector3(-10, -1, -11), new THREE.Vector3(10, 14, 9))),
   // v0.7.4: detail groups inside the side wings only draw within 15 m (keeps the lobby and courtyard views inside the draw-call budget)
   near: (b) => { const c = b.getCenter(new THREE.Vector3()); return Math.abs(c.x) > 9 && c.z < -8 ? 15 : 0; } });
-compSamples = TS.samples; makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); }).catch((e) => console.warn('bloom off', e.message));
+const lightFix = qs.has('nolightfix') ? null : installLightProxies(W.scene);   // v0.9.10: the light count never changes while walking (see perf.js)
+compSamples = TS.samples; makeComposer(renderer, W.scene, camera, { samples: TS.samples }).then((c) => { comp = c; resize(); setTimeout(warmStart, 300); }).catch((e) => { console.warn('bloom off', e.message); setTimeout(warmStart, 300); });
 requestAnimationFrame(frame);

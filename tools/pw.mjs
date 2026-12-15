@@ -12,6 +12,8 @@ export async function bootShowroom(page, qs = 'lang=en') {
   await page.goto((process.env.BASE || 'http://127.0.0.1:8765/') + 'index.html?' + qs + '&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
   await page.waitForFunction(() => window.__showroom && __showroom.S.ui === 'free' && __showroom.S.mode === 'walk', null, { timeout: 90000 });
   await page.evaluate(() => document.getElementById('help')?.classList.add('hidden'));
+  // v0.9.10: the start-up warm-up draws every room once; wait for it so draw-call counts and timings are not disturbed
+  await page.waitForFunction(() => !window.__showroom.warm || window.__showroom.warm().done, null, { timeout: 180000, polling: 500 }).catch(() => {});
   return logs;
 }
 export async function teleport(page, room, ms = 1800) {

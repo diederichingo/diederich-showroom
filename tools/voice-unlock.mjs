@@ -45,7 +45,8 @@ async function gotoHall(page) {
   await page.evaluate(() => { __showroom.teleportTo('hall'); });
   await page.waitForFunction(() => __showroom.S.preset === 'hall', null, { timeout: 60000 });
   await page.evaluate(() => { if (__showroom.S.ui === 'story') __showroom.endStory(true); });
-  for (let i = 0; i < 40; i++) { const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion()); if (s.startsWith('free|') && s.endsWith('|')) break; await page.waitForTimeout(80); }
+  for (let i = 0; i < 300; i++) { const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion());   // v0.9.10: 300 tries (was 40): the arrival is a glide now, slow frames on the test box need longer
+    if (s.startsWith('free|') && s.endsWith('|')) break; await page.waitForTimeout(80); }
   await page.waitForTimeout(400);
 }
 
@@ -131,7 +132,7 @@ async function gotoHall(page) {
 }
 for (const code of ['pt', 'en']) {
   const { b, page } = await open('0');
-  await page.goto(BASE + 'index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+  await page.goto(BASE + 'index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 }); await page.waitForFunction(() => window.__showroom && (!__showroom.warm || __showroom.warm().done), null, { timeout: 240000, polling: 500 }).catch(() => {});   // v0.9.10: wait for the start-up warm-up
   await page.waitForFunction(() => document.body.classList.contains('landing'), null, { timeout: 90000 });
   let s = await snapshot(page);
   check(`landing ${code} with sound saved OFF (new button): starts muted, chip shown`, s.muted === true && await page.evaluate(() => !document.getElementById('sndOffChip').hidden), JSON.stringify({ muted: s.muted }));
@@ -145,7 +146,7 @@ for (const code of ['pt', 'en']) {
 // --- 3. landing: first tap on a language button unlocks and starts a line right away (PT and EN) ---
 for (const code of ['pt', 'en']) {
   const { b, page } = await open();
-  await page.goto(BASE + 'index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+  await page.goto(BASE + 'index.html?_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 }); await page.waitForFunction(() => window.__showroom && (!__showroom.warm || __showroom.warm().done), null, { timeout: 240000, polling: 500 }).catch(() => {});   // v0.9.10: wait for the start-up warm-up
   await page.waitForFunction(() => document.body.classList.contains('landing'), null, { timeout: 90000 });
   let s = await snapshot(page);
   check(`landing ${code}: Read aloud ON by default`, s.muted === false);
@@ -265,7 +266,8 @@ async function walkStory(page, storyId, pose, label) {
   check('chain boot without page errors', !logs.some((l) => /PAGEERR/.test(l)), logs.slice(0, 3).join(' | '));
   await walkStory(page, 'solar', [14.7, -19.8], 'solar');
   await page.evaluate(() => { if (__showroom.S.ui === 'story') __showroom.endStory(true); });
-  for (let i = 0; i < 40; i++) { const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion()); if (s.startsWith('free|') && s.endsWith('|')) break; await page.waitForTimeout(80); }
+  for (let i = 0; i < 300; i++) { const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion());   // v0.9.10: 300 tries (was 40): the arrival is a glide now, slow frames on the test box need longer
+    if (s.startsWith('free|') && s.endsWith('|')) break; await page.waitForTimeout(80); }
   await walkStory(page, 'forge', [16.6, -17.5], 'forge');
   await b.close();
 }
@@ -305,7 +307,7 @@ async function walkStory(page, storyId, pose, label) {
 // The room intro must play on arrival, then Start the process must play all 8 story steps in order, from the right language folder.
 for (const [code, how] of [['en', 'board'], ['pt', 'tile']]) {
   const { b, page } = await open();
-  await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 });
+  await page.goto(BASE + 'index.html?nocards&_=' + Date.now(), { waitUntil: 'networkidle', timeout: 120000 }); await page.waitForFunction(() => window.__showroom && (!__showroom.warm || __showroom.warm().done), null, { timeout: 240000, polling: 500 }).catch(() => {});   // v0.9.10: wait for the start-up warm-up
   await page.waitForSelector(`#landing button[data-l="${code}"]`, { timeout: 90000 });
   await page.tap(`#landing button[data-l="${code}"]`);
   await page.waitForFunction(() => document.getElementById('journeyPick').classList.contains('show') && __showroom.S.ui === 'free', null, { timeout: 90000 });

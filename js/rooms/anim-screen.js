@@ -7,7 +7,7 @@
 // Shadows are planar (the house flattened onto the ground along the sun direction, one draw call, stencil so overlaps do
 // not double up) — no shadow maps, so the main renderer and its draw calls are untouched.
 import * as THREE from 'three';
-import { createRoundhouseMaquette } from './roundhouse-build.js?v=0.9.9';
+import { createRoundhouseMaquette } from './roundhouse-build.js?v=0.9.10';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -129,24 +129,24 @@ export function createAnimScreen(o) {
   }
   function update(renderer, camera, dt, on = true) {
     t += dt; acc += dt;
+    // v0.9.10: the four thumbnails used to be read back from the GPU in one go on the first frame (a long freeze); now one every 0.8 s, starting 2 s later
+    if (!thumbsDone && o.thumbs && frames > 0) { thumbAcc += dt; if (thumbAcc > (thumbI === 0 ? 2 : 0.8)) { thumbAcc = 0; makeThumbs(renderer); } }
     if (frames > 0 && (acc < every || !visible(camera) || (dist > NEAR && acc < every * 2.5))) return false;   // distance + view gate (the room has no zone of its own); slower when not close
     acc = 0;
     if (story) { if (story.freeze && frames > 0 && story.done) return false; applyState(story); if (story.freeze) story.done = true; }
     else { pathL.visible = camI.visible = false; lastU = (t / CYCLE + 0.12) % 1; setTime(lastU); orbitCam(t); }
     render(renderer); frames++;
-    if (!thumbsDone && o.thumbs) makeThumbs(renderer);
     return true;
   }
   // ---- the four thumbnails under the screen: stills of the same scene at four times of day ----
-  let thumbsDone = false;
+  let thumbsDone = false, thumbI = 0, thumbAcc = 0, trt = null, tbuf = null;
   const SHOTS = [{ u: 0.1, a: -2.0, r: 2.3, y: 0.45 }, { u: 0.3, a: -1.25, r: 2.2, y: 1.1 }, { u: 0.585, a: -0.7, r: 2.2, y: 0.5 }, { u: 0.78, a: -1.75, r: 2.0, y: 0.42 }];
-  function makeThumbs(renderer) {
-    thumbsDone = true;
-    const tw = 320, th = 200, trt = new THREE.WebGLRenderTarget(tw, th, { stencilBuffer: true }); trt.texture.colorSpace = THREE.SRGBColorSpace;
-    const buf = new Uint8Array(tw * th * 4); const keep = { u: lastU, p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov, pv: pathL.visible, cv: camI.visible };
+  function makeThumbs(renderer) {   // draws ONE thumbnail per call
+    const tw = 320, th = 200; if (!trt) { trt = new THREE.WebGLRenderTarget(tw, th, { stencilBuffer: true }); trt.texture.colorSpace = THREE.SRGBColorSpace; tbuf = new Uint8Array(tw * th * 4); }
+    const buf = tbuf; const keep = { u: lastU, p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov, pv: pathL.visible, cv: camI.visible };
     pathL.visible = camI.visible = false;
-    SHOTS.forEach((s, i) => {
-      const c = o.thumbs[i]; if (!c) return;
+    [SHOTS[thumbI]].forEach((s) => {
+      const i = thumbI; const c = o.thumbs[i]; if (!c) return;
       setTime(s.u); cam.position.set(Math.cos(s.a) * s.r, s.y, Math.sin(s.a) * s.r); cam.fov = 36; cam.lookAt(0, 0.25, 0);
       render(renderer, trt); renderer.readRenderTargetPixels(trt, 0, 0, tw, th, buf);
       const x = c.canvas.getContext('2d'), img = x.createImageData(tw, th);
@@ -157,7 +157,8 @@ export function createAnimScreen(o) {
       x.strokeStyle = '#fff'; x.lineWidth = 5; x.strokeRect(6, 6, W - 12, H - 12); x.fillStyle = 'rgba(20,22,26,.55)'; x.fillRect(14, 14, 120, 42); x.fillStyle = '#fff'; x.font = '600 28px sans-serif'; x.textAlign = 'left'; x.fillText('Shot ' + (i + 1), 24, 45);
       if (c.tex) c.tex.needsUpdate = true;
     });
-    trt.dispose(); setTime(keep.u); cam.position.copy(keep.p); cam.quaternion.copy(keep.q); cam.fov = keep.fov; pathL.visible = keep.pv; camI.visible = keep.cv;
+    thumbI++; if (thumbI >= SHOTS.length) { thumbsDone = true; trt.dispose(); trt = null; tbuf = null; }
+    setTime(keep.u); cam.position.copy(keep.p); cam.quaternion.copy(keep.q); cam.fov = keep.fov; pathL.visible = keep.pv; camI.visible = keep.cv;
   }
   return {
     rt, scene: rs, cam, update, setTime, size, every,
