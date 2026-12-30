@@ -27,17 +27,66 @@ check('tour has the ten chain stations + the board', stops.map((x) => x.id).join
 const chain = await page.evaluate(() => { const c = __showroom.W.houseChain; return c ? { n: c.stages.length, hits: c.hits.length, tours: c.stages.map((s) => s.tour).join(), views: c.stages.every((s) => __showroom.W.items[s.id] && __showroom.W.items[s.id].views.length) } : null; });
 check('ten clickable stations match the tour stops', chain && chain.n === 10 && chain.hits === 10 && chain.views && want.startsWith(chain.tours), JSON.stringify(chain));
 let nEmpty = null;
+const timing = await page.evaluate(() => __showroom.tour.stops.map((s) => ({ id: s.id, panel: s.panel, buildStart: s.buildStart })));
+const stationView = (i) => page.evaluate(async (i) => {
+  const s = __showroom, c = s.camera, h = s.W.houseChain, hit = h.hits[i];
+  const THREE = await import('three');
+  c.updateMatrixWorld(true); h.root.updateMatrixWorld(true);
+  hit.geometry.computeBoundingBox(); const bb = hit.geometry.boundingBox;
+  const world = (x, y) => new THREE.Vector3(x, y, 0).applyMatrix4(hit.matrixWorld);
+  const screen = (v) => { const q = v.clone().project(c); return { x: (q.x + 1) / 2 * innerWidth, y: (1 - q.y) / 2 * innerHeight, z: q.z }; };
+  const pts = [[bb.min.x, bb.min.y], [bb.max.x, bb.min.y], [bb.min.x, bb.max.y], [bb.max.x, bb.max.y]].map(([x, y]) => screen(world(x, y)));
+  const r = { l: Math.min(...pts.map((q) => q.x)), r: Math.max(...pts.map((q) => q.x)), t: Math.min(...pts.map((q) => q.y)), b: Math.max(...pts.map((q) => q.y)) };
+  const cap = document.getElementById('caption'), cr = cap.getBoundingClientRect();
+  const overlap = !cap.classList.contains('hidden') && Math.min(r.r, cr.right) - Math.max(r.l, cr.left) > 1 && Math.min(r.b, cr.bottom) - Math.max(r.t, cr.top) > 1;
+  const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  const center = world(0, 0);
+  // Opaque meshes between the camera and the panel would hide it.
+  const opaque = [];
+  h.root.parent.traverse((o) => {
+    if (!o.isMesh || !shown(o) || o === h.root || o.parent === h.root) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (m && m.visible && (!m.transparent || m.opacity > 0.6)) opaque.push(o);
+  });
+  let blocked = 0; const blockers = [];
+  const ray = new THREE.Raycaster();
+  for (const [fx, fy] of [[0, 0], [-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) {
+    const target = world((bb.max.x - bb.min.x) * fx, (bb.max.y - bb.min.y) * fy);
+    const dir = target.clone().sub(c.position), dist = dir.length();
+    ray.set(c.position, dir.normalize()); ray.far = Math.max(0, dist - 0.08);
+    const hits = ray.intersectObjects(opaque, false);
+    if (hits.length) { blocked++; blockers.push(hits[0].object.name || hits[0].object.type); }
+  }
+  return { inView: pts.every((q) => q.z > -1 && q.z < 1 && q.x >= 0 && q.x <= innerWidth && q.y >= 0 && q.y <= innerHeight),
+    facing: c.position.x > center.x && Math.abs(c.position.z - center.z) < 0.5 && c.position.x - center.x < 4.5,
+    visible: shown(hit), overlap, blocked, blockers, width: Math.round(r.r - r.l), caption: cap.textContent,
+    rect: [r.l, r.t, r.r, r.b].map(Math.round) };
+}, i);
 for (let i = 0; i < stops.length; i++) {
-  const T = stops[i].t + (names[i] === 'build' ? 4 : 1.6);
+  const T = stops[i].t + 1.6;
   await page.evaluate((T) => { __showroom.SP.T = T; }, T);
   await page.waitForFunction((want) => (document.getElementById('caption').textContent || '').slice(0, 20) === want, stops[i].cap.slice(0, 20), { timeout: 5000 }).catch(() => {});
   s = await st();
   check(`stop ${names[i]}: caption is the stage line`, s.cap && stops[i].cap.slice(0, 20) === s.cap.slice(0, 20), (s.cap || '').slice(0, 50));
+  if (i < 10) {
+    await page.waitForTimeout(250);
+    const v = await stationView(i), pn = timing[i].panel, buildStart = timing[9].buildStart;
+    const dwell = pn ? pn.t1 - pn.t0 : 0;
+    check('station ' + (i + 1) + ' (' + names[i] + '): whole panel clearly shown for at least 5 s before the assembly',
+      v.inView && v.facing && v.visible && !v.overlap && v.blocked === 0 && v.caption === stops[i].cap && dwell >= 5 && pn.t1 <= buildStart && (i === 0 || pn.t0 > timing[i - 1].panel.t1),
+      JSON.stringify({ ...v, caption: undefined, dwell: +dwell.toFixed(2) }));
+  }
+  if (names[i] === 'build') {
+    const emptyAtPanel = await visCount();
+    check('centre stays empty until station 10 has been shown', emptyAtPanel <= 4, 'visible meshes ' + emptyAtPanel);
+  }
   if (i === 0) { nEmpty = await visCount(); check('centre is empty while the tour visits the signs', nEmpty <= 4, `visible meshes ${nEmpty} (idle ${n0})`); }
   await page.screenshot({ path: `${dir}/tour-${String(i + 1)}-${names[i]}-${tag}.png` });
   if (names[i] === 'build') {
+    const buildT = timing[i].buildStart;
+    await page.evaluate((T) => { __showroom.SP.T = T; }, buildT + 3.7); await page.waitForTimeout(600);
     const mid = await visCount();
-    await page.evaluate((T) => { __showroom.SP.T = T; }, stops[i].t + 7.5); await page.waitForTimeout(600);
+    await page.evaluate((T) => { __showroom.SP.T = T; }, buildT + 7.2); await page.waitForTimeout(600);
     const roofMid = await page.evaluate(() => { return __showroom.W.rhHall.root.getObjectByName('rhRoof').visible; });
     await page.screenshot({ path: `${dir}/tour-6b-build-walls-${tag}.png` });
     const next = stops[i + 1].t - 3.6;
