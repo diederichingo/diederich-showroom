@@ -13,7 +13,7 @@ export const POOL_VOICE_BEAT = 0.9;
 // ---- pool shape (world metres). Ground of the yard is y = 0. ----
 const C = { x: 41.0, z: -35.2 }, A = 3.2, B = 1.7;                     // pool centre, half axes
 const SW = { x: C.x + 0.8, z: C.z + 0.05, a: 1.9, b: 1.0 };             // deep swimming zone (east); the west part is the planted shelf
-const SHELF = 0.34, DEEP = 1.0, WATER = -0.09;
+const SHELF = 0.30, DEEP = 1.45, WATER = -0.07;   // v0.9.13: deeper swimming zone so the dig reads as a real hole
 const wob = (th) => 1 + 0.07 * Math.sin(2 * th + 0.5) + 0.05 * Math.cos(3 * th - 0.4) + 0.03 * Math.sin(5 * th + 1.1);
 const qOf = (x, z) => { const u = (x - C.x) / A, v = (z - C.z) / B; return Math.hypot(u, v) / wob(Math.atan2(v, u)); };
 const q2Of = (x, z) => Math.hypot((x - SW.x) / SW.a, (z - SW.z) / SW.b);
@@ -22,8 +22,10 @@ function depthFin(x, z) { const q = qOf(x, z); if (q >= 1) return 0; let d = SHE
 const noise = (x, z) => 0.6 * Math.sin(x * 5.3 + z * 2.1) * Math.cos(z * 4.7 - x * 1.3) + 0.4 * Math.sin(x * 11.1 + z * 9.3);
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 // spoil heap (later a planted bank) south-east of the digger
-const BERM = { z: -39.75, x0: 39.6, x1: 45.0, w: 0.62 };
-const bermShape = (x, z) => { const dz = (z - BERM.z) / BERM.w; return Math.exp(-dz * dz) * sm((x - BERM.x0) / 1.0) * sm((BERM.x1 - x) / 1.0); };
+// v0.9.13: the spoil heap sits EAST of the pool, in clear view of the camera (it was south, hidden behind the digger)
+const BERM = { x: 45.55, z: -35.3, a: 1.05, b: 2.0 };
+const bermShape = (x, z) => { const u = (x - BERM.x) / BERM.a, v = (z - BERM.z) / BERM.b; return Math.exp(-(u * u + v * v) * 1.15); };
+const BERM_OLD = null;
 // digger work stations along the south edge (facing north), park spot east of the berm
 const ST = [39.4, 41.05, 42.7], SZ = -38.3, PARK = { x: 45.5, z: -38.0, ry: -2.2 };
 const DIG = { t0: 12.7, t1: 21.8 }, SHAPE = { t0: 22.2, t1: 28.0 };
@@ -50,7 +52,7 @@ export function createPoolDig(W, caps) {
       const rough = clamp(df * 0.8 + 0.22 * sm((1 - q) / 0.09) + 0.06 * noise(x, z) * sm((1 - q) / 0.12), 0, DEEP);
       d = lerp(am * rough, df, shp);
     }
-    const bf = bermShape(x, z), bh = bf * (lerp(0.95 * p, 0.72, shp) + 0.07 * noise(x * 1.3, z) * (1 - shp) * p);
+    const bf = bermShape(x, z), bh = bf * (lerp(1.35 * p, 0.62, fin) + 0.07 * noise(x * 1.3, z) * (1 - shp) * p);
     const y = -d + bh + 0.03;
     // colour
     const n = 0.5 + 0.5 * noise(x * 0.7, z * 0.9);
@@ -58,7 +60,7 @@ export function createPoolDig(W, caps) {
     const tramp = clamp(sm((1.75 - q) / 0.5) * Math.max(p > 0 ? 0.8 : 0, 0) * (1 - green) + (Math.abs(z - SZ) < 0.9 && x > 38.4 && x < 46 ? 0.75 * clamp(p * 4) * (1 - green) : 0));
     c.lerp(cHex.top, tramp);
     if (d > 0.004) { const cut = out.c2.copy(cHex.top).lerp(cHex.sub, clamp(d / 0.45)); cut.lerp(out.c3.copy(cHex.clay).lerp(cHex.clayDeep, clamp((d - SHELF) / (DEEP - SHELF))), shp); c.lerp(cut, clamp(d / 0.06)); }
-    if (d > 0.02) c.multiplyScalar(1 - 0.38 * clamp(d / DEEP) * (1 - 0.4 * shp));
+    if (d > 0.02) c.multiplyScalar(1 - 0.55 * clamp(d / DEEP) * (1 - 0.25 * shp));
     if (bf > 0.05) c.lerp(out.c2.copy(cHex.top).lerp(cHex.bank, green), clamp(bh / 0.12));
     if (fin > 0) { if (q < 0.99 && q2Of(x, z) > 1.0) c.lerp(cHex.gravel, fin * sm((0.99 - q) / 0.05) * 0.85); const ring = sm((q - 0.93) / 0.05) * sm((1.24 - q) / 0.06); c.lerp(cHex.ring, fin * ring * 0.9); }
     out.y = y; out.d = d; return out;
@@ -67,7 +69,7 @@ export function createPoolDig(W, caps) {
   const hAt = (x, z, tau) => profile(x, z, tau, scratch).y;
 
   // ---------- terrain: an elliptical polar grid that fades into the yard at its rim ----------
-  const TC = { x: 41.3, z: -36.3 }, TA = 5.6, TB = 4.55, NR = 54, NS = 128;
+  const TC = { x: 41.6, z: -36.3 }, TA = 6.1, TB = 4.55, NR = 60, NS = 140;
   const rimW = (ph) => 1 + 0.06 * Math.sin(3 * ph + 0.7) + 0.04 * Math.cos(5 * ph);
   const NV = 1 + NR * NS, P = new Float32Array(NV * 3), CA = new Float32Array(NV * 3), SR = new Float32Array(NV), idx = [];
   P[0] = TC.x; P[2] = TC.z; SR[0] = 0;
@@ -75,7 +77,7 @@ export function createPoolDig(W, caps) {
   for (let j = 0; j < NS; j++) idx.push(0, 1 + (j + 1) % NS, 1 + j);
   for (let i = 1; i < NR; i++) for (let j = 0; j < NS; j++) { const a = 1 + (i - 1) * NS + j, b = 1 + (i - 1) * NS + (j + 1) % NS, c = a + NS, d = b + NS; idx.push(a, b, c, b, d, c); }
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(P, 3)); tg.setAttribute('color', new THREE.BufferAttribute(CA, 3)); tg.setIndex(idx);
-  tg.boundingSphere = new THREE.Sphere(new THREE.Vector3(TC.x, -0.3, TC.z), 7.5);
+  tg.boundingSphere = new THREE.Sphere(new THREE.Vector3(TC.x, -0.3, TC.z), 9.0);
   const terrM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.35 });
   // dusk: the vertex colours glow a little on their own so the dig reads on a phone (same idea as storykit mat()'s warm emissive)
   terrM.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor.rgb * 0.3;'); };
@@ -91,7 +93,15 @@ export function createPoolDig(W, caps) {
   // ---------- water ----------
   const shp = new THREE.Shape(); for (let i = 0; i <= 96; i++) { const [x, z] = rim((i / 96) * Math.PI * 2, 1.0); i ? shp.lineTo(x - C.x, -(z - C.z)) : shp.moveTo(x - C.x, -(z - C.z)); }
   const wg = new THREE.ShapeGeometry(shp, 2); wg.rotateX(-Math.PI / 2);
-  const waterM = new THREE.MeshStandardMaterial({ color: 0x3f9c9a, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.68, depthWrite: false, emissive: 0x0c3438, emissiveIntensity: 0.55, envMapIntensity: 1.4 });
+  // v0.9.13: clear but reflective water: low roughness + metalness so the dusk sky and warm LED strips of the environment map mirror on it
+  const waterM = new THREE.MeshStandardMaterial({ color: 0x3a8f96, roughness: 0.04, metalness: 0.75, transparent: true, opacity: 0.9, depthWrite: false, emissive: 0x0c3036, emissiveIntensity: 0.45, envMapIntensity: 3.0 });
+  waterM.onBeforeCompile = (sh) => {
+    sh.uniforms.uWT = { value: 0 }; waterM.userData.uWT = sh.uniforms.uWT;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n uniform float uWT; varying vec3 vWP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n uniform float uWT; varying vec3 vWP;')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  { float wx = vWP.x * 3.1 + uWT * 0.7, wz = vWP.z * 3.7 - uWT * 0.5; normal = normalize(normal + vec3(sin(wx + wz * 0.6) * 0.07, 0.0, cos(wz - wx * 0.4) * 0.07)); }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  { float rp = sin(vWP.x * 2.3 + uWT * 0.9) * sin(vWP.z * 2.9 - uWT * 0.6); totalEmissiveRadiance += vec3(0.10, 0.07, 0.05) * smoothstep(0.55, 1.0, rp); }');
+  };
   const water = new THREE.Mesh(wg, waterM); water.position.set(C.x, -DEEP, C.z); water.renderOrder = 3; root.add(water);
 
   // ---------- stone edging, deck, plants (instanced) ----------
@@ -112,7 +122,7 @@ export function createPoolDig(W, caps) {
     clumps.forEach(([u, v], ci) => { const cx = C.x + u * A, cz = C.z + v * B; for (let k = 0; k < 11; k++) { const a = hash(ci * 31 + k) * 6.28, r = 0.08 + 0.26 * hash(ci * 17 + k); const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r * 0.8; if (qOf(x, z) > 0.97 || q2Of(x, z) < 1.05) continue; const h = lerp(0.65, 1.35, hash(ci * 7 + k)); reedList.push({ x, z, h, lx: (hash(k + ci) - 0.5) * 0.25, lz: (hash(k * 3 + ci) - 0.5) * 0.25, c: [0x5f7a3a, 0x7d8b4a, 0x9c8f5a, 0x4f6c34][k % 4], o: hash(ci * 5 + k) }); if (k % 3 === 0) headList.push(reedList.length - 1); } }); }
   { const pads = [[-0.55, 0.05], [-0.48, 0.3], [-0.66, -0.22], [-0.3, -0.45], [-0.2, 0.55], [-0.75, 0.35], [-0.38, 0.12], [-0.6, -0.48], [0.0, -0.62], [-0.12, 0.66]]; pads.forEach(([u, v], i) => padList.push({ x: C.x + u * A, z: C.z + v * B, r: lerp(0.12, 0.2, hash(i)), ry: hash(i + 2) * 6.3, flower: i % 3 === 0, o: hash(i + 4) })); }
   { let n = 0; for (let i = 0; i < 400 && n < 170; i++) { const a = hash(i * 3.1) * 6.28, s = lerp(1.18, 1.9, hash(i * 5.7)); const x = TC.x + Math.cos(a) * TA * 0.82 * s * 0.62, z = TC.z + Math.sin(a) * TB * 0.82 * s * 0.62; const onBank = bermShape(x, z) > 0.25; const q = qOf(x, z); if (!onBank && (q < 1.32 || q > 2.4)) continue; if (Math.abs(z - (C.z)) < 1.2 && x > 43.6) continue; if (z > -32.6) continue; grassList.push({ x, z, h: lerp(0.25, 0.55, hash(i + 1)), lav: onBank && i % 4 === 0, c: [0x6b8a3e, 0x8a9a4e, 0xa59b62, 0x58773a][i % 4], o: hash(i + 9) }); n++; }
-    for (let i = 0; i < 46; i++) { const x = lerp(BERM.x0 + 0.5, BERM.x1 - 0.5, hash(i * 2.3)), z = BERM.z + (hash(i * 4.1) - 0.5) * 1.1; grassList.push({ x, z, h: lerp(0.3, 0.55, hash(i + 40)), lav: i % 3 === 0, c: [0x6b8a3e, 0x7f9447, 0x58773a][i % 3], o: hash(i + 77) }); } }
+    for (let i = 0; i < 46; i++) { const x = BERM.x + (hash(i * 2.3) - 0.5) * 1.7, z = BERM.z + (hash(i * 4.1) - 0.5) * 3.2; grassList.push({ x, z, h: lerp(0.3, 0.55, hash(i + 40)), lav: i % 3 === 0, c: [0x6b8a3e, 0x7f9447, 0x58773a][i % 3], o: hash(i + 77) }); } }
   const reedGeo = new THREE.CylinderGeometry(0.006, 0.016, 1, 5); reedGeo.translate(0, 0.5, 0);
   const reeds = new THREE.InstancedMesh(reedGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), reedList.length); reedList.forEach((r, i) => reeds.setColorAt(i, new THREE.Color(r.c))); root.add(reeds);
   const heads = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.022, 0.12, 3, 6), new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 }), headList.length); root.add(heads);
@@ -122,6 +132,37 @@ export function createPoolDig(W, caps) {
   const flowers = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.06, 7, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3d9e4, roughness: 0.5, emissive: 0x3a2a30, emissiveIntensity: 0.4, side: THREE.DoubleSide }), flowerList.length); root.add(flowers);
   const grassGeo = (() => { const parts = []; for (let i = 0; i < 6; i++) { const g = new THREE.ConeGeometry(0.022, 1, 3); g.translate(0, 0.5, 0); g.rotateZ((i % 2 ? 1 : -1) * (0.12 + 0.05 * i)); g.rotateY(i * 1.05); g.scale(1, 0.7 + 0.06 * i, 1); parts.push(g.index ? g.toNonIndexed() : g); } const n = parts.reduce((a, g) => a + g.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; const ix = []; parts.forEach((g) => { const gi = g.index ? g.toNonIndexed() : g; pos.set(gi.attributes.position.array, o * 3); nor.set(gi.attributes.normal.array, o * 3); o += gi.attributes.position.count; }); const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, o * 3), 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor.slice(0, o * 3), 3)); void ix; return out; })();
   const grass = new THREE.InstancedMesh(grassGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), grassList.length); grassList.forEach((g, i) => grass.setColorAt(i, new THREE.Color(g.lav ? 0x8a6fb8 : g.c))); root.add(grass);
+  // v0.9.13: garden planting around the finished pool: shrubs, two small trees, stepping stones, flowers (all instanced)
+  const shrubList = [];
+  [[-1.25, 0.55], [-1.3, -0.35], [-1.05, 0.95], [-0.55, 1.25], [0.1, 1.3], [0.7, 1.22], [-0.9, -1.05], [-0.3, -1.3], [0.35, -1.32], [0.95, -1.2], [1.3, 0.75], [-1.45, 0.1], [1.25, -0.7], [0.55, 1.55]].forEach(([u, v], i) => {
+    const x = C.x + u * A * 1.02, z = C.z + v * B * 1.25; if (qOf(x, z) < 1.2) return; if (x > 43.9 && z > -34.4) return;
+    shrubList.push({ x, z, s: lerp(0.34, 0.58, hash(i * 3.7)), c: [0x3f6a33, 0x527a38, 0x466f3a, 0x5d7f3c][i % 4], o: hash(i + 21), fl: i % 3 === 1 });
+  });
+  const shrubGeo = (() => { const a = new THREE.IcosahedronGeometry(1, 1); a.scale(1, 0.82, 1); const b = new THREE.IcosahedronGeometry(0.62, 0); b.translate(0.55, 0.25, 0.2); const c = new THREE.IcosahedronGeometry(0.55, 0); c.translate(-0.45, 0.2, -0.3);
+    const parts = [a, b, c].map((g) => (g.index ? g.toNonIndexed() : g)); const n = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3); let o = 0; parts.forEach((g) => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.computeVertexNormals(); return gg; })();
+  const shrubs = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, emissive: 0x1a2a12, emissiveIntensity: 0.5 }), shrubList.length); shrubList.forEach((q, i) => shrubs.setColorAt(i, new THREE.Color(q.c))); root.add(shrubs);
+  const bloomList = shrubList.filter((q) => q.fl);
+  const blooms = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshStandardMaterial({ color: 0xe9b7d4, roughness: 0.6, emissive: 0x4a2a3a, emissiveIntensity: 0.35 }), bloomList.length * 3); root.add(blooms);
+  const treeList = [{ x: 36.6, z: -38.6, s: 0.95, o: 0.1 }, { x: 46.6, z: -38.4, s: 0.85, o: 0.5 }, { x: 43.2, z: -40.2, s: 0.75, o: 0.8 }];
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 1.3, 7), new THREE.MeshStandardMaterial({ color: 0x5a3f2c, roughness: 0.9 }), treeList.length); root.add(trunks);
+  const canopyGeo = (() => { const a = new THREE.IcosahedronGeometry(0.85, 1); a.scale(1, 0.85, 1); const b = new THREE.IcosahedronGeometry(0.6, 1); b.translate(0.5, 0.3, 0.2); const c = new THREE.IcosahedronGeometry(0.55, 1); c.translate(-0.45, 0.25, -0.25);
+    const parts = [a, b, c].map((g) => (g.index ? g.toNonIndexed() : g)); const n = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3); let o = 0; parts.forEach((g) => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.computeVertexNormals(); return gg; })();
+  const canopies = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ color: 0x4d7336, roughness: 0.9, flatShading: true, emissive: 0x1d2e14, emissiveIntensity: 0.6 }), treeList.length); treeList.forEach((t, i) => canopies.setColorAt(i, new THREE.Color([0x4d7336, 0x5f7f3a, 0x6b7a3a][i % 3]))); root.add(canopies);
+  const stepList = []; for (let i = 0; i < 5; i++) { const th = -2.25 + i * 0.2; const [x, z] = rim(th, 1.2 + 0.1 * (i % 2)); stepList.push({ x, z, s: lerp(0.2, 0.27, hash(i * 9)), ry: hash(i + 3) * 3, o: i / 4 }); }
+  const steps = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1.08, 0.07, 9), new THREE.MeshStandardMaterial({ color: 0xa9a294, roughness: 0.9, flatShading: true }), stepList.length); root.add(steps);
+  const G4 = new THREE.Object3D();
+  function garden(tau) {
+    const g = (o, a = 32.8, b = 36.2) => sm(seg(tau, a + o * 1.5, a + o * 1.5 + (b - a - 1.5)));
+    shrubList.forEach((q, i) => { const k = g(q.o); G4.position.set(q.x, hAtFinal(q.x, q.z) + q.s * 0.55 * k - 0.03, q.z); G4.rotation.set(0, i * 1.3, 0); G4.scale.set(q.s * k + 0.001, q.s * 0.9 * k + 0.001, q.s * k + 0.001); G4.updateMatrix(); shrubs.setMatrixAt(i, G4.matrix); }); shrubs.instanceMatrix.needsUpdate = true; shrubs.visible = tau > 32.8;
+    bloomList.forEach((q, i) => { const k = g(q.o, 33.6, 36.6); for (let j = 0; j < 3; j++) { const a = j * 2.1 + i; G4.position.set(q.x + Math.cos(a) * q.s * 0.7, hAtFinal(q.x, q.z) + q.s * (0.75 + 0.25 * j) , q.z + Math.sin(a) * q.s * 0.7); G4.rotation.set(0, 0, 0); G4.scale.setScalar(k + 0.001); G4.updateMatrix(); blooms.setMatrixAt(i * 3 + j, G4.matrix); } }); blooms.instanceMatrix.needsUpdate = true; blooms.visible = tau > 33.6;
+    treeList.forEach((t, i) => { const k = g(t.o, 33.0, 36.4); G4.position.set(t.x, hAtFinal(t.x, t.z) + 0.65 * t.s * k, t.z); G4.rotation.set(0, 0, 0); G4.scale.set(t.s, Math.max(0.001, t.s * k), t.s); G4.updateMatrix(); trunks.setMatrixAt(i, G4.matrix);
+      G4.position.set(t.x, hAtFinal(t.x, t.z) + 1.3 * t.s * k + 0.45 * t.s * k, t.z); G4.scale.setScalar(Math.max(0.001, t.s * k)); G4.updateMatrix(); canopies.setMatrixAt(i, G4.matrix); });
+    trunks.instanceMatrix.needsUpdate = true; canopies.instanceMatrix.needsUpdate = true; trunks.visible = canopies.visible = tau > 33.0;
+    stepList.forEach((q, i) => { const k = sm(seg(tau, 31.2 + q.o * 1.2, 31.6 + q.o * 1.2)); G4.position.set(q.x, 0.035 + (1 - k) * 0.5, q.z); G4.rotation.set(0, q.ry, 0); G4.scale.set(q.s, 1, q.s * 0.8); if (k < 0.01) G4.scale.setScalar(0.001); G4.updateMatrix(); steps.setMatrixAt(i, G4.matrix); }); steps.instanceMatrix.needsUpdate = true; steps.visible = tau > 31.2;
+  }
+
   // marking-out: pegs + a white line drawn along the outline
   const pegs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.42, 0.05), W.M.timberDark || mat(0x6d4d33), 8); root.add(pegs);
   // v0.9.5 draft: the white marking line was at y = 0.03, exactly on the flat story terrain (y = 0.03): z-fighting broke it into
@@ -191,13 +232,17 @@ export function createPoolDig(W, caps) {
   let dumpFrom = null;
 
   function apply(tau) {
-    morph(tau);
+    morph(tau); if (waterM.userData.uWT) waterM.userData.uWT.value = tau;
     // --- marking out ---
     const markK = seg(tau, 1.4, 5.4), pegsOn = tau > 1.2 && tau < 29.6;
     line.visible = tau > 1.4 && tau < DIG.t0 + 0.6; lg.setDrawRange(0, Math.floor(markK * NL) * 6);
     for (let i = 0; i < 8; i++) { const th = (i / 8) * Math.PI * 2 + 0.2, [x, z] = rim(th, 1.13), k = back(seg(tau, 1.3 + i * 0.45, 1.7 + i * 0.45)) * (pegsOn ? 1 : 0); M4.position.set(x, 0.2 * k, z); M4.rotation.set(0, th, 0.06); M4.scale.setScalar(Math.max(0.001, k)); M4.updateMatrix(); pegs.setMatrixAt(i, M4.matrix); } pegs.instanceMatrix.needsUpdate = true;
     // --- trailer ---
-    const trX = tau < 6.2 ? 18 : tau < 12.4 ? lerp(18, 31.8, sm(seg(tau, 6.2, 9.0))) : lerp(31.8, 16, sm(seg(tau, 12.4, 15.5))); trl.position.set(trX, 0, -33.6); trl.visible = tau > 6.0 && tau < 15.4;
+    // v0.9.13: the trailer leaves after unloading, comes back at the end (36.3-38.4) and collects the digger (41.0-43.3)
+    let trX;
+    if (tau < 6.2) trX = 18; else if (tau < 12.4) trX = lerp(18, 31.8, sm(seg(tau, 6.2, 9.0))); else if (tau < 20) trX = lerp(31.8, 16, sm(seg(tau, 12.4, 15.5)));
+    else if (tau < 41.0) trX = lerp(16, 31.8, sm(seg(tau, 36.3, 38.4))); else trX = lerp(31.8, 15, sm(seg(tau, 41.0, 43.3)));
+    trl.position.set(trX, 0, -33.6); trl.visible = (tau > 6.0 && tau < 15.4) || (tau > 36.3 && tau < 43.3);
     // --- digger position / heading ---
     let x, z, ry, y0 = 0, arm = TRAVEL_ARM.slice();
     if (tau < 9.6) { x = trX; z = -33.6; ry = 0; y0 = 0.36; }
@@ -205,8 +250,13 @@ export function createPoolDig(W, caps) {
     else if (tau < DIG.t0) { x = ST[0]; z = SZ; ry = angLerp(0, FACE_N, sm(seg(tau, 11.9, DIG.t0 - 0.1))); }
     else if (tau < SHAPE.t0) { const cy = cycleAt(tau); const xs = cy.s === 0 ? ST[0] : lerp(ST[cy.s - 1], ST[cy.s], sm(cy.move)); x = tau >= DIG.t1 ? lerp(ST[2], ST[1], sm(seg(tau, DIG.t1, SHAPE.t0))) : xs; z = SZ; ry = FACE_N; }
     else if (tau < 28.4) { x = ST[1]; z = SZ; ry = FACE_N; }
-    else { const k = sm(seg(tau, 28.4, 30.6)); const r = along([[ST[1], SZ], [43.6, SZ - 0.25], [PARK.x, PARK.z]], k); x = r[0]; z = r[1]; ry = k < 0.98 ? (k < 0.04 ? angLerp(FACE_N, r[2], k / 0.04) : r[2]) : r[2]; ry = angLerp(ry, PARK.ry, sm(seg(tau, 30.0, 31.0))); }
-    dg.position.set(x, y0 + (tau >= 9.6 ? Math.max(0, hAt(x, z, tau)) : 0), z); dg.rotation.set(0, ry, 0); dg.visible = tau > 6.0;
+    else if (tau < 37.4) { const k = sm(seg(tau, 28.4, 30.6)); const r = along([[ST[1], SZ], [43.6, SZ - 0.25], [PARK.x, PARK.z]], k); x = r[0]; z = r[1]; ry = k < 0.98 ? (k < 0.04 ? angLerp(FACE_N, r[2], k / 0.04) : r[2]) : r[2]; ry = angLerp(ry, PARK.ry, sm(seg(tau, 30.0, 31.0))); }
+    else if (tau < 39.9) { // v0.9.13: drives back to the trailer, south of the finished pool, and turns to face it
+      const k = sm(seg(tau, 37.4, 39.7)); const r = along([[PARK.x, PARK.z], [43.2, -39.9], [39.0, -39.9], [36.3, -38.2], [34.9, -35.6], [34.95, -33.6]], k);
+      x = r[0]; z = r[1]; ry = k < 0.03 ? angLerp(PARK.ry, r[2], k / 0.03) : r[2]; ry = angLerp(ry, Math.PI, sm(seg(tau, 39.5, 40.0))); }
+    else { const k = sm(seg(tau, 39.9, 40.9)); x = lerp(34.95, trX, k); z = -33.6; ry = Math.PI; y0 = 0.36 * sm(seg(tau, 39.9, 40.35));
+      if (tau >= 41.0) x = trX; }   // loaded: rides away with the trailer
+    dg.position.set(x, y0 + (tau >= 9.6 ? Math.max(0, hAt(x, z, tau)) : 0), z); dg.rotation.set(0, ry, 0); dg.visible = tau > 6.0 && tau < 43.3;
     // --- arm ---
     let chunkOn = false;
     if (tau < 9.6) arm = TRAVEL_ARM.slice();
@@ -234,7 +284,7 @@ export function createPoolDig(W, caps) {
       arm = mixArm([1.9, 1.2, -2.0, 0], [r, h, -1.7, alpha], sm(seg(tau, SHAPE.t0, SHAPE.t0 + 0.6)));
       arm = mixArm(arm, TRAVEL_ARM, sm(seg(tau, 27.5, 28.0)));
     }
-    else if (tau < 30.6) arm = TRAVEL_ARM.slice();
+    else if (tau < 30.6 || (tau >= 37.4 && tau < 41.2)) arm = TRAVEL_ARM.slice();
     else arm = mixArm(TRAVEL_ARM, REST_ARM, sm(seg(tau, 30.6, 31.8)));
     pose(arm[0], arm[1], arm[2], arm[3]);
     // --- soil chunks falling from the bucket onto the heap ---
@@ -270,6 +320,7 @@ export function createPoolDig(W, caps) {
         tr = w <= 0 ? dg.rotation.y : w < 1 ? r[2] - Math.PI / 2 : lerp(r[2] - Math.PI / 2, -Math.PI / 2 + Math.PI, sm(seg(tau, 40.6, 41.4))); }
     }
     tom.position.set(tp[0], ty, tp[1]); tom.rotation.y = tr; tom.scale.setScalar(ts);
+    garden(tau);
   }
   let finalCache = null;
   function hAtFinal(x, z) { if (!finalCache) finalCache = new Map(); const k = Math.round(x * 50) * 100000 + Math.round(z * 50); let v = finalCache.get(k); if (v == null) { v = profile(x, z, 44, scratch).y; finalCache.set(k, v); } return v; }
@@ -277,9 +328,11 @@ export function createPoolDig(W, caps) {
 
   // ---------- camera (design time), portrait + landscape ----------
   const keysP = [[0, [35.8, 3.4, -29.4], [39.2, 0.4, -33.6]], [5.2, [36.4, 3.8, -29.2], [40.4, 0.0, -35.0]], [7.4, [31.4, 3.4, -28.6], [33.6, 0.6, -33.6]], [11.0, [34.6, 4.0, -29.4], [38.6, 0.2, -36.8]], [13.4, [38.6, 3.8, -29.8], [41.2, -0.4, -36.9]],
-    [21.6, [39.6, 3.6, -30.0], [41.4, -0.5, -36.4]], [28.4, [39.0, 3.4, -30.2], [41.8, -0.5, -36.0]], [32.0, [38.4, 3.0, -30.4], [42.0, -0.4, -35.8]], [36.4, [38.4, 2.7, -30.6], [42.2, -0.3, -35.7]], [40.5, [34.3, 4.6, -29.9], [41.0, -0.2, -35.5]], [44, [34.3, 4.6, -29.9], [41.0, -0.2, -35.5]]];
-  const keysL = keysP.filter((k) => k[0] !== 40.5 && k[0] !== 44).map(([t, p, l]) => [t, l.map((v, i) => v + (p[i] - v) * (i === 1 ? 1.5 : 1.4)), l.map((v, i) => i === 1 ? v + 0.5 : v)]);   // landscape is a wide, short frame: stand further back and higher
-  keysL.push([40.5, [37.0, 3.24, -30.22], [42.6, -0.2, -35.6]], [44, [37.0, 3.24, -30.22], [42.6, -0.2, -35.6]]);   // v0.9.4 draft: landscape end framing of the finished pool
+    [21.6, [39.6, 3.6, -30.0], [41.4, -0.5, -36.4]], [28.4, [39.0, 3.4, -30.2], [41.8, -0.5, -36.0]], [32.0, [38.4, 3.0, -30.4], [42.0, -0.4, -35.8]], [36.2, [38.4, 2.7, -30.6], [42.2, -0.3, -35.7]],
+    [38.6, [36.2, 6.6, -24.6], [37.8, -0.1, -35.8]], [41.0, [35.8, 7.0, -24.2], [37.4, -0.1, -35.6]],   // v0.9.13: follow the digger back to the trailer
+    [43.9, [38.6, 4.6, -28.4], [41.4, -0.2, -35.7]], [44, [38.6, 4.6, -28.4], [41.4, -0.2, -35.7]]];   // slow reveal of the finished garden
+  const keysL = keysP.filter((k) => k[0] < 38).map(([t, p, l]) => [t, l.map((v, i) => v + (p[i] - v) * (i === 1 ? 1.5 : 1.4)), l.map((v, i) => i === 1 ? v + 0.5 : v)]);   // landscape is a wide, short frame: stand further back and higher
+  keysL.push([38.6, [31.6, 5.2, -25.6], [37.6, -0.1, -35.8]], [41.0, [31.0, 5.4, -25.2], [37.4, -0.1, -35.6]], [43.9, [36.6, 5.6, -25.2], [41.6, -0.2, -35.8]], [44, [36.6, 5.6, -25.2], [41.6, -0.2, -35.8]]);   // v0.9.13: landscape departure + garden reveal
 
   // ---------- timing (voice-stretched steps -> design clock) ----------
   const timing = { t: [], len: [], dur: 0 };
@@ -318,7 +371,12 @@ export function createPoolDig(W, caps) {
     return lampFx;
   };
   const liftLamp = (on) => { const f = findLampFx(); if (!f || f.on === on) return; const p = f.mesh.geometry.attributes.position; f.ids.forEach((i, k) => p.setY(i, f.y0[k] + (on ? LAMP_LIFT / f.sy : 0))); p.needsUpdate = true; f.on = on; };
-  const swapBed = (on) => { const b = findBed(); if (b) b.visible = !on; bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); liftLamp(on); };
+  const swapBed = (on) => { const b = findBed(); if (b) b.visible = !on; bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); liftLamp(on); hideRack(on); };
+  // v0.9.13: the attachment rack (world.js, x 39.6-40.4, z -32.2..-27.8) stands between the story camera and the pool on phones:
+  // its timber frame fills the bottom of the portrait frame. Hidden only while the story plays.
+  let rack = null; const findRack = () => { if (rack !== null) return rack; rack = []; const bb = new THREE.Box3();
+    W.scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh) return; bb.setFromObject(m); if (bb.min.x > 39.4 && bb.max.x < 40.6 && bb.min.z > -32.4 && bb.max.z < -27.6 && bb.max.y < 1.2 && bb.min.y > -0.1) rack.push(m); }); return rack; };
+  const hideRack = (on) => { findRack().forEach((m) => { m.visible = !on; }); };
   function applyT(T) { const on = T > 0 && T < timing.dur; root.visible = on; swapBed(on); const o = orig(); if (o) o.visible = !on; if (!on) return; apply(tauOf(T)); }
   const api = { timing, caps, holdEnd: true, apply: applyT, setTiming, tauOf,   // v0.9.4 draft: hold the finished-pool framing to the end
     path: (T) => { if (globalThis.__poolCam) { const c = globalThis.__poolCam; return { pos: V(...c[0]), look: V(...c[1]), fov: c[2] || 50 }; } const land = typeof innerWidth === 'number' && innerWidth >= innerHeight; return keyPath(land ? keysL : keysP, tauOf(T)); },
