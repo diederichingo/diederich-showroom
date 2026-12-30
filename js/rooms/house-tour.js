@@ -64,9 +64,9 @@ export function createHouseTour(rh, o = {}) {
     }
     if (s.k === 'stay') { const st = STOPS[s.a]; if (st.build) return buildPose(Math.min(1, (T - buildT0) / (buildT1 - buildT0))); const p = stopPose(st); p.pos.x -= Math.sin(k * Math.PI) * 0.08; return p; }
     if (s.a < 0) { const A = headPose(), B = stopPose(STOPS[0]), e = sm((k - 0.45) / 0.55); return { pos: A.pos.lerp(B.pos, e), look: A.look.lerp(B.look, e), fov: A.fov + (B.fov - A.fov) * e }; }
-    const A = STOPS[s.a].build ? buildPose(1) : stopPose(STOPS[s.a]), B = stopPose(STOPS[s.b]), e = sm(k);
+    const A = STOPS[s.a].build ? buildPose(1) : stopPose(STOPS[s.a]), B = stopPose(STOPS[s.b], true), e = sm(k);
     const pos = A.pos.clone().lerp(B.pos, e);
-    if (STOPS[s.b].build) pos.y += Math.sin(k * Math.PI) * 0.6;
+    
     if (STOPS[s.a].build) pos.y -= Math.sin(k * Math.PI) * 0.7;   // pass under the banner   // glide over the empty platform
     return { pos, look: A.look.clone().lerp(B.look, e), fov: A.fov + (B.fov - A.fov) * e };
   };
