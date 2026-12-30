@@ -37,7 +37,7 @@ const COL = { meadow: 0x55673a, meadow2: 0x6d7a45, top: 0x5a4330, sub: 0x8f6339,
 const cHex = Object.fromEntries(Object.entries(COL).map(([k, v]) => [k, new THREE.Color(v)]));
 
 export function createPoolDig(W, caps) {
-  const root = new THREE.Group(); W.scene.add(root); root.visible = false;
+  const root = new THREE.Group(); W.scene.add(root); root.visible = false; root.name = 'poolStory';
   // ---------- design-time helpers ----------
   // dig progress 0..1 driven by the scoops (advances only while the bucket drags through the ground)
   const cycleAt = (tau) => { const u = clamp((tau - DIG.t0) / stDur, 0, ST.length - 1e-6); const s = Math.floor(u), f = u - s; const MOVE = 0.16; const k = f < MOVE ? -1 : ((f - MOVE) / (1 - MOVE)) * NCYC; return { s, f, move: f < MOVE ? f / MOVE : 1, c: k < 0 ? -1 : Math.floor(k), k: k < 0 ? 0 : k - Math.floor(k) }; };
@@ -81,7 +81,7 @@ export function createPoolDig(W, caps) {
   const terrM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.35 });
   // dusk: the vertex colours glow a little on their own so the dig reads on a phone (same idea as storykit mat()'s warm emissive)
   terrM.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor.rgb * 0.3;'); };
-  const terrain = new THREE.Mesh(tg, terrM); root.add(terrain);
+  const terrain = new THREE.Mesh(tg, terrM); terrain.name = 'poolTerrain'; root.add(terrain);
   const rimCol = cHex.rimc;
   let lastTau = -1;
   function morph(tau) {
@@ -102,13 +102,13 @@ export function createPoolDig(W, caps) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  { float wx = vWP.x * 3.1 + uWT * 0.7, wz = vWP.z * 3.7 - uWT * 0.5; normal = normalize(normal + vec3(sin(wx + wz * 0.6) * 0.07, 0.0, cos(wz - wx * 0.4) * 0.07)); }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  { float rp = sin(vWP.x * 2.3 + uWT * 0.9) * sin(vWP.z * 2.9 - uWT * 0.6); totalEmissiveRadiance += vec3(0.10, 0.07, 0.05) * smoothstep(0.55, 1.0, rp); }');
   };
-  const water = new THREE.Mesh(wg, waterM); water.position.set(C.x, -DEEP, C.z); water.renderOrder = 3; root.add(water);
+  const water = new THREE.Mesh(wg, waterM); water.name = 'poolWater'; water.position.set(C.x, -DEEP, C.z); water.renderOrder = 3; root.add(water);
 
   // ---------- stone edging, deck, plants (instanced) ----------
   const DECK = { th0: -0.42, th1: 0.42 };
   const stoneList = []; { const N = 62; for (let i = 0; i < N; i++) { const th = DECK.th1 + (i / N) * (Math.PI * 2 - (DECK.th1 - DECK.th0)); const big = i % 9 === 4; const [x, z] = rim(th, 1.035 + 0.02 * hash(i)); stoneList.push({ x, z, th, s: [lerp(1.0, 1.6, hash(i + 3)) * (big ? 1.5 : 1), lerp(0.42, 0.62, hash(i + 5)) * (big ? 1.5 : 1), lerp(0.8, 1.2, hash(i + 7)) * (big ? 1.3 : 1)], ry: hash(i + 9) * 6.3, o: i / N, c: [0x9b958a, 0x8a8172, 0xb2a993, 0x7b776e, 0xa69a84][i % 5] }); } }
   const stoneGeo = new THREE.DodecahedronGeometry(0.2, 0); stoneGeo.scale(1, 1, 1);
-  const stones = new THREE.InstancedMesh(stoneGeo, new THREE.MeshStandardMaterial({ roughness: 0.85, flatShading: true }), stoneList.length); stoneList.forEach((s, i) => stones.setColorAt(i, new THREE.Color(s.c))); root.add(stones);
+  const stones = new THREE.InstancedMesh(stoneGeo, new THREE.MeshStandardMaterial({ roughness: 0.85, flatShading: true }), stoneList.length); stoneList.forEach((s, i) => stones.setColorAt(i, new THREE.Color(s.c))); stones.name = 'poolStones'; root.add(stones);
   // deck at the east end (boards run east-west, half over the water) + joists + posts
   const dx0 = rim(0, 1)[0] - 0.9, deckParts = [];
   for (let i = 0; i < 10; i++) deckParts.push({ p: [dx0 + 0.95, 0.15, C.z - 0.95 + i * 0.211], s: [1.9, 0.045, 0.19], c: i % 3 ? 0xb88a5a : 0xa77b4e, o: i / 10 });
@@ -141,7 +141,7 @@ export function createPoolDig(W, caps) {
   const shrubGeo = (() => { const a = new THREE.IcosahedronGeometry(1, 1); a.scale(1, 0.82, 1); const b = new THREE.IcosahedronGeometry(0.62, 0); b.translate(0.55, 0.25, 0.2); const c = new THREE.IcosahedronGeometry(0.55, 0); c.translate(-0.45, 0.2, -0.3);
     const parts = [a, b, c].map((g) => (g.index ? g.toNonIndexed() : g)); const n = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3); let o = 0; parts.forEach((g) => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.computeVertexNormals(); return gg; })();
-  const shrubs = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, emissive: 0x1a2a12, emissiveIntensity: 0.5 }), shrubList.length); shrubList.forEach((q, i) => shrubs.setColorAt(i, new THREE.Color(q.c))); root.add(shrubs);
+  const shrubs = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, emissive: 0x1a2a12, emissiveIntensity: 0.5 }), shrubList.length); shrubList.forEach((q, i) => shrubs.setColorAt(i, new THREE.Color(q.c))); shrubs.name = 'poolShrubs'; root.add(shrubs);
   const bloomList = shrubList.filter((q) => q.fl);
   const blooms = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshStandardMaterial({ color: 0xe9b7d4, roughness: 0.6, emissive: 0x4a2a3a, emissiveIntensity: 0.35 }), bloomList.length * 3); root.add(blooms);
   const treeList = [{ x: 36.6, z: -38.6, s: 0.95, o: 0.1 }, { x: 46.6, z: -38.4, s: 0.85, o: 0.5 }, { x: 43.2, z: -40.2, s: 0.75, o: 0.8 }];
@@ -149,7 +149,7 @@ export function createPoolDig(W, caps) {
   const canopyGeo = (() => { const a = new THREE.IcosahedronGeometry(0.85, 1); a.scale(1, 0.85, 1); const b = new THREE.IcosahedronGeometry(0.6, 1); b.translate(0.5, 0.3, 0.2); const c = new THREE.IcosahedronGeometry(0.55, 1); c.translate(-0.45, 0.25, -0.25);
     const parts = [a, b, c].map((g) => (g.index ? g.toNonIndexed() : g)); const n = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3); let o = 0; parts.forEach((g) => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.computeVertexNormals(); return gg; })();
-  const canopies = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ color: 0x4d7336, roughness: 0.9, flatShading: true, emissive: 0x1d2e14, emissiveIntensity: 0.6 }), treeList.length); treeList.forEach((t, i) => canopies.setColorAt(i, new THREE.Color([0x4d7336, 0x5f7f3a, 0x6b7a3a][i % 3]))); root.add(canopies);
+  const canopies = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ color: 0x4d7336, roughness: 0.9, flatShading: true, emissive: 0x1d2e14, emissiveIntensity: 0.6 }), treeList.length); treeList.forEach((t, i) => canopies.setColorAt(i, new THREE.Color([0x4d7336, 0x5f7f3a, 0x6b7a3a][i % 3]))); canopies.name = 'poolTrees'; root.add(canopies);
   const stepList = []; for (let i = 0; i < 5; i++) { const th = -2.25 + i * 0.2; const [x, z] = rim(th, 1.2 + 0.1 * (i % 2)); stepList.push({ x, z, s: lerp(0.2, 0.27, hash(i * 9)), ry: hash(i + 3) * 3, o: i / 4 }); }
   const steps = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1.08, 0.07, 9), new THREE.MeshStandardMaterial({ color: 0xa9a294, roughness: 0.9, flatShading: true }), stepList.length); root.add(steps);
   const G4 = new THREE.Object3D();
@@ -174,7 +174,7 @@ export function createPoolDig(W, caps) {
   const line = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0xe9e3d4, side: THREE.DoubleSide })); root.add(line);
 
   // ---------- the digger, with a working arm ----------
-  const dg = W.makeDigger(); root.add(dg); dg.updateMatrixWorld(true);
+  const dg = W.makeDigger(); dg.name = 'poolDigger'; root.add(dg); dg.updateMatrixWorld(true);
   const kids = dg.children.slice();
   const oBoom = kids.find((c) => c.isMesh && Math.abs(c.rotation.z - 0.5) < 1e-3), oStick = kids.find((c) => c.isMesh && Math.abs(c.rotation.z + 0.95) < 1e-3), oBk = kids.find((c) => c.isGroup);
   const mB = (oBoom && oBoom.material) || W.M.blueMachine, mDk = W.M.digDark, mSt = W.M.steel;
@@ -242,7 +242,7 @@ export function createPoolDig(W, caps) {
     let trX;
     if (tau < 6.2) trX = 18; else if (tau < 12.4) trX = lerp(18, 31.8, sm(seg(tau, 6.2, 9.0))); else if (tau < 20) trX = lerp(31.8, 16, sm(seg(tau, 12.4, 15.5)));
     else if (tau < 41.0) trX = lerp(16, 31.8, sm(seg(tau, 36.3, 38.4))); else trX = lerp(31.8, 15, sm(seg(tau, 41.0, 43.3)));
-    trl.position.set(trX, 0, -33.6); trl.visible = (tau > 6.0 && tau < 15.4) || (tau > 36.3 && tau < 43.3);
+    trl.name = 'poolTrailer'; trl.position.set(trX, 0, -33.6); trl.visible = (tau > 6.0 && tau < 15.4) || (tau > 36.3 && tau < 43.3);
     // --- digger position / heading ---
     let x, z, ry, y0 = 0, arm = TRAVEL_ARM.slice();
     if (tau < 9.6) { x = trX; z = -33.6; ry = 0; y0 = 0.36; }
