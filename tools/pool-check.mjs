@@ -25,7 +25,7 @@ const state = () => page.evaluate(() => {
   if (terr) { const p = terr.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); pitMin = Math.min(pitMin, y); if (x > 44.2 && x < 46.9 && z > -37.6 && z < -33.0) heapMax = Math.max(heapMax, y); } }
   const wp = (o) => o ? o.getWorldPosition(o.position.clone()).toArray().map((v) => +v.toFixed(2)) : null;
   const dgYard = __showroom.W.items.work.machine, rack = g('yardRack'), merged = g('poolGarden');
-  return { garden: vis(merged), bed: vis(g('poolBed')), yardDigger: vis(dgYard), rack: vis(rack), ui: __showroom.S.ui, T: +__showroom.SP.T.toFixed(2), root: vis(root), pitMin: +pitMin.toFixed(3), heapMax: +heapMax.toFixed(3), water: vis(water), waterY: water ? +water.position.y.toFixed(3) : null,
+  return { garden: vis(merged), bed: vis(g('poolBed')), yardDigger: vis(dgYard), rack: !!rack && rack.visible && rack.children.some((o) => o.visible), ui: __showroom.S.ui, T: +__showroom.SP.T.toFixed(2), root: vis(root), pitMin: +pitMin.toFixed(3), heapMax: +heapMax.toFixed(3), water: vis(water), waterY: water ? +water.position.y.toFixed(3) : null,
     stones: vis(g('poolStones')), shrubs: vis(g('poolShrubs')), trees: vis(g('poolTrees')), digger: vis(dg), diggerP: wp(dg), trailer: vis(tr), trailerP: wp(tr), cap: (document.getElementById('caption') || {}).textContent };
 });
 const at = async (T) => { await page.evaluate((T) => { __showroom.SP.T = T; __showroom.SP.paused = true; }, T); await page.waitForTimeout(1100); const s = await state(); s.calls = await calls(900); await page.screenshot({ path: `${dir}/${tag}-T${T}.png` }); console.log('  ', JSON.stringify(s)); return s; };
@@ -42,7 +42,7 @@ const brief = (s) => JSON.stringify({ ui: s.ui, root: s.root, garden: s.garden, 
 
 const entrance = await state();
 check('before the story: garden visible from the yard entrance', full(entrance), brief(entrance));
-await stand(34.3, -33.0, 41.0, -35.5, -0.36);
+await stand(33.5, -35.6, 41.0, -35.3, -0.34);
 const before = await state();
 check('before the story: finished pool and garden stand in free walking', before.ui === 'free' && full(before), brief(before));
 await page.screenshot({ path: dir + '/' + tag + '-freewalk.png' });
@@ -87,7 +87,7 @@ check('existing yard colliders do not overlap the pool', nav.clashes === 0, Stri
 
 // actual keyboard walk towards the pool from its south side
 await stand(41, -38.6, 41, -35.2, -0.4);
-await page.keyboard.down('KeyW'); await page.waitForTimeout(1800); await page.keyboard.up('KeyW'); await page.waitForTimeout(600);
+await page.keyboard.down('KeyW'); await page.waitForTimeout(3500); await page.keyboard.up('KeyW'); await page.waitForTimeout(600);
 const walked = await page.evaluate(() => ({ x: __showroom.walk.x, z: __showroom.walk.z }));
 check('free walking stops at the south bank', walked.z > -38.4 && walked.z < -37.0, JSON.stringify(walked));
 
