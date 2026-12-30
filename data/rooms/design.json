@@ -15,12 +15,12 @@
     "en": "3D walkthrough & animation"
   },
   "tag": {
-    "pt": "4 · 3D e animação",
-    "en": "4 · 3D & animation"
+    "en": "5 · 3D visualisation",
+    "pt": "5 · Visualização 3D"
   },
   "line": {
-    "pt": "Passo 4: percorra a casa em 3D antes de se construir.",
-    "en": "Step 4: walk the house in 3D before it is built."
+    "en": "I build the house in 3D. You walk through it, we change what is needed, and you agree before anything is built.",
+    "pt": "Construo a casa em 3D. Percorre-a, mudamos o que for preciso e aprova antes de se construir."
   },
   "zoneStory": true,
   "xf": {
@@ -37,8 +37,9 @@
       "id": "journey-arrive-3d",
       "arrive": "design",
       "replace": true,
-      "en": "Step four of five: walk the house in 3D, and watch the animation.",
-      "pt": "Passo quatro de cinco: percorra a casa em 3D e veja a animação."
+      "en": "I build the 3D model. You walk through your house and agree on it before anything is built.",
+      "pt": "Faço o modelo 3D. Percorre a sua casa e aprova-a antes de se construir seja o que for.",
+      "voice": false
     }
   ],
   "noZone": true,

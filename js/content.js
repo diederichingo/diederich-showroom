@@ -1,7 +1,7 @@
 // Content for the showroom (revised brief). EN = source, PT = PT-DRAFT (to be checked by a native speaker).
 // Strings support **bold**, *italic* and [placeholders to confirm]. NO PRICES anywhere (per brief).
-import { contactLine } from './config.js?v=0.9.10';
-import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.9.10';const L = (en, pt) => ({ en, pt });
+import { contactLine } from './config.js?v=0.9.12';
+import { PRESET_LABEL } from './engine/adapter-legacy.js?v=0.9.12';const L = (en, pt) => ({ en, pt });
 const UL = (en, pt) => ({ en: [{ ul: en }], pt: [{ ul: pt }] });
 const P = (en, pt) => ({ en: [en], pt: [pt] });
 
@@ -16,7 +16,7 @@ export const UI = {
     // v0.6.3 guided journey + 365 cards (PT-DRAFT, native check)
     jFinale: 'Final', jStep: (n, m) => `Passo ${n} de ${m}`, journeyQ: 'Como quer visitar?', journeySub: 'Uma viagem guiada pelas salas, ou ande à vontade. Pode mudar a qualquer momento.', journeyStart: 'Começar a viagem', boardBtn: 'Painel de informação', boardBack: 'Voltar ao painel', boardBadge: 'Painel', startOr: 'Ou vá direto para', boardTitle: 'Painel de informação', boardSub: 'Para onde quer ir?', boardTour: 'Visita', boardClose: 'Fechar', greet: 'Bem-vindo ao Aperto Plaza',   // v0.8.7 PT-DRAFT
     boardDest: {
-      reception: { t: 'Receção', s: 'Balcão de boas-vindas', i: '🛎️' }, hall: { t: 'Processo da casa', s: 'Da ideia ao modelo 3D', i: '🏠' }, roundhouse: { t: 'Projeto casa redonda · 3D', s: 'O ecrã e o modelo 3D', i: '🧊' },
+      reception: { t: 'Receção', s: 'Balcão de boas-vindas', i: '🛎️' }, hall: { t: 'Processo da casa', s: 'Da ideia à casa pronta', i: '🏠' }, roundhouse: { t: 'Projeto casa redonda · 3D', s: 'O ecrã e o modelo 3D', i: '🧊' },
       websites: { t: 'Sítios web', s: 'Como este Plaza foi construído', i: '🌐' }, platform: { t: 'Plataforma Aperto', s: 'Artesãos e clientes, em segurança', i: '🤝' }, abundia: { t: 'Abundia · pátio central', s: 'O canto da comunidade', i: '🌼' },
       nursery: { t: 'Natureza', s: 'Plantas, floresta comestível, água', i: '🌿' }, days: { t: '365 Days', s: 'Rumo à liberdade e à abundância', i: '📅' }, workshop: { t: 'Oficina', s: 'Metalurgia e forja', i: '🔨' },
       work: { t: 'Pátio · escavadora', s: 'Movimentação de terras com operador', i: '🚜' }, rental: { t: 'Balcão de aluguer', s: 'A mini-escavadora, sem operador', i: '🔑' }, exterior: { t: 'Entrada', s: 'A fachada, vista de fora', i: '🚪' } }, journeyFree: 'Explorar livremente', jNext: 'Próxima sala', jInfo: 'Ponto de informação', jEnd: 'Terminar a viagem', jPaused: 'Viagem em pausa · ande à vontade', jOn: 'Viagem guiada', jDone: 'Voltar ao início', infoNear: 'Escolher uma sala no modelo', cards365: 'Ver os cartões 365', infoPick: 'Toque numa sala do modelo e escolha: ir agora ou ir a pé.',
@@ -34,7 +34,7 @@ export const UI = {
     // v0.6.3 guided journey + 365 cards
     jFinale: 'Finale', jStep: (n, m) => `Step ${n} of ${m}`, journeyQ: 'How would you like to visit?', journeySub: 'A guided journey through the rooms, or walk freely. You can switch at any time.', journeyStart: 'Start the journey', boardBtn: 'Info board', boardBack: 'Back to info board', boardBadge: 'Info board', startOr: 'Or go straight to', boardTitle: 'Info board', boardSub: 'Where would you like to go?', boardTour: 'Tour', boardClose: 'Close', greet: 'Welcome to Aperto Plaza',   // v0.8.7
     boardDest: {
-      reception: { t: 'Reception', s: 'Welcome desk', i: '🛎️' }, hall: { t: 'House process', s: 'From the idea to the 3D model', i: '🏠' }, roundhouse: { t: 'Roundhouse project · 3D', s: 'The screen and the 3D model', i: '🧊' },
+      reception: { t: 'Reception', s: 'Welcome desk', i: '🛎️' }, hall: { t: 'House process', s: 'From idea to finished house', i: '🏠' }, roundhouse: { t: 'Roundhouse project · 3D', s: 'The screen and the 3D model', i: '🧊' },
       websites: { t: 'Websites', s: 'How this Plaza was built', i: '🌐' }, platform: { t: 'Aperto Platform', s: 'Craftsmen and clients, safely', i: '🤝' }, abundia: { t: 'Abundia · centre court', s: 'The community corner', i: '🌼' },
       nursery: { t: 'Nature', s: 'Plants, food forest, water', i: '🌿' }, days: { t: '365 Days', s: 'To freedom and abundance', i: '📅' }, workshop: { t: 'Workshop', s: 'Metalwork and the forge', i: '🔨' },
       work: { t: 'Yard · digger work', s: 'Earthworks with an operator', i: '🚜' }, rental: { t: 'Rental desk', s: 'The mini-digger, no operator', i: '🔑' }, exterior: { t: 'Entrance', s: 'The facade, from outside', i: '🚪' } }, journeyFree: 'Explore freely', jNext: 'Next room', jInfo: 'Back to the info point', jEnd: 'End the journey', jPaused: 'Journey paused · walk freely', jOn: 'Guided journey', jDone: 'Back to the start', infoNear: 'Choose a room on the model', cards365: 'See the 365 cards', infoPick: 'Tap a room on the model, then choose: go there now or walk there.',
@@ -45,7 +45,7 @@ export const UI = {
 };
 
 // v0.7: room titles, tags and lines live in data/rooms/*.json (registry); re-exported here under the old names.
-import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.9.10';
+import { ROOMS, ROOM_TAG, ROOM_LINE, DATA_ITEMS } from './engine/adapter-legacy.js?v=0.9.12';
 export { ROOMS, ROOM_TAG, ROOM_LINE };
 
 const OFFICIAL = (en, pt) => ({ k: 'official', h: L('Official plans', 'Projetos oficiais'), b: P(en, pt) });
@@ -219,11 +219,11 @@ export const DESIGN_STORY = [
 // ---------------- v0.5.1: roundhouse project (door in the Design & 3D room). No client name, no address, no prices. ----------------
 ITEMS.roundhouse = {
   title: L('Roundhouse project', 'Projeto casa redonda'),
-  short: L(`A round house with a wide, sloping roof, planned in Beira Baixa. Step through the door: turn it, zoom it, watch it go up piece by piece, and see how it is done.`,
-    `Uma casa redonda com um telhado amplo e inclinado, planeada na Beira Baixa. Entre pela porta: rode-a, amplie-a, veja-a a crescer peça a peça e perceba como é feita.`),
+  short: L(`A round house under a wide green roof with solar panels. Turn it, zoom it, watch it go up piece by piece, and tap any beam, steel joint or part of the foundation.`,
+    `Uma casa redonda sob um amplo telhado verde com painéis solares. Rode-a, amplie-a, veja-a crescer peça a peça e toque em qualquer viga, ligação de aço ou parte da fundação.`),
   sections: [
-    { k: 'what', h: L('The project', 'O projeto'), b: P(`A round house with a 10 m wall of earth on a timber frame, under a large green mono-pitch roof that stands on its own posts. It is a real design for Beira Baixa, shown here as a 3D model you can turn and walk into. It is a model for presentation, not for construction.`,
-      `Uma casa redonda com uma parede de terra de 10 m sobre estrutura de madeira, sob um grande telhado verde de uma só água, assente em pilares próprios. É um projeto real para a Beira Baixa, mostrado aqui como um modelo 3D que se pode rodar e percorrer. É um modelo para apresentação, não para construção.`) },
+    { k: 'what', h: L('The project', 'O projeto'), b: P(`A round house, 10 m across, with insulated earth walls on a timber frame, under a 13.75 × 11.5 m green roof that stands on twelve posts of its own. Steel joints hold the frame together. It is a real design, shown here as a 3D model you can turn and walk into. It is a model for presentation, not for construction.`,
+      `Uma casa redonda com 10 m de diâmetro, paredes de terra isoladas sobre estrutura de madeira, sob um telhado verde de 13,75 × 11,5 m assente em doze pilares próprios. Ligações de aço unem a estrutura. É um projeto real, mostrado aqui como um modelo 3D que se pode rodar e percorrer. É um modelo para apresentação, não para construção.`) },
     { k: 'poss', h: L('How it is done', 'Como é feito'), b: UL([`**Measured:** the place and the main sizes are agreed with the client.`, `**Designed:** the sizes become a timber frame, a round wall and a roof.`, `**Modelled:** a full 3D model to scale, with rooms, doors and furniture.`, `**Brought to life:** it goes up piece by piece, the sun crosses it, the doors open.`],
       [`**Medido:** o local e as medidas principais são combinados com o cliente.`, `**Desenhado:** as medidas tornam-se uma estrutura de madeira, uma parede redonda e um telhado.`, `**Modelado:** um modelo 3D completo, à escala, com divisões, portas e móveis.`, `**Posto a viver:** cresce peça a peça, o sol atravessa-o, as portas abrem-se.`]) },
   ], visuals: [],
@@ -233,7 +233,7 @@ Object.assign(UI.pt, { rhOpen: 'Entrar na casa redonda', rhDetails: 'Detalhes', 
 Object.assign(UI.en, { rhOpen: 'Enter the roundhouse', rhDetails: 'Details', rhClose: 'Back to Aperto Plaza', rhLoading: 'Opening the roundhouse…' });
 
 // ---------------- v0.3: garden nursery, basket, landing (EN + PT-DRAFT) ----------------
-import { PLANTS, NURSERY } from './plants.js?v=0.9.10';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
+import { PLANTS, NURSERY } from './plants.js?v=0.9.12';PLANTS.forEach((p) => { ITEMS['plant_' + p.id] = { title: p.title, short: p.short, sections: p.sections, visuals: [], plant: p }; });
 ROOMS.nursery = L('Garden nursery (courtyard)', 'Viveiro (pátio)'); ROOMS.abundia = L('Abundia corner (courtyard)', 'Canto Abundia (pátio)');
 ITEMS.nursery = { title: NURSERY.title, short: NURSERY.short, sections: [], visuals: [] };
 Object.assign(UI.pt, {

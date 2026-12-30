@@ -11,7 +11,7 @@
   "color": "#ffd7a8",
   "pose": {
     "x": -10.6,
-    "z": -8.0,
+    "z": -8,
     "yaw": 0.34
   },
   "miniLabel": [
@@ -28,8 +28,8 @@
     "pt": "Processo da casa"
   },
   "line": {
-    "en": "One hall: from the idea to the finished house, with the assembly of the Roundhouse project on the floor.",
-    "pt": "Uma sala: da ideia à casa acabada, com a montagem do Projeto casa redonda no chão."
+    "en": "From idea to finished house: all from one hand",
+    "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos"
   },
   "preset": {
     "en": "House process",
@@ -71,7 +71,7 @@
       }
     },
     {
-      "t": 23.0,
+      "t": 23,
       "id": "rh-step-4-frames",
       "draftPT": true,
       "en": "The posts go up, one after another, and the frame finds its shape.",
@@ -107,40 +107,50 @@
   "items": {
     "hall": {
       "title": {
-        "en": "The house process",
-        "pt": "O processo da casa"
+        "en": "From idea to finished house: all from one hand",
+        "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos"
       },
       "short": {
-        "en": "This hall follows a house from the first idea to the finished building: the idea, measuring, the design and the 3D model. Press Start the tour to walk from sign to sign. At the end you see the assembly of the Roundhouse project on the platform in the centre, and you can walk inside the 3D model.",
-        "pt": "Esta sala segue uma casa desde a primeira ideia até ao edifício acabado: a ideia, medir, o desenho e o modelo 3D. Carregue em Começar a visita para andar de placa em placa. No fim, vê a montagem do Projeto casa redonda na plataforma ao centro, e pode entrar no modelo 3D."
+        "en": "I do every stage myself, as one chain. Tap a station to see a real example from the Roundhouse project.",
+        "pt": "Faço eu próprio cada etapa, numa só cadeia. Toque numa estação para ver um exemplo real do Projeto casa redonda."
       },
       "sections": [
         {
-          "k": "poss",
+          "k": "what",
           "h": {
-            "en": "In this hall",
-            "pt": "Nesta sala"
+            "en": "The ten stages",
+            "pt": "As dez etapas"
           },
           "b": {
             "en": [
               {
-                "ul": [
-                  "**The idea**: the first wall, where every project starts.",
-                  "**Measuring**: on site, or from the client's existing technical drawings.",
-                  "**The drawing board**: the Roundhouse project, a project I'm working on now. Tap the drawing to walk inside it in 3D.",
-                  "**Plans and 3D**: drawings, still views and the animation on the walls.",
-                  "**The built house**: the last wall, with photos to come."
+                "ol": [
+                  "**The idea**: You come to me with an idea. From the very first contact, you talk to the person who will carry it through.",
+                  "**Listening**: I listen to what you want and write it down. Nothing is lost on the way, because I am the one who designs it.",
+                  "**Design sketches**: I sketch the idea until the shape is right. Quick lines, before any detail.",
+                  "**Measuring**: I take the measurements myself. Everything after this rests on these numbers.",
+                  "**3D visualisation**: I build the house in 3D. You walk through it, we change what is needed, and you agree before anything is built.",
+                  "**Technical drawings**: I make the full set of technical drawings: plans, sections and details.",
+                  "**Material lists**: Complete lists, fully specified and ready to hand over: wood, metal, stone and connections.",
+                  "**Project plan**: I plan the whole job: every phase, in the right order, and what depends on what.",
+                  "**Project management**: I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.",
+                  "**Building it**: And I build it myself. The hands that drew the house are the hands that raise it."
                 ]
               }
             ],
             "pt": [
               {
-                "ul": [
-                  "**A ideia**: a primeira parede, onde cada projeto começa.",
-                  "**Medir**: no terreno, ou a partir dos desenhos técnicos que o cliente já tem.",
-                  "**A prancheta de desenho**: o Projeto casa redonda, um projeto em curso. Toque no desenho para entrar nele em 3D.",
-                  "**Planos e 3D**: desenhos, imagens e a animação nas paredes.",
-                  "**A casa construída**: a última parede, com fotografias em breve."
+                "ol": [
+                  "**A ideia**: Chega até mim com uma ideia. Desde o primeiro contacto, fala com a pessoa que a vai levar até ao fim.",
+                  "**Ouvir**: Oiço o que quer e tomo nota. Nada se perde pelo caminho, porque sou eu quem desenha.",
+                  "**Esboços**: Esboço a ideia até a forma estar certa. Traços rápidos, antes de qualquer pormenor.",
+                  "**Medições**: Tiro eu próprio as medidas. Tudo o que vem depois assenta nestes números.",
+                  "**Visualização 3D**: Construo a casa em 3D. Percorre-a, mudamos o que for preciso e aprova antes de se construir.",
+                  "**Desenhos técnicos**: Faço o conjunto completo de desenhos técnicos: plantas, cortes e pormenores.",
+                  "**Listas de materiais**: Listas completas, totalmente especificadas e prontas a entregar: madeira, metal, pedra e ligações.",
+                  "**Plano do projeto**: Planeio toda a obra: cada fase, pela ordem certa, e o que depende de quê.",
+                  "**Gestão de obra**: Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo.",
+                  "**A construção**: E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
                 ]
               }
             ]
@@ -160,6 +170,847 @@
       },
       "sections": [],
       "visuals": []
+    },
+    "chain2": {
+      "title": {
+        "en": "2 · Listening",
+        "pt": "2 · Ouvir"
+      },
+      "short": {
+        "en": "I listen to what you want and write it down. Nothing is lost on the way, because I am the one who designs it.",
+        "pt": "Oiço o que quer e tomo nota. Nada se perde pelo caminho, porque sou eu quem desenha."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              {
+                "ul": [
+                  "**Light:** many windows around the circle, and wide doors to the garden.",
+                  "**Inside:** an open living space and a curved earth wall.",
+                  "**Natural:** an earth floor and walls finished with earth and lime.",
+                  "**Independent:** off-grid, with its own solar power.",
+                  "**Shelter:** a covered veranda and a small shed under the same roof."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "ul": [
+                  "**Luz:** muitas janelas à volta do círculo e portas largas para o jardim.",
+                  "**Interior:** uma sala aberta e uma parede curva de terra.",
+                  "**Natural:** chão de terra e paredes acabadas com terra e cal.",
+                  "**Independente:** fora da rede, com energia solar própria.",
+                  "**Abrigo:** uma varanda coberta e um pequeno anexo sob o mesmo telhado."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 2
+    },
+    "chain3": {
+      "title": {
+        "en": "3 · Design sketches",
+        "pt": "3 · Esboços"
+      },
+      "short": {
+        "en": "I sketch the idea until the shape is right. Quick lines, before any detail.",
+        "pt": "Esboço a ideia até a forma estar certa. Traços rápidos, antes de qualquer pormenor."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              {
+                "art": "sketch",
+                "cap": "Sketch drawn from the shape of the Roundhouse project"
+              },
+              {
+                "ul": [
+                  "The roof stands on its own posts.",
+                  "The round wall only closes the space.",
+                  "One gentle slope, down to the south."
+                ]
+              }
+            ],
+            "pt": [
+              {
+                "art": "sketch",
+                "cap": "Esboço feito a partir da forma do Projeto casa redonda"
+              },
+              {
+                "ul": [
+                  "O telhado assenta em pilares próprios.",
+                  "A parede redonda só fecha o espaço.",
+                  "Uma só inclinação suave, a descer para sul."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 3
+    },
+    "chain5": {
+      "title": {
+        "en": "5 · 3D visualisation",
+        "pt": "5 · Visualização 3D"
+      },
+      "short": {
+        "en": "I build the house in 3D. You walk through it, we change what is needed, and you agree before anything is built.",
+        "pt": "Construo a casa em 3D. Percorre-a, mudamos o que for preciso e aprova antes de se construir."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              {
+                "img": "assets/chain/view-out.jpg",
+                "cap": "Outside: green roof and solar panels"
+              },
+              {
+                "img": "assets/chain/view-in.jpg",
+                "cap": "Inside: the rooms from above"
+              },
+              {
+                "rh": "Enter the 3D model"
+              }
+            ],
+            "pt": [
+              {
+                "img": "assets/chain/view-out.jpg",
+                "cap": "Exterior: telhado verde e painéis solares"
+              },
+              {
+                "img": "assets/chain/view-in.jpg",
+                "cap": "Interior: as divisões vistas de cima"
+              },
+              {
+                "rh": "Entrar no modelo 3D"
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 5
+    },
+    "chain6": {
+      "title": {
+        "en": "6 · Technical drawings",
+        "pt": "6 · Desenhos técnicos"
+      },
+      "short": {
+        "en": "I make the full set of technical drawings: plans, sections and details.",
+        "pt": "Faço o conjunto completo de desenhos técnicos: plantas, cortes e pormenores."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              "Two of the 20 sheets in the set. Tap a sheet to enlarge it.",
+              {
+                "img": "assets/chain/plan-en.jpg",
+                "cap": "Floor plan"
+              },
+              {
+                "img": "assets/chain/sections-en.jpg",
+                "cap": "Sections"
+              }
+            ],
+            "pt": [
+              "Duas das 20 folhas do conjunto. Toque numa folha para a ampliar.",
+              {
+                "img": "assets/chain/plan-pt.jpg",
+                "cap": "Planta"
+              },
+              {
+                "img": "assets/chain/sections-pt.jpg",
+                "cap": "Cortes"
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 6
+    },
+    "chain7": {
+      "title": {
+        "en": "7 · Material lists",
+        "pt": "7 · Listas de materiais"
+      },
+      "short": {
+        "en": "Complete lists, fully specified and ready to hand over: wood, metal, stone and connections.",
+        "pt": "Listas completas, totalmente especificadas e prontas a entregar: madeira, metal, pedra e ligações."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              "A short excerpt. The timber cut list alone has 678 pieces, each with its own number."
+            ],
+            "pt": [
+              "Um pequeno excerto. Só a lista de corte da madeira tem 678 peças, cada uma com o seu número."
+            ]
+          }
+        },
+        {
+          "k": "what",
+          "h": {
+            "en": "Wood",
+            "pt": "Madeira"
+          },
+          "b": {
+            "en": [
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Specification",
+                    "Quantity"
+                  ],
+                  "rows": [
+                    [
+                      "Roof posts",
+                      "Glulam GL24h, 200 × 200 mm",
+                      "12 pcs"
+                    ],
+                    [
+                      "Main beams",
+                      "Glulam GL24h, 160 × 320 mm, 5.77 m",
+                      "8 pcs"
+                    ],
+                    [
+                      "Purlins",
+                      "Glulam GL24h, 140 × 280 mm",
+                      "27 pcs"
+                    ],
+                    [
+                      "Knee braces",
+                      "Glulam GL24h, 120 × 80 mm",
+                      "44 pcs"
+                    ],
+                    [
+                      "Rafters",
+                      "Glulam GL24h, 80 × 100 mm",
+                      "78 pcs"
+                    ],
+                    [
+                      "All glulam",
+                      "GL24h",
+                      "12.5 m³"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "pt": [
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Especificação",
+                    "Quantidade"
+                  ],
+                  "rows": [
+                    [
+                      "Pilares do telhado",
+                      "Lamelada GL24h, 200 × 200 mm",
+                      "12 un."
+                    ],
+                    [
+                      "Vigas principais",
+                      "Lamelada GL24h, 160 × 320 mm, 5,77 m",
+                      "8 un."
+                    ],
+                    [
+                      "Madres",
+                      "Lamelada GL24h, 140 × 280 mm",
+                      "27 un."
+                    ],
+                    [
+                      "Escoras",
+                      "Lamelada GL24h, 120 × 80 mm",
+                      "44 un."
+                    ],
+                    [
+                      "Barrotes",
+                      "Lamelada GL24h, 80 × 100 mm",
+                      "78 un."
+                    ],
+                    [
+                      "Total de madeira lamelada",
+                      "GL24h",
+                      "12,5 m³"
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "k": "what",
+          "h": {
+            "en": "Metal",
+            "pt": "Metal"
+          },
+          "b": {
+            "en": [
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Specification",
+                    "Quantity"
+                  ],
+                  "rows": [
+                    [
+                      "Reinforcing steel",
+                      "A500NR, Ø8 to Ø16",
+                      "592 kg"
+                    ],
+                    [
+                      "of which Ø16",
+                      "A500NR",
+                      "215 kg"
+                    ],
+                    [
+                      "Gutter",
+                      "Galvanised, half-round, 150 mm",
+                      "13.75 m"
+                    ],
+                    [
+                      "Roof edge cap",
+                      "Zinc or aluminium",
+                      "36.8 m"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "pt": [
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Especificação",
+                    "Quantidade"
+                  ],
+                  "rows": [
+                    [
+                      "Aço para armaduras",
+                      "A500NR, Ø8 a Ø16",
+                      "592 kg"
+                    ],
+                    [
+                      "dos quais Ø16",
+                      "A500NR",
+                      "215 kg"
+                    ],
+                    [
+                      "Caleira",
+                      "Galvanizada, meia-cana, 150 mm",
+                      "13,75 m"
+                    ],
+                    [
+                      "Rufo do telhado",
+                      "Zinco ou alumínio",
+                      "36,8 m"
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "k": "what",
+          "h": {
+            "en": "Stone and concrete",
+            "pt": "Pedra e betão"
+          },
+          "b": {
+            "en": [
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Specification",
+                    "Quantity"
+                  ],
+                  "rows": [
+                    [
+                      "Gravel under the floor",
+                      "Compacted, 150 mm",
+                      "10.6 m³"
+                    ],
+                    [
+                      "Gravel under the shed slab",
+                      "Compacted, 120 mm",
+                      "1.4 m³"
+                    ],
+                    [
+                      "Roof gravel border",
+                      "Washed round gravel 16/32",
+                      "2.3 t"
+                    ],
+                    [
+                      "Concrete",
+                      "C25/30",
+                      "18.7 m³"
+                    ],
+                    [
+                      "of which the ring",
+                      "30 × 110 cm",
+                      "10.0 m³"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "pt": [
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Especificação",
+                    "Quantidade"
+                  ],
+                  "rows": [
+                    [
+                      "Gravilha sob o chão",
+                      "Compactada, 150 mm",
+                      "10,6 m³"
+                    ],
+                    [
+                      "Gravilha sob a laje do anexo",
+                      "Compactada, 120 mm",
+                      "1,4 m³"
+                    ],
+                    [
+                      "Faixa de gravilha no telhado",
+                      "Godo lavado 16/32",
+                      "2,3 t"
+                    ],
+                    [
+                      "Betão",
+                      "C25/30",
+                      "18,7 m³"
+                    ],
+                    [
+                      "dos quais o anel",
+                      "30 × 110 cm",
+                      "10,0 m³"
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "k": "what",
+          "h": {
+            "en": "Connections",
+            "pt": "Ligações"
+          },
+          "b": {
+            "en": [
+              {
+                "img": "assets/chain/joints-en.jpg",
+                "cap": "Connection details: beam saddle, post base, knee brace"
+              },
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Specification",
+                    "Quantity"
+                  ],
+                  "rows": [
+                    [
+                      "Post bases",
+                      "Welded S235 steel, galvanised",
+                      "15 pcs"
+                    ],
+                    [
+                      "Beam saddles",
+                      "Welded S235 steel, galvanised",
+                      "4 pcs"
+                    ],
+                    [
+                      "Brace shoes",
+                      "Welded S235 steel, galvanised",
+                      "88 pcs"
+                    ],
+                    [
+                      "Purlin splice plates",
+                      "480 × 200 × 8 mm",
+                      "36 pcs"
+                    ],
+                    [
+                      "Post anchors",
+                      "M16, stainless A4",
+                      "60 pcs"
+                    ],
+                    [
+                      "Wall anchors",
+                      "M12 × 280, stainless A4",
+                      "88 pcs"
+                    ],
+                    [
+                      "Bolts",
+                      "M16 × 240",
+                      "78 pcs"
+                    ],
+                    [
+                      "Bolts",
+                      "M16 × 220",
+                      "40 pcs"
+                    ],
+                    [
+                      "Bolts",
+                      "M16 × 200",
+                      "96 pcs"
+                    ],
+                    [
+                      "Bolts",
+                      "M16 × 130",
+                      "88 pcs"
+                    ],
+                    [
+                      "Rafter screws",
+                      "Ø8 × 200",
+                      "288 pcs"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "pt": [
+              {
+                "img": "assets/chain/joints-pt.jpg",
+                "cap": "Pormenores das ligações: sela da viga, base do pilar, escora"
+              },
+              {
+                "table": {
+                  "head": [
+                    "Item",
+                    "Especificação",
+                    "Quantidade"
+                  ],
+                  "rows": [
+                    [
+                      "Bases dos pilares",
+                      "Aço S235 soldado, galvanizado",
+                      "15 un."
+                    ],
+                    [
+                      "Selas das vigas",
+                      "Aço S235 soldado, galvanizado",
+                      "4 un."
+                    ],
+                    [
+                      "Sapatas das escoras",
+                      "Aço S235 soldado, galvanizado",
+                      "88 un."
+                    ],
+                    [
+                      "Chapas de emenda das madres",
+                      "480 × 200 × 8 mm",
+                      "36 un."
+                    ],
+                    [
+                      "Ancoragens dos pilares",
+                      "M16, inox A4",
+                      "60 un."
+                    ],
+                    [
+                      "Ancoragens da parede",
+                      "M12 × 280, inox A4",
+                      "88 un."
+                    ],
+                    [
+                      "Parafusos",
+                      "M16 × 240",
+                      "78 un."
+                    ],
+                    [
+                      "Parafusos",
+                      "M16 × 220",
+                      "40 un."
+                    ],
+                    [
+                      "Parafusos",
+                      "M16 × 200",
+                      "96 un."
+                    ],
+                    [
+                      "Parafusos",
+                      "M16 × 130",
+                      "88 un."
+                    ],
+                    [
+                      "Parafusos dos barrotes",
+                      "Ø8 × 200",
+                      "288 un."
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 7
+    },
+    "chain8": {
+      "title": {
+        "en": "8 · Project plan",
+        "pt": "8 · Plano do projeto"
+      },
+      "short": {
+        "en": "I plan the whole job: every phase, in the right order, and what depends on what.",
+        "pt": "Planeio toda a obra: cada fase, pela ordem certa, e o que depende de quê."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              {
+                "art": "phases",
+                "cap": "Project plan overview"
+              },
+              {
+                "table": {
+                  "head": [
+                    "Phase",
+                    "When"
+                  ],
+                  "rows": [
+                    [
+                      "1. Planning and materials",
+                      "First"
+                    ],
+                    [
+                      "2. Foundation and plinth",
+                      "About 3 weeks, once the ground is dry"
+                    ],
+                    [
+                      "3. Frame and roof structure",
+                      "About 4 weeks, after the concrete has cured"
+                    ],
+                    [
+                      "4. Roof on",
+                      "Right after the frame"
+                    ],
+                    [
+                      "5. Insulated earth walls",
+                      "About 2 to 3 weeks, under the roof"
+                    ],
+                    [
+                      "6. Windows, earth floor, finishes",
+                      "After the walls have dried"
+                    ],
+                    [
+                      "7. Solar power and services",
+                      "As soon as the roof is on"
+                    ]
+                  ]
+                }
+              },
+              "The roof goes on before the walls, so the earth walls are made under cover."
+            ],
+            "pt": [
+              {
+                "art": "phases",
+                "cap": "Visão geral do plano do projeto"
+              },
+              {
+                "table": {
+                  "head": [
+                    "Fase",
+                    "Quando"
+                  ],
+                  "rows": [
+                    [
+                      "1. Planeamento e materiais",
+                      "Primeiro"
+                    ],
+                    [
+                      "2. Fundação e soco",
+                      "Cerca de 3 semanas, quando o terreno secar"
+                    ],
+                    [
+                      "3. Estrutura e armação do telhado",
+                      "Cerca de 4 semanas, depois da cura do betão"
+                    ],
+                    [
+                      "4. Cobertura",
+                      "Logo a seguir à estrutura"
+                    ],
+                    [
+                      "5. Paredes de terra isoladas",
+                      "Cerca de 2 a 3 semanas, debaixo do telhado"
+                    ],
+                    [
+                      "6. Janelas, chão de terra, acabamentos",
+                      "Depois de as paredes secarem"
+                    ],
+                    [
+                      "7. Energia solar e instalações",
+                      "Assim que a cobertura estiver pronta"
+                    ]
+                  ]
+                }
+              },
+              "A cobertura é feita antes das paredes, para que as paredes de terra sejam feitas ao abrigo."
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 8
+    },
+    "chain9": {
+      "title": {
+        "en": "9 · Project management",
+        "pt": "9 · Gestão de obra"
+      },
+      "short": {
+        "en": "I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.",
+        "pt": "Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo."
+      },
+      "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
+          },
+          "b": {
+            "en": [
+              {
+                "table": {
+                  "head": [
+                    "Task",
+                    "What I check"
+                  ],
+                  "rows": [
+                    [
+                      "Order materials",
+                      "Foundation materials on site before work starts"
+                    ],
+                    [
+                      "Site power",
+                      "Generator ready for the build"
+                    ],
+                    [
+                      "Before concrete",
+                      "Depths, sizes, steel and ducts, with dated photos"
+                    ],
+                    [
+                      "Timber delivery",
+                      "Sections, grade and lengths"
+                    ],
+                    [
+                      "Before covering",
+                      "Photos of the frame, insulation, cables and pipes"
+                    ],
+                    [
+                      "Earth walls",
+                      "A log of weather and drying times"
+                    ],
+                    [
+                      "Handover",
+                      "As-built sizes and the file of the solar system"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "pt": [
+              {
+                "table": {
+                  "head": [
+                    "Tarefa",
+                    "O que verifico"
+                  ],
+                  "rows": [
+                    [
+                      "Encomendar materiais",
+                      "Materiais da fundação na obra antes de começar"
+                    ],
+                    [
+                      "Energia na obra",
+                      "Gerador pronto para a obra"
+                    ],
+                    [
+                      "Antes de betonar",
+                      "Profundidades, medidas, aço e tubos, com fotos datadas"
+                    ],
+                    [
+                      "Entrega da madeira",
+                      "Secções, classe e comprimentos"
+                    ],
+                    [
+                      "Antes de tapar",
+                      "Fotos da estrutura, isolamento, cabos e tubos"
+                    ],
+                    [
+                      "Paredes de terra",
+                      "Registo do tempo e da secagem"
+                    ],
+                    [
+                      "Entrega",
+                      "Medidas finais e dossier do sistema solar"
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "visuals": [],
+      "chain": 9
     }
   },
   "voice": [
@@ -174,8 +1025,9 @@
       "id": "journey-arrive-hall",
       "arrive": "hall",
       "replace": true,
-      "en": "The house process: six steps, from measuring to the finished house.",
-      "pt": "O processo da casa: seis passos, desde as medições até à casa acabada."
+      "en": "The house process: from idea to finished house, all from one hand.",
+      "pt": "O processo da casa: da ideia à casa pronta, tudo pelas mesmas mãos.",
+      "voice": false
     },
     {
       "id": "rh-step-1-measure",
@@ -210,69 +1062,83 @@
   ],
   "tourStory": [
     {
-      "id": "tour-01-idea",
+      "id": "chain-01-idea",
       "draftPT": true,
-      "en": "Every house starts with an idea. A few words, a sketch, a wish for how you want to live.",
-      "pt": "Cada casa começa com uma ideia. Umas palavras, um esboço, um desejo de como quer viver.",
+      "en": "From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.",
+      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.",
       "t": 0,
-      "audioSec": {
-        "en": 8.04,
-        "pt": 7.63
-      }
-    },
-    {
-      "id": "tour-02-model",
-      "draftPT": true,
-      "t": 0,
-      "audioSec": {
-        "en": 7.51,
-        "pt": 6.55
-      },
       "voice": false
     },
     {
-      "id": "tour-03-measure",
+      "id": "chain-02-listen",
       "draftPT": true,
-      "en": "Then measuring. On the land itself, or from the drawings you already have.",
-      "pt": "Depois, medir. No próprio terreno, ou a partir dos desenhos que já tem.",
+      "en": "Then I listen. What you want, how you live, what matters to you.",
+      "pt": "Depois oiço. O que quer, como vive, o que é importante para si.",
       "t": 0,
-      "audioSec": {
-        "en": 7.03,
-        "pt": 6.65
-      }
+      "voice": false
     },
     {
-      "id": "tour-04-design",
+      "id": "chain-03-sketch",
       "draftPT": true,
-      "en": "From the measurements comes the design: the floor plan, the sections and the elevations, all from the same measurements.",
-      "pt": "Das medidas nasce o desenho: a planta, os cortes e os alçados, tudo a partir das mesmas medidas.",
+      "en": "I make the first sketches, until the shape of the house is right.",
+      "pt": "Faço os primeiros esboços, até a forma da casa estar certa.",
       "t": 0,
-      "audioSec": {
-        "en": 8.45,
-        "pt": 7.27
-      }
+      "voice": false
     },
     {
-      "id": "tour-05-3d",
+      "id": "chain-04-measure",
       "draftPT": true,
-      "en": "And then the 3D model. You see the house, walk around it and change it, before anything is built.",
-      "pt": "E depois o modelo 3D. Vê a casa, anda à volta dela e muda-a, antes de se construir seja o que for.",
+      "en": "I take the measurements myself, so everything rests on real numbers.",
+      "pt": "Tiro eu próprio as medidas, para que tudo assente em números reais.",
       "t": 0,
-      "audioSec": {
-        "en": 8.95,
-        "pt": 8.86
-      }
+      "voice": false
     },
     {
-      "id": "tour-06-build",
+      "id": "chain-05-3d",
       "draftPT": true,
-      "en": "Here in the centre, you see the assembly of the Roundhouse project: the foundation, the wood frames, the walls, and the roof last.",
-      "pt": "Aqui no centro, vê a montagem do Projeto casa redonda: a fundação, a estrutura de madeira, as paredes e, por último, o telhado.",
+      "en": "I build the 3D model. You walk through your house and agree on it before anything is built.",
+      "pt": "Faço o modelo 3D. Percorre a sua casa e aprova-a antes de se construir seja o que for.",
       "t": 0,
-      "audioSec": {
-        "en": 9.29,
-        "pt": 9.91
-      },
+      "voice": false
+    },
+    {
+      "id": "chain-06-drawings",
+      "draftPT": true,
+      "en": "Then I make the full technical drawings: plans, sections and every detail.",
+      "pt": "Depois faço todos os desenhos técnicos: plantas, cortes e cada pormenor.",
+      "t": 0,
+      "voice": false
+    },
+    {
+      "id": "chain-07-materials",
+      "draftPT": true,
+      "en": "I prepare complete material lists: wood, metal, stone and every connection.",
+      "pt": "Preparo listas de materiais completas: madeira, metal, pedra e cada ligação.",
+      "t": 0,
+      "voice": false
+    },
+    {
+      "id": "chain-08-plan",
+      "draftPT": true,
+      "en": "I make the project plan, so you see every phase and how it all fits together.",
+      "pt": "Faço o plano do projeto, para que veja cada fase e como tudo se encaixa.",
+      "t": 0,
+      "voice": false
+    },
+    {
+      "id": "chain-09-manage",
+      "draftPT": true,
+      "en": "I manage the project: orders, deliveries and checks. You have one contact for everything.",
+      "pt": "Faço a gestão da obra: encomendas, entregas e verificações. Tem um só contacto para tudo.",
+      "t": 0,
+      "voice": false
+    },
+    {
+      "id": "chain-10-build",
+      "draftPT": true,
+      "en": "And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.",
+      "pt": "E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.",
+      "t": 0,
       "voice": false
     },
     {
@@ -286,5 +1152,147 @@
         "pt": 4.82
       }
     }
-  ]
+  ],
+  "chain": {
+    "head": {
+      "en": "From idea to finished house: all from one hand",
+      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos"
+    },
+    "sub": {
+      "en": "One person, ten stages, from the first talk to the last screw.",
+      "pt": "Uma só pessoa, dez etapas, da primeira conversa ao último parafuso."
+    },
+    "stages": [
+      {
+        "id": "idea",
+        "tour": "chain-01-idea",
+        "art": "idea",
+        "t": {
+          "en": "The idea",
+          "pt": "A ideia"
+        },
+        "s": {
+          "en": "You come to me with an idea. From the very first contact, you talk to the person who will carry it through.",
+          "pt": "Chega até mim com uma ideia. Desde o primeiro contacto, fala com a pessoa que a vai levar até ao fim."
+        }
+      },
+      {
+        "id": "chain2",
+        "tour": "chain-02-listen",
+        "art": "listen",
+        "t": {
+          "en": "Listening",
+          "pt": "Ouvir"
+        },
+        "s": {
+          "en": "I listen to what you want and write it down. Nothing is lost on the way, because I am the one who designs it.",
+          "pt": "Oiço o que quer e tomo nota. Nada se perde pelo caminho, porque sou eu quem desenha."
+        }
+      },
+      {
+        "id": "chain3",
+        "tour": "chain-03-sketch",
+        "art": "sketch",
+        "t": {
+          "en": "Design sketches",
+          "pt": "Esboços"
+        },
+        "s": {
+          "en": "I sketch the idea until the shape is right. Quick lines, before any detail.",
+          "pt": "Esboço a ideia até a forma estar certa. Traços rápidos, antes de qualquer pormenor."
+        }
+      },
+      {
+        "id": "measure",
+        "tour": "chain-04-measure",
+        "art": "posts",
+        "t": {
+          "en": "Measuring",
+          "pt": "Medições"
+        },
+        "s": {
+          "en": "I take the measurements myself. Everything after this rests on these numbers.",
+          "pt": "Tiro eu próprio as medidas. Tudo o que vem depois assenta nestes números."
+        }
+      },
+      {
+        "id": "chain5",
+        "tour": "chain-05-3d",
+        "art": "view-out",
+        "t": {
+          "en": "3D visualisation",
+          "pt": "Visualização 3D"
+        },
+        "s": {
+          "en": "I build the house in 3D. You walk through it, we change what is needed, and you agree before anything is built.",
+          "pt": "Construo a casa em 3D. Percorre-a, mudamos o que for preciso e aprova antes de se construir."
+        }
+      },
+      {
+        "id": "chain6",
+        "tour": "chain-06-drawings",
+        "art": "plan",
+        "t": {
+          "en": "Technical drawings",
+          "pt": "Desenhos técnicos"
+        },
+        "s": {
+          "en": "I make the full set of technical drawings: plans, sections and details.",
+          "pt": "Faço o conjunto completo de desenhos técnicos: plantas, cortes e pormenores."
+        }
+      },
+      {
+        "id": "chain7",
+        "tour": "chain-07-materials",
+        "art": "materials",
+        "t": {
+          "en": "Material lists",
+          "pt": "Listas de materiais"
+        },
+        "s": {
+          "en": "Complete lists, fully specified and ready to hand over: wood, metal, stone and connections.",
+          "pt": "Listas completas, totalmente especificadas e prontas a entregar: madeira, metal, pedra e ligações."
+        }
+      },
+      {
+        "id": "chain8",
+        "tour": "chain-08-plan",
+        "art": "phases",
+        "t": {
+          "en": "Project plan",
+          "pt": "Plano do projeto"
+        },
+        "s": {
+          "en": "I plan the whole job: every phase, in the right order, and what depends on what.",
+          "pt": "Planeio toda a obra: cada fase, pela ordem certa, e o que depende de quê."
+        }
+      },
+      {
+        "id": "chain9",
+        "tour": "chain-09-manage",
+        "art": "manage",
+        "t": {
+          "en": "Project management",
+          "pt": "Gestão de obra"
+        },
+        "s": {
+          "en": "I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.",
+          "pt": "Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo."
+        }
+      },
+      {
+        "id": "built",
+        "tour": "chain-10-build",
+        "art": "view-frame",
+        "t": {
+          "en": "Building it",
+          "pt": "A construção"
+        },
+        "s": {
+          "en": "And I build it myself. The hands that drew the house are the hands that raise it.",
+          "pt": "E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
+        }
+      }
+    ]
+  }
 }

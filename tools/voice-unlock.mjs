@@ -41,9 +41,10 @@ async function assertPlays(page, label, ms = 9000) {
   check(label + ': currentTime advances', b.currentTime > a.currentTime, `t0=${a.currentTime.toFixed(2)} t1=${b.currentTime.toFixed(2)}`);
   return b;
 }
+// v0.9.12: the house tour is silent until its new lines are recorded; use the narrated Websites story for these voice checks
 async function gotoHall(page) {
-  await page.evaluate(() => { __showroom.teleportTo('hall'); });
-  await page.waitForFunction(() => __showroom.S.preset === 'hall', null, { timeout: 60000 });
+  await page.evaluate(() => { __showroom.teleportTo('websites'); });
+  await page.waitForFunction(() => __showroom.S.preset === 'websites' && __showroom.S.ui === 'free', null, { timeout: 60000 });
   await page.evaluate(() => { if (__showroom.S.ui === 'story') __showroom.endStory(true); });
   for (let i = 0; i < 300; i++) { const s = await page.evaluate(() => __showroom.S.ui + '|' + __showroom.skipMotion());   // v0.9.10: 300 tries (was 40): the arrival is a glide now, slow frames on the test box need longer
     if (s.startsWith('free|') && s.endsWith('|')) break; await page.waitForTimeout(80); }
@@ -73,9 +74,9 @@ async function gotoHall(page) {
   check('v0.8.4: the temporary song is gone, the 365 overview card falls back to the interim file', /assets\/voice\/en\/d365-card-03-overview\.mp3/.test(urls.tom || ''), urls.tom);
   check('tom 404 fallback is quick (measured in the page)', urls.ms < 1500, urls.ms + 'ms (round trip ' + (Date.now() - t0) + 'ms)');
   await gotoHall(page);
-  await page.evaluate(() => __showroom.startStory('hall'));
+  await page.evaluate(() => __showroom.startStory('websites'));
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
-  // v0.8.5: hall is now the house tour; first caption is after the opening camera move (~2.7 s).
+  // The Websites story starts its first narrated caption shortly after starting.
   // waitUntil polls with page.evaluate, which starves rAF (dt is clamped), so story time crawls — wait longer.
   s = await waitUntil(page, (x) => x.pillHidden === false || x.currentTime > 0.05, 25000);
   check('EN: story line is blocked without a gesture (policy active)', s.currentTime <= 0.05 && s.ap.blocked > 0 && s.ap.allowed === 0, JSON.stringify({ t: s.currentTime, ap: s.ap }));
@@ -94,7 +95,7 @@ async function gotoHall(page) {
   check('stored OFF: starts muted', s.muted === true, JSON.stringify({ muted: s.muted }));
   check('stored OFF: Settings shows "Sound off"', /Sound off/.test(s.setSpeak) && s.setPressed === 'false', s.setSpeak);
   await gotoHall(page);
-  await page.evaluate(() => __showroom.startStory('hall'));
+  await page.evaluate(() => __showroom.startStory('websites'));
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
   await page.waitForTimeout(1200);
   s = await snapshot(page);
@@ -179,7 +180,7 @@ for (const code of ['pt', 'en']) {
   await page.waitForFunction(() => { const b = document.getElementById('btnStart'); return b && !b.classList.contains('hidden') && !b.classList.contains('disabled'); }, null, { timeout: 20000 });
   await page.click('#btnStart');
   await page.waitForFunction(() => __showroom.S.ui === 'story', null, { timeout: 20000 });
-  const st = await assertPlays(page, 'PT after Start the process', 25000);   // v0.9.7 draft: the muted hall intro no longer jumps the tour ahead, so the first clip (tour-01-idea, story time ~2.7 s) starts later on this slow 800x1280 @2x software render
+  const st = await assertPlays(page, 'PT after Start the process', 25000);   // v0.9.12: first narrated clip of the Websites story on the slow 800x1280 @2x software render
   if (st && st.src) check('PT plays a Portuguese file', /\/voice\/pt\//.test(st.src), st.src);
   const url = await page.evaluate(() => __showroom.resolveVoiceUrl('rh-step-1-measure', 'pt'));
   check('PT tom 404 falls back to the interim file', /assets\/voice\/pt\/rh-step-1-measure/.test(url || '') && !/\/tom\//.test(url || ''), url);

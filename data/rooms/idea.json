@@ -16,86 +16,19 @@
     -6.5
   ],
   "title": {
-    "pt": "A ideia",
-    "en": "The idea"
+    "en": "The idea",
+    "pt": "A ideia"
   },
   "tag": {
-    "pt": "1 · Ideia",
-    "en": "1 · Idea"
+    "en": "1 · The idea",
+    "pt": "1 · A ideia"
   },
   "line": {
-    "pt": "Passo 1: como quer viver, o que tem, o que a terra dá.",
-    "en": "Step 1: how you want to live, what you have, what the land gives."
+    "en": "You come to me with an idea. From the very first contact, you talk to the person who will carry it through.",
+    "pt": "Chega até mim com uma ideia. Desde o primeiro contacto, fala com a pessoa que a vai levar até ao fim."
   },
   "xf": null,
   "pieces": [
-    {
-      "type": "panel",
-      "painter": "placard",
-      "item": "idea",
-      "w": 1.5,
-      "h": 2.0,
-      "pos": [
-        -20.845,
-        1.85,
-        -5.2
-      ],
-      "rotY": 1.5707963267948966,
-      "frame": "char",
-      "px": 900,
-      "data": {
-        "pal": "paper",
-        "kicker": {
-          "en": "Where it starts",
-          "pt": "Onde começa"
-        },
-        "title": {
-          "en": "The idea",
-          "pt": "A ideia"
-        },
-        "body": {
-          "en": "A house starts with a conversation. I listen first: how you want to live, what you already have, and what the land is like.",
-          "pt": "Uma casa começa com uma conversa. Primeiro oiço: como quer viver, o que já tem e como é o terreno."
-        },
-        "list": [
-          {
-            "en": "Your wishes, in your words",
-            "pt": "Os seus desejos, nas suas palavras"
-          },
-          {
-            "en": "Rough sketches, photos of the land",
-            "pt": "Esboços rápidos, fotografias do terreno"
-          },
-          {
-            "en": "What should stay, what can change",
-            "pt": "O que deve ficar, o que pode mudar"
-          }
-        ],
-        "titleSize": 0.1,
-        "bodySize": 0.045
-      }
-    },
-    {
-      "type": "panel",
-      "painter": "placeholder",
-      "item": "idea",
-      "w": 1.6,
-      "h": 1.1,
-      "pos": [
-        -20.845,
-        1.95,
-        -7.9
-      ],
-      "rotY": 1.5707963267948966,
-      "frame": "char",
-      "px": 800,
-      "data": {
-        "label": {
-          "en": "First sketches of a project",
-          "pt": "Primeiros esboços de um projeto"
-        }
-      }
-    },
     {
       "type": "box",
       "min": [
@@ -179,97 +112,73 @@
       "item": "idea"
     }
   ],
-  "views": [
-    {
-      "item": "idea",
-      "center": [
-        -20.794999999999998,
-        1.75,
-        -6.4
-      ],
-      "normal": [
-        1,
-        0,
-        0
-      ],
-      "size": {
-        "w": 4.6,
-        "h": 2.5
-      },
-      "sizeP": {
-        "w": 3.0,
-        "h": 2.8
-      },
-      "minD": 3
-    }
-  ],
-  "markers": [
-    {
-      "item": "idea",
-      "pos": [
-        -20.695,
-        3.1,
-        -5.2
-      ]
-    }
-  ],
+  "views": [],
+  "markers": [],
   "items": {
     "idea": {
       "title": {
-        "en": "Step 1 · The idea",
-        "pt": "Passo 1 · A ideia"
+        "en": "1 · The idea",
+        "pt": "1 · A ideia"
       },
       "short": {
-        "en": "Every project starts with listening: how you want to live, what you already have, and what the land is like. From there we sketch, quickly and roughly, until the idea is clear.",
-        "pt": "Cada projeto começa por ouvir: como quer viver, o que já tem e como é o terreno. A partir daí esboçamos, depressa e sem pormenor, até a ideia ficar clara."
+        "en": "You come to me with an idea. From the very first contact, you talk to the person who will carry it through.",
+        "pt": "Chega até mim com uma ideia. Desde o primeiro contacto, fala com a pessoa que a vai levar até ao fim."
       },
       "sections": [
         {
           "k": "what",
           "h": {
-            "en": "What I do",
-            "pt": "O que faço"
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
           },
           "b": {
             "en": [
-              "I listen to the client and work out what the project really needs before anything is drawn to scale. A sketch, a photo of the land or a list of wishes is enough to begin."
+              {
+                "art": "idea",
+                "cap": "The starting idea"
+              },
+              {
+                "ul": [
+                  "A round house, 10 m across.",
+                  "Natural materials: timber and earth.",
+                  "One wide green roof over the house."
+                ]
+              }
             ],
             "pt": [
-              "Oiço o cliente e percebo o que o projeto realmente precisa antes de desenhar à escala. Um esboço, uma fotografia do terreno ou uma lista de desejos chega para começar."
-            ]
-          }
-        },
-        {
-          "k": "next",
-          "h": {
-            "en": "Next step",
-            "pt": "Passo seguinte"
-          },
-          "b": {
-            "en": [
-              "Measuring: the real sizes of the land and of anything already standing."
-            ],
-            "pt": [
-              "Medir: as medidas reais do terreno e de tudo o que já existe."
+              {
+                "art": "idea",
+                "cap": "A ideia de partida"
+              },
+              {
+                "ul": [
+                  "Uma casa redonda, com 10 m de diâmetro.",
+                  "Materiais naturais: madeira e terra.",
+                  "Um único telhado verde, amplo, sobre a casa."
+                ]
+              }
             ]
           }
         }
       ],
-      "visuals": []
+      "visuals": [],
+      "chain": 1
     }
   },
   "voice": [
     {
       "id": "room-idea-intro",
       "intro": "idea",
-      "en": "Step one, the idea. Every project starts with listening: how you want to live, what you already have, and what the land is like.",
-      "pt": "Passo um, a ideia. Cada projeto começa por ouvir: como quer viver, o que já tem e como é o terreno."
+      "en": "From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.",
+      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.",
+      "voice": false
     },
     {
       "id": "journey-arrive-idea",
       "arrive": "idea",
-      "en": "Step one of five: the idea.",
-      "pt": "Passo um de cinco: a ideia."
+      "en": "From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.",
+      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.",
+      "voice": false
     }
   ],
   "noZone": true,

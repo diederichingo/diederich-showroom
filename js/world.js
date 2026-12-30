@@ -1,24 +1,25 @@
 import * as THREE from 'three';
-import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.9.10';
-import { buildPieces } from './rooms/builders.js?v=0.9.10';
-import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.9.10';
-import * as Art from './art.js?v=0.9.10';
-import * as Look from './look.js?v=0.9.10';
-import { buildNursery } from './nursery.js?v=0.9.10';
-import { buildMiniPlaza } from './mini.js?v=0.9.10';
-import { makeDeskDigger } from './rooms/rental-sim.js?v=0.9.10';
-import { installDoors } from './doors.js?v=0.9.10';
-import { buildDaysRoom } from './days-room.js?v=0.9.10';
-import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.9.10';
-import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.9.10';
-import { createForge } from './rooms/forge.js?v=0.9.10';
-import { createHouseScreen } from './rooms/house-screen.js?v=0.9.10';
-import { createAnimScreen } from './rooms/anim-screen.js?v=0.9.10';
-import { createWebScreen } from './rooms/web-story.js?v=0.9.10';
+import { zoneOf, ROOM_XF, DATA_ROOMS } from './engine/adapter-legacy.js?v=0.9.12';
+import { buildPieces } from './rooms/builders.js?v=0.9.12';
+import { isXf, xfObject, xfBox, xfVec, xfDir } from './engine/xf.js?v=0.9.12';
+import * as Art from './art.js?v=0.9.12';
+import * as Look from './look.js?v=0.9.12';
+import { buildNursery } from './nursery.js?v=0.9.12';
+import { buildMiniPlaza } from './mini.js?v=0.9.12';
+import { makeDeskDigger } from './rooms/rental-sim.js?v=0.9.12';
+import { installDoors } from './doors.js?v=0.9.12';
+import { buildDaysRoom } from './days-room.js?v=0.9.12';
+import { createRoundhouseHall, createRoundhouseMaquette } from './rooms/roundhouse-build.js?v=0.9.12';
+import { createHouseChain } from './rooms/house-chain.js?v=0.9.12';
+import { createSolarExhibit, createAnvilOnStump } from './rooms/solar-frame.js?v=0.9.12';
+import { createForge } from './rooms/forge.js?v=0.9.12';
+import { createHouseScreen } from './rooms/house-screen.js?v=0.9.12';
+import { createAnimScreen } from './rooms/anim-screen.js?v=0.9.12';
+import { createWebScreen } from './rooms/web-story.js?v=0.9.12';
 const isPhoneish = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
-import { createPlatformWall } from './rooms/platform-wall.js?v=0.9.10';
-import { batchStatic } from './perf.js?v=0.9.10';
-import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.9.10';
+import { createPlatformWall } from './rooms/platform-wall.js?v=0.9.12';
+import { batchStatic } from './perf.js?v=0.9.12';
+import { BUILDING_NAME, FACADE_SUB, SLOGAN, contactLine, DOOR_H_LOBBY, DOOR_H_WING } from './config.js?v=0.9.12';
 const HW = 4.4, HL = 5.4, T = 0.25, TZ = 0.24, R = 2.5;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBER = 0xffb36b;
@@ -572,7 +573,8 @@ export function buildWorld(renderer) {
   // v0.6.2: warm timber-slat ceiling, slim linear pendants with a soft pool of light below, an LED cove + wall washes over the art wall
   const ceil = (pts, mat) => { const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)))); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = HW - 0.012; scene.add(m); return m; };
   ceil(rrPath(-21, -9, -38, -3, [R, 0, R, R]), M.oakFloor);          // same oak as the floor: merges with it (one draw call)
-  [[-15, -6.5], [-15, -13.5], [-15, -20.5], [-15, -27.5], [-15, -34.5]].forEach(([x, z]) => {
+  poolAt(-15, -13.5, 4.6, 3.2);   // v0.9.12: the headline banner hangs where this pendant was
+  [[-15, -6.5], [-15, -20.5], [-15, -27.5], [-15, -34.5]].forEach(([x, z]) => {
     rb(x - 1.3, 3.18, z - 0.09, x + 1.3, 3.26, z + 0.09, M.lampShade, 0.035); bbox(x - 1.25, 3.172, z - 0.06, x + 1.25, 3.18, z + 0.06, M.light);
     [-1.1, 1.1].forEach((dx) => cyl(x + dx, 3.82, z, 0.006, 0.006, 1.15, M.char, scene, 4)); poolAt(x, z, 4.6, 3.2);
   });
@@ -761,10 +763,7 @@ export function buildWorld(renderer) {
   {
     // v0.7.8: the old platform for the invented rectangular house is gone (the roundhouse builds itself in the hall)
     // v0.7.9: the three stills of the invented rectangular house are gone from this wall
-    // sample shelf + drawing board
-    rb(-20.9, 0.7, -5.4, -20.3, 0.76, -4.6, M.oakTop, 0.02); rb(-20.85, 0, -5.35, -20.35, 0.7, -4.65, M.whiteInt, 0.03); rb(-20.7, 0.76, -5.15, -20.5, 0.94, -4.85, M.stone, 0.02); rb(-20.7, 0.76, -5.33, -20.5, 0.94, -5.18, M.timberLight, 0.02); colBox(-20.6, -5.0, 0.7, 0.9); blobAt(-20.6, -5.0, 1.1, 1.3);   // v0.8.8: 4.3 m nearer, it stays in the smaller hall
-    const bd = rb(-19.22, 0.5, -4.35, -19.18, 1.4, -3.05, M.paper, 0.015); bd.rotation.z = -0.25; rb(-19.375, 0, -3.725, -19.325, 0.8, -3.675, M.char, 0.02); colBox(-19.3, -3.7, 0.6, 1.4); blobAt(-19.3, -3.7, 0.9, 1.6);
-    view('design', V(-20.9, 1.85, -4.6), V(1, 0, 0), { w: 5.0, h: 2.2 }, { minD: 3 }); marker('design', 0, V(-20.8, 2.6, -4.0));
+    // v0.9.12: the ten stations of js/rooms/house-chain.js stand on this wall now
     pushZone('design');
   }
   // v0.7.8: the roundhouse portal is replaced by the drafting table in the hall (js/rooms/roundhouse-build.js)
@@ -787,9 +786,7 @@ export function buildWorld(renderer) {
 
   // ---------- PLANNING room (R3) ----------
   place('planning', () => {
-    [[Art.sheetPlan(), -2.0], [Art.sheetCut(), 0], [Art.sheetMat(), 2.0]].forEach(([c, dz]) => frame(c, 1.2, 1.6, V(WALLW, 1.85, -20.5 + dz), Math.PI / 2, 'planning', { mat: M.timberDark, border: 0.05 }));
-    // v0.7.8: planning table and chairs removed (the roundhouse model stands here now)
-    view('planning', V(-20.9, 1.75, -20.5), V(1, 0, 0), { w: 5.0, h: 2.1 }, { minD: 3 }); marker('planning', 0, V(-20.8, 2.85, -17.8));
+    // v0.9.12: replaced by the house-chain stations
     pushZone('planning');
   });
   // ---------- v0.7.8 HOUSE-PROCESS HALL: self-building roundhouse + drafting table ----------
@@ -797,6 +794,8 @@ export function buildWorld(renderer) {
   const rhHall = createRoundhouseHall(null, { scene, M, pick, tex, langDraw, colBox, blobAt, center: [-15.3, -21.6], scale: 0.34, table: [-12.7, -13.0, 0], platform: 0.55 });   // v0.8.5: raised open platform
   { const n = new THREE.Vector3(0, Math.sin(0.65), Math.cos(0.65)); const c = new THREE.Vector3(-12.7, 0.93, -13.12);
     view('roundhouse', c, n, { w: 1.6, h: 1.15 }, { sizeP: { w: 1.4, h: 1.6 }, minD: 1.6 }); marker('roundhouse', 0, new THREE.Vector3(-12.05, 1.75, -13.4)); }
+  view('rhpart', new THREE.Vector3(-15.3, 1.2, -22.3), new THREE.Vector3(1, 0, 0), { w: 2, h: 2 });
+  const houseChain = createHouseChain({ scene, data: (DATA_ROOMS.find((r) => r.id === 'hall') || {}).chain, pick, view, tex, langDraw, phone: isPhoneish() });
   // ---------- WEBSITES room (R4) ----------
   place('websites', () => {
     // v0.9.3 (draft): the big screen behind the table plays "how a website is built" (js/rooms/web-story.js); the table keeps a small laptop that mirrors it
@@ -1014,19 +1013,7 @@ export function buildWorld(renderer) {
   [-8, -20.5, -33].forEach((z) => { const l = warmPt(-16.2, 3.5, z, 7.5, 12); l.color.set(0xffc58a); });
   [[23.5, -27], [38, -37.5]].forEach(([x, z]) => { const l = warmPt(x, 4.3, z, 22, 22); l.color.set(0xffd9a0); });
   [[22.5, -26.5], [38, -38]].forEach(([x, z]) => { cyl(x, 2.0, z, 0.05, 0.05, 4.0, M.char); rb(x - 0.28, 4.0, z - 0.28, x + 0.28, 4.1, z + 0.28, M.lampShade, 0.03); bbox(x - 0.24, 3.985, z - 0.24, x + 0.24, 4.0, z + 0.24, M.light); poolAt(x, z, 7, 7); blobAt(x, z, 0.5, 0.5); });
-  {
-    const rolls = (x, z, rot = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
-    // timber desks along the west wall of the office wing, each with drawings, a lamp and a plant
-    [[-20.35, -12.6], [-20.35, -19.4]].forEach(([x, z], i) => {
-      const g = rolls(x, z); rb(-0.4, 0.72, -0.7, 0.4, 0.76, 0.7, M.oakTop, 0.018, g); [[-0.35, -0.65], [0.35, -0.65], [-0.35, 0.65], [0.35, 0.65]].forEach(([a, b]) => rb(a - 0.022, 0, b - 0.022, a + 0.022, 0.72, b + 0.022, M.char, 0.011, g));
-      blobAt(x, z, 1.2, 1.9); blobAt(x + 0.8, z + 0.2, 0.6, 0.6);
-      const sh = box(0.02, 0.765, -0.1, 0.5, 0.006, 0.7, M.paper, g); sh.rotation.y = 0.12 * (i - 1.5); const sh2 = box(0.1, 0.771, 0.25, 0.4, 0.004, 0.5, M.whiteInt, g); sh2.rotation.y = -0.2 + 0.1 * i;
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 10), M.paper); roll.rotation.x = Math.PI / 2; roll.position.set(-0.22, 0.8, 0.0); g.add(roll);
-      bbox(0.15, 0.76, -0.62, 0.17, 1.0, -0.6, M.char, g); bbox(0.15, 1.0, -0.62, 0.17, 1.02, -0.4, M.char, g); const lamp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 12, 1, true), M.orange); lamp.position.set(0.16, 0.98, -0.34); lamp.rotation.x = Math.PI; g.add(lamp);
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 10), M.copper); pot.position.set(-0.3, 0.81, 0.5); g.add(pot); const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), M.leaf); pl.position.set(-0.3, 0.93, 0.5); g.add(pl);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), M.timber); st.position.set(0.8, 0.45, 0.2); g.add(st); [[-0.1, 0], [0.1, 0], [0, 0.1]].forEach(([a, b]) => bbox(0.8 + a - 0.015, 0, 0.2 + b - 0.015, 0.8 + a + 0.015, 0.45, 0.2 + b + 0.015, M.timberDark, g));
-    });
-  }
+  // v0.9.12: the two desks on the west wall made way for the house-chain stations
   // v0.7.9.1: architectural model display on the empty table by The idea board (look only)
   const tableMaq = createRoundhouseMaquette(null, { scene, M, pick, view, marker, blobAt, tickers });
   // v0.9.3 draft: the table model was an oval base (0.92 m half-length x 0.62 m) on a 1.86 x 1.28 m tray, turning about
@@ -1067,5 +1054,5 @@ export function buildWorld(renderer) {
       info.applyOpen(info.openAmt);
     }
   };
-  return { platformWall, houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, webScreen, webFrame, phoneish: isPhoneish(), shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
+  return { houseChain, platformWall, houseScreen, rhHall, solar, forge, batchInfo, mirror, nursery, park, shell, scene, colliders, occluders, pickables, items, zones, houseAnchor, rec, info, anim, webScreen, webFrame, phoneish: isPhoneish(), shop, days, langApply, tick, setQuality: (q) => worldSetFxQuality(q), updateDoors: doorFX.updateDoors, doors: doorFX.doors, M, tex, std, warm, box, bbox, cyl, makeDigger, pick, view, ref, ext };
 }

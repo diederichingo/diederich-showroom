@@ -6,7 +6,7 @@
 
 const T = {
   en: {
-    title: 'Roundhouse project', sub: 'Beira Baixa · a model for presentation, not for construction',
+    title: 'Roundhouse project', sub: 'a model for presentation, not for construction',
     play: '▶ Play animation', stop: '■ Stop', replay: '↻ Play again', how: 'How it’s done', orbit: 'Orbit', walk: 'Walk inside', roofOff: 'Roof off', structure: 'Structure', sun: 'Sun', reset: 'Reset view',
     season: 'Season', summer: 'Summer', winter: 'Winter', day: 'Time of day', morning: 'Morning', midday: 'Midday', afternoon: 'Afternoon', night: 'Night',
     legT: 'Structure', leg: ['Posts', 'Beams', 'Purlins', 'Braces', 'Joists', 'Studs', 'Plates', 'Steel'],
@@ -24,7 +24,7 @@ const T = {
     dim: { wall: '⌀ 10 m wall', roofL: '16.5 m roof', roofW: '12.4 m', slope: '7° slope' },
   },
   pt: {
-    title: 'Projeto casa redonda', sub: 'Beira Baixa · um modelo para apresentação, não para construção',
+    title: 'Projeto casa redonda', sub: 'um modelo para apresentação, não para construção',
     play: '▶ Ver a animação', stop: '■ Parar', replay: '↻ Ver outra vez', how: 'Como é feito', orbit: 'Orbitar', walk: 'Entrar', roofOff: 'Sem telhado', structure: 'Estrutura', sun: 'Sol', reset: 'Vista inicial',
     season: 'Estação', summer: 'Verão', winter: 'Inverno', day: 'Hora do dia', morning: 'Manhã', midday: 'Meio-dia', afternoon: 'Tarde', night: 'Noite',
     legT: 'Estrutura', leg: ['Pilares', 'Vigas', 'Madres', 'Escoras', 'Barrotes', 'Prumos', 'Travessas', 'Aço'],

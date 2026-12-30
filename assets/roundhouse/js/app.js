@@ -1,5 +1,5 @@
 /**
- * Roundhouse project (Beira Baixa), walkthrough model, v1z20, copied for the Aperto Plaza showroom. Smooth is the default on phones too (MSAA2+FXAA, pixel-ratio cap 1.25).
+ * Roundhouse project, walkthrough model, v1z20, copied for the Aperto Plaza showroom. Smooth is the default on phones too (MSAA2+FXAA, pixel-ratio cap 1.25).
  * Layout: rev 2026-12-02o1 (local). Not for construction.
  */
 import * as THREE from 'three';

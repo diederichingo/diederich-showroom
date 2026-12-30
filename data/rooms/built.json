@@ -16,199 +16,86 @@
     -25.5
   ],
   "title": {
-    "pt": "A casa construída",
-    "en": "The built house"
+    "en": "Building it",
+    "pt": "A construção"
   },
   "tag": {
-    "pt": "5 · Construída",
-    "en": "5 · Built"
+    "en": "10 · Building it",
+    "pt": "10 · A construção"
   },
   "line": {
-    "pt": "Passo 5: a casa real, depois de percorrida em 3D.",
-    "en": "Step 5: the real house, after you walked it in 3D."
+    "en": "And I build it myself. The hands that drew the house are the hands that raise it.",
+    "pt": "E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
   },
   "xf": null,
-  "pieces": [
-    {
-      "type": "panel",
-      "painter": "placard",
-      "item": "built",
-      "w": 1.5,
-      "h": 2.0,
-      "pos": [
-        -19.7,
-        1.85,
-        -26.84
-      ],
-      "rotY": 0,
-      "frame": "char",
-      "px": 900,
-      "data": {
-        "pal": "paper",
-        "step": "6",
-        "kicker": {
-          "en": "The real thing",
-          "pt": "A coisa real"
-        },
-        "title": {
-          "en": "The built house",
-          "pt": "A casa construída"
-        },
-        "body": {
-          "en": "The last step is the real thing: walls, roof and the rooms you first walked through in 3D. The same model and the same measurements go with the project to the building site.",
-          "pt": "O último passo é a coisa real: paredes, telhado e as divisões que percorreu primeiro em 3D. O mesmo modelo e as mesmas medidas acompanham o projeto até à obra."
-        },
-        "list": null,
-        "titleSize": 0.1,
-        "bodySize": 0.045
-      }
-    },
-    {
-      "type": "panel",
-      "painter": "photoSlot",
-      "item": "built",
-      "w": 2.0,
-      "h": 1.3,
-      "pos": [
-        -20.845,
-        2.05,
-        -25.7
-      ],
-      "rotY": 1.5707963267948966,
-      "frame": "char",
-      "px": 1024,
-      "data": {
-        "src": "assets/built/beam-connections.jpg",
-        "label": {
-          "en": "Beam connections",
-          "pt": "Ligações das vigas"
-        },
-        "caption": {
-          "en": "Beam connections",
-          "pt": "Ligações das vigas"
-        },
-        "draftPT": false
-      }
-    },
-    {
-      "type": "panel",
-      "painter": "placeholder",
-      "item": "built",
-      "w": 1.0,
-      "h": 0.75,
-      "pos": [
-        -18.1,
-        2.35,
-        -26.84
-      ],
-      "rotY": 0,
-      "frame": "char",
-      "px": 600,
-      "data": {
-        "label": {
-          "en": "Walls and stone",
-          "pt": "Paredes e pedra"
-        }
-      }
-    },
-    {
-      "type": "panel",
-      "painter": "placeholder",
-      "item": "built",
-      "w": 1.0,
-      "h": 0.75,
-      "pos": [
-        -18.1,
-        1.45,
-        -26.84
-      ],
-      "rotY": 0,
-      "frame": "char",
-      "px": 600,
-      "data": {
-        "label": {
-          "en": "Inside, finished",
-          "pt": "Interior, terminado"
-        }
-      }
-    }
-  ],
-  "views": [
-    {
-      "item": "built",
-      "center": [
-        -19.2,
-        1.85,
-        -26.79
-      ],
-      "normal": [
-        0,
-        0,
-        1
-      ],
-      "size": {
-        "w": 3.6,
-        "h": 2.5
-      },
-      "sizeP": {
-        "w": 3.0,
-        "h": 2.8
-      },
-      "minD": 3
-    }
-  ],
-  "markers": [
-    {
-      "item": "built",
-      "pos": [
-        -19.7,
-        3.1,
-        -26.74
-      ]
-    }
-  ],
+  "pieces": [],
+  "views": [],
+  "markers": [],
   "items": {
     "built": {
       "title": {
-        "en": "Step 5 · The built house",
-        "pt": "Passo 5 · A casa construída"
+        "en": "10 · Building it",
+        "pt": "10 · A construção"
       },
       "short": {
-        "en": "The last step is the real house. The 3D model, the drawings and the cut list all come from the same measurements, so what you walked through is what gets built.",
-        "pt": "O último passo é a casa real. O modelo 3D, os desenhos e a lista de corte vêm todos das mesmas medidas, para que o que percorreu seja o que se constrói."
+        "en": "And I build it myself. The hands that drew the house are the hands that raise it.",
+        "pt": "E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
       },
       "sections": [
         {
           "k": "what",
           "h": {
-            "en": "On this wall",
-            "pt": "Nesta parede"
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
           },
           "b": {
             "en": [
-              "Photos of finished work will hang here when they are ready. Until then the frames are marked as placeholders: nothing here pretends to be a finished house."
+              {
+                "img": "assets/chain/view-frame.jpg",
+                "cap": "The timber frame with its steel joints"
+              },
+              {
+                "ul": [
+                  "The same measurements go from the drawing to the site.",
+                  "The steel bases, saddles and brace shoes are made by hand for this house.",
+                  "On the model in the centre, tap a beam, a steel joint or the foundation."
+                ]
+              }
             ],
             "pt": [
-              "Aqui vão ficar fotografias de trabalho terminado, quando estiverem prontas. Até lá as molduras estão marcadas como espaços reservados: nada aqui finge ser uma casa terminada."
+              {
+                "img": "assets/chain/view-frame.jpg",
+                "cap": "A estrutura de madeira com as ligações de aço"
+              },
+              {
+                "ul": [
+                  "As mesmas medidas passam do desenho para a obra.",
+                  "As bases, selas e sapatas de aço são feitas à mão para esta casa.",
+                  "No modelo ao centro, toque numa viga, numa ligação de aço ou na fundação."
+                ]
+              }
             ]
           }
         }
       ],
-      "visuals": []
+      "visuals": [],
+      "chain": 10
     }
   },
   "voice": [
     {
       "id": "room-built-intro",
       "intro": "built",
-      "en": "Step five, the built house. What you walked through in 3D is what gets built, from the same measurements.",
-      "pt": "Passo cinco, a casa construída. O que percorreu em 3D é o que se constrói, a partir das mesmas medidas."
+      "en": "And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.",
+      "pt": "E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.",
+      "voice": false
     },
     {
       "id": "journey-arrive-built",
       "arrive": "built",
-      "en": "Step five of five: the built house.",
-      "pt": "Passo cinco de cinco: a casa construída."
+      "en": "And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.",
+      "pt": "E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.",
+      "voice": false
     }
   ],
   "noZone": true,

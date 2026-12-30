@@ -524,3 +524,10 @@ body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
   body.story #storybar #sSpeak{flex:0 0 auto}
   body.story #storybar::after{content:"";order:-1;flex-basis:100%;height:0}
 }
+
+/* v0.9.12 house-chain panels */
+.chainFig{margin:8px 0 14px}.chainImg{overflow:auto;border:1px solid #e0d8c7;border-radius:8px;background:#fff;cursor:zoom-in;max-height:75vh}
+.chainImg img{width:100%;display:block}.chainImg.big{cursor:zoom-out}.chainImg.big img{width:260%;max-width:none}
+.chainNav{display:flex;justify-content:space-between;gap:8px;margin-top:20px}.chainNav button{padding:10px 14px;border-radius:20px;border:1px solid #c46835;background:transparent;color:#a4532a;font:600 14px inherit;cursor:pointer}
+body.zoom #btnRhDetails{display:none!important}
+body.zoom.noLens #lens{opacity:0}

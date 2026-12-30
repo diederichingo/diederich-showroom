@@ -16,164 +16,156 @@
     -13.5
   ],
   "title": {
-    "pt": "Medir",
-    "en": "Measuring"
+    "en": "Measuring",
+    "pt": "Medições"
   },
   "tag": {
-    "pt": "2 · Medir",
-    "en": "2 · Measuring"
+    "en": "4 · Measuring",
+    "pt": "4 · Medições"
   },
   "line": {
-    "pt": "Passo 2: as medidas reais, no local.",
-    "en": "Step 2: the real sizes, on site."
+    "en": "I take the measurements myself. Everything after this rests on these numbers.",
+    "pt": "Tiro eu próprio as medidas. Tudo o que vem depois assenta nestes números."
   },
   "xf": null,
-  "pieces": [
-    {
-      "type": "panel",
-      "painter": "placard",
-      "item": "measure",
-      "w": 1.5,
-      "h": 2.0,
-      "pos": [
-        -20.845,
-        1.85,
-        -14.9
-      ],
-      "rotY": 1.5707963267948966,
-      "frame": "char",
-      "px": 900,
-      "data": {
-        "pal": "paper",
-        "step": "1",
-        "kicker": {
-          "en": "On site",
-          "pt": "No terreno"
-        },
-        "title": {
-          "en": "Measuring",
-          "pt": "Medir"
-        },
-        "body": {
-          "en": "The measures are taken on site, or they come from the client's existing technical drawings, which I analyse and build from.",
-          "pt": "As medidas são tiradas no terreno, ou vêm dos desenhos técnicos que o cliente já tem, que eu analiso e a partir dos quais construo."
-        },
-        "list": [
-          {
-            "en": "On site: plot, slopes, levels, anything already standing",
-            "pt": "No terreno: lote, inclinações, níveis, tudo o que já existe"
-          },
-          {
-            "en": "From drawings: plans, sections and elevations the client already has",
-            "pt": "A partir de desenhos: plantas, cortes e alçados que o cliente já tem"
-          },
-          {
-            "en": "Sizes checked twice",
-            "pt": "Medidas confirmadas duas vezes"
-          }
-        ],
-        "titleSize": 0.1,
-        "bodySize": 0.045
-      }
-    },
-    {
-      "type": "panel",
-      "painter": "placeholder",
-      "item": "measure",
-      "w": 1.5,
-      "h": 1.0,
-      "pos": [
-        -20.845,
-        2.15,
-        -12.2
-      ],
-      "rotY": 1.5707963267948966,
-      "frame": "char",
-      "px": 800,
-      "data": {
-        "label": {
-          "en": "Measuring on site · or from the client's drawings",
-          "pt": "Medições no terreno · ou a partir dos desenhos do cliente"
-        }
-      }
-    }
-  ],
-  "views": [
-    {
-      "item": "measure",
-      "center": [
-        -20.794999999999998,
-        1.8,
-        -13.6
-      ],
-      "normal": [
-        1,
-        0,
-        0
-      ],
-      "size": {
-        "w": 4.4,
-        "h": 2.5
-      },
-      "sizeP": {
-        "w": 3.0,
-        "h": 2.8
-      },
-      "minD": 3
-    }
-  ],
-  "markers": [
-    {
-      "item": "measure",
-      "pos": [
-        -20.695,
-        3.1,
-        -14.9
-      ]
-    }
-  ],
+  "pieces": [],
+  "views": [],
+  "markers": [],
   "items": {
     "measure": {
       "title": {
-        "en": "Step 2 · Measuring",
-        "pt": "Passo 2 · Medir"
+        "en": "4 · Measuring",
+        "pt": "4 · Medições"
       },
       "short": {
-        "en": "I take the measurements on site when the job needs it: the plot, the levels and anything already standing. Everything after this, from the drawings to the 3D walkthrough, is built on these numbers.",
-        "pt": "Faço as medições no local quando o trabalho o pede: o terreno, os níveis e tudo o que já existe. Tudo o que vem depois, dos desenhos à visita 3D, assenta nestes números."
+        "en": "I take the measurements myself. Everything after this rests on these numbers.",
+        "pt": "Tiro eu próprio as medidas. Tudo o que vem depois assenta nestes números."
       },
       "sections": [
         {
-          "k": "next",
+          "k": "what",
           "h": {
-            "en": "Next step",
-            "pt": "Passo seguinte"
+            "en": "Example from the Roundhouse project",
+            "pt": "Exemplo do Projeto casa redonda"
           },
           "b": {
             "en": [
-              "Plans: drawings, licences and the path to a building permit."
+              {
+                "img": "assets/chain/posts-en.jpg",
+                "cap": "Setting-out plan: the circle and the post centres"
+              },
+              {
+                "table": {
+                  "head": [
+                    "What",
+                    "Size"
+                  ],
+                  "rows": [
+                    [
+                      "Round wall, diameter",
+                      "10 m"
+                    ],
+                    [
+                      "Grid of the main posts",
+                      "5 × 5 m"
+                    ],
+                    [
+                      "Roof",
+                      "13.75 × 11.5 m"
+                    ],
+                    [
+                      "Roof overhang past the posts",
+                      "0.75 m"
+                    ],
+                    [
+                      "Roof slope",
+                      "5°"
+                    ],
+                    [
+                      "Roof edge, south / north",
+                      "3.40 m / 4.40 m"
+                    ],
+                    [
+                      "Plinth above the floor",
+                      "0.40 m"
+                    ],
+                    [
+                      "Shed",
+                      "2.5 × 2.5 m"
+                    ]
+                  ]
+                }
+              }
             ],
             "pt": [
-              "Planos: desenhos, licenças e o caminho até ao licenciamento."
+              {
+                "img": "assets/chain/posts-pt.jpg",
+                "cap": "Planta de implantação: o círculo e os centros dos pilares"
+              },
+              {
+                "table": {
+                  "head": [
+                    "O quê",
+                    "Medida"
+                  ],
+                  "rows": [
+                    [
+                      "Parede redonda, diâmetro",
+                      "10 m"
+                    ],
+                    [
+                      "Malha dos pilares principais",
+                      "5 × 5 m"
+                    ],
+                    [
+                      "Telhado",
+                      "13,75 × 11,5 m"
+                    ],
+                    [
+                      "Avanço do telhado além dos pilares",
+                      "0,75 m"
+                    ],
+                    [
+                      "Inclinação do telhado",
+                      "5°"
+                    ],
+                    [
+                      "Bordo do telhado, sul / norte",
+                      "3,40 m / 4,40 m"
+                    ],
+                    [
+                      "Soco acima do chão",
+                      "0,40 m"
+                    ],
+                    [
+                      "Anexo",
+                      "2,5 × 2,5 m"
+                    ]
+                  ]
+                }
+              }
             ]
           }
         }
       ],
-      "visuals": []
+      "visuals": [],
+      "chain": 4
     }
   },
   "voice": [
     {
       "id": "room-measure-intro",
       "intro": "measure",
-      "en": "Step two, measuring. I take the measurements on site, so everything after this is built on real numbers.",
-      "pt": "Passo dois, medir. Faço as medições no local, para que tudo o que vem depois assente em números reais."
+      "en": "I take the measurements myself, so everything rests on real numbers.",
+      "pt": "Tiro eu próprio as medidas, para que tudo assente em números reais.",
+      "voice": false
     },
     {
       "id": "journey-arrive-measure",
       "arrive": "measure",
-      "en": "Step two of five: measuring.",
-      "pt": "Passo dois de cinco: medir."
+      "en": "I take the measurements myself, so everything rests on real numbers.",
+      "pt": "Tiro eu próprio as medidas, para que tudo assente em números reais.",
+      "voice": false
     }
   ],
   "noZone": true,
