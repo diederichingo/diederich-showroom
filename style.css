@@ -531,3 +531,30 @@ body.story #brand,body.cards #brand,body.daysSiteOpen #brand{cursor:default}
 .chainNav{display:flex;justify-content:space-between;gap:8px;margin-top:20px}.chainNav button{padding:10px 14px;border-radius:20px;border:1px solid #c46835;background:transparent;color:#a4532a;font:600 14px inherit;cursor:pointer}
 body.zoom #btnRhDetails{display:none!important}
 body.zoom.noLens #lens{opacity:0}
+
+/* v0.9.13 solar photos: foreground viewer, leaving room around the picture */
+#photoView{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;animation:pvFade .2s ease-out}
+#photoView .pvCard{--pv-ar:1.3333;--pv-chrome:132px;display:flex;flex-direction:column;box-sizing:border-box;width:min(90vw,90dvw,calc((80dvh - var(--pv-chrome)) * var(--pv-ar) + 12px));max-width:90vw;max-height:80vh;max-height:80dvh;margin:0;padding:6px;border-radius:18px;background:#1c1f24;color:#f4efe6;box-shadow:0 0 0 3px #b4693a,0 18px 60px rgba(0,0,0,.65);font-family:"Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden}
+#photoView .pvHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 2px 6px 10px;flex:none}
+#photoView h2{margin:0;font:400 22px/1.15 "Helvetica Neue",Arial,sans-serif;color:#f4efe6}
+#photoView button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid rgba(244,239,230,.55);background:rgba(244,239,230,.08);color:#f4efe6;font:400 26px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#photoView button:hover{background:rgba(180,105,58,.45)}
+#photoView button:focus-visible{outline:2px solid #ffb36b;outline-offset:-4px}
+#photoView .pvClose{font-size:18px;font-weight:600}
+#photoView .pvImage{display:flex;align-items:center;justify-content:center;width:100%;min-height:0;flex:1 1 auto;background:#111;border-radius:10px;overflow:hidden;touch-action:pan-y none;touch-action:none}
+#photoView .pvImage img{display:block;width:100%;height:auto;max-height:calc(80dvh - var(--pv-chrome));object-fit:contain;border-radius:10px;-webkit-user-drag:none}
+#photoView .pvFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:8px 2px 2px;flex:none}
+#photoView .pvText{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:15px;line-height:1.3}
+#photoView .pvCount{font-size:12px;letter-spacing:.12em;color:#ffd9b0}
+@media (max-width:640px),(pointer:coarse) and (max-height:540px){
+ #photoView .pvCard{--pv-chrome:136px;width:90vw;width:90dvw;border-radius:16px;max-height:calc(100dvh - 32px - var(--safe-t) - var(--safe-b))}
+ #photoView h2{font-size:20px}
+ #photoView .pvImage img{max-height:calc(100dvh - var(--pv-chrome) - 32px - var(--safe-t) - var(--safe-b))}
+ #photoView .pvText{font-size:14px}
+}
+@media (pointer:coarse) and (min-width:641px) and (min-height:541px){
+ #photoView .pvCard{width:min(90vw,calc((80dvh - var(--pv-chrome)) * var(--pv-ar) + 12px))}
+}
+@supports not (height:1dvh){#photoView .pvCard{width:90vw;max-height:90vh}#photoView .pvImage img{max-height:60vh}}
+@keyframes pvFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#photoView{animation:none}}

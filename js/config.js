@@ -10,7 +10,7 @@ export const PHONE = '+351 939 082 393';
 export const EMAIL = 'info@echoofcoherence.world';
 export const AREA = { en: 'Beira Interior, Aldeia de João Pires, Penamacor', pt: 'Beira Interior, Aldeia de João Pires, Penamacor' };
 export const NIF = '304071374';
-export const APP_VERSION = '0.9.12';
+export const APP_VERSION = '0.9.13';
 // Magic-carpet cruise (m/s). v0.6.6 is ~18% faster than the previous 2.35, still one eased motion.
 // v0.9.10: doubled (was 2.35 * 1.18 = 2.77 m/s), with longer ease in and out
 export const CARPET_CRUISE = 2.35 * 1.18 * 2;

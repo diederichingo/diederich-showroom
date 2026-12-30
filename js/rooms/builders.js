@@ -1,7 +1,7 @@
 // v0.7 data-driven room pieces. A room's "pieces" in data/rooms/<id>.json become wall panels, labelled photo placeholders,
 // browser frames and simple furniture, with no room-specific JavaScript. Coordinates are world metres (x, y, z).
 import * as THREE from 'three';
-import { PAINTERS } from './art2.js?v=0.9.12';
+import { PAINTERS } from './art2.js?v=0.9.13';
 const MATS = { copper: 'copper', timber: 'timberDark', char: 'charInt', steel: 'steel', oak: 'oakTop', white: 'whiteInt', stone: 'stone', paper: 'paper', light: 'timberLight' };
 export function buildPieces(ctx, room) {
   const { scene, M, frame, view, marker, colBox, blobAt, tex, langDraw, rb } = ctx; const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -17,6 +17,9 @@ export function buildPieces(ctx, room) {
       const bord = new THREE.Mesh(new THREE.BoxGeometry(p.w + 2 * b, p.h + 2 * b, 0.05), mat); g.add(bord);
       const art = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); art.position.z = 0.028; g.add(art);
       ctx.pick(art, p.item || room.id, p.view || 0); const f = { g, art, f: bord };
+      if (room.id === 'workshop' && p.painter === 'photoSlot' && p.item === 'solar' && p.data && p.data.n >= 1 && p.data.n <= 4) {
+        art.userData.solarPhoto = p.data.n - 1; art.name = 'solar-photo-' + p.data.n;
+      }
       if (p.stand) { const g = f.g; const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, p.pos[1], 0.06), M.charInt); leg.position.set(0, -p.pos[1] / 2, -0.06); g.add(leg); const ft = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 0.4), M.charInt); ft.position.set(0, -p.pos[1] + 0.02, -0.06); g.add(ft); colBox(p.pos[0], p.pos[2], 0.6, 0.6); }
       if (p.hang) { const top = (p.ceil ?? 4.4) - p.pos[1], len = top - p.h / 2; [-1, 1].forEach((sx) => { const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, len, 4), M.charInt); cab.position.set(sx * p.w * 0.42, p.h / 2 + len / 2, -0.02); f.g.add(cab); }); }
       out.push(f);

@@ -1,27 +1,28 @@
 import * as THREE from 'three';
-import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.9.12';
-import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.9.12';
-import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.9.12';
-import { INFO_ROOMS } from './mini.js?v=0.9.12';
-import * as Art from './art.js?v=0.9.12';
-import { buildWorld } from './world.js?v=0.9.12';
-import { makeComposer } from './look.js?v=0.9.12';
-import { installLightProxies, installLOD } from './perf.js?v=0.9.12';
-import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.9.12';
-import { createRentalStory, createAbundiaStory } from './stories3.js?v=0.9.12';
-import { createDaysStory, createWorkStory } from './stories4.js?v=0.9.12';
-import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.9.12';
-import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.9.12';
-import { createDaysCards } from './days-cards.js?v=0.9.12';
-import { createDaysSite, daysSiteTab } from './days-site.js?v=0.9.12';
-import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.9.12';
-import { createHouseTour } from './rooms/house-tour.js?v=0.9.12';
-import { chainArtURL } from './rooms/house-chain.js?v=0.9.12';
-import { createPlatformStory } from './rooms/platform-story.js?v=0.9.12';
-import { createWebStory } from './rooms/web-story.js?v=0.9.12';
-import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported, resumeFull, inGestureZone, fsState } from './fullscreen.js?v=0.9.12';
-import { storyLine } from './voice-script.js?v=0.9.12';
-import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.9.12';
+import { DATA_ROOMS, POSES, JOURNEY_STOPS, JOURNEY_FINALE, ROOM_XF, STORY_PATH_WORLD, ROOM_STEP, ROOM_WING } from './engine/adapter-legacy.js?v=0.9.13';
+import { isXf, xfObject, xfStoryPath } from './engine/xf.js?v=0.9.13';
+import { UI, ITEMS, ROOMS, ROOM_TAG, ROOM_LINE, DESIGN_STORY } from './content.js?v=0.9.13';
+import { INFO_ROOMS } from './mini.js?v=0.9.13';
+import * as Art from './art.js?v=0.9.13';
+import { buildWorld } from './world.js?v=0.9.13';
+import { createPhotoView } from './photo-view.js?v=0.9.13';
+import { makeComposer } from './look.js?v=0.9.13';
+import { installLightProxies, installLOD } from './perf.js?v=0.9.13';
+import { createAnimationStory, createPlanningStory } from './stories2.js?v=0.9.13';
+import { createRentalStory, createAbundiaStory } from './stories3.js?v=0.9.13';
+import { createDaysStory, createWorkStory } from './stories4.js?v=0.9.13';
+import { APP_VERSION, BUILDING_NAME, OWNER, PHONE, EMAIL, LANGS, SLOGAN, contactLine, CARPET_CRUISE } from './config.js?v=0.9.13';
+import { isDaysId, daysCard, daysPanelHTML, daysSiteURL, LIVE_URL } from './days-data.js?v=0.9.13';
+import { createDaysCards } from './days-cards.js?v=0.9.13';
+import { createDaysSite, daysSiteTab } from './days-site.js?v=0.9.13';
+import { armSpeak, toggleSpeak, setMuted, stopSpeak, pauseSpeak, resumeSpeak, speak, isMuted, hasSpeech, state as speakState, onSpeakChange, sanitizeSpeak, unlockSpeak, retrySpeak, isBlocked, resolveVoiceUrl, togglePlayLine, playLastLine, lineStatus, setNextLineProvider, prefetchIds, audioEl, primeLine } from './speak.js?v=0.9.13';
+import { createHouseTour } from './rooms/house-tour.js?v=0.9.13';
+import { chainArtURL } from './rooms/house-chain.js?v=0.9.13';
+import { createPlatformStory } from './rooms/platform-story.js?v=0.9.13';
+import { createWebStory } from './rooms/web-story.js?v=0.9.13';
+import { initFullscreen, goFull, syncFsButton, iosHint, isFull, fsSupported, resumeFull, inGestureZone, fsState } from './fullscreen.js?v=0.9.13';
+import { storyLine } from './voice-script.js?v=0.9.13';
+import { speakHook, speakHookQueue, speakRoomIntro, speakJourneyArrive, speakPlantHook, speakNurserySign, stopHook } from './voice-hooks.js?v=0.9.13';
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || qs.has('touch');
@@ -662,6 +663,7 @@ function applyLang() {
   if (typeof jLabels === 'function') jLabels(); if (typeof cards !== 'undefined' && cards) cards.setLang(); if (typeof daysSite !== 'undefined' && daysSite) daysSite.setLang();
   if (!$('help').classList.contains('hidden')) $('help').textContent = isTouch ? u.helpTouch : u.help;
   if (typeof rhOpen !== 'undefined' && rhOpen) { rhLabel(); try { $('rhFrame').contentWindow.postMessage({ rh: 'lang', lang: L }, location.origin); } catch (e) { /* ignore */ } }
+  if (typeof photoView !== 'undefined') photoView.labels();
   if ($('badge')) $('badge').textContent = 'v' + APP_VERSION + ' · ' + (L === 'pt' ? 'rascunho' : 'draft');   // v0.8.9: 'draft' in EN, 'rascunho' in PT (was stuck on the startup language)
 }
 function updateChrome() {
@@ -1237,7 +1239,7 @@ function pickAt(cx, cy) {
     if (occ.length && occ[0].distance < h.distance - 0.02) return null;
   }
   if (h.object.userData.rh) { const r = W.rhHall.resolve(h, ray.ray); return r ? { item: 'rhpart', view: 0, rh: r } : null; }
-  return { item: h.object.userData.item, view: h.object.userData.view, room: h.object.userData.room, openRh: !!h.object.userData.openRh };
+  return { item: h.object.userData.item, view: h.object.userData.view, room: h.object.userData.room, openRh: !!h.object.userData.openRh, solarPhoto: h.object.userData.solarPhoto };
 }
 let hoverItem = null;
 function setHover(id) {
@@ -1245,10 +1247,24 @@ function setHover(id) {
   hoverItem = id; if (id && W.items[id]) W.items[id].frameMats.forEach((m) => { m.emissive.setHex(0x6a3414); });
   canvas.style.cursor = id ? 'pointer' : 'default';
 }
+const stopPhotoMotion = () => {
+  for (const k in keys) keys[k] = false;
+  ptrs.clear(); if (joy) endJoyId(joy.id);
+  kAx.f = 0; kAx.s = 0; joyTurn = 0;
+  Object.assign(walk, { vx: 0, vz: 0, ux: 0, uz: 0, yawRate: 0, pitchRate: 0, yawT: walk.yaw, pitchT: walk.pitch });
+  orbit.vaz = 0; orbit.vel = 0;
+};
+const photoView = createPhotoView({
+  getLang: () => S.lang,
+  onOpen() { hideHelp(); toggleSettings(false); setHover(null); stopPhotoMotion(); },
+  onClose() { stopPhotoMotion(); },
+});
 function onTap(x, y) {
+  if (photoView.isOpen()) return;
   if (S.ui === 'story' || S.ui === 'flying' || S.ui === 'panel') return;
   if (S.ui === 'guide') { interruptGuide(); return; }
   const hit = pickAt(x, y);
+  if (hit && hit.solarPhoto !== undefined && (S.ui === 'free' || S.ui === 'zoom')) { photoView.open(hit.solarPhoto, x, y); return; }
   if (hit && hit.rh && (S.ui === 'free' || S.ui === 'zoom')) { const cur = W.rhHall.selected(); if (S.ui === 'zoom' && S.item === 'rhpart' && cur && cur.ref.part === hit.rh.ref.part) { openPanel('rhpart'); return; } W.rhHall.select(hit.rh); zoomTo('rhpart', 0); return; }
   if (S.ui === 'free') { if (hit && hit.openRh) { openRoundhouse(); return; } if (hit) zoomTo(hit.item, hit.view); return; }   // v0.7.9: one tap on the drawing opens the viewer (v0.8.7: the info post opens the board)
   if (S.ui === 'zoom') {
@@ -1592,13 +1608,13 @@ function frame() {
     if (G && G.P) dests.push(G.P);
     W.updateDoors(dt, camera.position, dests);
   }
-  if (S.ui === 'zoom' && S.item === 'info') applyInfoCam();
-  if (W.info && W.info.tickFocus) W.info.tickFocus(camera);
+  if (!photoView.isOpen() && S.ui === 'zoom' && S.item === 'info') applyInfoCam();
+  if (!photoView.isOpen() && W.info && W.info.tickFocus) W.info.tickFocus(camera);
   if (S.ui === 'landing') { landing.t += dt; const p = landingPose(landing.t); camera.position.copy(p.pos); camera.quaternion.copy(p.quat); }
   // v0.8.8: the stage stands ready in the Platform room (separate from the flight/walk chain, or flying and roaming freeze)
   if (STORIES.websites && S.ui !== 'story') { const c = camera.position; STORIES.websites.idle(c.x > 8 && c.x < 22 && c.z > -39 && c.z < -26); }
   if (STORIES.platform && S.ui !== 'story') { const c = camera.position; STORIES.platform.idle(c.x > -21 && c.x < -9 && c.z > -38 && c.z < -25.6); }
-  if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide' || (G && G.timed)) stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
+  if (photoView.isOpen()) { /* the foreground photo holds the camera still */ } else if (F) stepFlight(dt); else if (S.ui === 'story') stepStory(dt); else if (S.ui === 'guide' || (G && G.timed)) stepGuide(dt); else if (S.ui === 'free') { if (S.mode === 'walk') updateWalk(dt); else updateOrbit(dt); }
   if (zt > 0.25) { zt = 0; if (S.ui === 'free') startBtn(); else if (S.ui !== 'zoom') $('btnStart').classList.add('hidden'); const z = zoneAt(camera.position.x, camera.position.z); updateJBar(); checkInfoNear(); cardsTick(z); W.anim.on = (z && (z.id === 'animation' || z.id === 'design' || z.id === 'hall')) || S.item === 'animation'; tickRoomHook(z); }
   // v0.9.3 draft: the Roundhouse model built in the hall stands right where the Animation zoom camera is (inside it) and its roof edge
   // sits in front of the camera on the tour, so it hid the lower part of the wall screen. Hide it only while the wall screen is the subject.

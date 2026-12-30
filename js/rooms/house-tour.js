@@ -2,7 +2,7 @@
 // watches the assembly of the Roundhouse project on the platform (roof last), then stops at the drawing board.
 // The caller shows a ~4 s countdown with a "Stay here" button and then opens the 3D walkthrough.
 import * as THREE from 'three';
-import { CHAIN, BANNER, stationZ } from './house-chain.js?v=0.9.12';
+import { CHAIN, BANNER, stationZ } from './house-chain.js?v=0.9.13';
 
 const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const TRAVEL = 2.2, LONG = 3.6, BEAT = 0.9, BUILD_HOLD = 2.4;
