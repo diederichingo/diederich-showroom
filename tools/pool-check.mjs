@@ -25,7 +25,7 @@ const state = () => page.evaluate(() => {
   if (terr) { const p = terr.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); pitMin = Math.min(pitMin, y); if (x > 44.2 && x < 46.9 && z > -37.6 && z < -33.0) heapMax = Math.max(heapMax, y); } }
   const wp = (o) => o ? o.getWorldPosition(o.position.clone()).toArray().map((v) => +v.toFixed(2)) : null;
   const dgYard = __showroom.W.items.work.machine, rack = g('yardRack'), merged = g('poolGarden');
-  return { garden: vis(merged), bed: vis(g('poolBed')), yardDigger: vis(dgYard), rack: !!rack && rack.visible && rack.children.some((o) => o.visible), ui: __showroom.S.ui, T: +__showroom.SP.T.toFixed(2), root: vis(root), pitMin: +pitMin.toFixed(3), heapMax: +heapMax.toFixed(3), water: vis(water), waterY: water ? +water.position.y.toFixed(3) : null,
+  return { cam: __showroom.camera.position.toArray().map((v) => +v.toFixed(2)), garden: vis(merged), bed: vis(g('poolBed')), yardDigger: vis(dgYard), rack: !!rack && rack.visible && rack.children.some((o) => o.visible), ui: __showroom.S.ui, T: +__showroom.SP.T.toFixed(2), root: vis(root), pitMin: +pitMin.toFixed(3), heapMax: +heapMax.toFixed(3), water: vis(water), waterY: water ? +water.position.y.toFixed(3) : null,
     stones: vis(g('poolStones')), shrubs: vis(g('poolShrubs')), trees: vis(g('poolTrees')), digger: vis(dg), diggerP: wp(dg), trailer: vis(tr), trailerP: wp(tr), cap: (document.getElementById('caption') || {}).textContent };
 });
 const at = async (T) => { await page.evaluate((T) => { __showroom.SP.T = T; __showroom.SP.paused = true; }, T); await page.waitForTimeout(1100); const s = await state(); s.calls = await calls(900); await page.screenshot({ path: `${dir}/${tag}-T${T}.png` }); console.log('  ', JSON.stringify(s)); return s; };
@@ -36,9 +36,10 @@ const stand = async (x, z, tx = 41, tz = -35.4, pitch = -0.40) => {
     H.camera.position.set(x, 1.75, z);
   }, [x, z, tx, tz, pitch]);
   await page.waitForTimeout(700);
+  await page.evaluate(() => new Promise((ok) => { let n = 0; const f = () => (++n >= 3 ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
 };
 const full = (s) => s.root && s.garden && s.water && s.bed && s.pitMin < -0.9 && s.yardDigger && s.rack && !s.digger && !s.trailer && !s.stones && !s.shrubs;
-const brief = (s) => JSON.stringify({ ui: s.ui, root: s.root, garden: s.garden, water: s.water, bed: s.bed, pit: s.pitMin, yardDigger: s.yardDigger, rack: s.rack });
+const brief = (s) => JSON.stringify({ cam: s.cam, ui: s.ui, root: s.root, garden: s.garden, water: s.water, bed: s.bed, pit: s.pitMin, yardDigger: s.yardDigger, rack: s.rack });
 
 const entrance = await state();
 check('before the story: garden visible from the yard entrance', full(entrance), brief(entrance));
