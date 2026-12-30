@@ -3,9 +3,9 @@
 // Each assembly stage is one merged, vertex-coloured mesh; pieces appear one by one through the draw range. Every beam, joint and
 // foundation part keeps its own triangle range, so it can be tapped.
 import * as THREE from 'three';
-import { RHM } from './roundhouse-data.js?v=0.9.13';
-import { RH_INFO } from './roundhouse-info.js?v=0.9.13';
-import { Geo, aabb, boxCorners, partText } from './roundhouse-geo.js?v=0.9.13';
+import { RHM } from './roundhouse-data.js?v=0.9.14';
+import { RH_INFO } from './roundhouse-info.js?v=0.9.14';
+import { Geo, aabb, boxCorners, partText } from './roundhouse-geo.js?v=0.9.14';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };

@@ -2,8 +2,8 @@
 // joined by one warm light line, plus a headline banner. Text comes from data/rooms/hall.json ("chain").
 // All ten faces share one texture atlas (one draw call); frames are one merged mesh; hit areas are invisible.
 import * as THREE from 'three';
-import { RHM } from './roundhouse-data.js?v=0.9.13';
-import { Geo, aabb } from './roundhouse-geo.js?v=0.9.13';
+import { RHM } from './roundhouse-data.js?v=0.9.14';
+import { Geo, aabb } from './roundhouse-geo.js?v=0.9.14';
 
 export const CHAIN = { x: -20.8, y: 1.72, w: 1.62, h: 2.16, z0: -6.3, step: 2.02 };
 export const BANNER = { w: 4.8, h: 0.9, x: -12.9, y: 3.55, z: -14.3 };
