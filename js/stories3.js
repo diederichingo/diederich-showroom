@@ -89,7 +89,7 @@ export function createRentalStory(W) {
     root.updateWorldMatrix(true, true); const n = new THREE.Vector3(0, 0, 1).transformDirection(root.matrixWorld), o = root.localToWorld(new THREE.Vector3(0, 0, -D.d / 2)), list = [], bb = new THREE.Box3(), v = new THREE.Vector3();
     W.scene.updateMatrixWorld(true);
     W.scene.traverse((m) => {
-      if (!(m.isMesh || m.isPoints || m.isLine) || !m.visible || !m.geometry) return; for (let a = m; a; a = a.parent) if (a === root) return;
+      if (!(m.isMesh || m.isPoints || m.isLine) || !m.visible || !m.geometry) return; for (let a = m; a; a = a.parent) if (a === root || a.userData.poolOwned) return;   // the permanent pool manages its own floor and distance culling
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bb.copy(m.geometry.boundingBox); if (bb.isEmpty()) return;
       let all = true; for (let i = 0; i < 8 && all; i++) { v.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld); if (v.sub(o).dot(n) > -0.05) all = false; }
       if (all) list.push(m);

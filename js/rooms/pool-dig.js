@@ -37,7 +37,7 @@ const COL = { meadow: 0x55673a, meadow2: 0x6d7a45, top: 0x5a4330, sub: 0x8f6339,
 const cHex = Object.fromEntries(Object.entries(COL).map(([k, v]) => [k, new THREE.Color(v)]));
 
 export function createPoolDig(W, caps) {
-  const root = new THREE.Group(); W.scene.add(root); root.visible = false; root.name = 'poolStory';
+  const root = new THREE.Group(); W.scene.add(root); root.visible = false; root.name = 'poolStory'; root.userData.noLOD = true;   // distance culling is handled below, together with the yard floor
   // ---------- design-time helpers ----------
   // dig progress 0..1 driven by the scoops (advances only while the bucket drags through the ground)
   const cycleAt = (tau) => { const u = clamp((tau - DIG.t0) / stDur, 0, ST.length - 1e-6); const s = Math.floor(u), f = u - s; const MOVE = 0.16; const k = f < MOVE ? -1 : ((f - MOVE) / (1 - MOVE)) * NCYC; return { s, f, move: f < MOVE ? f / MOVE : 1, c: k < 0 ? -1 : Math.floor(k), k: k < 0 ? 0 : k - Math.floor(k) }; };
@@ -124,6 +124,7 @@ export function createPoolDig(W, caps) {
   { let n = 0; for (let i = 0; i < 400 && n < 170; i++) { const a = hash(i * 3.1) * 6.28, s = lerp(1.18, 1.9, hash(i * 5.7)); const x = TC.x + Math.cos(a) * TA * 0.82 * s * 0.62, z = TC.z + Math.sin(a) * TB * 0.82 * s * 0.62; const onBank = bermShape(x, z) > 0.25; const q = qOf(x, z); if (!onBank && (q < 1.32 || q > 2.4)) continue; if (Math.abs(z - (C.z)) < 1.2 && x > 43.6) continue; if (z > -32.6) continue; grassList.push({ x, z, h: lerp(0.25, 0.55, hash(i + 1)), lav: onBank && i % 4 === 0, c: [0x6b8a3e, 0x8a9a4e, 0xa59b62, 0x58773a][i % 4], o: hash(i + 9) }); n++; }
     for (let i = 0; i < 46; i++) { const x = BERM.x + (hash(i * 2.3) - 0.5) * 1.7, z = BERM.z + (hash(i * 4.1) - 0.5) * 3.2; grassList.push({ x, z, h: lerp(0.3, 0.55, hash(i + 40)), lav: i % 3 === 0, c: [0x6b8a3e, 0x7f9447, 0x58773a][i % 3], o: hash(i + 77) }); } }
   const reedGeo = new THREE.CylinderGeometry(0.006, 0.016, 1, 5); reedGeo.translate(0, 0.5, 0);
+  { const kept = grassList.filter((g) => ((g.x - 36) / 1.95) ** 2 + ((g.z + 39) / 1.75) ** 2 > 1 && Math.hypot(g.x - 38, g.z + 38) > 0.35); grassList.splice(0, grassList.length, ...kept); }   // keep grass off the existing gravel pile and lamp
   const reeds = new THREE.InstancedMesh(reedGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), reedList.length); reedList.forEach((r, i) => reeds.setColorAt(i, new THREE.Color(r.c))); root.add(reeds);
   const heads = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.022, 0.12, 3, 6), new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 }), headList.length); root.add(heads);
   const padGeo = new THREE.CircleGeometry(1, 14, 0.25, Math.PI * 2 - 0.25); padGeo.rotateX(-Math.PI / 2);
@@ -136,7 +137,7 @@ export function createPoolDig(W, caps) {
   const shrubList = [];
   [[-1.25, 0.55], [-1.3, -0.35], [-1.05, 0.95], [-0.55, 1.25], [0.1, 1.3], [0.7, 1.22], [-0.9, -1.05], [-0.3, -1.3], [0.35, -1.32], [0.95, -1.2], [1.3, 0.75], [-1.45, 0.1], [1.25, -0.7], [0.55, 1.55]].forEach(([u, v], i) => {
     const x = C.x + u * A * 1.02, z = C.z + v * B * 1.25; if (qOf(x, z) < 1.2) return; if (x > 43.9 && z > -34.4) return;
-    shrubList.push({ x, z, s: lerp(0.34, 0.58, hash(i * 3.7)), c: [0x3f6a33, 0x527a38, 0x466f3a, 0x5d7f3c][i % 4], o: hash(i + 21), fl: i % 3 === 1 });
+    shrubList.push({ x: i === 6 ? 38.95 : i === 3 ? 38.55 : x, z: i === 6 ? -37.55 : i === 3 ? -32.65 : z, s: lerp(0.34, 0.58, hash(i * 3.7)), c: [0x3f6a33, 0x527a38, 0x466f3a, 0x5d7f3c][i % 4], o: hash(i + 21), fl: i % 3 === 1 });
   });
   const shrubGeo = (() => { const a = new THREE.IcosahedronGeometry(1, 1); a.scale(1, 0.82, 1); const b = new THREE.IcosahedronGeometry(0.62, 0); b.translate(0.55, 0.25, 0.2); const c = new THREE.IcosahedronGeometry(0.55, 0); c.translate(-0.45, 0.2, -0.3);
     const parts = [a, b, c].map((g) => (g.index ? g.toNonIndexed() : g)); const n = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3); let o = 0; parts.forEach((g) => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
@@ -144,7 +145,7 @@ export function createPoolDig(W, caps) {
   const shrubs = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, emissive: 0x1a2a12, emissiveIntensity: 0.5 }), shrubList.length); shrubList.forEach((q, i) => shrubs.setColorAt(i, new THREE.Color(q.c))); shrubs.name = 'poolShrubs'; root.add(shrubs);
   const bloomList = shrubList.filter((q) => q.fl);
   const blooms = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshStandardMaterial({ color: 0xe9b7d4, roughness: 0.6, emissive: 0x4a2a3a, emissiveIntensity: 0.35 }), bloomList.length * 3); root.add(blooms);
-  const treeList = [{ x: 36.6, z: -38.6, s: 0.95, o: 0.1 }, { x: 46.6, z: -38.4, s: 0.85, o: 0.5 }, { x: 43.2, z: -40.2, s: 0.75, o: 0.8 }];
+  const treeList = [{ x: 35.8, z: -32.3, s: 0.95, o: 0.1 }, { x: 46.6, z: -38.4, s: 0.85, o: 0.5 }, { x: 43.2, z: -40.2, s: 0.75, o: 0.8 }];
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 1.3, 7), new THREE.MeshStandardMaterial({ color: 0x5a3f2c, roughness: 0.9 }), treeList.length); root.add(trunks);
   const canopyGeo = (() => { const a = new THREE.IcosahedronGeometry(0.85, 1); a.scale(1, 0.85, 1); const b = new THREE.IcosahedronGeometry(0.6, 1); b.translate(0.5, 0.3, 0.2); const c = new THREE.IcosahedronGeometry(0.55, 1); c.translate(-0.45, 0.25, -0.25);
     const parts = [a, b, c].map((g) => (g.index ? g.toNonIndexed() : g)); const n = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3); let o = 0; parts.forEach((g) => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
@@ -371,16 +372,105 @@ export function createPoolDig(W, caps) {
     return lampFx;
   };
   const liftLamp = (on) => { const f = findLampFx(); if (!f || f.on === on) return; const p = f.mesh.geometry.attributes.position; f.ids.forEach((i, k) => p.setY(i, f.y0[k] + (on ? LAMP_LIFT / f.sy : 0))); p.needsUpdate = true; f.on = on; };
-  const swapBed = (on) => { const b = findBed(); if (b) b.visible = !on; bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); liftLamp(on); hideRack(on); };
+  const swapBed = (on) => { const b = findBed(); if (b) { b.visible = !on; b.userData.poolOwned = true; } bed2.visible = on && !!b; const u = findGround(); if (u) u.value.set(TC.x, TC.z, on ? TA * 0.87 : 0, on ? TB * 0.87 : 0); liftLamp(on); };
+  bed2.name = 'poolBed'; bed2.userData.poolOwned = true;
   // v0.9.13: the attachment rack (world.js, x 39.6-40.4, z -32.2..-27.8) stands between the story camera and the pool on phones:
   // its timber frame fills the bottom of the portrait frame. Hidden only while the story plays.
   let rack = null; const findRack = () => { if (rack !== null) return rack; rack = []; const bb = new THREE.Box3();
-    W.scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh) return; bb.setFromObject(m); if (bb.min.x > 39.4 && bb.max.x < 40.6 && bb.min.z > -32.4 && bb.max.z < -27.6 && bb.max.y < 1.2 && bb.min.y > -0.1) rack.push(m); }); return rack; };
-  const hideRack = (on) => { findRack().forEach((m) => { m.visible = !on; }); };
-  function applyT(T) { const on = T > 0 && T < timing.dur; root.visible = on; swapBed(on); const o = orig(); if (o) o.visible = !on; if (!on) return; apply(tauOf(T)); }
-  const api = { timing, caps, holdEnd: true, apply: applyT, setTiming, tauOf,   // v0.9.4 draft: hold the finished-pool framing to the end
+    W.scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh) return; for (let a = m; a; a = a.parent) if (a === root) return; bb.setFromObject(m); if (bb.min.x > 39.4 && bb.max.x < 40.6 && bb.min.z > -32.4 && bb.max.z < -27.6 && bb.max.y < 1.2 && bb.min.y > -0.1) rack.push(m); }); return rack; };
+  let rackHidden = false; const hideRack = (on) => { if (rackHidden === on) return; rackHidden = on; findRack().forEach((m) => { m.visible = !on; }); };
+  // ---------- v0.9.15: the finished pool and garden stay in the yard ----------
+  // Outside the story, all stones, the deck and the plants are one baked mesh (vertex colours + baked light); no story actors are shown.
+  const decor = [stones, deck, reeds, heads, pads, flowers, grass, shrubs, blooms, trunks, canopies, steps];
+  let playing = false, permanent = false, baked = null, near = true, lastCam = null;
+  function bake() {
+    const pos = [], nor = [], col = [], emi = [], ix = [];
+    const m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3();
+    const c = new THREE.Color(), ic = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
+    for (const m of decor) {
+      if (!m.visible) continue;
+      const g = m.geometry, P0 = g.attributes.position, N0 = g.attributes.normal, mt = m.material;
+      const count = g.index ? g.index.count : P0.count, at = (i) => (g.index ? g.index.getX(i) : i), flat = !!mt.flatShading;
+      const glow = mt.emissive ? [mt.emissive.r * mt.emissiveIntensity, mt.emissive.g * mt.emissiveIntensity, mt.emissive.b * mt.emissiveIntensity] : [0, 0, 0];
+      for (let j = 0; j < m.count; j++) {
+        m.getMatrixAt(j, m4);
+        if (Math.abs(m4.determinant()) < 1e-8) continue;
+        n3.getNormalMatrix(m4); c.copy(mt.color); if (m.instanceColor) { m.getColorAt(j, ic); c.multiply(ic); }
+        const flip = m4.determinant() < 0, base = pos.length / 3;
+        const put = (i) => { v.fromBufferAttribute(P0, i).applyMatrix4(m4); pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); emi.push(...glow); };
+        if (!flat) {
+          for (let i = 0; i < P0.count; i++) { put(i); if (N0) n.fromBufferAttribute(N0, i).applyMatrix3(n3).normalize(); else n.set(0, 1, 0); nor.push(n.x, n.y, n.z); }
+          for (let i = 0; i < count; i += 3) { const x = at(i), y = at(i + 1), z = at(i + 2); if (flip) ix.push(base + x, base + z, base + y); else ix.push(base + x, base + y, base + z); }
+        } else {
+          for (let i = 0; i < count; i += 3) {
+            const x = at(i), y = at(i + (flip ? 2 : 1)), z = at(i + (flip ? 1 : 2));
+            a.fromBufferAttribute(P0, x).applyMatrix4(m4); b.fromBufferAttribute(P0, y).applyMatrix4(m4); d.fromBufferAttribute(P0, z).applyMatrix4(m4);
+            n.subVectors(b, a).cross(d.sub(a)).normalize();
+            for (const k of [x, y, z]) { ix.push(pos.length / 3); put(k); nor.push(n.x, n.y, n.z); }
+          }
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('poolGlow', new THREE.Float32BufferAttribute(emi, 3)); g.setIndex(ix);
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+    mt.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 poolGlow; varying vec3 vPoolGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPoolGlow = poolGlow;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPoolGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vPoolGlow;');
+    };
+    baked = new THREE.Mesh(g, mt); baked.name = 'poolGarden'; root.add(baked);
+  }
+  // visitors walk around the water, the deck, the planted bank and the tree trunks; the rest of the garden stays open
+  if (W.colliders) {
+    const add = (x0, x1, z0, z1) => W.colliders.push({ x0, x1, z0, z1, pool: true });
+    const NX = 16, x0 = C.x - A * 1.16, x1 = C.x + A * 1.16;
+    for (let i = 0; i < NX; i++) {
+      const l = lerp(x0, x1, i / NX), r = lerp(x0, x1, (i + 1) / NX); let lo = Infinity, hi = -Infinity;
+      for (let u = 0; u <= 4; u++) for (let z = C.z - B * 1.2; z <= C.z + B * 1.2; z += 0.04) { const x = lerp(l, r, u / 4); if (qOf(x, z) < 1.0) { lo = Math.min(lo, z); hi = Math.max(hi, z); } }
+      if (lo < hi) add(l, r, lo - 0.04, hi + 0.04);
+    }
+    add(dx0, dx0 + 1.9, C.z - 1.05, C.z + 1.05);                    // deck
+    add(BERM.x - 0.45, BERM.x + 0.45, BERM.z - 1.1, BERM.z + 1.1);  // raised planted bank
+    treeList.forEach((t) => add(t.x - 0.18, t.x + 0.18, t.z - 0.18, t.z + 0.18));
+  }
+  function cull(cam) {
+    if (!cam) return;
+    const dx = Math.max(34.7 - cam.x, 0, cam.x - 48), dz = Math.max(-41.4 - cam.z, 0, cam.z + 30.8), d = Math.hypot(dx, dz);
+    near = d < (near ? 20 : 18);   // whole yard and its entrance; a little hysteresis avoids popping at the edge
+  }
+  function showPermanent() {
+    if (!permanent) {
+      apply(44); playing = false; permanent = true;
+      if (!baked) bake();
+      root.children.forEach((o) => { o.visible = o === terrain || o === water || o === baked; });
+      const o = orig(); if (o) o.visible = true;
+      hideRack(false);
+    }
+    cull(lastCam);
+    root.visible = near; swapBed(near);
+  }
+  function applyT(T) {
+    if (T >= 0 && T < timing.dur) {
+      playing = true; permanent = false; root.visible = true;
+      if (baked) baked.visible = false;
+      swapBed(true); hideRack(true);
+      const o = orig(); if (o) o.visible = false;
+      apply(tauOf(T)); return;
+    }
+    showPermanent();
+  }
+  function idle(cam, active, t) {
+    if (playing && active) { lastCam = cam; return; }
+    lastCam = cam;
+    showPermanent();
+    if (near && waterM.userData.uWT && t != null) waterM.userData.uWT.value = 44 + t;
+  }
+  root.traverse((o) => { o.userData.poolOwned = true; });
+  const api = { timing, caps, holdEnd: true, apply: applyT, setTiming, tauOf, idle, init: showPermanent,   // hold the finished-pool framing to the end
     path: (T) => { if (globalThis.__poolCam) { const c = globalThis.__poolCam; return { pos: V(...c[0]), look: V(...c[1]), fov: c[2] || 50 }; } const land = typeof innerWidth === 'number' && innerWidth >= innerHeight; return keyPath(land ? keysL : keysP, tauOf(T)); },
-    setLang() {}, end() { root.visible = false; swapBed(false); const o = orig(); if (o) o.visible = true; } };
+    setLang() {}, end() { showPermanent(); } };
   Object.defineProperty(api, 'dur', { get: () => timing.dur, set: () => {} });
   return api;
 }
