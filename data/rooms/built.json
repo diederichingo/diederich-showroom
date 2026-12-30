@@ -16,16 +16,16 @@
     -25.5
   ],
   "title": {
-    "en": "Building it",
-    "pt": "A construção"
+    "en": "Supervising the build",
+    "pt": "Supervisão da obra"
   },
   "tag": {
-    "en": "10 · Building it",
-    "pt": "10 · A construção"
+    "en": "10 · Supervising the build",
+    "pt": "10 · Supervisão da obra"
   },
   "line": {
-    "en": "And I build it myself. The hands that drew the house are the hands that raise it.",
-    "pt": "E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
+    "en": "As your project manager, I check that the build follows the plans and meets the agreed quality.",
+    "pt": "Como gestor do seu projeto, verifico se a obra segue os planos e cumpre a qualidade combinada."
   },
   "xf": null,
   "pieces": [],
@@ -34,14 +34,29 @@
   "items": {
     "built": {
       "title": {
-        "en": "10 · Building it",
-        "pt": "10 · A construção"
+        "en": "10 · Supervising the build",
+        "pt": "10 · Supervisão da obra"
       },
       "short": {
-        "en": "And I build it myself. The hands that drew the house are the hands that raise it.",
-        "pt": "E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
+        "en": "As your project manager, I check that the build follows the plans and meets the agreed quality.",
+        "pt": "Como gestor do seu projeto, verifico se a obra segue os planos e cumpre a qualidade combinada."
       },
       "sections": [
+        {
+          "k": "what",
+          "h": {
+            "en": "Project management",
+            "pt": "Gestão do projeto"
+          },
+          "b": {
+            "en": [
+              "Besides the design, preparation and plans, I can also be your project manager. I keep an eye on the build to make sure everything is built as intended and meets the agreed standards and quality."
+            ],
+            "pt": [
+              "Além do desenho, da preparação e dos planos, também posso ser o gestor do seu projeto. Acompanho a obra para garantir que tudo é construído como previsto e cumpre as normas e a qualidade combinadas."
+            ]
+          }
+        },
         {
           "k": "what",
           "h": {
@@ -55,6 +70,36 @@
                 "cap": "The timber frame with its steel joints"
               },
               {
+                "table": {
+                  "head": [
+                    "Stage",
+                    "What I check"
+                  ],
+                  "rows": [
+                    [
+                      "Before concrete",
+                      "Depths, sizes, steel and ducts, with dated photos"
+                    ],
+                    [
+                      "Timber",
+                      "Sections, grade and lengths"
+                    ],
+                    [
+                      "Before covering",
+                      "Photos of the frame, insulation, cables and pipes"
+                    ],
+                    [
+                      "Earth walls",
+                      "A log of weather and drying times"
+                    ],
+                    [
+                      "Handover",
+                      "As-built sizes and the file of the solar system"
+                    ]
+                  ]
+                }
+              },
+              {
                 "ul": [
                   "The same measurements go from the drawing to the site.",
                   "The steel bases, saddles and brace shoes are made by hand for this house.",
@@ -66,6 +111,36 @@
               {
                 "img": "assets/chain/view-frame.jpg",
                 "cap": "A estrutura de madeira com as ligações de aço"
+              },
+              {
+                "table": {
+                  "head": [
+                    "Etapa",
+                    "O que verifico"
+                  ],
+                  "rows": [
+                    [
+                      "Antes de betonar",
+                      "Profundidades, medidas, aço e tubos, com fotos datadas"
+                    ],
+                    [
+                      "Madeira",
+                      "Secções, classe e comprimentos"
+                    ],
+                    [
+                      "Antes de tapar",
+                      "Fotos da estrutura, isolamento, cabos e tubos"
+                    ],
+                    [
+                      "Paredes de terra",
+                      "Registo do tempo e da secagem"
+                    ],
+                    [
+                      "Entrega",
+                      "Medidas finais e dossier do sistema solar"
+                    ]
+                  ]
+                }
               },
               {
                 "ul": [
@@ -86,15 +161,15 @@
     {
       "id": "room-built-intro",
       "intro": "built",
-      "en": "And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.",
-      "pt": "E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.",
+      "en": "I can also be your project manager. During the assembly, I check that everything follows the plans and meets the agreed standards and quality.",
+      "pt": "Também posso ser o gestor do seu projeto. Durante a montagem, verifico se tudo segue os planos e cumpre as normas e a qualidade combinadas.",
       "voice": false
     },
     {
       "id": "journey-arrive-built",
       "arrive": "built",
-      "en": "And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.",
-      "pt": "E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.",
+      "en": "I can also be your project manager. During the assembly, I check that everything follows the plans and meets the agreed standards and quality.",
+      "pt": "Também posso ser o gestor do seu projeto. Durante a montagem, verifico se tudo segue os planos e cumpre as normas e a qualidade combinadas.",
       "voice": false
     }
   ],

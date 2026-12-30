@@ -169,15 +169,15 @@
     {
       "id": "room-idea-intro",
       "intro": "idea",
-      "en": "From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.",
-      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.",
+      "en": "From idea to finished house: one contact all the way. It all starts with your idea.",
+      "pt": "Da ideia à casa pronta: um só contacto do início ao fim. Tudo começa com a sua ideia.",
       "voice": false
     },
     {
       "id": "journey-arrive-idea",
       "arrive": "idea",
-      "en": "From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.",
-      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.",
+      "en": "From idea to finished house: one contact all the way. It all starts with your idea.",
+      "pt": "Da ideia à casa pronta: um só contacto do início ao fim. Tudo começa com a sua ideia.",
       "voice": false
     }
   ],

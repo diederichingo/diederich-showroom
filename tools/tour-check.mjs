@@ -1,6 +1,6 @@
 // v0.8.5 (AP-16) guided house tour check: Start the tour in the House process room, sign stops with voice, empty centre,
 // self-build with the roof last, drawing board, ~4 s countdown into the 3D model, "Stay here" cancels. node tools/tour-check.mjs [phone]
-// v0.9.12: ten stations of the house chain ("all from one hand"), then the drawing board.
+// v0.9.12: ten stations of the house chain ("one contact all the way"), then the drawing board.
 import fs from 'fs';
 import { launch, bootShowroom, teleport } from './pw.mjs';
 const phone = process.argv[2] === 'phone', tag = phone ? 'p' : 'd', dir = process.env.SHOTS || 'screens/v085'; fs.mkdirSync(dir, { recursive: true });
@@ -90,9 +90,9 @@ const v096 = await page.evaluate(() => {
 });
 const byId = (l, id) => l.find((c) => c.id === id) || {};
 check('v0.9.12 the ten new captions have EN and PT text and stay silent until recorded', v096.tc.slice(0, 10).every((c) => c.en && c.pt && c.voice === false), '');
-check('v0.9.12 the tour opens with the headline', /all from one hand/.test(byId(v096.tc, 'chain-01-idea').en) && /tudo pelas mesmas mãos/.test(byId(v096.tc, 'chain-01-idea').pt), '');
+check('v0.9.12 the tour opens with the headline', /one contact all the way/.test(byId(v096.tc, 'chain-01-idea').en) && /um só contacto do início ao fim/.test(byId(v096.tc, 'chain-01-idea').pt), '');
 const b6 = byId(v096.tc, 'chain-10-build');
-check('v0.9.12 build stop: built by hand, assembly wording EN/PT', /I build it myself/.test(b6.en) && /assembly/.test(b6.en) && /sou eu quem constrói/.test(b6.pt) && /montagem/.test(b6.pt), JSON.stringify(b6));
+check('build stop: project manager supervises the assembly EN/PT', /project manager/.test(b6.en) && /assembly/.test(b6.en) && /gestor do seu projeto/.test(b6.pt) && /montagem/.test(b6.pt), JSON.stringify(b6));
 const selfRe = /builds? itself|building itself|constr[oó]i-se|construir-se|se constr[oó]i/i;
 const selfHits = v096.tc.filter((c) => selfRe.test(c.en || '') || selfRe.test(c.pt || '')).map((c) => c.id);
 check('v0.9.6 no tour stop says the house builds itself', selfHits.length === 0, JSON.stringify(selfHits));

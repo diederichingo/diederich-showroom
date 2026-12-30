@@ -18,11 +18,11 @@ const EX = L('Example from the Roundhouse project', 'Exemplo do Projeto casa red
 const QH = [L('Item', 'Item'), L('Specification', 'Especificação'), L('Quantity', 'Quantidade')];
 const pcs = (n) => L(n + ' pcs', n + ' un.');
 
-const HEAD = L('From idea to finished house: all from one hand', 'Da ideia à casa pronta: tudo pelas mesmas mãos');
+const HEAD = L('From idea to finished house: one contact all the way', 'Da ideia à casa pronta: um só contacto do início ao fim');
 const S = [
   { id: 'idea', tour: 'chain-01-idea', art: 'idea', t: L('The idea', 'A ideia'),
     s: L('You come to me with an idea. From the very first contact, you talk to the person who will carry it through.', 'Chega até mim com uma ideia. Desde o primeiro contacto, fala com a pessoa que a vai levar até ao fim.'),
-    say: L('From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.', 'Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.'),
+    say: L('From idea to finished house: one contact all the way. It all starts with your idea.', 'Da ideia à casa pronta: um só contacto do início ao fim. Tudo começa com a sua ideia.'),
     secs: [sec(EX, art('idea', L('The starting idea', 'A ideia de partida')), ul([L('A round house, 10 m across.', 'Uma casa redonda, com 10 m de diâmetro.'), L('Natural materials: timber and earth.', 'Materiais naturais: madeira e terra.'), L('One wide green roof over the house.', 'Um único telhado verde, amplo, sobre a casa.')]))] },
   { id: 'chain2', tour: 'chain-02-listen', art: 'listen', t: L('Listening', 'Ouvir'),
     s: L('I listen to what you want and write it down. Nothing is lost on the way, because I am the one who designs it.', 'Oiço o que quer e tomo nota. Nada se perde pelo caminho, porque sou eu quem desenha.'),
@@ -69,35 +69,37 @@ const S = [
       [L('3. Frame and roof structure', '3. Estrutura e armação do telhado'), L('About 4 weeks, after the concrete has cured', 'Cerca de 4 semanas, depois da cura do betão')], [L('4. Roof on', '4. Cobertura'), L('Right after the frame', 'Logo a seguir à estrutura')],
       [L('5. Insulated earth walls', '5. Paredes de terra isoladas'), L('About 2 to 3 weeks, under the roof', 'Cerca de 2 a 3 semanas, debaixo do telhado')], [L('6. Windows, earth floor, finishes', '6. Janelas, chão de terra, acabamentos'), L('After the walls have dried', 'Depois de as paredes secarem')],
       [L('7. Solar power and services', '7. Energia solar e instalações'), L('As soon as the roof is on', 'Assim que a cobertura estiver pronta')]]), p(L('The roof goes on before the walls, so the earth walls are made under cover.', 'A cobertura é feita antes das paredes, para que as paredes de terra sejam feitas ao abrigo.')))] },
-  { id: 'chain9', tour: 'chain-09-manage', art: 'manage', t: L('Project management', 'Gestão de obra'),
-    s: L('I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.', 'Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo.'),
-    say: L('I manage the project: orders, deliveries and checks. You have one contact for everything.', 'Faço a gestão da obra: encomendas, entregas e verificações. Tem um só contacto para tudo.'),
-    secs: [sec(EX, tbl([L('Task', 'Tarefa'), L('What I check', 'O que verifico')], [
+  { id: 'chain9', tour: 'chain-09-manage', art: 'manage', t: L('Organising the work', 'Organização da obra'),
+    s: L('I organise orders, deliveries and trades. You have one contact for everything.', 'Organizo as encomendas, as entregas e as equipas. Tem um só contacto para tudo.'),
+    say: L('I organise the work: orders, deliveries and the different trades. You have one contact for everything.', 'Organizo o trabalho: encomendas, entregas e as diferentes equipas. Tem um só contacto para tudo.'),
+    secs: [sec(EX, art('manage', L('Orders, deliveries and trades', 'Encomendas, entregas e equipas')), tbl([L('Task', 'Tarefa'), L('What I organise', 'O que organizo')], [
       [L('Order materials', 'Encomendar materiais'), L('Foundation materials on site before work starts', 'Materiais da fundação na obra antes de começar')],
       [L('Site power', 'Energia na obra'), L('Generator ready for the build', 'Gerador pronto para a obra')],
+      [L('Timber delivery', 'Entrega da madeira'), L('Delivery planned for the start of the frame', 'Entrega prevista para o início da estrutura')],
+      [L('Trades', 'Equipas'), L('Each trade scheduled in the right order', 'Cada equipa agendada pela ordem certa')]]))] },
+  { id: 'built', tour: 'chain-10-build', art: 'view-frame', t: L('Supervising the build', 'Supervisão da obra'),
+    s: L('As your project manager, I check that the build follows the plans and meets the agreed quality.', 'Como gestor do seu projeto, verifico se a obra segue os planos e cumpre a qualidade combinada.'),
+    say: L('I can also be your project manager. During the assembly, I check that everything follows the plans and meets the agreed standards and quality.', 'Também posso ser o gestor do seu projeto. Durante a montagem, verifico se tudo segue os planos e cumpre as normas e a qualidade combinadas.'),
+    secs: [sec(L('Project management', 'Gestão do projeto'), p(L('Besides the design, preparation and plans, I can also be your project manager. I keep an eye on the build to make sure everything is built as intended and meets the agreed standards and quality.', 'Além do desenho, da preparação e dos planos, também posso ser o gestor do seu projeto. Acompanho a obra para garantir que tudo é construído como previsto e cumpre as normas e a qualidade combinadas.'))), sec(EX, img('view-frame', L('The timber frame with its steel joints', 'A estrutura de madeira com as ligações de aço')), tbl([L('Stage', 'Etapa'), L('What I check', 'O que verifico')], [
       [L('Before concrete', 'Antes de betonar'), L('Depths, sizes, steel and ducts, with dated photos', 'Profundidades, medidas, aço e tubos, com fotos datadas')],
-      [L('Timber delivery', 'Entrega da madeira'), L('Sections, grade and lengths', 'Secções, classe e comprimentos')],
+      [L('Timber', 'Madeira'), L('Sections, grade and lengths', 'Secções, classe e comprimentos')],
       [L('Before covering', 'Antes de tapar'), L('Photos of the frame, insulation, cables and pipes', 'Fotos da estrutura, isolamento, cabos e tubos')],
       [L('Earth walls', 'Paredes de terra'), L('A log of weather and drying times', 'Registo do tempo e da secagem')],
-      [L('Handover', 'Entrega'), L('As-built sizes and the file of the solar system', 'Medidas finais e dossier do sistema solar')]]))] },
-  { id: 'built', tour: 'chain-10-build', art: 'view-frame', t: L('Building it', 'A construção'),
-    s: L('And I build it myself. The hands that drew the house are the hands that raise it.', 'E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem.'),
-    say: L('And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.', 'E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.'),
-    secs: [sec(EX, img('view-frame', L('The timber frame with its steel joints', 'A estrutura de madeira com as ligações de aço')), ul([L('The same measurements go from the drawing to the site.', 'As mesmas medidas passam do desenho para a obra.'), L('The steel bases, saddles and brace shoes are made by hand for this house.', 'As bases, selas e sapatas de aço são feitas à mão para esta casa.'), L('On the model in the centre, tap a beam, a steel joint or the foundation.', 'No modelo ao centro, toque numa viga, numa ligação de aço ou na fundação.')]))] },
+      [L('Handover', 'Entrega'), L('As-built sizes and the file of the solar system', 'Medidas finais e dossier do sistema solar')]]), ul([L('The same measurements go from the drawing to the site.', 'As mesmas medidas passam do desenho para a obra.'), L('The steel bases, saddles and brace shoes are made by hand for this house.', 'As bases, selas e sapatas de aço são feitas à mão para esta casa.'), L('On the model in the centre, tap a beam, a steel joint or the foundation.', 'No modelo ao centro, toque numa viga, numa ligação de aço ou na fundação.')]))] },
 ];
 const item = (s, i) => ({ title: L((i + 1) + ' · ' + s.t.en, (i + 1) + ' · ' + s.t.pt), short: s.s, sections: s.secs, visuals: [], chain: i + 1 });
 
 const hall = rd('hall');
 hall.line = HEAD;
-hall.chain = { head: HEAD, sub: L('One person, ten stages, from the first talk to the last screw.', 'Uma só pessoa, dez etapas, da primeira conversa ao último parafuso.'), stages: S.map((s) => ({ id: s.id, tour: s.tour, art: s.art, t: s.t, s: s.s })) };
-hall.items.hall = { title: HEAD, short: L('I do every stage myself, as one chain. Tap a station to see a real example from the Roundhouse project.', 'Faço eu próprio cada etapa, numa só cadeia. Toque numa estação para ver um exemplo real do Projeto casa redonda.'),
+hall.chain = { head: HEAD, sub: L('One contact, ten stages, from the first talk to the finished house.', 'Um só contacto, dez etapas, da primeira conversa à casa pronta.'), stages: S.map((s) => ({ id: s.id, tour: s.tour, art: s.art, t: s.t, s: s.s })) };
+hall.items.hall = { title: HEAD, short: L('I design and plan your house, and I can also be your project manager during the build. Tap a station to see a real example from the Roundhouse project.', 'Desenho e planeio a sua casa, e também posso ser o gestor do projeto durante a obra. Toque numa estação para ver um exemplo real do Projeto casa redonda.'),
   sections: [sec(L('The ten stages', 'As dez etapas'), (l) => ({ ol: S.map((s) => '**' + s.t[l] + '**: ' + s.s[l]) }))], visuals: [] };
 for (const k of Object.keys(hall.items)) if (k.startsWith('chain')) delete hall.items[k];
 const rooms = { idea: rd('idea'), measure: rd('measure'), built: rd('built') };
 S.forEach((s, i) => { (rooms[s.id] || hall).items[s.id] = item(s, i); });
 const enter = hall.tourStory.find((c) => c.id === 'tour-07-enter');
 hall.tourStory = [...S.map((s) => ({ id: s.tour, draftPT: true, en: s.say.en, pt: s.say.pt, t: 0, voice: false })), enter];
-Object.assign(hall.voice.find((v) => v.id === 'journey-arrive-hall'), { en: 'The house process: from idea to finished house, all from one hand.', pt: 'O processo da casa: da ideia à casa pronta, tudo pelas mesmas mãos.', voice: false });
+Object.assign(hall.voice.find((v) => v.id === 'journey-arrive-hall'), { en: 'The house process: from idea to finished house, one contact all the way.', pt: 'O processo da casa: da ideia à casa pronta, um só contacto do início ao fim.', voice: false });
 wr('hall', hall);
 for (const [id, r] of Object.entries(rooms)) {
   const i = S.findIndex((s) => s.id === id), s = S[i];

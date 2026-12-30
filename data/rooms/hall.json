@@ -28,8 +28,8 @@
     "pt": "Processo da casa"
   },
   "line": {
-    "en": "From idea to finished house: all from one hand",
-    "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos"
+    "en": "From idea to finished house: one contact all the way",
+    "pt": "Da ideia à casa pronta: um só contacto do início ao fim"
   },
   "preset": {
     "en": "House process",
@@ -107,12 +107,12 @@
   "items": {
     "hall": {
       "title": {
-        "en": "From idea to finished house: all from one hand",
-        "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos"
+        "en": "From idea to finished house: one contact all the way",
+        "pt": "Da ideia à casa pronta: um só contacto do início ao fim"
       },
       "short": {
-        "en": "I do every stage myself, as one chain. Tap a station to see a real example from the Roundhouse project.",
-        "pt": "Faço eu próprio cada etapa, numa só cadeia. Toque numa estação para ver um exemplo real do Projeto casa redonda."
+        "en": "I design and plan your house, and I can also be your project manager during the build. Tap a station to see a real example from the Roundhouse project.",
+        "pt": "Desenho e planeio a sua casa, e também posso ser o gestor do projeto durante a obra. Toque numa estação para ver um exemplo real do Projeto casa redonda."
       },
       "sections": [
         {
@@ -133,8 +133,8 @@
                   "**Technical drawings**: I make the full set of technical drawings: plans, sections and details.",
                   "**Material lists**: Complete lists, fully specified and ready to hand over: wood, metal, stone and connections.",
                   "**Project plan**: I plan the whole job: every phase, in the right order, and what depends on what.",
-                  "**Project management**: I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.",
-                  "**Building it**: And I build it myself. The hands that drew the house are the hands that raise it."
+                  "**Organising the work**: I organise orders, deliveries and trades. You have one contact for everything.",
+                  "**Supervising the build**: As your project manager, I check that the build follows the plans and meets the agreed quality."
                 ]
               }
             ],
@@ -149,8 +149,8 @@
                   "**Desenhos técnicos**: Faço o conjunto completo de desenhos técnicos: plantas, cortes e pormenores.",
                   "**Listas de materiais**: Listas completas, totalmente especificadas e prontas a entregar: madeira, metal, pedra e ligações.",
                   "**Plano do projeto**: Planeio toda a obra: cada fase, pela ordem certa, e o que depende de quê.",
-                  "**Gestão de obra**: Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo.",
-                  "**A construção**: E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
+                  "**Organização da obra**: Organizo as encomendas, as entregas e as equipas. Tem um só contacto para tudo.",
+                  "**Supervisão da obra**: Como gestor do seu projeto, verifico se a obra segue os planos e cumpre a qualidade combinada."
                 ]
               }
             ]
@@ -911,12 +911,12 @@
     },
     "chain9": {
       "title": {
-        "en": "9 · Project management",
-        "pt": "9 · Gestão de obra"
+        "en": "9 · Organising the work",
+        "pt": "9 · Organização da obra"
       },
       "short": {
-        "en": "I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.",
-        "pt": "Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo."
+        "en": "I organise orders, deliveries and trades. You have one contact for everything.",
+        "pt": "Organizo as encomendas, as entregas e as equipas. Tem um só contacto para tudo."
       },
       "sections": [
         {
@@ -928,10 +928,14 @@
           "b": {
             "en": [
               {
+                "art": "manage",
+                "cap": "Orders, deliveries and trades"
+              },
+              {
                 "table": {
                   "head": [
                     "Task",
-                    "What I check"
+                    "What I organise"
                   ],
                   "rows": [
                     [
@@ -943,24 +947,12 @@
                       "Generator ready for the build"
                     ],
                     [
-                      "Before concrete",
-                      "Depths, sizes, steel and ducts, with dated photos"
-                    ],
-                    [
                       "Timber delivery",
-                      "Sections, grade and lengths"
+                      "Delivery planned for the start of the frame"
                     ],
                     [
-                      "Before covering",
-                      "Photos of the frame, insulation, cables and pipes"
-                    ],
-                    [
-                      "Earth walls",
-                      "A log of weather and drying times"
-                    ],
-                    [
-                      "Handover",
-                      "As-built sizes and the file of the solar system"
+                      "Trades",
+                      "Each trade scheduled in the right order"
                     ]
                   ]
                 }
@@ -968,10 +960,14 @@
             ],
             "pt": [
               {
+                "art": "manage",
+                "cap": "Encomendas, entregas e equipas"
+              },
+              {
                 "table": {
                   "head": [
                     "Tarefa",
-                    "O que verifico"
+                    "O que organizo"
                   ],
                   "rows": [
                     [
@@ -983,24 +979,12 @@
                       "Gerador pronto para a obra"
                     ],
                     [
-                      "Antes de betonar",
-                      "Profundidades, medidas, aço e tubos, com fotos datadas"
-                    ],
-                    [
                       "Entrega da madeira",
-                      "Secções, classe e comprimentos"
+                      "Entrega prevista para o início da estrutura"
                     ],
                     [
-                      "Antes de tapar",
-                      "Fotos da estrutura, isolamento, cabos e tubos"
-                    ],
-                    [
-                      "Paredes de terra",
-                      "Registo do tempo e da secagem"
-                    ],
-                    [
-                      "Entrega",
-                      "Medidas finais e dossier do sistema solar"
+                      "Equipas",
+                      "Cada equipa agendada pela ordem certa"
                     ]
                   ]
                 }
@@ -1025,8 +1009,8 @@
       "id": "journey-arrive-hall",
       "arrive": "hall",
       "replace": true,
-      "en": "The house process: from idea to finished house, all from one hand.",
-      "pt": "O processo da casa: da ideia à casa pronta, tudo pelas mesmas mãos.",
+      "en": "The house process: from idea to finished house, one contact all the way.",
+      "pt": "O processo da casa: da ideia à casa pronta, um só contacto do início ao fim.",
       "voice": false
     },
     {
@@ -1064,8 +1048,8 @@
     {
       "id": "chain-01-idea",
       "draftPT": true,
-      "en": "From idea to finished house: all from one hand. It starts with your idea, and your first contact is with me.",
-      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos. Começa com a sua ideia, e o primeiro contacto é comigo.",
+      "en": "From idea to finished house: one contact all the way. It all starts with your idea.",
+      "pt": "Da ideia à casa pronta: um só contacto do início ao fim. Tudo começa com a sua ideia.",
       "t": 0,
       "voice": false
     },
@@ -1128,16 +1112,16 @@
     {
       "id": "chain-09-manage",
       "draftPT": true,
-      "en": "I manage the project: orders, deliveries and checks. You have one contact for everything.",
-      "pt": "Faço a gestão da obra: encomendas, entregas e verificações. Tem um só contacto para tudo.",
+      "en": "I organise the work: orders, deliveries and the different trades. You have one contact for everything.",
+      "pt": "Organizo o trabalho: encomendas, entregas e as diferentes equipas. Tem um só contacto para tudo.",
       "t": 0,
       "voice": false
     },
     {
       "id": "chain-10-build",
       "draftPT": true,
-      "en": "And finally, I build it myself. Here you see the assembly: foundation, timber frame, walls, and the roof last.",
-      "pt": "E, por fim, sou eu quem constrói. Aqui vê a montagem: fundação, estrutura de madeira, paredes e, por último, o telhado.",
+      "en": "I can also be your project manager. During the assembly, I check that everything follows the plans and meets the agreed standards and quality.",
+      "pt": "Também posso ser o gestor do seu projeto. Durante a montagem, verifico se tudo segue os planos e cumpre as normas e a qualidade combinadas.",
       "t": 0,
       "voice": false
     },
@@ -1155,12 +1139,12 @@
   ],
   "chain": {
     "head": {
-      "en": "From idea to finished house: all from one hand",
-      "pt": "Da ideia à casa pronta: tudo pelas mesmas mãos"
+      "en": "From idea to finished house: one contact all the way",
+      "pt": "Da ideia à casa pronta: um só contacto do início ao fim"
     },
     "sub": {
-      "en": "One person, ten stages, from the first talk to the last screw.",
-      "pt": "Uma só pessoa, dez etapas, da primeira conversa ao último parafuso."
+      "en": "One contact, ten stages, from the first talk to the finished house.",
+      "pt": "Um só contacto, dez etapas, da primeira conversa à casa pronta."
     },
     "stages": [
       {
@@ -1272,12 +1256,12 @@
         "tour": "chain-09-manage",
         "art": "manage",
         "t": {
-          "en": "Project management",
-          "pt": "Gestão de obra"
+          "en": "Organising the work",
+          "pt": "Organização da obra"
         },
         "s": {
-          "en": "I run the job from start to finish: orders, deliveries, checks and records. One contact for everything.",
-          "pt": "Conduzo a obra do início ao fim: encomendas, entregas, verificações e registos. Um só contacto para tudo."
+          "en": "I organise orders, deliveries and trades. You have one contact for everything.",
+          "pt": "Organizo as encomendas, as entregas e as equipas. Tem um só contacto para tudo."
         }
       },
       {
@@ -1285,12 +1269,12 @@
         "tour": "chain-10-build",
         "art": "view-frame",
         "t": {
-          "en": "Building it",
-          "pt": "A construção"
+          "en": "Supervising the build",
+          "pt": "Supervisão da obra"
         },
         "s": {
-          "en": "And I build it myself. The hands that drew the house are the hands that raise it.",
-          "pt": "E sou eu quem constrói. As mãos que desenharam a casa são as mesmas que a erguem."
+          "en": "As your project manager, I check that the build follows the plans and meets the agreed quality.",
+          "pt": "Como gestor do seu projeto, verifico se a obra segue os planos e cumpre a qualidade combinada."
         }
       }
     ]

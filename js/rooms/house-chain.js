@@ -1,4 +1,4 @@
-// v0.9.12: "From idea to finished house: all from one hand". Ten stations along the west wall of the house-process hall,
+// v0.9.12: "From idea to finished house: one contact all the way". Ten stations along the west wall of the house-process hall,
 // joined by one warm light line, plus a headline banner. Text comes from data/rooms/hall.json ("chain").
 // All ten faces share one texture atlas (one draw call); frames are one merged mesh; hit areas are invisible.
 import * as THREE from 'three';
@@ -57,8 +57,8 @@ export function drawChainArt(x, kind, L) {
     txt(T('Seven phases', 'Sete fases'), 20, 40, 28, INK, 700, 'left', SERIF);
     ph.forEach(([n, a, b], i) => { const y = 62 + i * 46; txt(n, 20, y + 26, 22, INK, 600); x.fillStyle = '#f1ebe1'; x.fillRect(200, y + 6, 380, 26); x.fillStyle = cols[i]; x.beginPath(); x.roundRect(200 + a / 5.3 * 380, y + 6, (b - a) / 5.3 * 380, 26, 6); x.fill(); });
   } else if (kind === 'manage') {
-    txt(T('Site checklist', 'Lista de controlo'), 30, 50, 30, INK, 700, 'left', SERIF);
-    [T('Materials ordered', 'Materiais encomendados'), T('Site power ready', 'Energia pronta na obra'), T('Checked before concrete', 'Verificado antes de betonar'), T('Timber delivery checked', 'Madeira conferida'), T('Photos before covering', 'Fotos antes de tapar'), T('Handover file', 'Dossier de entrega')].forEach((s, i) => { const y = 100 + i * 52;
+    txt(T('Getting ready', 'Preparação da obra'), 30, 50, 30, INK, 700, 'left', SERIF);
+    [T('Materials ordered', 'Materiais encomendados'), T('Site power ready', 'Energia pronta na obra'), T('Deliveries planned', 'Entregas planeadas'), T('Trades scheduled', 'Equipas agendadas'), T('Progress recorded', 'Progresso registado'), T('One contact for everything', 'Um só contacto para tudo')].forEach((s, i) => { const y = 100 + i * 52;
       x.strokeStyle = INK; x.lineWidth = 2.5; x.strokeRect(32, y - 24, 28, 28); if (i < 2) pencil([[37, y - 11], [45, y - 2], [62, y - 28]], '#4f8a3a', 5, 1); txt(s, 80, y, 26); });
   }
 }
